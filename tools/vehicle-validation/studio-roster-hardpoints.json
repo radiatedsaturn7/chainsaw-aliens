@@ -18262,5 +18262,167 @@
         }
       ]
     }
+  },
+  {
+    "id": "scion-tc-ant10-2010-us",
+    "label": "Beachplum Clover 2010",
+    "capability": "2010 late first-generation liftback coupe: five-passenger body with wide glazed roof, projector optics and original graphite alloys",
+    "reference": "2010 United States Scion tC, 2010USmonospec2.4five-speedmanual,standardpanoramicglassroof17-inchalloys; noTRDsupercharger/LSD,ReleaseSeries orsecondgeneration2.5",
+    "carId": "3d-beachplum-clover-2010-3d-a498d59331db",
+    "bodyRef": "Beachplum-Clover-2010-finished",
+    "wheelRef": "Beachplum-Clover-2010-wheel",
+    "radius": 0.31264999508857727,
+    "axles": [
+      {
+        "track": 1.5062199831008911,
+        "y": 0.31264999508857727,
+        "z": 1.3500100374221802
+      },
+      {
+        "track": 1.5062199831008911,
+        "y": 0.31319698691368103,
+        "z": -1.3500100374221802
+      }
+    ],
+    "stockWheelPositions": {
+      "FL": [
+        -0.7531099915504456,
+        0.31264999508857727,
+        1.3500100374221802
+      ],
+      "FR": [
+        0.7531099915504456,
+        0.31264999508857727,
+        1.3500100374221802
+      ],
+      "RL": [
+        -0.7531099915504456,
+        0.31319698691368103,
+        -1.3500100374221802
+      ],
+      "RR": [
+        0.7531099915504456,
+        0.31319698691368103,
+        -1.3500100374221802
+      ]
+    },
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5329999923706055,
+            0.5329999923706055,
+            2.24780011177063
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5329999923706055,
+            0.5329999923706055,
+            2.24780011177063
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.6890000104904175,
+            0.7670000195503235,
+            -2.2578001022338867
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.6890000104904175,
+            0.7670000195503235,
+            -2.2578001022338867
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7531099915504456,
+            0.31264999508857727,
+            1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7531099915504456,
+            0.31264999508857727,
+            1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7531099915504456,
+            0.31319698691368103,
+            -1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7531099915504456,
+            0.31319698691368103,
+            -1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]

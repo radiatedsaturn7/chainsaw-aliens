@@ -1027,7 +1027,21 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     put('roof',m,q);
    }
   }else if(!roofMode)sheet('roof',roofFinish,roofRear,roofFront,canopyRoof,small(17,9,8,7),small(12,9,8,7));
-  else{
+  else if(roofMode===4){
+   // Two panes in one flush master roof chart. The side rails of the
+   // frame and the painted crossbar share the neighboring glass edges.
+   const rows=[0,.11,.118,.482,.489,.526,.533,.902,.910,1];
+   const columns=[0,.082,.090,.910,.918,1];
+   const nr=small(24,12,11,9),nc=small(22,13,11,9);
+   for(let i=0;i<rows.length-1;i++)for(let j=0;j<columns.length-1;j++){
+    const [a,b,l,r]=[rows[i],rows[i+1],columns[j],columns[j+1]];
+    const pane=(i===2||i===6)&&j===2;
+    const seal=i>0&&i<8&&j>0&&j<4&&(j!==2||[1,3,5,7].includes(i));
+    const mesh=patch(Math.max(1,Math.round((b-a)*nr)),Math.max(1,Math.round((r-l)*nc)),(t,u)=>canopyRoof(mix(roofRear,roofFront,mix(a,b,t)),mix(l,r,u)));
+    mesh.userData.constructionRole=pane?'panoramic '+(i===6?'front':'rear')+' glazing':seal?'panoramic roof seal':'panoramic roof frame';
+    put('roof',pane?'glass':seal?'seamDark':roofFinish,mesh);
+   }
+  }else{
    // The glass and weatherstrips partition the same master surface; no
    // duplicate paint underneath panes, including underneath the T-bar.
    const tbar=roofMode===2,metal=roofMode===3, zStops=tbar?[0,.155,.172,.862,.879,1]:[0,.305+.264*canopy.roofPaneShortening,.322+.264*canopy.roofPaneShortening,.826,.843,1];

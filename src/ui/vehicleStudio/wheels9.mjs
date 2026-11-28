@@ -88,8 +88,8 @@ function tire(r,c,rim,shape,depth,size,rally,n,compact=0){
 }
 
 function spoke(r,face,dish,i,count,style,depth,low){
- const paired=style==='7 twin spoke'||style==='5 twin spoke',half=i%2===0?-1:1;
- const a=paired?(Math.floor(i/2)*TAU/(style==='5 twin spoke'?5:7)+half*.092):i*TAU/count;
+ const paired=style==='7 twin spoke'||style==='6 twin spoke'||style==='5 twin spoke',half=i%2===0?-1:1;
+ const a=paired?(Math.floor(i/2)*TAU/(count/2)+half*.092):i*TAU/count;
  const swept=style==='3-spoke sweep';
  const lean=(paired?half*.041:swept?-.37:style==='mesh'?(i%2===0?-.097:.097):style==='5-spoke'?-.105:style==='15-spoke'?0:style==='10-spoke'?.009:style==='9-spoke'?.016:-.052);
  const P=[],U=[],I=[];
@@ -266,7 +266,7 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
    put('wheels','seamDark',recess);
   }
  }else{
- const nSpokes=w.type==='7 twin spoke'?14:w.type==='5 twin spoke'?10:w.type==='9-spoke'?9:w.type==='3-spoke sweep'?3:w.type==='4-spoke'?4:w.type==='6-spoke'?6:w.type==='5-spoke'?5:w.type==='15-spoke'?15:w.type==='10-spoke'?10:w.type==='8-spoke'?8:w.type==='7-spoke'?7:low?8:12;
+ const nSpokes=w.type==='7 twin spoke'?14:w.type==='6 twin spoke'?12:w.type==='5 twin spoke'?10:w.type==='9-spoke'?9:w.type==='3-spoke sweep'?3:w.type==='4-spoke'?4:w.type==='6-spoke'?6:w.type==='5-spoke'?5:w.type==='15-spoke'?15:w.type==='10-spoke'?10:w.type==='8-spoke'?8:w.type==='7-spoke'?7:low?8:12;
  for(let k=0;k<nSpokes;k++)put('wheels','wheel',spoke(rim,face,dish,k,nSpokes,w.type,w.depth,low||nSpokes>7&&!detail));
   }
  if(!low&&!cover&&w.type!=='wire cross-laced')for(let k=0;k<5;k++)put('wheels','trim',boltSocket(hub+.0042,rim*.134,k));

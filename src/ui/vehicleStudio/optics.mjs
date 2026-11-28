@@ -166,7 +166,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -267,11 +267,11 @@ export function makeOpenings({end,g,segments=32,face=null}){
    }
   }
   const gr=c.grille??{},fog=c.fogs??{};
-  const spine=gr.type==='spined chrome bars',broadBars=gr.type==='broad chrome bars'||spine;
-  if(gr.type==='deep mesh frame'||gr.type==='deep vertical frame'||broadBars){
+  const spine=gr.type==='spined chrome bars',broadBars=gr.type==='broad chrome bars'||spine,shallow=gr.type==='shallow mesh frame';
+  if(shallow||gr.type==='deep mesh frame'||gr.type==='deep vertical frame'||broadBars){
    const winged=fascia.grilleShape==='winged';
-   const cy=broadBars?.243+num(fascia.grilleHeightPosition,.5)*.27:winged?.25+num(fascia.grilleHeightPosition,.5)*.26:.479+(num(fascia.grilleHeightPosition,.5)-.5)*.27;
-   const h=Math.min(mix(broadBars?.21:winged?.26:.360,broadBars?.54:winged?.49:.681,num(fascia.grilleHeight,.5)),2*(cy-.096),2*(.933-cy));
+   const cy=shallow?.312+num(fascia.grilleHeightPosition,.5)*.12:broadBars?.243+num(fascia.grilleHeightPosition,.5)*.27:winged?.25+num(fascia.grilleHeightPosition,.5)*.26:.479+(num(fascia.grilleHeightPosition,.5)-.5)*.27;
+   const h=Math.min(shallow?mix(.080,.230,num(fascia.grilleHeight,.5)):mix(broadBars?.21:winged?.26:.360,broadBars?.54:winged?.49:.681,num(fascia.grilleHeight,.5)),2*(cy-.096),2*(.933-cy));
    const free=Math.min(.49-Math.max(...out.filter(o=>o.center[0]<.5).flatMap(o=>o.outline.map(p=>p[0]))),
     Math.min(...out.filter(o=>o.center[0]>.5).flatMap(o=>o.outline.map(p=>p[0])))-.51);
    const w=Math.min(mix(.234,broadBars?.545:.475,num(fascia.grilleWidth,.5)),2*free);
@@ -952,6 +952,26 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
     if(opt.tripleBowls){proj(-.30,.124,.36);proj(-.011,.124,.35,false);proj(.264,.114,.335,false);}
     else if(opt.flutedBowls){proj(-.34,.200,.38);proj(.072,.177,.358,false);}
     else{proj(-.21,.164,.315);proj(.165,.154,.29,false);}
+   }else if(opt.rearRoundTriplet){
+    // Three separately molded round chambers climb toward the outside.
+    // The shared upper clear chamber is cut from the same outline, with
+    // no painted or red plate behind it to occlude its function.
+    const clear=([x,y])=>y-cy+h*.22+(x-cx)*side*.12;
+    plate(clip(zones,clear,-1),'opticSilver',d*.57);
+    for(const [off,mat] of [[-.12,'opticClear'],[.21,side>0?'signalR':'signalL']]){
+     const p=fitted(cx+side*w*off,cy-h*.28,w*.11,h*.064,compact?9:14);
+     putGeo(mat,[ring(1,d*.31,p.p,p.x,p.y)],pt(p.x,p.y,d*.303));
+    }
+    plate(clip(zones,clear,1),'seamDark',d*.66);
+    for(const [xoff,yoff,rad] of [[.247,.009,.213],[-.013,.091,.178],[-.211,.231,.111]]){
+     const delta=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+     const x=cx+side*w*xoff,y=cy+h*yoff,dx=delta(surface(x+.002,y),surface(x-.002,y)),dy=delta(surface(x,y+.002),surface(x,y-.002));
+     const rx=Math.min(w*.154,w*rad*.78),ry=Math.min(h*.27,rx*dx/Math.max(1e-6,dy));
+     const p=fitted(x,y,rx,ry,compact?11:17);
+     const rr=(k,dep)=>ring(k,dep,p.p,p.x,p.y);
+     putGeo('opticRed',[rr(1,d*.435),rr(.82,d*.341),rr(.65,d*.358)]);
+     putGeo('runningRed',[rr(.65,d*.358),rr(.39,d*.368)],pt(p.x,p.y,d*.364));
+    }
    }else{
     const redZone=clip(zones,q=>line(q)-.0009,1);
     if(opt.rearClearNotch){
