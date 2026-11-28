@@ -18748,5 +18748,145 @@
         }
       ]
     }
+  },
+  {
+    "id": "kia-rio5-lx-2012-us",
+    "label": "Arrowleaf Trefoil 2012",
+    "bodyRef": "Arrowleaf-Trefoil",
+    "wheelRef": "Arrowleaf-Trefoil-Wheel",
+    "carId": "3d-arrowleaf-trefoil-2012-3d-9eff0a8e64a3",
+    "capability": "UB five-door subcompact with rising side glass, covered 15-inch steel wheels and split liftgate/quarter optics",
+    "reference": "2012 US Kia Rio 5-Door LX 1.6 GDI, front-wheel drive, six-speed manual, standard 15-inch covered steel wheels and multi-reflector headlights; not the sedan, EX, SX, or the later facelift.",
+    "radius": 0.31075,
+    "axles": [
+      {
+        "track": 1.5214600563049316,
+        "y": 0.31075000762939453,
+        "z": 1.0281920433044434
+      },
+      {
+        "track": 1.5240000486373901,
+        "y": 0.3114660084247589,
+        "z": -1.5422879457473755
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.527999997138977,
+            0.5137632489204407,
+            1.989109992980957
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.527999997138977,
+            0.5137632489204407,
+            1.989109992980957
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5438399910926819,
+            0.6593052744865417,
+            -1.9811099767684937
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5438399910926819,
+            0.6593052744865417,
+            -1.9811099767684937
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7607300281524658,
+            0.31075000762939453,
+            1.0281920433044434
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7607300281524658,
+            0.31075000762939453,
+            1.0281920433044434
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7620000243186951,
+            0.3114660084247589,
+            -1.5422879457473755
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7620000243186951,
+            0.3114660084247589,
+            -1.5422879457473755
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]

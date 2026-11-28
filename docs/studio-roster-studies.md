@@ -89,3 +89,8 @@ The editable genome and editable engine export are not quantized.
 Texture coordinates retain their wrap across the atlas edge. Both pack
 versions are readable, so cached assets remain usable. The site size gate
 continues to apply; record actual package sizes as more cars are added.
+
+### Arrowleaf Trefoil 2012
+
+- This study models the pre-facelift US-market [2012 Kia Rio 5-Door LX](https://www.kiamedia.com/us/en/media/pressreleases/3833/all-new-2012-kia-rio-5-door-and-rio-sedan), with the 1.6 GDI, six-speed manual and covered 15-inch steel wheels. The [US brochure](https://www.auto-brochures.com/makes/Kia/Rio/Kia_US%20Rio_2012.pdf) supplies the dimensions and stock tire size; the [LX hatchback photo set](https://www.carsdirect.com/kia/rio/2012/pictures) supplies matched front, side and rear views. Not the four-door sedan or SX.
+- The genome fits the five-door side profile, sloped backlight, swept headlamps and narrow upper grille. Per the [owner's manual](https://www.kirmanual.com/light_bulbs-112.html), the quarter unit contains stop and turn, while the liftgate unit contains running and reverse lenses. The editable split-hatch control keeps a narrow painted gap and leaves each function in its own aperture. The original body and wheel bindings and all lamp and axle mounts are unchanged. The stock eight-pocket wheel-cap pattern is editable. Lamp interiors, lower corner trim and hatch shut line remain simplified.

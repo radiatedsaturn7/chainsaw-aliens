@@ -166,7 +166,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -254,9 +254,35 @@ export function makeOpenings({end,g,segments=32,face=null}){
  out.push(opening);
  }
  if(!front){
+  // Divide one continuous rear-lens silhouette with the liftgate shut
+  // line. Both halves are real shell apertures; only the inboard half
+  // carries the reverse bulb. The stock mount still comes from the quarter.
+  for(const lamp of out.filter(o=>o.kind==='lamp'&&o.opt.rearLiftgateSplit>0&&o.opt.layout==='factory-split'&&!o.opt.secondaryLamp)){
+   const {side:s,opt}=lamp,rank=([u])=>(u-.5)*s;
+   const inner=Math.min(...lamp.outline.map(rank)),outer=Math.max(...lamp.outline.map(rank)),span=outer-inner;
+   const extend=Math.min(inner-.074,span*mix(.38,.85,opt.rearLiftgateSplit));
+   if(extend<.025)continue;
+   const outerStop=inner+.022,innerStop=outerStop-.009;
+   const whole=lamp.outline.map(([u,v])=>[u-s*extend*(1-(rank([u])-inner)/span),v]);
+   const half=(stop,retain)=>whole.flatMap((a,i)=>{
+    const b=whole[(i+1)%whole.length];
+    const cut=p=>rank(p)-stop+.032*(p[1]-.17);
+    const qa=cut(a),qb=cut(b);
+    const x=qa*retain>=0,y=qb*retain>=0;
+    return [...(x?[a]:[]),...(x===y?[]:[a.map((p,k)=>mix(p,b[k],qa/(qa-qb)))])];
+   });
+   const bounds=outline=>{
+    const [xs,ys]=[0,1].map(i=>outline.map(q=>q[i]));
+    return {outline,center:[xs,ys].map(p=>p.reduce((a,b)=>a+b,0)/p.length),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)};
+   };
+   const quarter=half(outerStop,1),hatch=half(innerStop,-1).map(([u,v])=>[u,mix(lamp.center[1],v,.93)+.002]);
+   if(quarter.length<3||hatch.length<3)continue;
+   Object.assign(lamp,bounds(quarter));
+   out.push({id:'liftgate-lens-'+(s<0?'l':'r'),component:'tails',kind:'liftgate-lens',side:s,opt:{},...bounds(hatch)});
+  }
   // Some notchbacks put the reverse bulb in a separate deck-lid unit,
   // leaving the quarter lens to carry red stop/tail and the amber turn.
-  for(const lamp of out.filter(o=>o.kind==='lamp'&&o.opt.rearDeckReverse>0&&!o.opt.secondaryLamp&&o.opt.layout==='factory-split')){
+  for(const lamp of out.filter(o=>o.kind==='lamp'&&o.opt.rearDeckReverse>0&&!o.opt.rearLiftgateSplit&&!o.opt.secondaryLamp&&o.opt.layout==='factory-split')){
    const {side:s,opt,center:[,y]}=lamp;
    const reach=Math.min(...lamp.outline.map(([x])=>(x-.5)*s));
    const w=Math.min(mix(.048,.082,opt.rearDeckReverse),reach-.040);
@@ -418,7 +444,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
   const top=.026,bottom=Math.min(hi,mix(.28,.495,num(fascia.deckHeight,.5)));
   const width=mix(.16,.34,num(fascia.deckWidth,.5));
   if(bottom-top>.10){
-   const lamps=out.filter(o=>o.kind==='lamp'||o.kind==='deck-reverse');
+   const lamps=out.filter(o=>o.kind==='lamp'||o.kind==='deck-reverse'||o.kind==='liftgate-lens');
    // Clip against the inwardmost part of each lamp over the neighboring
    // station interval, not only at the sample. Joining segments therefore
    // cannot cut through a shallow or steeply sloped light outline.
@@ -703,6 +729,21 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    putGeo('opticCover',[ring(.88,.006)],pt(cx,cy,.005));
    continue;
   }
+  if(kind==='liftgate-lens'){
+   const y=cy-h*.153;
+   let scale=1,strip;
+   for(let i=0;i<11;i++){
+    strip=pairs(compact?9:14,t=>[cx+scale*w*.292*Math.cos(t*tau),y+scale*h*.091*Math.sin(t*tau)]);
+    if(strip.every(([x,y])=>contains(outline,x,y)))break;
+    scale*=.84;
+   }
+   putGeo('tail',[seat,ring(.91,.013)]);
+   putGeo('runningRed',[ring(.86,.013),ring(.81,.022)],pt(cx,cy,.021));
+   const row=(k,depth)=>ring(k,depth,strip,cx,y);
+   putGeo('opticClear',[row(1,.012),row(.80,.010)],pt(cx,y,.009));
+   putGeo('opticCover',[ring(.907,.008),ring(.56,.006)],pt(cx,cy,.006));
+   continue;
+  }
   if(kind==='deck-reverse'){
    putGeo('tail',[seat,ring(.775,.015),ring(.706,.018)]);
    putGeo('opticClear',[ring(.697,.016),ring(.545,.012),ring(.243,.010)],pt(cx,cy,.010));
@@ -978,6 +1019,13 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
     if(opt.tripleBowls){proj(-.30,.124,.36);proj(-.011,.124,.35,false);proj(.264,.114,.335,false);}
     else if(opt.flutedBowls){proj(-.34,.200,.38);proj(.072,.177,.358,false);}
     else{proj(-.21,.164,.315);proj(.165,.154,.29,false);}
+   }else if(opt.rearLiftgateSplit){
+    const split=([x,y])=>y-cy+h*.105+(x-cx)*side*.085;
+    plate(clip(zones,split,1),'opticRed',d*.53);
+    const clear=clip(zones,split,-1);
+    plate(clear,'opticSilver',d*.57);
+    const t=fitted(cx-side*w*.165,cy-h*.224,w*.215,h*.097,compact?10:15);
+    putGeo(side>0?'signalR':'signalL',[ring(1,d*.38,t.p,t.x,t.y),ring(.72,d*.34,t.p,t.x,t.y)],pt(t.x,t.y,d*.334));
    }else if(opt.rearDeckReverse){
     plate(zones,'opticRed',d*.56);
     const turn=fitted(cx-side*w*.245,cy+h*.137,w*.123,h*.217,compact?10:16);
