@@ -209,24 +209,30 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
   [rim*.239,hub-.012],[rim*.221,hub-.004],[rim*.202,hub+.002],
   [rim*.188,hub+.004],[0,hub+.004]
  ];
- const thinCover=w.type==='12-slot steel cover';
+ const tenSlot=w.type==='10-slot steel cover',thinCover=tenSlot||w.type==='12-slot steel cover';
  const cover=w.type==='interface cover'||w.type==='swept steel cover'||thinCover;
  if(!cover)put('wheels','wheel',lathe(compact?hubProfile.filter((p,i)=>i!==1&&i!==3):hubProfile,innerN));
 
  if(w.type==='wire cross-laced'){
   for(const part of crossLacedWheel(rim,c,face,hub,compact,detail,w.depth))put('wheels','wheel',part);
  }else if(cover){
-  const dodge=w.type==='interface cover',s=thinCover?12:dodge?6:7,al=TAU/s,x=face-.006;
+  const dodge=w.type==='interface cover',s=tenSlot?10:thinCover?12:dodge?6:7,al=TAU/s,x=face-.006;
   // Clip-on convex painted cap, with low molded shoulder and smooth center
   // concealing the studs. The trim slots use real formed surface relief.
   put('wheels','wheel',lathe([[rim*.954,x-.007],[rim*.919,x+.002],[rim*.78,x+.004],[rim*.33,x+.008],[rim*.22,x+.009],[0,x+.010]],n));
   for(let i=0;i<s;i++){
    const a=i*al,pt=(p,b,h)=>[x+h,Math.cos(a+b)*rim*p,Math.sin(a+b)*rim*p];
-   const outer=dodge?.90:.895,inner=thinCover?.51:dodge?.61:.49,tw=thinCover?.021:dodge?.05:.19;
-   const poly=thinCover?[pt(inner,-.063-tw,.0082),pt(outer,-.104,.0055),pt(outer,.103,.0055),pt(inner,.058-tw,.0082)]:[pt(inner,-.11-tw,.0075),pt(outer,-.12,.0045),pt(outer,.114,.0045),pt(inner,.079-tw,.0075)];
+   const outer=dodge?.90:.895,inner=tenSlot?.56:thinCover?.51:dodge?.61:.49,tw=thinCover?.021:dodge?.05:.19;
+   const poly=tenSlot?[pt(inner,-.063,.0088),pt(outer,-.16,.006),pt(outer,.16,.006),pt(inner,.073,.0088)]:thinCover?[pt(inner,-.063-tw,.0082),pt(outer,-.104,.0055),pt(outer,.103,.0055),pt(inner,.058-tw,.0082)]:[pt(inner,-.11-tw,.0075),pt(outer,-.12,.0045),pt(outer,.114,.0045),pt(inner,.079-tw,.0075)];
    put('wheels','seamDark',mesh(poly,[0,1,2,0,2,3],[[0,0],[0,1],[1,1],[1,0]]));
    const rib=thinCover?[pt(inner,-.092-tw,.0102),pt(outer,-.129,.0071),pt(outer,-.104,.0071),pt(inner,-.063-tw,.0102)]:[pt(inner,-.16-tw,.010),pt(outer,-.145,.0068),pt(outer,-.115,.0068),pt(inner,-.08-tw,.010)];
    put('wheels','wheel',mesh(rib,[0,1,2,0,2,3],[[0,0],[0,1],[1,1],[1,0]]));
+  }
+  if(tenSlot)for(let i=0;i<4;i++){
+   const a=(i+.5)*TAU/4,r=rim*.185;
+   const well=new T.CircleGeometry(rim*.045,compact?6:10).rotateY(Math.PI*.5)
+    .translate(x+.011,Math.cos(a)*r,Math.sin(a)*r);
+   put('wheels','barrel',well);
   }
  }else if(w.type==='pentagonal cast pockets'){
   // Low, broad cast alloy face with five genuine pentagonal recesses.

@@ -166,7 +166,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -340,8 +340,9 @@ export function makeOpenings({end,g,segments=32,face=null}){
    if(sideFog.type==='amber strip'){
     // This low-voltage indicator keeps its own recessed fascia opening
     // when the main beam moves to a fender pod or configurable hood chart.
+    const broad=num(fascia.wideBumperSignal,0);
     out.push(aperture({id:'signal'+(s>0?'-l':'-r'),component:'fogs',housing:'round-rect',
-     cx:.5+s*.319,cy:.47,width:.085*num(sideFog.size,1),height:.065*num(sideFog.depth,1),
+     cx:.5+s*mix(.319,.347,broad),cy:.47+.127*broad,width:.085*num(sideFog.size,1)+.049*broad,height:.065*num(sideFog.depth,1)+.010*broad,
      kind:'signal',segments:Math.min(12,segments),side:s,opt:{corner:.31}}));
     continue;
    }
@@ -974,7 +975,15 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
     }
    }else{
     const redZone=clip(zones,q=>line(q)-.0009,1);
-    if(opt.rearClearNotch){
+    if(opt.rearRoundReverse){
+     // Period strip optics: a red base with a distinct inboard reverse
+     // lens and amber outboard chamber fitted inside the shared aperture.
+     plate(zones,'opticRed',d*.53);
+     const amber=clip(zones,([x])=>(x-cx)*side-w*.284,1);
+     plate(amber,side>0?'signalR':'signalL',d*.405);
+     const r=fitted(cx-side*w*.32,cy+h*.010,w*mix(.063,.092,opt.rearRoundReverse),h*mix(.19,.30,opt.rearRoundReverse),compact?10:16);
+     putGeo('opticClear',[ring(1,d*.335,r.p,r.x,r.y),ring(.84,d*.31,r.p,r.x,r.y)],pt(r.x,r.y,d*.306));
+    }else if(opt.rearClearNotch){
      // A continuous red outer surround with a central clear strip that
      // terminates inside the lens. Use the same fitted shell; electrical
      // channels remain the separate original overlays.
@@ -991,7 +1000,7 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
      plate(redZone,'opticRed',d*.46);
      plate(clip(zones,q=>line(q)+.0009,-1),opt.silverUpper>0?'opticSilver':'opticClear',d*.46);
     }
-    if(opt.silverUpper>0&&!opt.rearClearNotch){
+    if(opt.silverUpper>0&&!opt.rearClearNotch&&!opt.rearRoundReverse){
      const lens=fitted(cx-side*w*.09,cy-h*.225,w*.060,h*.066,lod?10:14),lr=(k,dep)=>ring(k,dep,lens.p,lens.x,lens.y);
      putGeo('opticClear',[lr(1,d*.414),lr(.77,d*.392)],pt(lens.x,lens.y,d*.389));
     }

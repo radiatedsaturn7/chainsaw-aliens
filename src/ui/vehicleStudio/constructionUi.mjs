@@ -1,5 +1,5 @@
 import {
- BODY_EDITOR_FIELDS,HOOD_CONSTRUCTION_FIELDS,FINISH_FIELDS,WING_FIELDS,WING_MOUNTS,EXHAUST_FIELDS,STYLE_FIELDS,STYLE_KINDS,PAIR_MODES,CABIN_LAYOUTS,DRIVER_SIDES,
+ BODY_EDITOR_FIELDS,BODY_FIELDS,HOOD_CONSTRUCTION_FIELDS,FINISH_FIELDS,WING_FIELDS,WING_MOUNTS,EXHAUST_FIELDS,STYLE_FIELDS,STYLE_KINDS,PAIR_MODES,CABIN_LAYOUTS,DRIVER_SIDES,
  EXHAUST_SHAPES,EXHAUST_FINISHES,OPTIC_HOUSINGS,OPTIC_LAYOUTS,OPTIC_FIELDS,
  getSideSettings,newOutlet,newStyle
 } from './genome.mjs';
@@ -68,6 +68,7 @@ export function renderConstruction(root,{state,get,edit,repaint,setLevel,level,s
   select(root,'build-cabin-layout','Seating layout',CABIN_LAYOUTS,data.cabin.layout,v=>sectionSet('cabin','layout',v));
   if(data.cabin.layout!=='center-driver')select(root,'build-driver-side','Driver side',DRIVER_SIDES,data.cabin.driverSide,v=>sectionSet('cabin','driverSide',v));
   sectionNumbers('cabin',Object.fromEntries(Object.entries(BODY_EDITOR_FIELDS).filter(([k])=>(k!=='rearBenchSeats'||data.cabin.layout==='three-row')&&(k!=='openCompetitionCage'||initial.components.roof.type==='roadster open'))));
+  numeric(root,'cabinBeltRake',BODY_FIELDS.cabinBeltRake,()=>get().body.cabinBeltRake,(v,o)=>edit('body','cabinBeltRake',v,null,o));
   root.append(node('p',{textContent:'Seats and interior panels fit the body dimensions. A lightweight cabin is exported for the drive preview.'}));
  }else if(state.panel==='finish'){
   sectionNumbers('finish',FINISH_FIELDS);

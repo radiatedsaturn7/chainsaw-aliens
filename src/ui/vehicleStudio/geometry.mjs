@@ -155,7 +155,11 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  const rearDatum=mix(cabinRear,doorFront,rearFraction);
  const roofRear=hatchUpright&&canopy.rearHatchRoofSetback>0?clamp(cabinRear+canopy.rearHatchRoofSetback,cabinRear+.054,roofFront-.34):canopy.rearPillarFoot||canopy.rearRoofShift||hatchUpright||targaBulk?clamp(rearDatum+canopy.rearPillarFoot*(1-rearFraction)-canopy.rearRoofShift-.38*hatchUpright-.24*targaBulk,cabinRear+mix(.18,.078,hatchUpright),roofFront-.34):rearDatum;
  const nose=B-(.14+.10*(1-wide))*c.frontBumper.depth,deck=B-(c.trunk.type==='fastback'?.13:.065)*c.rearBumper.depth;
- const standardY=z=>z>cabinFront?mix(B,nose,((z-cabinFront)/(Lf-cabinFront))**1.4):z<cabinRear?mix(B,deck,((cabinRear-z)/(cabinRear-Lr))**1.38):B;
+ // Optional longitudinal rake belongs on the shared body-side / top rail.
+ // The cabin, doors, hood, deck and end surfaces still use identical stations.
+ const beltRake=g.body.cabinBeltRake;
+ const neutralY=z=>z>cabinFront?mix(B,nose,((z-cabinFront)/(Lf-cabinFront))**1.4):z<cabinRear?mix(B,deck,((cabinRear-z)/(cabinRear-Lr))**1.38):B;
+ const standardY=beltRake?z=>neutralY(z)+beltRake*unitSmooth(clamp((cabinFront-z)/(cabinFront-cabinRear))):neutralY;
  const vintage=g.body.vintageFenders,cycles=g.body.cycleGuardPull;
  const baseSkinY=z=>vintage
   ?standardY(z)-vintage*.132*clamp((Math.abs(z)-L*.43)/Math.max(.29,(z>0?Lf:-Lr)-L*.43))**2.3
