@@ -957,7 +957,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    q[2]-=Math.max(0,reach)*hatchFold*tent;
   }
   return q;};
- if(roadster&&canopy.openRollHoop>.01){
+ if(roadster&&canopy.openRollHoop>.01&&!canopy.openCompetitionCage){
   const z=cabinRear+.125, y=skinY(z)+.016, span=Math.min(.555,skinX(z)*.78),rise=canopy.openRollHoop;
   const tube=new T.CatmullRomCurve3([[-span,y,z],[-span*.93,y+rise*.73,z],[-span*.59,y+rise,z],
    [span*.59,y+rise,z],[span*.93,y+rise*.73,z],[span,y,z]].map(point=>new T.Vector3(...point)));

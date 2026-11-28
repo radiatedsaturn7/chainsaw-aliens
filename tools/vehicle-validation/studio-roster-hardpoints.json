@@ -18100,5 +18100,167 @@
         }
       ]
     }
+  },
+  {
+    "id": "mazda-mx5-cup-nd1-2017",
+    "label": "Bush Vetch 2017",
+    "capability": "2017 Long Road Racing ND1 Cup: open cockpit, chassis-sampled racing cage, single LHD bucket and wide slicks",
+    "reference": "2017 United States / GlobalMX5Cup Mazda MX-5 Cup, LongRoadRacingND1 sealed155hp2.0 competitionroadster,2017manualgearboxupdate; not2019ND2181hp or2020SADEV",
+    "carId": "3d-bush-vetch-2017-3d-580dd9476c29",
+    "bodyRef": "Bush-Vetch-2017-finished",
+    "wheelRef": "Bush-Vetch-2017-wheel",
+    "radius": 0.31265,
+    "axles": [
+      {
+        "track": 1.4960600137710571,
+        "y": 0.31264999508857727,
+        "z": 1.1549999713897705
+      },
+      {
+        "track": 1.5036799907684326,
+        "y": 0.31211501359939575,
+        "z": -1.1549999713897705
+      }
+    ],
+    "stockWheelPositions": {
+      "FL": [
+        -0.7480300068855286,
+        0.31264999508857727,
+        1.1549999713897705
+      ],
+      "FR": [
+        0.7480300068855286,
+        0.31264999508857727,
+        1.1549999713897705
+      ],
+      "RL": [
+        -0.7518399953842163,
+        0.31211501359939575,
+        -1.1549999713897705
+      ],
+      "RR": [
+        0.7518399953842163,
+        0.31211501359939575,
+        -1.1549999713897705
+      ]
+    },
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5170000195503235,
+            0.5230000019073486,
+            1.9904999732971191
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5170000195503235,
+            0.5230000019073486,
+            1.9904999732971191
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.6039999723434448,
+            0.6869999766349792,
+            -2.006500005722046
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.6039999723434448,
+            0.6869999766349792,
+            -2.006500005722046
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7480300068855286,
+            0.31264999508857727,
+            1.1549999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7480300068855286,
+            0.31264999508857727,
+            1.1549999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7518399953842163,
+            0.31211501359939575,
+            -1.1549999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7518399953842163,
+            0.31211501359939575,
+            -1.1549999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]

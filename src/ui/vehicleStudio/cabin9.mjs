@@ -147,6 +147,38 @@ export function buildCabin({g,quality='preview',compact=0,put,sample,dims}){
    }
   }
  }
+ // Open competition tub: front legs follow the screen instead of hanging
+ // outboard of it. The rear arch, braces and door bars land in the cabin floor.
+ // Visual only; these tubes are never used for vehicle collision or mounts.
+ if(roadster&&cfg.openCompetitionCage>0){
+  const rise=mix(.28,.52,cfg.openCompetitionCage),station=mix(rear,front,.22);
+  const span=Math.min(xBound(station)*.84,X*.60),top=baseY(station)+rise;
+  const y0=floorY+.045,segments=compact?5:8,r=.021;
+  const tube=(a,b)=>{
+   const geo=rod(a,b,r,segments);geo.userData.constructionRole='open competition cage';
+   add('pillars','trim',geo);
+  };
+  const crown=s=>[s*span*.83,top,station-.032];
+  const shoulder=s=>[s*span*.97,top-.066,station-.015];
+  const foot=s=>[s*span,y0,station+.061];
+  const header=s=>{
+   const p=glassAt('front',.982,.5+s*.414);
+   return [p[0]*.96,p[1]-.023,p[2]-.044];
+  };
+  for(const s of [-1,1]){
+   const c=crown(s),sh=shoulder(s),f0=foot(s),h=header(s);
+   const toe=[s*xBound(floorFront-.12)*.86,y0,floorFront-.12];
+   tube(f0,sh);tube(sh,c);tube(c,h);tube(h,toe);
+   tube(sh,[s*span*.73,y0+.071,rear+.035]);
+   const end=[toe[0]*.98,y0+.09,toe[2]-.038];
+   const beam=[s*span*.99,mix(y0,top,.45),station+.038];
+   tube(beam,end);tube([f0[0],y0+.073,f0[2]],[end[0],y0+.16,end[2]]);
+  }
+  tube(crown(-1),crown(1));tube(header(-1),header(1));
+  tube(foot(1),shoulder(-1));
+  const bar=s=>[s*span*.995,mix(y0,top,.61),station+.012];
+  tube(bar(-1),bar(1));
+ }
  // Inner roof headliner and windshield/corner returns remain opaque, but the
  // actual glass is still exterior geometry controlled by the sheet shader.
  if(!roadster){
