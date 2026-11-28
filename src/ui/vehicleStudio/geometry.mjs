@@ -1237,7 +1237,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
       // sections share boundary samples, cavity lands and solid body skins.
       const z=t=>mix(lo,top,t),leftHand=mirrored?'R':'L', signal=canopy.towerAmberTurns?(mirrored?'signalR':'signalL'):(mirrored?'rearSignalR':'rearSignalL');
       for(const [mat,a,b,r] of [
-       ['runningRed',0,.284,4],['opticClear',.284,.469,2],
+       ['runningRed',0,.284,4],[g.fascia.rear.bumperReverseSide?'runningRed':'opticClear',.284,.469,2],
        [signal,.469,.68,3],['opticRed',.68,1,5],
       ])add(mat,2,3,z(a),z(b),r);
       const lampMount=band(z(.59),left*.55);

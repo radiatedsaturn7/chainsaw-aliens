@@ -19168,5 +19168,285 @@
       ]
     },
     "capability": "TD coupe with low two-door roof, five-spoke wheels and split quarter/trunk lamps"
+  },
+  {
+    "id": "kia-cadenza-premium-2014-us",
+    "label": "White Trefoil 2014",
+    "carId": "3d-white-trefoil-2014-3d-d74fb8fe7333",
+    "bodyRef": "White-Trefoil-2014-finished",
+    "wheelRef": "White-Trefoil-2014-wheel",
+    "reference": "2014 United States Kia Cadenza, Premium3.3GDI V6 FWD6AT,standard18-inchwheels,noluxury/technology packages",
+    "radius": 0.33885,
+    "axles": [
+      {
+        "track": 1.6002000570297241,
+        "y": 0.3388499915599823,
+        "z": 1.4223999977111816
+      },
+      {
+        "track": 1.6002000570297241,
+        "y": 0.3395549952983856,
+        "z": -1.4223999977111816
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5770000219345093,
+            0.5600000023841858,
+            2.517849922180176
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5770000219345093,
+            0.5600000023841858,
+            2.517849922180176
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5879999995231628,
+            0.7820000052452087,
+            -2.5368499755859375
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5879999995231628,
+            0.7820000052452087,
+            -2.5368499755859375
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.8001000285148621,
+            0.3388499915599823,
+            1.4223999977111816
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.8001000285148621,
+            0.3388499915599823,
+            1.4223999977111816
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.8001000285148621,
+            0.3395549952983856,
+            -1.4223999977111816
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.8001000285148621,
+            0.3395549952983856,
+            -1.4223999977111816
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Full size sedan with 18-inch alloys, chrome grille and separated trunk reverse optics"
+  },
+  {
+    "id": "kia-picanto-ta-125-2011-eu",
+    "label": "Tangerine Clover 2011",
+    "carId": "3d-tangerine-clover-2011-3d-93925f9755e1",
+    "bodyRef": "Tangerine-Clover-2011",
+    "wheelRef": "Tangerine-Clover-2011-Wheel",
+    "reference": "2011 Europe Kia Picanto, TA launch European1.25Kappa petrol five-door five-speed manual,14-inch wheels,nonISG; no unsupported national grade name",
+    "radius": 0.2768,
+    "axles": [
+      {
+        "track": 1.4149999618530273,
+        "y": 0.2768000066280365,
+        "z": 1.1924999952316284
+      },
+      {
+        "track": 1.4179999828338623,
+        "y": 0.2768000066280365,
+        "z": -1.1924999952316284
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.4378274977207184,
+            0.6930000185966492,
+            1.8526649475097656
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.4378274977207184,
+            0.6930000185966492,
+            1.8526649475097656
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5957325100898743,
+            1.003000020980835,
+            -1.737625002861023
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5957325100898743,
+            1.003000020980835,
+            -1.737625002861023
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7074999809265137,
+            0.2768000066280365,
+            1.1924999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7074999809265137,
+            0.2768000066280365,
+            1.1924999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7089999914169312,
+            0.2768000066280365,
+            -1.1924999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7089999914169312,
+            0.2768000066280365,
+            -1.1924999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Five-door city hatch with tall stop lamps and a single off-center bumper reverse lamp"
   }
 ]

@@ -410,6 +410,15 @@ export function makeOpenings({end,g,segments=32,face=null}){
     opt:{angle:.16*side,corner:.63}}));
   }
  }
+ if(!front&&fascia.bumperReverseSide){
+  // Paired lower tower garnishes: a red fog housing and one clear,
+  // independently powered reversing lamp on the specified chassis side.
+  for(const side of [-1,1])out.push(aperture({
+   id:'lower-rear-lamp-'+(side<0?'l':'r'),component:'rearBumper',kind:'bumper-lamp',
+   housing:'round-rect',cx:.5+side*.374,cy:.726,width:.046,height:.184,side,segments,
+   opt:{corner:.74,angle:-.15,reverse:side===-Math.sign(fascia.bumperReverseSide)}
+  }));
+ }
  if(!front&&fascia.tailBridge>0&&!(g.construction?.cabin.rearHatchFold&&g.construction?.cabin.hatchEdgeLamps)){
   const lamps=out.filter(o=>o.kind==='lamp');
   const low=Math.max(...lamps.filter(o=>o.center[0]<.5).flatMap(o=>o.outline.map(p=>p[0])));
@@ -727,6 +736,12 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    if(opt.passive)putGeo('guideMilk',[ring(.78,.009)],pt(cx,cy,.009));
    else putGeo('head',[ring(.74,.012),ring(.58,.009)],pt(cx,cy,.009));
    putGeo('opticCover',[ring(.88,.006)],pt(cx,cy,.005));
+   continue;
+  }
+  if(kind==='bumper-lamp'){
+   putGeo('trim',[seat,ring(.88,.017),ring(.82,.017)]);
+   putGeo(opt.reverse?'opticClear':'tail',[ring(.80,.016),ring(.63,.012)],pt(cx,cy,.011));
+   putGeo('opticCover',[ring(.838,.010),ring(.53,.007)],pt(cx,cy,.006));
    continue;
   }
   if(kind==='liftgate-lens'){
