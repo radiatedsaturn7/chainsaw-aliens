@@ -18586,5 +18586,167 @@
         }
       ]
     }
+  },
+  {
+    "id": "toyota-corolla-ce-2005-ca",
+    "label": "Woodrush 2005",
+    "capability": "Compact four-door with high front corner reflectors, raised cabin and molded rear wrap lamps",
+    "reference": "2005 Canadian-market Toyota Corolla CE four-door sedan, base equipment without B/C/Special Edition option packages, 1.8L VVT-i four-cylinder, five-speed manual, FWD, P185/65R15. Not US-trim extrapolation, Sport, LE, XRS, or Scion xB Boxelder.",
+    "carId": "3d-woodrush-2005-3d-66e4f9d2125c",
+    "bodyRef": "Woodrush-2005-finished",
+    "wheelRef": "Woodrush-2005-wheel",
+    "radius": 0.31075,
+    "axles": [
+      {
+        "track": 1.4800000190734863,
+        "y": 0.31075000762939453,
+        "z": 1.2999999523162842
+      },
+      {
+        "track": 1.4600000381469727,
+        "y": 0.3114970028400421,
+        "z": -1.2999999523162842
+      }
+    ],
+    "stockWheelPositions": {
+      "FL": [
+        -0.7400000095367432,
+        0.31075000762939453,
+        1.2999999523162842
+      ],
+      "FR": [
+        0.7400000095367432,
+        0.31075000762939453,
+        1.2999999523162842
+      ],
+      "RL": [
+        -0.7300000190734863,
+        0.3114970028400421,
+        -1.2999999523162842
+      ],
+      "RR": [
+        0.7300000190734863,
+        0.3114970028400421,
+        -1.2999999523162842
+      ]
+    },
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5509999990463257,
+            0.5529999732971191,
+            2.299999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5509999990463257,
+            0.5529999732971191,
+            2.299999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.7059999704360962,
+            0.7630000114440918,
+            -2.305000066757202
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7059999704360962,
+            0.7630000114440918,
+            -2.305000066757202
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7400000095367432,
+            0.31075000762939453,
+            1.2999999523162842
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7400000095367432,
+            0.31075000762939453,
+            1.2999999523162842
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7300000190734863,
+            0.3114970028400421,
+            -1.2999999523162842
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7300000190734863,
+            0.3114970028400421,
+            -1.2999999523162842
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]
