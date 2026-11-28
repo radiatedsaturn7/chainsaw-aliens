@@ -19728,5 +19728,285 @@
       ]
     },
     "capability": "GK facelift coupe with its low GT spoiler, short upper slot, five split spokes and corner exhausts"
+  },
+  {
+    "id": "hyundai-santa-fe-gls-2012-us",
+    "label": "Kumquat Clover 2012",
+    "carId": "3d-kumquat-clover-2012-3d-082d9b6ae051",
+    "bodyRef": "Kumquat-Clover-2012",
+    "wheelRef": "Kumquat-Clover-2012-Wheel",
+    "reference": "2012 United States Hyundai Santa Fe, GLS 2.4 four-cylinder FWD six-speed automatic, standard 17-inch wheels; not V6 or AWD",
+    "radius": 0.36865,
+    "axles": [
+      {
+        "track": 1.615440011024475,
+        "y": 0.36864998936653137,
+        "z": 1.3500100374221802
+      },
+      {
+        "track": 1.620519995689392,
+        "y": 0.36864998936653137,
+        "z": -1.3500100374221802
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.6859999895095825,
+            0.718999981880188,
+            2.3450000286102295
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.6859999895095825,
+            0.718999981880188,
+            2.3450000286102295
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.7379999756813049,
+            0.9319999814033508,
+            -2.38100004196167
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7379999756813049,
+            0.9319999814033508,
+            -2.38100004196167
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.8077200055122375,
+            0.36864998936653137,
+            1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.8077200055122375,
+            0.36864998936653137,
+            1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.810259997844696,
+            0.36864998936653137,
+            -1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.810259997844696,
+            0.36864998936653137,
+            -1.3500100374221802
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "CM facelift crossover with blank GLS fog recesses, high red/clear wraps and split five-spoke wheels"
+  },
+  {
+    "id": "hyundai-veracruz-gls-2012-us",
+    "label": "Willow Clover 2012",
+    "carId": "3d-willow-clover-2012-3d-d620ed32c7d9",
+    "bodyRef": "Willow-Clover-2012",
+    "wheelRef": "Willow-Clover-2012-Wheel",
+    "reference": "2012 United States Hyundai Veracruz GLS 3.8 MPI V6 FWD six-speed automatic, standard 17-inch alloy wheels, seven seats",
+    "radius": 0.37515,
+    "axles": [
+      {
+        "track": 1.668779969215393,
+        "y": 0.37514999508857727,
+        "z": 1.402500033378601
+      },
+      {
+        "track": 1.668779969215393,
+        "y": 0.37514999508857727,
+        "z": -1.402500033378601
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.6058675050735474,
+            0.8309999704360962,
+            2.4742000102996826
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.6058675050735474,
+            0.8309999704360962,
+            2.4742000102996826
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5076450109481812,
+            1.0160000324249268,
+            -2.4935600757598877
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5076450109481812,
+            1.0160000324249268,
+            -2.4935600757598877
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.8343899846076965,
+            0.37514999508857727,
+            1.402500033378601
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.8343899846076965,
+            0.37514999508857727,
+            1.402500033378601
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.8343899846076965,
+            0.37514999508857727,
+            -1.402500033378601
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.8343899846076965,
+            0.37514999508857727,
+            -1.402500033378601
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "EN three-row crossover with three-element halogen housings, 17-inch split spoke alloys and dual outlets"
   }
 ]

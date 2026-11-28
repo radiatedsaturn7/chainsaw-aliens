@@ -392,10 +392,11 @@ export function makeOpenings({end,g,segments=32,face=null}){
      kind:'signal',segments:Math.min(12,segments),side:s,opt:{corner:.31}}));
     continue;
    }
+   const blank=sideFog.type==='blank'||sideFog.type==='black blank';
    out.push(aperture({id:'fog'+(s>0?'-l':'-r'),component:'fogs',
-   housing:sideFog.type==='strip'||sideFog.type==='blank'?'round-rect':'oval',cx:.5+s*.277,cy:.765,
-   width:mix(.065,.151,sat(num(sideFog.size,1)*.53)),height:sideFog.type==='strip'?.070:mix(.107,.174,sat(num(sideFog.depth,1)*.52))*(sideFog.type==='blank'?mix(.60,1.75,num(fascia.fogCoverHeight,.5))/1.175:1),
-   kind:sideFog.type==='blank'?'blank':'fog',segments,side:s,opt:{layout:'projector',protrusion:0,fogCoverStamp:fascia.fogCoverStamp}}));
+   housing:sideFog.type==='strip'||blank?'round-rect':'oval',cx:.5+s*.277,cy:.765,
+   width:mix(.065,.151,sat(num(sideFog.size,1)*.53)),height:sideFog.type==='strip'?.070:mix(.107,.174,sat(num(sideFog.depth,1)*.52))*(blank?mix(.60,1.75,num(fascia.fogCoverHeight,.5))/1.175:1),
+   kind:blank?'blank':'fog',segments,side:s,opt:{layout:'projector',protrusion:0,fogCoverStamp:fascia.fogCoverStamp,blackFogCover:sideFog.type==='black blank'}}));
   }
   // A blank-cover sport bumper may have dedicated smaller breaths just
   // below each cover. Derive space from that side's actual aperture so
@@ -776,7 +777,7 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    const stamp=sat(num(opt.fogCoverStamp,0));
    // Retain existing loops; the opposing return slope catches highlights
    // at the rim of the pressed insert instead of adding a coplanar decal.
-   putGeo('paint',[seat,ring(mix(.88,.84,stamp),mix(.013,.026,stamp)),
+   putGeo(opt.blackFogCover?'trim':'paint',[seat,ring(mix(.88,.84,stamp),mix(.013,.026,stamp)),
     ring(mix(.84,.74,stamp),mix(.010,.021,stamp))],pt(cx,cy,mix(.009,.016,stamp)));continue;
   }
   if(kind==='plate'){
