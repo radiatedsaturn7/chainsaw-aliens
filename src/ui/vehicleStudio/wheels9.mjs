@@ -211,11 +211,48 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
   [rim*.188,hub+.004],[0,hub+.004]
  ];
  const eightPocket=w.type==='8-pocket steel cover',tenSlot=w.type==='10-slot steel cover',thinCover=eightPocket||tenSlot||w.type==='12-slot steel cover';
- const cover=w.type==='interface cover'||w.type==='swept steel cover'||thinCover;
+ const doubleRib=w.type==='5 double-rib steel cover';
+ const cover=w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
  if(!cover)put('wheels','wheel',lathe(compact?hubProfile.filter((p,i)=>i!==1&&i!==3):hubProfile,innerN));
 
  if(w.type==='wire cross-laced'){
   for(const part of crossLacedWheel(rim,c,face,hub,compact,detail,w.depth))put('wheels','wheel',part);
+ }else if(doubleRib){
+  // Molded base-trim cover: five wide openings alternate with the narrow
+  // slots between paired relief ribs. The pressed steel floor sits back.
+  const x=face-.008,uv=([_,y,z])=>[.5+y/(2*rim),.5+z/(2*rim)];
+  const polar=(r,a)=>new T.Vector2(rim*r*Math.cos(a),rim*r*Math.sin(a));
+  const contour=Array.from({length:n},(_,i)=>polar(.953,i*TAU/n));
+  const holes=[];
+  for(let i=0;i<5;i++){
+   const a=(i+.5)*TAU/5,b=i*TAU/5;
+   holes.push([[.40,-.12],[.55,-.32],[.83,-.35],[.89,-.17],[.87,.24],[.62,.36],[.42,.19]]
+    .map(([r,t])=>polar(r,a+t)).reverse());
+   holes.push([[.47,-.017],[.56,-.050],[.88,-.071],[.91,.025],[.80,.056],[.51,.028]]
+    .map(([r,t])=>polar(r,b+t)).reverse());
+  }
+  const surface=p=>[x+.009*(1-Math.hypot(p.x,p.y)/rim),p.x,p.y];
+  const facePoints=[...contour,...holes.flat()].map(surface);
+  const ccw=(q,points)=>{
+   const [a,b,c]=q.map(i=>points[i]);
+   return (b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1])>0?q:[q[0],q[2],q[1]];
+  };
+  const indices=T.ShapeUtils.triangulateShape(contour,holes).flatMap(q=>ccw(q,facePoints));
+  put('wheels','wheel',mesh(facePoints,indices,facePoints.map(uv)));
+  for(const hole of holes){
+   const faceEdge=hole.map(surface),[my,mz]=hole.reduce(([y,z],p)=>[y+p.x/hole.length,z+p.y/hole.length],[0,0]);
+   const recess=faceEdge.map(([_,y,z])=>[x-.020,mix(my,y,.84),mix(mz,z,.84)]);
+   const points=[...faceEdge,...recess],m=hole.length;
+   put('wheels','wheel',mesh(points,hole.flatMap((_,i)=>{const j=(i+1)%m;return [i,j,i+m,j,j+m,i+m];}),points.map(uv)));
+   const floor=[...recess,[x-.020,my,mz]];
+   put('wheels','barrel',mesh(floor,hole.flatMap((_,i)=>ccw([m,i,(i+1)%m],floor)),floor.map(uv)));
+  }
+  for(let i=0;i<5;i++){
+   const a=(i+.5)*TAU/5,r=rim*.181;
+   const well=new T.CircleGeometry(rim*.038,compact?6:10).rotateY(Math.PI*.5)
+    .translate(x+.010,Math.cos(a)*r,Math.sin(a)*r);
+   put('wheels','trim',well);
+  }
  }else if(cover){
   const dodge=w.type==='interface cover',s=eightPocket?8:tenSlot?10:thinCover?12:dodge?6:7,al=TAU/s,x=face-.006;
   // Clip-on convex painted cap, with low molded shoulder and smooth center
