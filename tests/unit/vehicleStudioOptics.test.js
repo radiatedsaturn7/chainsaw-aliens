@@ -102,3 +102,30 @@ test('opt-in vertical grille has tall, separate aperture and modeled slats',asyn
  const horizontal=bounds(makeOpenings({end:'front',g}).find(o=>o.id==='upper-grille'),1);
  assert.ok(vertical[1]-vertical[0]>horizontal[1]-horizontal[0]+.12);
 });
+
+test('optional tapered hexagon hosts six satin bars and two independent corner ducts',async()=>{
+ const {normalizeVehicle}=await import('../../src/ui/vehicleStudio/genome.mjs');
+ const g=normalizeVehicle({
+  kind:'lotg-vehicle-design',schemaVersion:1,generatorVersion:5,name:'Tapered grille fixture',family:'sedan',
+  components:{grille:{type:'satin horizontal frame'},fogs:{type:'off'}},
+  fascia:{front:{grilleShape:'tapered hexagon',grilleWidth:.94,grilleHeight:.95,grilleHeightPosition:.97,intakes:'triple'}}
+ });
+ const openings=makeOpenings({end:'front',g});
+ const grill=openings.find(a=>a.id==='upper-grille');
+ assert.ok(grill);
+ assert.equal(grill.style,'satin-bars');
+ assert.equal(g.fascia.front.grilleShape,'tapered hexagon');
+ const bounds=(o,d)=>[Math.min(...o.outline.map(p=>p[d])),Math.max(...o.outline.map(p=>p[d]))];
+ assert.ok(bounds(grill,1)[1]-bounds(grill,1)[0]>.50);
+ assert.deepEqual(openings.filter(o=>o.id.startsWith('lower-duct')).map(o=>o.id).sort(),['lower-duct-l','lower-duct-r']);
+ for(const o of openings.filter(o=>o!==grill)){
+  assert.ok([0,1].some(d=>{const a=bounds(grill,d),b=bounds(o,d);return a[0]>b[1]||b[0]>a[1];}),o.id);
+ }
+ const parts=[];
+ const {issues}=emitOpenings({end:'front',openings:[grill],surface:(u,v)=>[(u-.5)*1.8,1-v*.65,2-v*.025],put:(part,material,geom)=>parts.push({part,material,geom})});
+ assert.deepEqual(issues,[]);
+ assert.equal(parts.length>=3,true);
+ const slats=parts.filter(p=>p.material==='opticSilver');
+ assert.equal(slats.length,1);
+ assert.ok(slats[0].geom.attributes.position.count>=6*8);
+});

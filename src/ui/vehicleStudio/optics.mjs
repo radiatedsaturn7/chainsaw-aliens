@@ -18,6 +18,7 @@ const profiles={
  // The aperture transforms this outline by signed chassis side.
  'high-outer wedge':[[-1,.30],[-.43,-.09],[.22,-.69],[.68,-1],[.93,-.64],[1,.42],[.83,.79],[.42,1],[-.47,.90],[-.87,.73]],
  trapezoid:[[-.72,-1],[.72,-1],[1,1],[-1,1]],
+ 'tapered hexagon':[[-.79,-1],[.79,-1],[1,-.40],[.63,1],[-.63,1],[-1,-.40]],
  angular:[[-.92,-.63],[-.48,-1],[.7,-1],[1,-.43],[.81,.68],[.38,1],[-.78,.85],[-1,.22]],
  swept:[[-1,-.41],[-.64,-.78],[.84,-1],[1,-.68],[.81,.28],[.49,.98],[-.8,1],[-1,.41]],
  wrap:[[-1,-.31],[-.88,-.72],[.43,-1],[.94,-.88],[1,-.45],[.8,.28],[.41,.84],[-.69,1],[-1,.70]],
@@ -30,7 +31,7 @@ const profiles={
  shield:[[-.91,-.78],[-.54,-1],[.54,-1],[.91,-.78],[.75,-.19],[.43,.48],[.11,.96],[0,1],[-.11,.96],[-.43,.48],[-.75,-.19]],
  compound:[[-1,-.36],[-.79,-.77],[-.29,-.99],[.24,-.87],[.83,-.98],[1,-.69],[.95,.33],[.72,.89],[.27,.82],[-.36,1],[-.82,.78],[-1,.31]]
 };
-export const HOUSING_FAMILIES=['round-rect','circle','oval','rectangle','trapezoid','winged','shield','angular','high-outer wedge','swept','wrap','upright-wrap','compound','round-twin','dual-round','dual-trapezoid','stacked-round'];
+export const HOUSING_FAMILIES=['round-rect','circle','oval','rectangle','trapezoid','tapered hexagon','winged','shield','angular','high-outer wedge','swept','wrap','upright-wrap','compound','round-twin','dual-round','dual-trapezoid','stacked-round'];
 const layouts=new Set(['projector','twin','led','mixed','factory-split','round-stack']);
 function curvePolygon(points,r,n){
  const controls=(p,q,t)=>p.map((x,i)=>mix(x,q[i],t));
@@ -312,7 +313,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    }
   }
   const gr=c.grille??{},fog=c.fogs??{};
-  const spine=gr.type==='spined chrome bars',broadBars=gr.type==='broad chrome bars'||spine,shallow=gr.type==='shallow mesh frame';
+  const spine=gr.type==='spined chrome bars',satinBars=gr.type==='satin horizontal frame',broadBars=gr.type==='broad chrome bars'||spine||satinBars,shallow=gr.type==='shallow mesh frame';
   if(shallow||gr.type==='deep mesh frame'||gr.type==='deep vertical frame'||broadBars){
    const winged=fascia.grilleShape==='winged';
    const cy=shallow?.312+num(fascia.grilleHeightPosition,.5)*.12:broadBars?.243+num(fascia.grilleHeightPosition,.5)*.27:winged?.25+num(fascia.grilleHeightPosition,.5)*.26:.479+(num(fascia.grilleHeightPosition,.5)-.5)*.27;
@@ -322,7 +323,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    const w=Math.min(mix(.234,broadBars?.545:.475,num(fascia.grilleWidth,.5)),2*free);
    if(w>.075)out.push(aperture({id:'upper-grille',component:'grille',kind:'duct',
     housing:fascia.grilleShape??'trapezoid',cx:.5,cy,width:w,height:h,
-    opt:{corner:.58,bezel:num(fascia.grilleBezel,0),throatDepth:num(fascia.lowerIntakeDepth,0)},segments,style:spine?'spined-bars':broadBars?'broad-bars':gr.type==='deep vertical frame'?'vertical':'mesh'}));
+    opt:{corner:.58,bezel:num(fascia.grilleBezel,0),throatDepth:num(fascia.lowerIntakeDepth,0)},segments,style:spine?'spined-bars':satinBars?'satin-bars':broadBars?'broad-bars':gr.type==='deep vertical frame'?'vertical':'mesh'}));
   }else if(gr.type==='twin deep mesh'){
    const cy=.488+(num(fascia.grilleHeightPosition,.5)-.5)*.32;
    const h=mix(.16,.44,num(fascia.grilleHeight,.5))*num(gr.depth,1);
@@ -494,7 +495,8 @@ export function makeOpenings({end,g,segments=32,face=null}){
   const grp=front?'frontBumper':'rearBumper',triple=front&&mode==='triple',iMode=mode==='split'?'split':'single';
   const wideDucts=front&&c.fogs?.type==='off';
   const pair=wideDucts?[.285,.715]:[.395,.605];
-  const deepFrame=front&&['deep mesh frame','deep vertical frame'].includes(c.grille?.type);
+  // A full-height hexagonal grille occupies the center lower opening.
+  const deepFrame=front&&['deep mesh frame','deep vertical frame','satin horizontal frame'].includes(c.grille?.type);
   const centralWinged=deepFrame&&fascia.grilleShape==='winged';
   for(const k of deepFrame&&!centralWinged?(mode==='triple'||mode==='split'?[.183,.817]:[]):triple?[.5,.183,.817]:iMode==='split'?pair:[.5]){
    let cy=(front?.789:.78)+(num(fascia.intakeHeightPosition,.5)-.5)*.29;
@@ -800,8 +802,8 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    const d=.047+extra, back=ring(mix(.79,.88,extra/.055),d);
    const ductMaterial=opt.matte?'ductMatte':opt.upperBar?'seamDark':'trim';
    putGeo(ductMaterial,[seat,ring(mix(.857,.90,extra/.055),.028+extra*.36),back],pt(cx,cy,d-.002));
-   const spined=a.style==='spined-bars',broad=a.style==='broad-bars'||spined;
-   const n=broad?3:compact?(a.style==='bars'?3:4):a.style==='bars'?4:7, inset=outline.map(([x,y])=>[mix(cx,x,broad?.86:.74),mix(cy,y,broad?.83:.73)]);
+   const spined=a.style==='spined-bars',satin=a.style==='satin-bars',broad=a.style==='broad-bars'||spined||satin;
+   const n=satin?6:broad?3:compact?(a.style==='bars'?3:4):a.style==='bars'?4:7, inset=outline.map(([x,y])=>[mix(cx,x,broad?.86:.74),mix(cy,y,broad?.83:.73)]);
    // Join a recessed inlet cap to the inner outline, not over the rim.
    // Matching widths at the top/bottom keep the bar inside rounded corners.
    if(opt.upperBar){
@@ -875,13 +877,13 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
     continue;
    }
    for(let j=0;j<n;j++){
-    const y=cy+h*(broad?.67:.52)*((j+.5)/n-.5),r=h*(broad?.074:a.style==='bars'?.025:.014);
+    const y=cy+h*(satin?.74:broad?.67:.52)*((j+.5)/n-.5),r=h*(satin?.026:broad?.074:a.style==='bars'?.025:.014);
     const spanInset=broad?1:.6;
     const [l,rr]=spanAt(inset,y-r*spanInset),[l2,r2]=spanAt(inset,y+r*spanInset);
     const lo=Math.max(l,l2),hi=Math.min(rr,r2);
     if(!(hi>lo))continue;
     const bars=[[lo,y-r],[hi,y-r],[hi,y+r],[lo,y+r]];
-    putGeo(a.style==='bars'||broad?'chrome':ductMaterial,[bars.map(([x,v])=>pt(x,v,.034+extra*.91)),bars.map(([x,v])=>pt(x,v,.038+extra*.91))],pt((lo+hi)/2,y,.033+extra*.91));
+    putGeo(satin?'opticSilver':a.style==='bars'||broad?'chrome':ductMaterial,[bars.map(([x,v])=>pt(x,v,.034+extra*.91)),bars.map(([x,v])=>pt(x,v,.038+extra*.91))],pt((lo+hi)/2,y,.033+extra*.91));
    }
    continue;
   }

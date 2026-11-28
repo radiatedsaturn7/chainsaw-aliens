@@ -19448,5 +19448,285 @@
       ]
     },
     "capability": "Five-door city hatch with tall stop lamps and a single off-center bumper reverse lamp"
+  },
+  {
+    "id": "hyundai-accent-se-2018-us",
+    "label": "Canyon Clover 2018",
+    "carId": "3d-canyon-clover-2018-3d-655e052cfc62",
+    "bodyRef": "Canyon-Clover-2018",
+    "wheelRef": "Canyon-Clover-2018-Wheel",
+    "reference": "2018 United States Hyundai Accent, SE fifth-generation sedan1.6GDI6MT standard15-inch coveredsteel wheels; not SEL/Limited,automatic,olderMPI orKiaRio",
+    "radius": 0.31075,
+    "axles": [
+      {
+        "track": 1.5062199831008911,
+        "y": 0.31075000762939453,
+        "z": 1.2903200387954712
+      },
+      {
+        "track": 1.511299967765808,
+        "y": 0.31075000762939453,
+        "z": -1.2903200387954712
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5550000071525574,
+            0.578000009059906,
+            2.2200000286102295
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5550000071525574,
+            0.578000009059906,
+            2.2200000286102295
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5649999976158142,
+            0.6759999990463257,
+            -2.2230000495910645
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5649999976158142,
+            0.6759999990463257,
+            -2.2230000495910645
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7531099915504456,
+            0.31075000762939453,
+            1.2903200387954712
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7531099915504456,
+            0.31075000762939453,
+            1.2903200387954712
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.755649983882904,
+            0.31075000762939453,
+            -1.2903200387954712
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.755649983882904,
+            0.31075000762939453,
+            -1.2903200387954712
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "HC sedan with full steel-wheel covers, base halogen housings and reverse lamps on trunk"
+  },
+  {
+    "id": "hyundai-tiburon-gt-2008-us",
+    "label": "Chicory GT 2008",
+    "carId": "3d-chicory-gt-2008-3d-64ce4e9906ac",
+    "bodyRef": "Chicory-GT-2008-body",
+    "wheelRef": "Chicory-GT-2008-wheel",
+    "reference": "US2008 Hyundai Tiburon GT V6 five-speed manual FWD LHD standard, not SE6MT or GT Limited AT",
+    "radius": 0.31265,
+    "axles": [
+      {
+        "track": 1.5011399984359741,
+        "y": 0.31264999508857727,
+        "z": 1.2499200105667114
+      },
+      {
+        "track": 1.5011399984359741,
+        "y": 0.31264999508857727,
+        "z": -1.279919981956482
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "-z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            -0.5509999990463257,
+            0.5950000286102295,
+            -2.171999931335449
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            0.5509999990463257,
+            0.5950000286102295,
+            -2.171999931335449
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            -0.5479999780654907,
+            0.6290000081062317,
+            2.2679998874664307
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            0.5479999780654907,
+            0.6290000081062317,
+            2.2679998874664307
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            -0.7505699992179871,
+            0.31264999508857727,
+            -1.2499200105667114
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            0.7505699992179871,
+            0.31264999508857727,
+            -1.2499200105667114
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            -0.7505699992179871,
+            0.31264999508857727,
+            1.279919981956482
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            0.7505699992179871,
+            0.31264999508857727,
+            1.279919981956482
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "GK facelift coupe with its low GT spoiler, short upper slot, five split spokes and corner exhausts"
   }
 ]
