@@ -1,0 +1,23 @@
+{
+  "title": "Example: A Track in Three Corners",
+  "fps": 24,
+  "duration_frames": 384,
+  "scenes": [
+    {"id": "opening", "start": 0, "end": 48, "kind": "title"},
+    {"id": "lesson", "start": 48, "end": 240, "kind": "education"},
+    {"id": "payoff", "start": 240, "end": 336, "kind": "comedy"},
+    {"id": "credits", "start": 336, "end": 384, "kind": "credits"}
+  ],
+  "cues": [
+    {"id": "L001", "scene": "lesson", "speaker": "Instructor", "start": 55, "end": 122, "text": "Which corner makes the drivers slow down most?"},
+    {"id": "L002", "scene": "lesson", "speaker": "Student", "start": 134, "end": 210, "text": "The hairpin. It turns almost all the way back."},
+    {"id": "L003", "scene": "payoff", "speaker": "Instructor", "start": 245, "end": 313, "text": "Yes. Unlike your homework, the car has to make the turn."}
+  ],
+  "shots": [
+    {"scene": "opening", "start": 0, "end": 48, "framing": "silent"},
+    {"scene": "lesson", "start": 48, "end": 122, "framing": "speaker", "speaker": "Instructor"},
+    {"scene": "lesson", "start": 122, "end": 240, "framing": "board", "reason": "The diagram highlights the hairpin while the student explains it."},
+    {"scene": "payoff", "start": 240, "end": 336, "framing": "speaker", "speaker": "Instructor"},
+    {"scene": "credits", "start": 336, "end": 384, "framing": "silent"}
+  ]
+}
