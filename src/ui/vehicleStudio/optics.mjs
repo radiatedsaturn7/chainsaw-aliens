@@ -170,7 +170,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   frontBentGuide:front?sat(num(raw.frontBentGuide,0)):0,rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -316,7 +316,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    }
   }
   const gr=c.grille??{},fog=c.fogs??{};
-  const spine=gr.type==='spined chrome bars',satinBars=gr.type==='satin horizontal frame',broadBars=gr.type==='broad chrome bars'||spine||satinBars,shallow=gr.type==='shallow mesh frame';
+  const spine=gr.type==='spined chrome bars',satinBars=gr.type==='satin horizontal frame',singleBlade=gr.type==='single satin blade mesh',broadBars=gr.type==='broad chrome bars'||spine||satinBars,shallow=gr.type==='shallow mesh frame';
   if(fascia.rallySingleMouth===1){
    const outline=[[.289,.192],[.379,.183],[.621,.183],[.711,.192],[.772,.317],[.751,.442],
     [.669,.734],[.615,.764],[.385,.764],[.331,.734],[.249,.442],[.228,.317]];
@@ -328,16 +328,16 @@ export function makeOpenings({end,g,segments=32,face=null}){
      outline:[p(.358,.536),p(.390,.480),p(.416,.499),p(.449,.792),p(.435,.860),p(.334,.817),p(.345,.705)],
      center:p(.396,.690),width:.115,height:.38,opt:{}});
    }
-  }else if(shallow||gr.type==='deep mesh frame'||gr.type==='deep vertical frame'||broadBars){
+  }else if(shallow||gr.type==='deep mesh frame'||gr.type==='deep vertical frame'||broadBars||singleBlade){
    const winged=fascia.grilleShape==='winged';
-   const cy=shallow?.312+num(fascia.grilleHeightPosition,.5)*.12:broadBars?.243+num(fascia.grilleHeightPosition,.5)*.27:winged?.25+num(fascia.grilleHeightPosition,.5)*.26:.479+(num(fascia.grilleHeightPosition,.5)-.5)*.27;
-   const h=Math.min(shallow?mix(.080,.230,num(fascia.grilleHeight,.5)):mix(broadBars?.21:winged?.26:.360,broadBars?.54:winged?.49:.681,num(fascia.grilleHeight,.5)),2*(cy-.096),2*(.933-cy));
+   const cy=shallow?.312+num(fascia.grilleHeightPosition,.5)*.12:(broadBars||singleBlade)?.243+num(fascia.grilleHeightPosition,.5)*.27:winged?.25+num(fascia.grilleHeightPosition,.5)*.26:.479+(num(fascia.grilleHeightPosition,.5)-.5)*.27;
+   const h=Math.min(shallow?mix(.080,.230,num(fascia.grilleHeight,.5)):mix((broadBars||singleBlade)?.21:winged?.26:.360,(broadBars||singleBlade)?.54:winged?.49:.681,num(fascia.grilleHeight,.5)),2*(cy-.096),2*(.933-cy));
    const free=Math.min(.49-Math.max(...out.filter(o=>o.center[0]<.5).flatMap(o=>o.outline.map(p=>p[0]))),
     Math.min(...out.filter(o=>o.center[0]>.5).flatMap(o=>o.outline.map(p=>p[0])))-.51);
-   const w=Math.min(mix(.234,broadBars?.545:.475,num(fascia.grilleWidth,.5)),2*free);
+   const w=Math.min(mix(.234,(broadBars||singleBlade)?.545:.475,num(fascia.grilleWidth,.5)),2*free);
    if(w>.075)out.push(aperture({id:'upper-grille',component:'grille',kind:'duct',
     housing:fascia.grilleShape??'trapezoid',cx:.5,cy,width:w,height:h,
-    opt:{corner:.58,bezel:num(fascia.grilleBezel,0),throatDepth:num(fascia.lowerIntakeDepth,0)},segments,style:spine?'spined-bars':satinBars?'satin-bars':broadBars?'broad-bars':gr.type==='deep vertical frame'?'vertical':'mesh'}));
+    opt:{corner:.58,bezel:num(fascia.grilleBezel,0),throatDepth:num(fascia.lowerIntakeDepth,0)},segments,style:singleBlade?'single-satin-blade':spine?'spined-bars':satinBars?'satin-bars':broadBars?'broad-bars':gr.type==='deep vertical frame'?'vertical':'mesh'}));
   }else if(gr.type==='twin deep mesh'){
    const cy=.488+(num(fascia.grilleHeightPosition,.5)-.5)*.32;
    const h=mix(.16,.44,num(fascia.grilleHeight,.5))*num(gr.depth,1);
@@ -404,6 +404,24 @@ export function makeOpenings({end,g,segments=32,face=null}){
     out.push(aperture({id:'signal'+(s>0?'-l':'-r'),component:'fogs',housing:'round-rect',
      cx:.5+s*mix(.319,.347,broad),cy:.47+.127*broad,width:.085*num(sideFog.size,1)+.049*broad,height:.065*num(sideFog.depth,1)+.010*broad,
      kind:'signal',segments:Math.min(12,segments),side:s,opt:{corner:.31}}));
+    continue;
+   }
+   if(sideFog.type==='raked black duct'){
+    // An unlit upper-outboard diagonal vent, separate from the lower
+    // mouth. Shape each rim in the fascia chart, not as a clipped decal.
+    const cx=.5+s*.346,box=.08;
+    const lowerEdge=Math.max(.49,...out.flatMap(o=>{
+     const x=o.outline.map(p=>p[0]),y=o.outline.map(p=>p[1]);
+     return Math.max(...x)>cx-box&&Math.min(...x)<cx+box?[Math.max(...y)]:[];
+    }));
+    const height=Math.min(mix(.19,.30,sat(num(sideFog.depth,1)*.53)),.923-lowerEdge-.024);
+    if(height>.08){
+     const cy=Math.max(.686,lowerEdge+.016+height/2);
+     const duct=aperture({id:'raked-corner-duct-'+(s<0?'r':'l'),component:'fogs',housing:'angular',
+      cx,cy,width:mix(.068,.125,sat(num(sideFog.size,1)*.52)),height,kind:'duct',style:'mesh',segments:Math.min(12,segments),side:s,
+      opt:{angle:-.33,corner:.68,throatDepth:.026,matte:.88}});
+     out.push(duct);
+    }
     continue;
    }
    const blank=sideFog.type==='blank'||sideFog.type==='black blank';
@@ -846,6 +864,18 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
       pt(cx,(top+bottom)*.5,depth));
     }
    }
+   if(a.style==='single-satin-blade'){
+    // Use a single stamped blade and keep its ridge behind the perimeter.
+    // The surrounding real duct keeps the black backing, without a badge.
+    const top=cy-h*.065,bottom=cy+h*.043;
+    const [l,r]=spanAt(inset,top),[b,v]=spanAt(inset,bottom);
+    const lo=Math.max(l,b),hi=Math.min(r,v);
+    if(hi>lo){
+     const path=[[lo,top],[hi,top],[hi,bottom],[lo,bottom]];
+     putGeo('opticSilver',[path.map(([x,y])=>pt(x,y,.017)),path.map(([x,y])=>pt(x,y,.024))],pt(cx,cy,.016));
+    }
+    continue;
+   }
    if(a.style==='crosshair'){
     // Disjoint center post and two arms in the real inlet. Trim is
     // restricted to the inset polygon; the mesh behind remains solid.
@@ -1062,8 +1092,28 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    const line=front?([x,y])=>(y-cy)+.20*(x-cx)*side+h*.17:([x,y])=>y-cy+(x-cx)*side*.13+h*(opt.silverUpper>0?opt.silverUpperSplit:.13);
    const zones=outline.map(([x,y])=>[mix(cx,x,.89),mix(cy,y,.88)]);
    if(front){
-    const outer=clip(zones,([x])=>(x-cx)*side+w*.12,1);
+    const guide=num(opt.frontBentGuide,0);
+    const outer=clip(zones,([x])=>(x-cx)*side+w*(guide?-.26:.12),1);
     plate(clip(outer,line,-1),side>0?'signalR':'signalL',d*.60);
+    if(guide){
+     // Trace the upper edge of the molded lens, folding down at the
+     // inner tip. Keep the amber chamber independent of this insert.
+     const sweep=zones.map(([x,y])=>[y,(x-cx)*side]);
+     const [a,b]=sweep.reduce(([lo,hi],q)=>[Math.min(lo,q[1]),Math.max(hi,q[1])],[Infinity,-Infinity]);
+     const n=compact?6:10,cols=Array.from({length:n},(_,i)=>{
+      const t=i/(n-1),r=mix(a,b,mix(.12,.69,t)),[top,base]=spanAt(sweep,r),x=cx+side*r;
+      const bend=.40*(1-t)**5,lower=edge=>mix(top,base,Math.min(.86,bend+edge));
+      return [[x,lower(.116)],[x,lower(.116+.126*guide)]];
+     });
+     if(cols.flat().every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&contains(outline,x,y))){
+      const dep=d*.287;
+      for(let j=0;j<cols.length-1;j++){
+       const [a,b]=cols[j],[c,e]=cols[j+1],path=[a,c,e,b];
+       const center=path.reduce(([u,v],[x,y])=>[u+x*.25,v+y*.25],[0,0]);
+       putGeo('guideMilk',[path.map(([x,y])=>pt(x,y,dep))],pt(...center,dep));
+      }
+     }
+    }
     if(opt.tripleBowls){proj(-.30,.124,.36);proj(-.011,.124,.35,false);proj(.264,.114,.335,false);}
     else if(opt.flutedBowls){proj(-.34,.200,.38);proj(.072,.177,.358,false);}
     else{proj(-.21,.164,.315);proj(.165,.154,.29,false);}
