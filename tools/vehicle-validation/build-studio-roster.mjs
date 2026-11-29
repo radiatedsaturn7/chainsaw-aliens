@@ -68,7 +68,13 @@ export function buildStudioRoster(target){
   j.position=shift(j.position);
   const key=j.name.match(/^WheelMount_([FR])([LR])$/);
   const exact=exactStock?.get(j.name);
-  if(exact){j.position=exact.position;if(!key)j.rotation=exact.rotation;}
+  if(exact){
+   j.position=exact.position;
+   // Older studies retain their approved Studio wheel marker clocking. A
+   // new target may retain the source's raw axle basis as well as position;
+   // the rendered wheels continue to use the existing wheel pose path.
+   if(!key||target.stockFrame.keepAxleClocking===true)j.rotation=exact.rotation;
+  }
   else if(key){
    const a=key[1]==='F'?tf:tr;
    const symmetric=[(key[2]==='L'?-1:1)*a.track/2,a.y,a.z];

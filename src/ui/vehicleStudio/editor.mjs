@@ -264,7 +264,7 @@ function fasciaInspector(root,g,end){
  categories(root,{shape:'Shape',intakes:end==='front'?'Intakes':'Valance',optics:'Optics'},cfg.category,v=>{cfg.category=v;inspector();},'Fascia categories');
  const choose=(id,label,options,domain,field)=>select(root,id,label,Object.entries(options??{}),domain==='fascia'?data[field]:optics[field],v=>edit(domain,end,v,field));
  const fieldsFor=(domain,selector)=>{
-  const source=domain==='fascia'?(phenotype.FASCIA_FIELDS??{}):(phenotype.OPTIC_FIELDS??{}),row=domain==='fascia'?data:optics;
+  const source=domain==='fascia'?{...phenotype.FASCIA_FIELDS,...phenotype.STOCK_FASCIA_OPTIONS?.[end]}:(phenotype.OPTIC_FIELDS??{}),row=domain==='fascia'?data:optics;
   for(const [key,spec] of Object.entries(source))if(selector(key,spec)&&Number.isFinite(row[key]))range(root,domain,end,spec,row[key],key);
  };
  const isIntake=(k,spec)=>/intake|duct|opening|vent|splitter|chin|valance|diffuser|grille/i.test(k+' '+(spec.group??''));

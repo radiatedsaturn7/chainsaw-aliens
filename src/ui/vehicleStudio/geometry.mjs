@@ -384,7 +384,9 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    if(g.construction.exhaust.some(q=>q.fasciaHeight&&!pockets.some(p=>p.opt.outlet===q.id)))warnings.push('Raised exhaust could not fit the fascia; floor mount retained.');
   }
   const wrapped=openings.some(o=>o.kind==='lamp'&&o.opt.sideWrap>.0001);
-  const trail=wrapped?Math.ceil(along*.56):along, wingSteps=along-trail;
+  const returnReach=front?0:(g.fascia.rear.quarterLensReach??0);
+  const returnHook=front?0:(g.fascia.rear.quarterLensHook??0);
+  const trail=wrapped?Math.max(1,Math.ceil(along*mix(.56,.10,returnReach))):along, wingSteps=along-trail;
   const band=.125, t0=trail/along;
   const toAtlas=u=>band+(1-2*band)*u;
   const columns=wrapped?[...Array.from({length:wingSteps},(_,i)=>band*i/wingSteps),
@@ -405,10 +407,26 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const r=o.kind==='lamp'?o.opt.sideWrap:0;
    const far=Math.max(...o.outline.map(p=>(p[0]-cx)*side));
    const edge=cx+far*side;
-   const travel=r*Math.max(0,(side>0?1-.042-toAtlas(edge):toAtlas(edge)-.042));
+   const margin=mix(.042,.008,returnReach);
+   const travel=r*Math.max(0,(side>0?1-margin-toAtlas(edge):toAtlas(edge)-margin));
    o.outline=o.outline.map(([u,v])=>{
     const reach=Math.max(0,(u-cx)*side)/(far||1);
-    return [toAtlas(u)+side*travel*reach*reach,v];
+    // Move the lower part of the aperture along the same physical
+    // shoulder, shaping a thicker forward lip without overlaying a decal.
+    const lip=returnHook*returnReach*unitSmooth(clamp((v-.09)/.13))*.58;
+    const at=toAtlas(u)+side*travel*reach**(mix(2,1.05,returnReach)-lip);
+    // On a tall hatch the corner lamp rides the shoulder, not the lower
+    // bumper skin. Keep this smooth bias local to the rear corner return.
+    const cornerDistance=(at-.5)*side-(.5-band);
+    const rise=r*returnReach*.12*Math.exp(-(((cornerDistance+.014)/.083)**2));
+    // Open the aperture vertically on the quarter, not across the
+    // liftgate. The hooked outboard end stays one continuous cutout.
+    const flank=unitSmooth(clamp((cornerDistance-.003)/.098));
+    const baseV=v-rise*unitSmooth(clamp((v-.022)/.128));
+    if(!returnHook||!r||!flank)return [at,baseV];
+    const flange=returnHook*returnReach*flank*clamp((cy-v+.015)/.055,-1,1)*.054;
+    const movement=flange*unitSmooth(clamp((v-.022)/.075));
+    return [at,baseV-Math.min(movement,Math.max(0,baseV-.055))];
    });
    if(o.kind==='sculpted-trim')for(const key of ['top','bottom'])o.opt[key]=o.opt[key].map(([u,v])=>[toAtlas(u),v]);
    o.center=[toAtlas(cx),cy];if(o.width)o.width*=(1-2*band);
@@ -425,7 +443,13 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   const pods=front&&g.body.raisedLampPods;
   const suppressHeadlamps=front&&(hoodDesign.lampLids==='inset'||pods);
   const faceOpenings=suppressHeadlamps?openings.filter(o=>o.kind!=='lamp'):openings;
-  const shell=put(name,shellMaterial,fasciaMesh(chart,faceOpenings,{rear:!front,across,down,columns,tolerance:small(wrapped?(lod?.097:.067):lod?.155:quality==='export'?.092:.115,.163,.178,.216)}));
+  const refine=g.fascia[end].terminalShoulderRefine??0;
+  const localTolerance=refine?(u,v,t)=>{
+   const flank=Math.abs(u-.5);
+   const mask=front?flank>.135&&flank<.355&&v<.105:flank>.33&&flank<.44&&v<.34;
+   return mask?Math.min(t,mix(t,lod?.065:.026,refine)):t;
+  }:null;
+  const shell=put(name,shellMaterial,fasciaMesh(chart,faceOpenings,{rear:!front,across,down,columns,localTolerance,tolerance:small(wrapped?(lod?.097:.067):lod?.155:quality==='export'?.092:.115,.163,.178,.216)}));
   const faceColumns=columns?columns.length-1:across;
   for(const opening of faceOpenings){
    const right=opening.center[0]>.5,p=opening.outline.map(uv=>chart(...uv)),letter=right?'R':'L';

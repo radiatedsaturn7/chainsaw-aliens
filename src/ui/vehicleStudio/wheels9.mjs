@@ -169,6 +169,40 @@ function caliper(rotor,thick,low){
  const g=mesh(p,tri,uv);g.userData.nonSpinning=true;return g;
 }
 
+// Directional forged face: five broad raised ribs alternating with five
+// slim, unbridged forks. Their mouths and windows are genuinely open.
+function rallyForkAlloy(r,face,dish,weight,detail){
+ const out=[];
+ const plate=(profile,a,reveal)=>{
+  const planar=profile.map(([s,t])=>[s*r,t*r*weight]);
+  const outline=planar.map(([s,t])=>new T.Vector2(s,t));
+  const top=planar.map(([s,t])=>[face-.010-dish*(1-s/r)**2+reveal,
+   s*Math.cos(a)-t*Math.sin(a),s*Math.sin(a)+t*Math.cos(a)]);
+  const n=top.length,back=top.map(([x,y,z])=>[x-(detail?.011:.007),y,z]);
+  const index=T.ShapeUtils.triangulateShape(outline,[]).flatMap(([i,j,k])=>
+   (planar[j][0]-planar[i][0])*(planar[k][1]-planar[i][1])-(planar[j][1]-planar[i][1])*(planar[k][0]-planar[i][0])>0?[i,j,k]:[i,k,j]);
+  for(let i=0;i<n;i++){
+   const j=(i+1)%n;index.push(i,i+n,j,j,i+n,j+n);
+  }
+  const pts=[...top,...back];
+  return mesh(pts,index,pts.map(([,y,z])=>[.5+y/(2*r),.5+z/(2*r)]));
+ };
+ for(let i=0;i<5;i++){
+  const a=(i+.040)*TAU/5;
+  const main=plate([[.195,-.075],[.48,-.104],[.953,-.122],[.980,-.090],[.969,.105],[.48,.090],[.195,.061]],a,.007);
+  main.userData.constructionRole='rally arm';out.push(main);
+  const fork=plate([[.245,-.036],[.66,-.058],[.917,-.219],[.957,-.204],[.784,-.035],
+   [.752,0],[.785,.043],[.965,.202],[.926,.229],[.654,.063],[.245,.028]],a+TAU/10,-.002);
+  fork.userData.constructionRole='unbridged rally fork';out.push(fork);
+  if(detail)for(let k=0;k<4;k++){
+   const at=.46+k*.113;
+   const grip=plate([[at,-.041],[at+.041,-.040],[at+.049,.030],[at+.007,.031]],a,.009);
+   grip.userData.constructionRole='raised arm grip';out.push(grip);
+  }
+ }
+ return out;
+}
+
 export const rearWheelDimensions=d=>({tireWidth:clamp(d.tireWidth+(d.rearTireWidthOffset??0),.16,.36),rimRatio:clamp(d.rimRatio+(d.rearRimRatioOffset??0),.55,.86)});
 
 export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
@@ -272,6 +306,8 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
     .translate(x+.011,Math.cos(a)*r,Math.sin(a)*r);
    put('wheels','barrel',well);
   }
+ }else if(w.type==='5 cast arms with Y braces'){
+  for(const part of rallyForkAlloy(rim,face,dish,clamp(.76+w.depth*.31,.82,1.19),detail&&!compact))put('wheels','wheel',part);
  }else if(w.type==='pentagonal cast pockets'){
   // Low, broad cast alloy face with five genuine pentagonal recesses.
   // Openings share the same triangulated boundary as the wall and floor.

@@ -6,7 +6,7 @@ import {studioRoster} from '../../src/model3d/studio-roster/index.js';
 import {placeOutboardWheelFace} from '../../src/model3d/ModelBinding.js';
 import {studioRosterModelUrl,createStudioRosterLoader,isStudioRosterWheel} from '../../src/model3d/StudioRosterModels.js';
 import {decodeStudioRosterPair,encodeStudioRosterPair} from '../../src/model3d/StudioRosterPack.js';
-import {buildStudioRoster} from '../../tools/vehicle-validation/build-studio-roster.mjs';
+import {buildStudioRoster,normalizeStockFrame} from '../../tools/vehicle-validation/build-studio-roster.mjs';
 import * as THREE from '../../src/vendorBridge/three.js';
 import {buildModelObject,disposeModelObject} from '../../src/model3d/ModelRender.js';
 import {syncRaceModelLamps} from '../../src/model3d/RaceModelVehicle.js';
@@ -55,12 +55,21 @@ for(const r of studioRoster)test(r.label+' keeps exact hubs and builds a determi
  }else assert.equal(JSON.stringify(pair),JSON.stringify(raw));
  assert.ok(metrics.triangles<=15000);
  assert.ok(body.joints.find(j=>j.name==='WheelMount_FL').position[2]>body.joints.find(j=>j.name==='WheelMount_RL').position[2]);
+ const stock=normalizeStockFrame(t.stockFrame);
  for(const [i,axle] of ['F','R'].entries())for(const [side,sign] of [['L',-1],['R',1]]){
   const at=t.axles[i],h=body.joints.find(j=>j.name==='WheelMount_'+axle+side);
   const symmetric=[sign*at.track/2,at.y,at.z];
   const pinned=t.stockWheelPositions?.[axle+side];
   if(t.stockWheelPositions)assert.ok(pinned.every((value,i)=>Math.abs(value-symmetric[i])<.001));
-  assert.deepEqual(h.position,pinned??symmetric);
+  const exact=stock?.get(h.name);
+  assert.deepEqual(h.position,exact?.position??pinned??symmetric);
+  if(exact&&t.stockFrame.keepAxleClocking===true)assert.deepEqual(h.rotation,exact.rotation);
+ }
+ for(const [name,exact] of stock??[]){
+  if(name.startsWith('WheelMount_'))continue;
+  const optical=body.joints.find(j=>j.name===name);
+  assert.deepEqual(optical.position,exact.position);
+  assert.deepEqual(optical.rotation,exact.rotation);
  }
  const wheels=wheel.vertices.map(({position:[,y,z]})=>Math.hypot(y,z));
  assert.ok(Math.abs(Math.max(...wheels)-t.radius)<.005);

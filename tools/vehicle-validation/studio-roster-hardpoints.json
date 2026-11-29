@@ -20148,5 +20148,146 @@
       ]
     },
     "capability": "US LM GL with short rising window belt, factory black body trim and full wheel covers"
+  },
+  {
+    "id": "hyundai-i20-n-2021-eu",
+    "label": "Pearlwort 2021",
+    "carId": "3d-pearlwort-2021-3d-d2a3dcd971c6",
+    "bodyRef": "Pearlwort 2021 Body",
+    "wheelRef": "Pearlwort 2021 Wheel",
+    "radius": 0.3146,
+    "reference": "2021 continental Europe Hyundai i20 N launch standard six-speed manual, without optional mechanical LSD",
+    "axles": [
+      {
+        "track": 1.5290800333023071,
+        "y": 0.31459999084472656,
+        "z": 1.2899999618530273
+      },
+      {
+        "track": 1.5240000486373901,
+        "y": 0.31459999084472656,
+        "z": -1.2899999618530273
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.6649998426437378,
+            0.621999979019165,
+            2.0260000228881836
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-08
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.6650002002716064,
+            0.621999979019165,
+            2.0260000228881836
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.7060001492500305,
+            0.8399999737739563,
+            -2.0460000038146973
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7059997916221619,
+            0.8399999737739563,
+            -2.0460000038146973
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.764539897441864,
+            0.31459999084472656,
+            1.290000081062317
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7645401358604431,
+            0.31459999084472656,
+            1.2899998426437378
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7620001435279846,
+            0.31459999084472656,
+            -1.2899998426437378
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7619999051094055,
+            0.31459999084472656,
+            -1.290000081062317
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        }
+      ],
+      "keepAxleClocking": true
+    },
+    "capability": "European launch N hatch with a large central hexagonal grille, rear quarter return, narrow running bridge and formed fork-spoke alloys"
   }
 ]

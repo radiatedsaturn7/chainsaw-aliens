@@ -314,7 +314,18 @@ export function makeOpenings({end,g,segments=32,face=null}){
   }
   const gr=c.grille??{},fog=c.fogs??{};
   const spine=gr.type==='spined chrome bars',satinBars=gr.type==='satin horizontal frame',broadBars=gr.type==='broad chrome bars'||spine||satinBars,shallow=gr.type==='shallow mesh frame';
-  if(shallow||gr.type==='deep mesh frame'||gr.type==='deep vertical frame'||broadBars){
+  if(fascia.rallySingleMouth===1){
+   const outline=[[.289,.192],[.379,.183],[.621,.183],[.711,.192],[.772,.317],[.751,.442],
+    [.669,.734],[.615,.764],[.385,.764],[.331,.734],[.249,.442],[.228,.317]];
+   out.push({id:'upper-grille',component:'grille',kind:'duct',style:'mesh',outline,center:[.5,.474],width:.544,height:.581,
+    opt:{bezel:.09,throatDepth:.027,matte:.7}});
+   for(const side of [-1,1]){
+    const p=(x,y)=>[.5+side*x,y];
+    out.push({id:'rally-corner-pocket-'+side,component:'frontBumper',kind:'rally-corner-pocket',
+     outline:[p(.358,.536),p(.390,.480),p(.416,.499),p(.449,.792),p(.435,.860),p(.334,.817),p(.345,.705)],
+     center:p(.396,.690),width:.115,height:.38,opt:{}});
+   }
+  }else if(shallow||gr.type==='deep mesh frame'||gr.type==='deep vertical frame'||broadBars){
    const winged=fascia.grilleShape==='winged';
    const cy=shallow?.312+num(fascia.grilleHeightPosition,.5)*.12:broadBars?.243+num(fascia.grilleHeightPosition,.5)*.27:winged?.25+num(fascia.grilleHeightPosition,.5)*.26:.479+(num(fascia.grilleHeightPosition,.5)-.5)*.27;
    const h=Math.min(shallow?mix(.080,.230,num(fascia.grilleHeight,.5)):mix(broadBars?.21:winged?.26:.360,broadBars?.54:winged?.49:.681,num(fascia.grilleHeight,.5)),2*(cy-.096),2*(.933-cy));
@@ -422,12 +433,15 @@ export function makeOpenings({end,g,segments=32,face=null}){
   }));
  }
  if(!front&&fascia.tailBridge>0&&!(g.construction?.cabin.rearHatchFold&&g.construction?.cabin.hatchEdgeLamps)){
-  const lamps=out.filter(o=>o.kind==='lamp');
+  const halves=out.filter(o=>o.kind==='liftgate-lens'),split=fascia.tailBridgeBetweenHalves===1&&halves.length===2;
+  const lamps=split?halves:out.filter(o=>o.kind==='lamp');
+  // One slim running section between the actual inner liftgate lights.
+  // Bound the entire bridge height by the tightest inward lamp extent.
   const low=Math.max(...lamps.filter(o=>o.center[0]<.5).flatMap(o=>o.outline.map(p=>p[0])));
   const high=Math.min(...lamps.filter(o=>o.center[0]>.5).flatMap(o=>o.outline.map(p=>p[0])));
-  const reach=(Math.min(.5-low,high-.5)-.014)*fascia.tailBridge;
+  const reach=(Math.min(.5-low,high-.5)-(split?.007:.014))*fascia.tailBridge;
   const section=fascia.tailBridgeHeight||0;
-  const y=Math.max(.09,Math.min(.32,lamps.reduce((sum,o)=>sum+o.center[1],0)/lamps.length-(section?0:.031)));
+  const y=Math.max(.09,Math.min(.32,lamps.reduce((sum,o)=>sum+o.center[1],0)/lamps.length-(split?.019:section?0:.031)));
   if(reach>.028)out.push(aperture({id:'rear-running-bridge',component:'tails',housing:'round-rect',
    cx:.5,cy:y,width:2*reach,height:section||.020,kind:'light-guide',segments:8}));
  }
@@ -492,7 +506,11 @@ export function makeOpenings({end,g,segments=32,face=null}){
    out.push({id:'rear-deck-insert',component:'trunk',kind:'deck',outline:[...side(1),...side(-1).reverse()],center:[.5,(top+bottom)/2],opt:{depth:fascia.deckPanel,soft:fascia.deckSurfaceBlend}});
   }
  }
- if(mode!=='closed'&&(front||!fascia.rearTrayDepth)){
+ if(!front&&fascia.centerFogTriangle===1){
+  const outline=[[.461,.807],[.539,.807],[.524,.859],[.506,.898],[.494,.898],[.476,.859]];
+  out.push({id:'center-low-fog',component:'rearBumper',kind:'center-low-fog',center:[.5,.847],outline,width:.078,height:.091,opt:{}});
+ }
+ if(mode!=='closed'&&!(front&&fascia.rallySingleMouth===1)&&(front||!fascia.rearTrayDepth)){
   const grp=front?'frontBumper':'rearBumper',triple=front&&mode==='triple',iMode=mode==='split'?'split':'single';
   const wideDucts=front&&c.fogs?.type==='off';
   const pair=wideDucts?[.285,.715]:[.395,.605];
@@ -726,6 +744,15 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    const outer=ring(.986,.0018),inner=ring(mix(.967,.931,grilleBezel),.0068);
    putGeo('paint',[mouth,outer]);putGeo('chrome',[outer,inner]);putGeo('trim',[inner,seat]);
   }else{putGeo('paint',[mouth,lip]);putGeo('trim',[lip,seat]);}
+  if(kind==='rally-corner-pocket'){
+   putGeo('seamDark',[seat,ring(.81,.028),ring(.65,.047)],pt(cx,cy,.055));continue;
+  }
+  if(kind==='center-low-fog'){
+   // No rear-fog signal exists in the driving contract. This visibly
+   // distinct red housing is deliberately not connected to the brakes.
+   putGeo('seamDark',[seat,ring(.80,.022)]);
+   putGeo('tail',[ring(.80,.020),ring(.62,.018)],pt(cx,cy,.017));continue;
+  }
   if(kind==='air-port'){
    // Dry central airway: lit perimeter, no opaque projector or lens.
    const trim=ring(.675,.023), inlet=ring(.620,.043), rear=ring(.550,.086);

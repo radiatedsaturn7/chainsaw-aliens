@@ -196,7 +196,7 @@ export function createEndSurface({settings:f,end,tip,seam,archEnd,cabin,floor,de
 
 // Tessellate with exact trim rings. Refinement only splits internal edges;
 // mounting walls and adjacent panels keep precisely the same boundary vertices.
-export function fasciaMesh(surface,openings,{rear=false,across=34,down=14,tolerance=.103,columns=null}={}){
+export function fasciaMesh(surface,openings,{rear=false,across=34,down=14,tolerance=.103,columns=null,localTolerance=null}={}){
  const xs=columns??Array.from({length:across+1},(_,i)=>i/across);across=xs.length-1;
  const outline=[];
  for(let i=0;i<=across;i++)outline.push([xs[i],0]);
@@ -257,7 +257,7 @@ export function fasciaMesh(surface,openings,{rear=false,across=34,down=14,tolera
   const changed=new Map(),out=[];
   function mid(a,b){
    const k=key(a,b),p=points[a],q=points[b];
-   if(fixed.has(k)||Math.hypot((p[0]-q[0])*1.35,(p[1]-q[1])*.80)<tolerance)return -1;
+   if(fixed.has(k)||Math.hypot((p[0]-q[0])*1.35,(p[1]-q[1])*.80)<(localTolerance?.((p[0]+q[0])*.5,(p[1]+q[1])*.5,tolerance)??tolerance))return -1;
    if(!changed.has(k)){changed.set(k,points.length);points.push([(p[0]+q[0])/2,(p[1]+q[1])/2]);}
    return changed.get(k);
   }

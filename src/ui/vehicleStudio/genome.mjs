@@ -28,7 +28,7 @@ export const COMPONENTS={
  fogs:style('Fog lights',['round','strip','blank','black blank','off','amber strip','vertical LED strip','chevron LED guide']),grille:style('Grille',['mesh','bars','broad chrome bars','spined chrome bars','closed','vertical slats','seven-slot','five-slot','twin vertical slats','twin mesh','twin deep mesh','crosshair','deep mesh frame','shallow mesh frame','deep vertical frame','satin horizontal frame']),
  scoop:style('Scoop and vents',['scoop','vents','off']),spoiler:style('Spoiler',['wing','lip','off','boxed wing']),
  mirrors:style('Mirrors',['standard','aero','folded rectangle'],'corner radius'),handles:style('Door handles',['lever','flush','painted lever']),
- wheels:style('Wheels',['6-spoke','5-spoke','mesh','10-spoke','stamped steel','8-spoke','15-spoke','4-spoke','7-spoke','9-spoke','3-spoke sweep','pentagonal cast pockets','wire cross-laced','10 twin spoke','7 twin spoke','6 twin spoke','5 twin spoke','5 split spoke narrow slot','5 split spoke flared Y','interface cover','swept steel cover','12-slot steel cover','10-slot steel cover','8-pocket steel cover','5 double-rib steel cover'],'dish'),tires:style('Tires',['road','rally'],'sidewall'),
+ wheels:style('Wheels',['6-spoke','5-spoke','mesh','10-spoke','stamped steel','8-spoke','15-spoke','4-spoke','7-spoke','9-spoke','3-spoke sweep','pentagonal cast pockets','wire cross-laced','10 twin spoke','7 twin spoke','6 twin spoke','5 twin spoke','5 split spoke narrow slot','5 split spoke flared Y','5 cast arms with Y braces','interface cover','swept steel cover','12-slot steel cover','10-slot steel cover','8-pocket steel cover','5 double-rib steel cover'],'dish'),tires:style('Tires',['road','rally'],'sidewall'),
  exhaust:style('Exhaust',['single','dual','quad','off']),dash:style('Dashboard',['road','sport']),
  seats:style('Seats',['bucket','touring']),steering:style('Steering wheel',['round','flat-bottom']),
  instruments:style('Instrument cluster',['analog','digital']),console:style('Center console',['manual','automatic'])
@@ -39,6 +39,10 @@ const NOSE_DEFAULTS={sedan:{profile:'round',sweep:.55,rollover:.56,drop:.30},cou
 export const FASCIA_PROFILES={...NOSE_PROFILES,aero:'Tapered / aero'};
 export const INTAKE_TYPES={single:'Central opening',split:'Split ducts',triple:'Three separate lower ducts',closed:'Closed skin'};
 const unit=label=>F(label,0,1,.01),signed=label=>F(label,-1,1,.01);
+export const STOCK_FASCIA_OPTIONS={
+ front:{terminalShoulderRefine:F('Fine fascia shoulder mesh (0 = legacy)',0,1,.01),rallySingleMouth:F('Rally hexagon with tall corner pockets (off/on)',0,1,1)},
+ rear:{terminalShoulderRefine:F('Fine rear shoulder mesh (0 = legacy)',0,1,.01),quarterLensReach:F('Additional rear lens return into quarter (0 = legacy)',0,1,.01),quarterLensHook:F('Carry lower rear lens forward around the quarter (0 = legacy)',0,1,.01),tailBridgeBetweenHalves:F('Running bar between liftgate lenses (off/on)',0,1,1),centerFogTriangle:F('Low triangular fog housing (off/on)',0,1,1)}
+};
 export const FASCIA_FIELDS={tailBridgeHeight:F('Rear running-light bridge section height (0 = legacy)',0,.14,.005),
  rallyAuxiliary:{...F('Rally auxiliary lamp count (0 = off)',0,6,1),group:'intake'},
  insertBand:{...F('Dark fascia insert (0 = off)',0,1,1),group:'intake'},
@@ -309,6 +313,7 @@ export function normalizeVehicle(x){
    if(raw.intakes!==undefined)f.intakes=enumValue(raw.intakes,INTAKE_TYPES,end+' intakes');
    for(const shape of ['grilleShape','intakeShape'])if(raw[shape]!==undefined)f[shape]=enumValue(raw[shape],OPTIC_HOUSINGS,end+' '+shape);
    for(const [k,spec] of Object.entries(FASCIA_FIELDS))if(raw[k]!==undefined)f[k]=number(raw[k],spec,end+'.'+k);
+   for(const [k,spec] of Object.entries(STOCK_FASCIA_OPTIONS[end]))if(raw[k]!==undefined)f[k]=number(raw[k],spec,end+'.'+k);
    for(const k of ['plan','vertical','transverse'])if(raw.curves?.[k]!==undefined)f.curves[k]=cleanList(raw.curves[k],4,end+'.'+k);
   }
   if(opt){
