@@ -246,19 +246,26 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
  ];
  const eightPocket=w.type==='8-pocket steel cover',tenSlot=w.type==='10-slot steel cover',thinCover=eightPocket||tenSlot||w.type==='12-slot steel cover';
  const doubleRib=w.type==='5 double-rib steel cover';
- const cover=w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
+ const roundedCover=w.type==='6 rounded steel cover',radialCover=w.type==='10 radial steel cover';
+ const cover=roundedCover||radialCover||w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
  if(!cover)put('wheels','wheel',lathe(compact?hubProfile.filter((p,i)=>i!==1&&i!==3):hubProfile,innerN));
 
  if(w.type==='wire cross-laced'){
   for(const part of crossLacedWheel(rim,c,face,hub,compact,detail,w.depth))put('wheels','wheel',part);
- }else if(doubleRib){
+ }else if(doubleRib||roundedCover||radialCover){
   // Molded base-trim cover: five wide openings alternate with the narrow
   // slots between paired relief ribs. The pressed steel floor sits back.
   const x=face-.008,uv=([_,y,z])=>[.5+y/(2*rim),.5+z/(2*rim)];
   const polar=(r,a)=>new T.Vector2(rim*r*Math.cos(a),rim*r*Math.sin(a));
   const contour=Array.from({length:n},(_,i)=>polar(.953,i*TAU/n));
   const holes=[];
-  for(let i=0;i<5;i++){
+  if(roundedCover||radialCover){
+   const count=roundedCover?6:10;
+   const rimOutline=roundedCover
+    ?[[.40,-.05],[.49,-.14],[.68,-.236],[.865,-.246],[.890,-.17],[.888,.165],[.855,.238],[.67,.227],[.48,.133],[.40,.049]]
+    :[[.462,-.055],[.59,-.093],[.835,-.131],[.9,-.087],[.906,.084],[.851,.134],[.59,.096],[.465,.053]];
+   for(let i=0;i<count;i++)holes.push(rimOutline.map(([r,a])=>polar(r,i*TAU/count+a)).reverse());
+  }else for(let i=0;i<5;i++){
    const a=(i+.5)*TAU/5,b=i*TAU/5;
    holes.push([[.40,-.12],[.55,-.32],[.83,-.35],[.89,-.17],[.87,.24],[.62,.36],[.42,.19]]
     .map(([r,t])=>polar(r,a+t)).reverse());
@@ -281,7 +288,9 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
    const floor=[...recess,[x-.020,my,mz]];
    put('wheels','barrel',mesh(floor,hole.flatMap((_,i)=>ccw([m,i,(i+1)%m],floor)),floor.map(uv)));
   }
-  for(let i=0;i<5;i++){
+  if(roundedCover||radialCover){
+   put('wheels','wheel',lathe([[rim*.203,x+.009],[rim*.181,x+.012],[0,x+.013]],innerN));
+  }else for(let i=0;i<5;i++){
    const a=(i+.5)*TAU/5,r=rim*.181;
    const well=new T.CircleGeometry(rim*.038,compact?6:10).rotateY(Math.PI*.5)
     .translate(x+.010,Math.cos(a)*r,Math.sin(a)*r);

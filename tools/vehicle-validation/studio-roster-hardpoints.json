@@ -20571,5 +20571,287 @@
       ]
     },
     "capability": "W177 Progressive five-door with single satin grille blade, bent headlamp guides, diagonal corner ducts and separate liftgate lenses"
+  },
+  {
+    "id": "ford-focus-s-sedan-2012-us",
+    "label": "White-tip Clover 2012",
+    "carId": "3d-white-tip-clover-2012-3d-881b65499381",
+    "bodyRef": "White-tip Clover 2012 Body",
+    "wheelRef": "White-tip Clover 2012 Wheel",
+    "reference": "2012 U.S. Ford Focus S four-door sedan, 2.0 Ti-VCT GDI five-speed manual and original 195/65R15 15-inch covered steels; not SE/Titanium",
+    "radius": 0.31725,
+    "axles": [
+      {
+        "track": 1.554479956626892,
+        "y": 0.31725001335144043,
+        "z": 1.3244999647140503
+      },
+      {
+        "track": 1.544319987297058,
+        "y": 0.31725001335144043,
+        "z": -1.3244999647140503
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.6219840049743652,
+            0.6759999990463257,
+            2.3010048866271973
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.6219840049743652,
+            0.6759999990463257,
+            2.3010048866271973
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.6320160031318665,
+            0.8230000138282776,
+            -2.2919371128082275
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.6320160031318665,
+            0.8230000138282776,
+            -2.2919371128082275
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.777239978313446,
+            0.31725001335144043,
+            1.3244999647140503
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.777239978313446,
+            0.31725001335144043,
+            1.3244999647140503
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.772159993648529,
+            0.31725001335144043,
+            -1.3244999647140503
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.772159993648529,
+            0.31725001335144043,
+            -1.3244999647140503
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Focus S six-aperture molded wheel covers, three-part lower fascia and independent recessed center stop lamp"
+  },
+  {
+    "id": "mazda-mazda2-sport-2011-us",
+    "label": "Sandcherry Clover 2011",
+    "carId": "3d-sandcherry-clover-2011-3d-e08dd6ae191b",
+    "bodyRef": "Sandcherry-Clover-2011",
+    "wheelRef": "Sandcherry-Clover-2011-Wheel",
+    "reference": "2011 U.S. Mazda Mazda2 DE Sport 1.5 five-speed manual five-door, 185/55R15 on stock Sport steel wheels and covers, no Touring spoiler or fog lamps",
+    "radius": 0.29225,
+    "axles": [
+      {
+        "track": 1.4757399559020996,
+        "y": 0.29225000739097595,
+        "z": 1.2446000576019287
+      },
+      {
+        "track": 1.4655799865722656,
+        "y": 0.29225000739097595,
+        "z": -1.2446000576019287
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5133365392684937,
+            0.6610000133514404,
+            1.9890512228012085
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5133365392684937,
+            0.6610000133514404,
+            1.9890512228012085
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5353608727455139,
+            0.878000020980835,
+            -2.0009002685546875
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5353608727455139,
+            0.878000020980835,
+            -2.0009002685546875
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7378699779510498,
+            0.29225000739097595,
+            1.2446000576019287
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7378699779510498,
+            0.29225000739097595,
+            1.2446000576019287
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7327899932861328,
+            0.29225000739097595,
+            -1.2446000576019287
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7327899932861328,
+            0.29225000739097595,
+            -1.2446000576019287
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Mazda2 Sport short-hood five-door with ten-aperture molded wheel covers, raked blank corner vents and no Touring rear spoiler"
   }
 ]

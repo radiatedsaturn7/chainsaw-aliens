@@ -426,7 +426,8 @@ export function makeOpenings({end,g,segments=32,face=null}){
    }
    const blank=sideFog.type==='blank'||sideFog.type==='black blank';
    out.push(aperture({id:'fog'+(s>0?'-l':'-r'),component:'fogs',
-   housing:sideFog.type==='strip'||blank?'round-rect':'oval',cx:.5+s*.277,cy:.765,
+   housing:blank&&fascia.lowerTriptych?'oval':sideFog.type==='strip'||blank?'round-rect':'oval',
+   cx:.5+s*(blank&&fascia.lowerTriptych?.369:.277),cy:blank&&fascia.lowerTriptych?.717:.765,
    width:mix(.065,.151,sat(num(sideFog.size,1)*.53)),height:sideFog.type==='strip'?.070:mix(.107,.174,sat(num(sideFog.depth,1)*.52))*(blank?mix(.60,1.75,num(fascia.fogCoverHeight,.5))/1.175:1),
    kind:blank?'blank':'fog',segments,side:s,opt:{layout:'projector',protrusion:0,fogCoverStamp:fascia.fogCoverStamp,blackFogCover:sideFog.type==='black blank'}}));
   }
@@ -527,11 +528,30 @@ export function makeOpenings({end,g,segments=32,face=null}){
    out.push({id:'rear-deck-insert',component:'trunk',kind:'deck',outline:[...side(1),...side(-1).reverse()],center:[.5,(top+bottom)/2],opt:{depth:fascia.deckPanel,soft:fascia.deckSurfaceBlend}});
   }
  }
+ if(!front&&fascia.centerStopRecess===1){
+  const stop=aperture({id:'upper-center-stop',component:'trunk',kind:'center-stop',housing:'trapezoid',
+   cx:.5,cy:.107,width:.198,height:.046,segments:Math.min(12,segments),opt:{corner:.68}});
+  if(out.every(o=>separateContours(stop.outline,o.outline)))out.push(stop);
+ }
  if(!front&&fascia.centerFogTriangle===1){
   const outline=[[.461,.807],[.539,.807],[.524,.859],[.506,.898],[.494,.898],[.476,.859]];
   out.push({id:'center-low-fog',component:'rearBumper',kind:'center-low-fog',center:[.5,.847],outline,width:.078,height:.091,opt:{}});
  }
- if(mode!=='closed'&&!(front&&fascia.rallySingleMouth===1)&&(front||!fascia.rearTrayDepth)){
+ if(front&&fascia.lowerTriptych===1&&!fascia.rallySingleMouth){
+  const edge=Math.min(.855,Math.max(.440,...out.filter(o=>o.id==='upper-grille'||o.kind==='lamp').flatMap(o=>o.outline.map(([,v])=>v+.026))));
+  const lift=(x,v)=>[x,mix(edge,.947,v)];
+  const mouth=[[-.123,.05],[-.077,.025],[.077,.025],[.123,.05],[.177,.86],[.158,.977],[-.158,.977],[-.177,.86]].map(([x,v])=>lift(.5+x,v));
+  const duct=(id,outline,center,width,height)=>({id,component:'frontBumper',kind:'duct',style:'mesh',outline,center,width,height,
+   opt:{throatDepth:.019,matte:.9}});
+  const cut=[];cut.push(duct('lower-duct',mouth,lift(.5,.54),.355,.947-edge));
+  for(const s of [-1,1]){
+   const v=(x,y)=>lift(.5+s*x,y);
+   const side=[v(.163,.147),v(.212,.383),v(.294,.800),v(.307,.896),v(.286,.931),v(.197,.912),v(.183,.824)];
+   cut.push(duct('lower-triangle-'+(s<0?'r':'l'),side,v(.224,.682),.141,.80*(.947-edge)));
+  }
+  for(const o of cut)if(out.every(p=>separateContours(p.outline,o.outline)))out.push(o);
+ }
+ if(mode!=='closed'&&!(front&&(fascia.rallySingleMouth===1||fascia.lowerTriptych===1))&&(front||!fascia.rearTrayDepth)){
   const grp=front?'frontBumper':'rearBumper',triple=front&&mode==='triple',iMode=mode==='split'?'split':'single';
   const wideDucts=front&&c.fogs?.type==='off';
   const pair=wideDucts?[.285,.715]:[.395,.605];
@@ -593,6 +613,16 @@ export function makeOpenings({end,g,segments=32,face=null}){
   }
  }
  return out;
+}
+function separateContours(a,b){
+ const extent=p=>[0,1].map(i=>[Math.min(...p.map(x=>x[i])),Math.max(...p.map(x=>x[i]))]);
+ const B=extent(b);if(extent(a).some(([l,r],i)=>r<B[i][0]||l>B[i][1]))return true;
+ if(contains(a,...b[0])||contains(b,...a[0]))return false;
+ const ab=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ return a.every((p,i)=>b.every((q,j)=>{
+  const u=a[(i+1)%a.length],v=b[(j+1)%b.length];
+  return ab(p,u,q)*ab(p,u,v)>=0||ab(q,v,p)*ab(q,v,u)>=0;
+ }));
 }
 function spanAt(outline,y){
  const x=[];for(let k=0;k<outline.length;k++){const a=outline[k],b=outline[(k+1)%outline.length];
@@ -767,6 +797,11 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
   }else{putGeo('paint',[mouth,lip]);putGeo('trim',[lip,seat]);}
   if(kind==='rally-corner-pocket'){
    putGeo('seamDark',[seat,ring(.81,.028),ring(.65,.047)],pt(cx,cy,.055));continue;
+  }
+  if(kind==='center-stop'){
+   putGeo('trim',[seat,ring(.84,.018)],pt(cx,cy,.021));
+   putGeo('opticRed',[ring(.83,.014),ring(.72,.010)],pt(cx,cy,.011));
+   continue;
   }
   if(kind==='center-low-fog'){
    // No rear-fog signal exists in the driving contract. This visibly
