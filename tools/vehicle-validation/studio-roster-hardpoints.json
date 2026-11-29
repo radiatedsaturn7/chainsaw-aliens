@@ -21276,5 +21276,146 @@
       ]
     },
     "capability": "Crosstour EX split rear panes, door-aligned B-post, real three-bowl lamps and a wide contoured chrome grille"
+  },
+  {
+    "id": "ford-five-hundred-sel-2007-us",
+    "carId": "3d-fir-clover-2007-3d-1841f14c355b",
+    "label": "Fir Clover 2007",
+    "bodyRef": "Fir-Clover-2007-body",
+    "wheelRef": "Fir-Clover-2007-wheel",
+    "reference": "2007 U.S. Ford Five Hundred SEL 3.0 Duratec FWD six-speed automatic, standard 17-inch seven-spokes",
+    "radius": 0.3449,
+    "axles": [
+      {
+        "track": 1.6408400535583496,
+        "y": 0.3449000120162964,
+        "z": 1.473829984664917
+      },
+      {
+        "track": 1.6510000228881836,
+        "y": 0.3449000120162964,
+        "z": -1.3938299417495728
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "-z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            -0.6449999809265137,
+            0.6499999761581421,
+            -2.6488900184631348
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            0.6449999809265137,
+            0.6499999761581421,
+            -2.6488900184631348
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            -0.7200000286102295,
+            0.625,
+            2.6548900604248047
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            0.7200000286102295,
+            0.625,
+            2.6548900604248047
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            -0.8204200267791748,
+            0.3449000120162964,
+            -1.473829984664917
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            0.8204200267791748,
+            0.3449000120162964,
+            -1.473829984664917
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            -0.8255000114440918,
+            0.3449000120162964,
+            1.3938299417495728
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            0.8255000114440918,
+            0.3449000120162964,
+            1.3938299417495728
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Stock seven-spoke wheels, cut painted-mesh nose, asymmetric quarter triangles and split clear/amber chambers"
   }
 ]

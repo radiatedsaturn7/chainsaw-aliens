@@ -12,6 +12,8 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const pairs=(n,fn)=>Array.from({length:n},(_,i)=>fn(i/n,i));
 const profiles={
  'upright-wrap':[[-1,-.54],[-.68,-.65],[.36,-.93],[.68,-.98],[.94,-.70],[1,-.18],[.95,.53],[.75,.80],[.12,.89],[-.70,.85],[-.96,.60]],
+ // Tall near the deck shutline, progressively lower toward the forward tip.
+ 'notchback-quarter':[[-1,.69],[-.91,.07],[-.76,-.57],[-.61,-.89],[-.37,-1],[.01,-.79],[.48,-.25],[.85,.35],[1,.61],[.67,.84],[-.13,1],[-.81,.92]],
  rectangle:[[-1,-1],[1,-1],[1,1],[-1,1]],
  'round-rect':[[-.84,-1],[.84,-1],[1,-.73],[1,.73],[.84,1],[-.84,1],[-1,.73],[-1,-.73]],
  // A rounded wedge with a low inboard tip and high outboard shoulder.
@@ -24,6 +26,7 @@ const profiles={
  'swept three-bowl':[[-1,-.50],[-.83,-.79],[-.12,-.94],[.59,-1],[.86,-.78],[1,-.48],
   [.79,.04],[.56,.34],[.10,.70],[-.47,.96],[-.88,.88],[-1,.55]],
  'high-outer wedge':[[-1,.30],[-.43,-.09],[.22,-.69],[.68,-1],[.93,-.64],[1,.42],[.83,.79],[.42,1],[-.47,.90],[-.87,.73]],
+ 'low-taper':[[-.94,-1],[.94,-1],[1,-.55],[.80,1],[-.80,1],[-1,-.55]],
  trapezoid:[[-.72,-1],[.72,-1],[1,1],[-1,1]],
  'tapered hexagon':[[-.79,-1],[.79,-1],[1,-.40],[.63,1],[-.63,1],[-1,-.40]],
  angular:[[-.92,-.63],[-.48,-1],[.7,-1],[1,-.43],[.81,.68],[.38,1],[-.78,.85],[-1,.22]],
@@ -38,7 +41,7 @@ const profiles={
  shield:[[-.91,-.78],[-.54,-1],[.54,-1],[.91,-.78],[.75,-.19],[.43,.48],[.11,.96],[0,1],[-.11,.96],[-.43,.48],[-.75,-.19]],
  compound:[[-1,-.36],[-.79,-.77],[-.29,-.99],[.24,-.87],[.83,-.98],[1,-.69],[.95,.33],[.72,.89],[.27,.82],[-.36,1],[-.82,.78],[-1,.31]]
 };
-export const HOUSING_FAMILIES=['round-rect','circle','oval','rectangle','trapezoid','tapered hexagon','winged','shield','angular','high-outer wedge','ascending coupe lens','swept three-bowl','swept','wrap','upright-wrap','compound','round-twin','dual-round','dual-trapezoid','stacked-round'];
+export const HOUSING_FAMILIES=['round-rect','circle','oval','rectangle','trapezoid','low-taper','tapered hexagon','winged','shield','angular','high-outer wedge','ascending coupe lens','swept three-bowl','swept','wrap','upright-wrap','notchback-quarter','compound','round-twin','dual-round','dual-trapezoid','stacked-round'];
 const layouts=new Set(['projector','twin','led','mixed','factory-split','round-stack']);
 function curvePolygon(points,r,n){
  const controls=(p,q,t)=>p.map((x,i)=>mix(x,q[i],t));
@@ -192,7 +195,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    side:s,opt:{...opt,angle:0,sweep:.5,sideWrap:0,silverFront:0},segments}));
   continue;
  }
- const hBase=(housing==='oval'?h0*.85:h0)*(front?1:1+Math.max(0,Math.min(housing==='upright-wrap'?.88:.42,num(raw.tallHousing,0))));
+ const hBase=(housing==='oval'?h0*.85:h0)*(front?1:1+Math.max(0,Math.min((housing==='upright-wrap'||housing==='notchback-quarter')?.88:.42,num(raw.tallHousing,0))));
  const cyBase=Math.max(.022+hBase/2,Math.min(front?mix(.127,.408,opt.position):mix(.176,.462,opt.position),1-hBase*.5-.045));
  // Make the headlight body taller without moving the fitted hood edge.
  // Keep a solid band to the tallest possible fog cover underneath.
@@ -379,7 +382,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
     opt:mesh?{corner:.64,angle:.42,sweep:.67}:{corner:.74},kind:'duct',segments,style:mesh?'mesh':'vertical'}));
   }else if(gr.type!=='closed')out.push(aperture({id:'upper-grille',component:'grille',housing:fascia.grilleShape??'trapezoid',cx:.5,cy:.415+(num(fascia.grilleHeightPosition,.5)-.5)*.43,
    width:Math.min(mix(.155,.256,sat((num(gr.size,1)-.68)/.60))*(.56+.88*num(fascia.grilleWidth,.5))*(1+.87*num(fascia.wideTruckGrille,0)),2*(.49-Math.max(...out.filter(o=>o.center[0]<.5).flatMap(o=>o.outline.map(p=>p[0])))),2*(Math.min(...out.filter(o=>o.center[0]>.5).flatMap(o=>o.outline.map(p=>p[0])))-.51)),height:mix(.13,(gr.type==='vertical slats'||gr.type==='seven-slot'||gr.type==='five-slot')?.35:.238,sat((num(gr.depth,1)-.68)/.60))*(.58+.84*num(fascia.grilleHeight,.5)),
-   kind:'duct',segments,opt:{bezel:num(fascia.grilleBezel,0),lampPair:num(fascia.grilleLampPair,0)},style:gr.type==='crosshair'?'crosshair':gr.type==='seven-slot'?'seven-slot':gr.type==='five-slot'?'five-slot':gr.type==='vertical slats'?'vertical':gr.type==='bars'?'bars':'mesh'}));
+   kind:'duct',segments,opt:{bezel:num(fascia.grilleBezel,0),lampPair:num(fascia.grilleLampPair,0)},style:gr.type==='crosshair'?'crosshair':gr.type==='seven-slot'?'seven-slot':gr.type==='five-slot'?'five-slot':gr.type==='vertical slats'?'vertical':gr.type==='bars'?'bars':gr.type==='painted mesh'?'painted mesh':'mesh'}));
   for(const s of [-1,1]){
    const sideFog=getSideSettings(g,'fogs',s>0?'R':'L',fog);
    if(sideFog.type==='off')continue;
@@ -957,6 +960,26 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
      putGeo(opt.matte?'ductMatte':'seamDark',[path.map(([x,y])=>pt(x,y,depth)),path.map(([x,y])=>pt(x,y,depth+.006))],
       pt(cx,(top+bottom)*.5,depth));
     }
+   }
+   if(a.style==='painted mesh'){
+    // Shallow interlaced rods in the cut grille, with dark radiator backing.
+    // Work in normalized aperture coordinates so the grid follows any valid
+    // trapezoid edit; sample spans at both strip edges before building faces.
+    for(const hand of [-1,1]){
+     const axis=([x,y])=>[(y-cy)/h,(x-cx)/w-hand*(y-cy)/h*.49];
+     const poly=inset.map(axis),point=(u,v,d)=>pt(cx+w*(u+hand*v*.49),cy+h*v,d);
+     const count=compact?13:20,half=compact?.012:.008;
+     const d=hand<0?.024:.028;
+     for(let k=0;k<count;k++){
+      const u=(k+.5)/count*.92-.46;
+      const [a0,a1]=spanAt(poly,u-half),[b0,b1]=spanAt(poly,u+half);
+      const hi=Math.min(a1,b1),lo=Math.max(a0,b0);
+      if(!(hi>lo))continue;
+      const q=[[u-half,lo],[u+half,lo],[u+half,hi],[u-half,hi]];
+      putGeo('reflectorFluted',[q.map(([x,y])=>point(x,y,d)),q.map(([x,y])=>point(x,y,d+.002))],point(u,(lo+hi)/2,d-.001));
+     }
+    }
+    continue;
    }
    if(a.style==='single-satin-blade'){
     // Use a single stamped blade and keep its ridge behind the perimeter.
