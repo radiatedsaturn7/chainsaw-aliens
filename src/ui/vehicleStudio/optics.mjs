@@ -177,7 +177,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   frontBentGuide:front?sat(num(raw.frontBentGuide,0)):0,rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearClearNotchSplit:!front&&raw.rearClearNotchSplit===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   frontBentGuide:front?sat(num(raw.frontBentGuide,0)):0,rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearClearNotchSplit:!front&&raw.rearClearNotchSplit===1,rearLowRedTurn:!front&&raw.rearLowRedTurn===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -1308,8 +1308,9 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
      // terminates inside the lens. Use the same fitted shell; electrical
      // channels remain the separate original overlays.
      const splitX=([x])=>(x-cx)*side-w*mix(.09,.26,opt.rearClearNotch);
-     const splitY=([x,y])=>(y-cy)+(x-cx)*side*.08;
-     const span=h*mix(.087,.218,opt.rearClearNotch);
+     const low=opt.rearLowRedTurn&&opt.rearClearNotchSplit;
+     const splitY=([x,y])=>(y-cy)+(x-cx)*side*.08-(low?.235*h:0);
+     const span=h*mix(low?.043:.087,low?.102:.218,opt.rearClearNotch);
      const inner=clip(zones,q=>splitX(q)+.0005,-1);
      const notch=clip(clip(inner,q=>splitY(q)+span,1),q=>splitY(q)-span,-1);
      plate(clip(zones,q=>splitX(q)-.0005,1),'opticRed',d*.46);
@@ -1317,10 +1318,11 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
      plate(clip(inner,q=>splitY(q)-span-.0008,1),'opticRed',d*.46);
      if(opt.rearClearNotchSplit&&notch.length>=3){
       const ranks=notch.map(([x])=>(x-cx)*side);
-      const limit=mix(Math.min(...ranks),Math.max(...ranks),.56);
+      const limit=mix(Math.min(...ranks),Math.max(...ranks),low?.30:.56);
       const divide=([x,y])=>(x-cx)*side-limit+.050*(y-cy);
       plate(clip(notch,q=>divide(q)+.0014,-1),'opticClear',d*.46);
-      plate(clip(notch,q=>divide(q)-.0014,1),side>0?'signalR':'signalL',d*.46);
+      const turn=low?(side>0?'rearSignalR':'rearSignalL'):(side>0?'signalR':'signalL');
+      plate(clip(notch,q=>divide(q)-.0014,1),turn,d*.46);
      }else plate(notch,'opticClear',d*.46);
     }else{
      plate(redZone,'opticRed',d*.46);

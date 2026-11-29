@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createVehicle,loadVehicle,serializeVehicle} from '../../src/ui/vehicleStudio/genome.mjs';
+import {generateVehicle,disposeDesign} from '../../src/ui/vehicleStudio/geometry.mjs';
+import {exportVehicle} from '../../src/ui/vehicleStudio/export.mjs';
+const natural=(g)=>loadVehicle(serializeVehicle(g));
+test('low clear backup inset keeps red rear turn, stock mounts, and independent emitted roles',()=>{
+ const g=createVehicle('sedan');
+ Object.assign(g.optics.rear,{housing:'notchback-quarter',layout:'factory-split',width:.94,height:.81,tallHousing:.62,position:.34,sideWrap:.8,rearClearNotch:.31,rearClearNotchSplit:1});
+ assert.equal(g.optics.rear.rearLowRedTurn,undefined);
+ const old=generateVehicle(natural(g),{quality:'drive',compact:2});g.optics.rear.rearLowRedTurn=1;
+ const n=natural(g), next=generateVehicle(n,{quality:'drive',compact:2});
+ assert.deepEqual(old.lampMounts,next.lampMounts);
+ const rear=m=>new Map(m.parts.filter(p=>p.component==='tails').map(p=>[p.material,p.geometry]));
+ const a=rear(old),b=rear(next);
+ assert(a.has('signalL')&&a.has('signalR'));assert(!a.has('rearSignalL'));
+ assert(b.has('rearSignalL')&&b.has('rearSignalR'));assert(!b.has('signalL'));
+ const centerY=x=>{const r=x.getAttribute('position');let v=0;for(let i=0;i<r.count;i++)v+=r.getY(i);return v/r.count;};
+ assert(centerY(b.get('opticClear'))<centerY(a.get('opticClear'))-.010);
+ const {models,metrics}=exportVehicle(n,{quality:'drive'});
+ assert(metrics.carTriangles<15000);
+ const body=Object.values(models)[0], mat=body.materials.map(m=>m.name);
+ for(const role of ['reverse','signal-left','signal-right','running','brake'])assert(mat.some(m=>m?.includes('[studio9:'+role+']')),role);
+ assert(next.diagnostics.issues.length===0);
+ disposeDesign(old);disposeDesign(next);
+});
