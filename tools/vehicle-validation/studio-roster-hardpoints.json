@@ -21135,5 +21135,146 @@
       ]
     },
     "capability": "Cube-inspired fictional utility hatch with round lamps, square split backlight, light towers and mint replacement panels"
+  },
+  {
+    "id": "honda-accord-crosstour-ex-2010-us",
+    "label": "Bunchberry Clover 2010",
+    "carId": "3d-bunchberry-clover-2010-3d-4cfbcfa68235",
+    "bodyRef": "Bunchberry-Clover-2010",
+    "wheelRef": "Bunchberry-Clover-2010-Wheel",
+    "reference": "2010 U.S. Honda Accord Crosstour EX FWD 3.5-liter V6 five-speed automatic, stock 17-inch five-spoke alloys; not EX-L or 4WD",
+    "radius": 0.36215,
+    "axles": [
+      {
+        "track": 1.648460030555725,
+        "y": 0.36215001344680786,
+        "z": 1.3982700109481812
+      },
+      {
+        "track": 1.648460030555725,
+        "y": 0.36215001344680786,
+        "z": -1.3982700109481812
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5597270727157593,
+            0.8090000152587891,
+            2.5643510818481445
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5597270727157593,
+            0.8090000152587891,
+            2.5643510818481445
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5758548378944397,
+            1.0269999504089355,
+            -2.584345817565918
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5758548378944397,
+            1.0269999504089355,
+            -2.584345817565918
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.8242300152778625,
+            0.36215001344680786,
+            1.3982700109481812
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.8242300152778625,
+            0.36215001344680786,
+            1.3982700109481812
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.8242300152778625,
+            0.36215001344680786,
+            -1.3982700109481812
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.8242300152778625,
+            0.36215001344680786,
+            -1.3982700109481812
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Crosstour EX split rear panes, door-aligned B-post, real three-bowl lamps and a wide contoured chrome grille"
   }
 ]

@@ -386,7 +386,8 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   }
   const wrapped=openings.some(o=>o.kind==='lamp'&&o.opt.sideWrap>.0001);
   // The long front lens follows a coupe hood rail; rear quarter controls stay independent.
-  const sweepCoupe=front&&openings.some(o=>o.kind==='lamp'&&o.opt.housing==='ascending coupe lens'&&o.opt.sideWrap>0);
+  const longFrontHousing=o=>o.kind==='lamp'&&(o.opt.housing==='ascending coupe lens'||o.opt.housing==='swept three-bowl');
+  const sweepCoupe=front&&openings.some(o=>longFrontHousing(o)&&o.opt.sideWrap>0);
   const returnReach=front?0:(g.fascia.rear.quarterLensReach??0);
   const returnHook=front?0:(g.fascia.rear.quarterLensHook??0);
   const trail=wrapped?Math.max(1,Math.ceil(along*(sweepCoupe?.15:mix(.56,.10,returnReach)))):along, wingSteps=along-trail;
@@ -410,7 +411,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const r=o.kind==='lamp'?o.opt.sideWrap:0;
    const far=Math.max(...o.outline.map(p=>(p[0]-cx)*side));
    const edge=cx+far*side;
-   const longer=sweepCoupe&&o.kind==='lamp'&&o.opt.housing==='ascending coupe lens';
+   const longer=sweepCoupe&&longFrontHousing(o);
    const margin=longer?.012:mix(.042,.008,returnReach);
    const travel=r*Math.max(0,(side>0?1-margin-toAtlas(edge):toAtlas(edge)-margin));
    o.outline=o.outline.map(([u,v])=>{
@@ -1358,7 +1359,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   if(!roadster)put('pillars','seamDark',patch(small(lod?12:22,7,6,5),small(3,1,1,1),(u,v)=>{
    const p=side(u,1-(.016+rs.gap*3)*v);p[0]+=s*(.003+rs.radius);p[1]-=rs.thickness*.7;return p;
   },s<0));
-  const taper=canopy.hatchQuarterTaper;
+  const taper=canopy.hatchQuarterTaper, doorAligned=canopy.doorAlignedGlass===1&&c.doors.type==='four door'&&taper>0;
   const split=canopy.utilityCabinSplit;
   if(!roadster&&canopy.insetSideWindow){
    // A three-piece chart: a long lower sliding pane, a bonded rubber
@@ -1419,7 +1420,19 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     const station=canopy.wagonGlassPillar,w=canopy.wagonGlassPillarWidth/2;
     const boundary=(t,sign)=>clamp(station+canopy.wagonGlassPillarLean*(t-.50),.24+w,end(t)-.048-w)+sign*w;
     const stops=Math.max(3,Math.min(span-3,Math.round(span*station)));
-    panel('glass',()=>0,t=>boundary(t,-1),stops);
+    if(doorAligned){
+     const seam=doorSplits(s)[1],w=.024*c.pillars.size;
+     const pillar=(t,k)=>{
+      const z=seam+canopy.centerPillarLean*t+k*w;
+      let a=.055,b=boundary(t,-1)-.048;
+      for(let i=0;i<24;i++){const mid=(a+b)/2;if(side(mid,t)[2]>z)a=mid;else b=mid;}
+      return (a+b)/2;
+     };
+     const n=Math.max(2,Math.round(stops*.52));
+     panel('glass',()=>0,t=>pillar(t,1),n);
+     panel('trim',t=>pillar(t,1),t=>pillar(t,-1),1);
+     panel('glass',t=>pillar(t,-1),t=>boundary(t,-1),Math.max(2,stops-n));
+    }else panel('glass',()=>0,t=>boundary(t,-1),stops);
     panel(c.pillars.type==='painted'?'paint':'trim',t=>boundary(t,-1),t=>boundary(t,1),1);
     panel('glass',t=>boundary(t,1),t=>end(t)-.013,span-stops-1);
    }else panel('glass',()=>0,t=>end(t)-.013,span);
@@ -1441,7 +1454,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   },s<0));
   const framed=c.pillars.type==='painted frame';
   const windowPillar=c.doors.type==='four door'?.50:asymDoors&&s>0?.605:.65;
-  for(const u of roadster?[0]:split>=.25?[]:taper?(halfDoors||canopy.pillarlessHardtop?[0]:[0,windowPillar]):halfDoors||canopy.pillarlessHardtop?[0,1]:[0,windowPillar,1]){
+  for(const u of roadster?[0]:split>=.25?[]:taper?(halfDoors||canopy.pillarlessHardtop||doorAligned&&canopy.wagonGlassPillar>=.50?[0]:[0,windowPillar]):halfDoors||canopy.pillarlessHardtop?[0,1]:[0,windowPillar,1]){
    const outer=u===0||u===1;
    const mat=roofStrake&&outer?'roofPaint':(c.pillars.type==='painted'||framed&&outer)&&!(u===0&&canopy.darkWindscreenFrame)?'paint':'trim',w=(.013+.027*c.pillars.shape)*c.pillars.size+(u===1?canopy.rearPillarWidth:0);
    const pillar=(v,j)=>{
