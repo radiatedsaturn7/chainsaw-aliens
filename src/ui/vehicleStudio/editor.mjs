@@ -548,7 +548,12 @@ function inspector(){
    for(const key of keys)range(details,'dimensions',key,GLOBAL[key]??DIMENSIONS[key],g.dimensions[key]);
   }
   noseControls(group(root,'Front-end shape',true),g);
-  const data=group(root,'Materials',false);color(data,'paint','Body paint',g);if(g.construction.cabin.hardtopContrast||g.construction.hood.contrastBonnet||g.body.lowerCladding)color(data,'roofPaint','Secondary paint',g);if(g.body.waistStripe)color(data,'stripePaint','Beltline stripe',g);color(data,'wheel','Wheel finish',g);
+  const data=group(root,'Materials',false);color(data,'paint','Body paint',g);
+  if(g.construction.cabin.hardtopContrast||g.construction.hood.contrastBonnet||g.body.lowerCladding||g.body.rearQuarterRepair||g.body.frontDoorRepair||g.body.rearDeckRepair)color(data,'roofPaint','Secondary paint',g);
+  if(g.body.waistStripe||g.body.frontFenderRepair||g.body.frontBumperRepair)color(data,'stripePaint','Third paint / beltline',g);
+  color(data,'wheel','Wheel finish',g);
+  const repairs=group(root,'Panel repair paint',false);
+  for(const k of ['rearQuarterRepair','frontFenderRepair','frontBumperRepair','frontDoorRepair','rearDeckRepair'])range(repairs,'body',k,phenotype.BODY_FIELDS[k],g.body[k]??0);
   color(data,'glass','Glass tint',g);color(data,'seat','Seat upholstery',g);
   root.append(element('p',{id:'setup-status',textContent:geo?.diagnostics.warnings.join(' ')||'Shared body stations and suspension mounts update together.'}));
  }else if(tab==='parts'){

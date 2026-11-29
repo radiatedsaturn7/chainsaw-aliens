@@ -20853,5 +20853,287 @@
       ]
     },
     "capability": "Mazda2 Sport short-hood five-door with ten-aperture molded wheel covers, raked blank corner vents and no Touring rear spoiler"
+  },
+  {
+    "id": "ford-fiesta-st150-2005-de",
+    "label": "Primrose ST 2005",
+    "carId": "3d-primrose-st-2005-3d-b1c8df48a126",
+    "bodyRef": "Primrose-ST",
+    "wheelRef": "Primrose-ST-Wheel",
+    "reference": "2005 German pre-facelift Ford Fiesta ST150 three-door 2.0 5MT, factory nine-spoke 16-inch and 195/45R16, with the game’s yellow/plum repair colors and short roof lip",
+    "radius": 0.29095,
+    "axles": [
+      {
+        "track": 1.4709999561309814,
+        "y": 0.2909500002861023,
+        "z": 0.9446799755096436
+      },
+      {
+        "track": 1.4390000104904175,
+        "y": 0.29162299633026123,
+        "z": -1.5413199663162231
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5600000023841858,
+            0.5108640193939209,
+            1.9424999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5600000023841858,
+            0.5108640193939209,
+            1.9424999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.7056000232696533,
+            0.760424017906189,
+            -1.9424999952316284
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7056000232696533,
+            0.760424017906189,
+            -1.9424999952316284
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7354999780654907,
+            0.2909500002861023,
+            0.9446799755096436
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7354999780654907,
+            0.2909500002861023,
+            0.9446799755096436
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7195000052452087,
+            0.29162299633026123,
+            -1.5413199663162231
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7195000052452087,
+            0.29162299633026123,
+            -1.5413199663162231
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Pre-facelift three-door ST with nine-spoke wheels, yellow/plum panels, and vertical light towers"
+  },
+  {
+    "id": "nissan-cube-s-inspired-2014-us",
+    "label": "Cubby 1.8 2014",
+    "carId": "3d-cubby-1-8-2014-3d-2b2c6e2918c3",
+    "bodyRef": "Cubby-18-2014-body",
+    "wheelRef": "Cubby-18-2014-wheel",
+    "reference": "2014 United States Nissan cube 1.8 S 6MT geometry and 195/60R15 steel fitment as inspiration; fictional Cubby uses a centered rear mullion, paired vertical lamps and mint repair panel on plum",
+    "radius": 0.3075,
+    "axles": [
+      {
+        "track": 1.4757399559020996,
+        "y": 0.3075000047683716,
+        "z": 1.3119200468063354
+      },
+      {
+        "track": 1.4808199405670166,
+        "y": 0.3075000047683716,
+        "z": -1.217919945716858
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "-z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            -0.5370000004768372,
+            0.6499999761581421,
+            -2.053999900817871
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            0.5370000004768372,
+            0.6499999761581421,
+            -2.053999900817871
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            -0.621999979019165,
+            0.8539999723434448,
+            2.049999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            0.621999979019165,
+            0.8539999723434448,
+            2.049999952316284
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            -0.7378699779510498,
+            0.3075000047683716,
+            -1.3119200468063354
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            0.7378699779510498,
+            0.3075000047683716,
+            -1.3119200468063354
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            -0.7404099702835083,
+            0.3075000047683716,
+            1.217919945716858
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            0.7404099702835083,
+            0.3075000047683716,
+            1.217919945716858
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Cube-inspired fictional utility hatch with round lamps, square split backlight, light towers and mint replacement panels"
   }
 ]

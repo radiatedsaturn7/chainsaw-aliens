@@ -166,7 +166,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
  const raw=getSideSettings(g,group,s>0?'R':'L',base);
  const housing=HOUSING_FAMILIES.includes(raw.housing)?raw.housing:
   (legacy.type==='round'?'circle':legacy.type==='rectangular'||legacy.type==='strip'?'round-rect':front?'swept':'trapezoid');
- const opt={housing,layout:layouts.has(raw.layout)&&(!front||raw.layout!=='round-stack')?raw.layout:(legacy.type==='strip'?'led':front?'twin':'mixed'),
+ const opt={housing,wideWarmLens:front&&housing==='circle'&&raw.wideWarmLens===1,layout:layouts.has(raw.layout)&&(!front||raw.layout!=='round-stack')?raw.layout:(legacy.type==='strip'?'led':front?'twin':'mixed'),
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
@@ -525,7 +525,21 @@ export function makeOpenings({end,g,segments=32,face=null}){
     const bevel=(i===0||i===count?.965:1)*(1-.13*radius*tip**2);
     return [.5+sign*mix(lower,upper,drafting(t))*bevel,y];
    });
-   out.push({id:'rear-deck-insert',component:'trunk',kind:'deck',outline:[...side(1),...side(-1).reverse()],center:[.5,(top+bottom)/2],opt:{depth:fascia.deckPanel,soft:fascia.deckSurfaceBlend}});
+   out.push({id:'rear-deck-insert',component:'trunk',kind:'deck',outline:[...side(1),...side(-1).reverse()],center:[.5,(top+bottom)/2],opt:{depth:fascia.deckPanel,soft:fascia.deckSurfaceBlend,repair:g.body?.rearDeckRepair===1}});
+  }
+ }
+ if(!front&&fascia.rearTowerPlacement===2&&g.construction?.cabin.functionalTailTowers&&
+    g.construction.cabin.wagonTallTail>.18&&g.construction.cabin.rearHatchUpright>0&&!g.construction.cabin.rearHatchFold&&c.roof?.type!=='roadster open'){
+  for(const side of [-1,1]){
+   const cx=.5+side*.371, cy=.254, width=.102, height=.482;
+   const rows=[
+    [.017,.24,-.10],[.042,.43,-.06],[.106,.50,-.015],[.423,.49,.045],
+    [.478,.43,.02],[.498,.29,-.015],
+   ];
+   const rail=sign=>rows.map(([v,w,b])=>[cx+(side*b+sign*w)*width,v]);
+   const tower={id:'stock-fascia-tower-'+(side<0?'r':'l'),component:'tails',kind:'stock-fascia-tower',
+    center:[cx,cy],width,height,side,outline:[...rail(-1),...rail(1).reverse()],opt:{}};
+   if(out.every(o=>o.kind==='lamp'||separateContours(tower.outline,o.outline)))out.push(tower);
   }
  }
  if(!front&&fascia.centerStopRecess===1){
@@ -781,7 +795,7 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    const wall=mix(.997,.993,soft),gap=mix(.980,.986,soft),back=mix(.970,.978,soft),panel=mix(.967,.975,soft);
    putGeo('paint',[ring(1,0),ring(wall,.001)]);
    putGeo('seamDark',[ring(wall,.001),ring(gap,d+.002),ring(back,d+.002)]);
-   putGeo('paint',[ring(back,d+.002),ring(panel,d),ring(.72,d),ring(.44,d),ring(.18,d)],pt(cx,cy,d));
+   putGeo(opt.repair?'roofPaint':'paint',[ring(back,d+.002),ring(panel,d),ring(.72,d),ring(.44,d),ring(.18,d)],pt(cx,cy,d));
    continue;
   }
   if(kind==='bypass'){
@@ -797,6 +811,31 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
   }else{putGeo('paint',[mouth,lip]);putGeo('trim',[lip,seat]);}
   if(kind==='rally-corner-pocket'){
    putGeo('seamDark',[seat,ring(.81,.028),ring(.65,.047)],pt(cx,cy,.055));continue;
+  }
+  if(kind==='lamp'&&opt.wideWarmLens){
+   // Simple sealed beam uses the real cut circular outline and a full
+   // warm prismatic optical field, unlike a small inset projector pupil.
+   const flange=ring(.889,.011),corner=ring(.860,.008);
+   putGeo('trim',[seat,flange,corner]);
+   putGeo('head',[corner,ring(.62,.004)],pt(cx,cy,.002));
+   mount('projector',.016);continue;
+  }
+  if(kind==='stock-fascia-tower'){
+   // A single body aperture and socket; the lens bands share exact rails.
+   const lens=outline.map(([x,y])=>[mix(cx,x,.90),mix(cy,y,.91)]);
+   putGeo('seamDark',[seat,lens.map(p=>pt(...p,.011))]);
+   const levels=[.072,.181,.275,.381,.408];
+   levels[0]=Math.min(...lens.map(p=>p[1]))+1e-7;
+   levels[4]=Math.max(...lens.map(p=>p[1]))-1e-7;
+   const zone=[['opticRed',0,1],['runningRed',1,2],[side>0?'signalR':'signalL',2,3],['opticClear',3,4]];
+   for(const [mat,a,b] of zone){
+    const lo=levels[a],hi=levels[b];
+    const ys=[lo,...new Set(lens.map(p=>p[1]).filter(y=>y>lo&&y<hi).sort((a,b)=>a-b)),hi];
+    const rails=ys.map(y=>spanAt(lens,y));
+    const pan=[...ys.map((y,i)=>[rails[i][0],y]),...ys.map((y,i)=>[rails[i][1],y]).reverse()];
+    putGeo(mat,[pan.map(p=>pt(...p,.011))],pt(cx,(lo+hi)/2,.009));
+   }
+   mount('projector',.016);continue;
   }
   if(kind==='center-stop'){
    putGeo('trim',[seat,ring(.84,.018)],pt(cx,cy,.021));

@@ -113,6 +113,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  const cabOver=g.construction.cabin.cabForwardFace;
  const targaBulk=c.roof.type==='targa fabric'?g.construction.cabin.targaRearBulkhead:0;
  const functionalTowers=g.construction.cabin.functionalTailTowers&&g.construction.cabin.wagonTallTail>.18&&hatchUpright>0&&!g.construction.cabin.rearHatchFold&&c.roof.type!=='roadster open';
+ const towerPlacement=functionalTowers?g.fascia.rear.rearTowerPlacement:0;
  const hatchLamps=g.construction.cabin.rearHatchFold&&c.roof.type!=='roadster open'?g.construction.cabin.hatchEdgeLamps:0;
  const seamSpan=(end,overhang)=>Math.min(overhang*.69,g.fascia[end].bumperStation===.43?Math.min(overhang*.49,.43):g.fascia[end].bumperStation);
  const bumperFront=Lf-seamSpan('front',d.front),bumperRear=Lr+seamSpan('rear',d.rear);
@@ -443,7 +444,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     return chart((a+b)*.5,v);
    });
   }
-  const shellMaterial=g.body.polymerUtilityWings&&front?'trim':g.fascia[end].insertBand||g.fascia[end].lowerInsert?'fascia-'+end:'paint';
+  const shellMaterial=g.body.polymerUtilityWings&&front?'trim':g.fascia[end].insertBand||g.fascia[end].lowerInsert||g.fascia[end].bumperRepairBand||front&&g.body.frontBumperRepair?'fascia-'+end:'paint';
   const pods=front&&g.body.raisedLampPods;
   const suppressHeadlamps=front&&(hoodDesign.lampLids==='inset'||pods);
   const faceOpenings=suppressHeadlamps?openings.filter(o=>o.kind!=='lamp'):openings;
@@ -459,7 +460,8 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const right=opening.center[0]>.5,p=opening.outline.map(uv=>chart(...uv)),letter=right?'R':'L';
    const id=opening.kind==='lamp'?end+'-lamp-'+letter+(opening.opt.secondaryLamp?'-inner':''):opening.id;
    const xSide=right?1:-1;
-   features.push(guideFeature(id,opening.kind==='lamp'?'lamp':'opening',opening.kind==='lamp'?(front?'Headlight outline':'Taillight outline')+' · '+letter:opening.kind==='deck'?'Trunk perimeter':opening.component==='grille'?'Grille perimeter':opening.kind==='fog'?'Fog-light perimeter':'Intake / valance perimeter',opening.component,p,
+   const isLamp=opening.kind==='lamp'||opening.kind==='stock-fascia-tower';
+   features.push(guideFeature(id,isLamp?'lamp':'opening',isLamp?(front?'Headlight outline':'Taillight outline')+' · '+letter:opening.kind==='deck'?'Trunk perimeter':opening.component==='grille'?'Grille perimeter':opening.kind==='fog'?'Fog-light perimeter':'Intake / valance perimeter',opening.component,p,
     {end,side:letter,closed:true,view:end,axis:0,scale:.18*xSide,anchor:p.reduce((a,b)=>xSide*b[0]>xSide*a[0]?b:a)}));
   }
   features.push(guideFeature(end+'-silhouette','silhouette',front?'Nose silhouette':'Tail silhouette',name,curvePoints(u=>surf.face(u,.13)),{end,view:'top',axis:2,scale:sign*.28}));
@@ -508,6 +510,14 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     ring.userData.constructionRole='paired chrome fascia surround';
     put(name,'chrome',ring);
    }
+  }
+  const towingEyes=g.fascia[end].towingEyes;
+  if(towingEyes)for(const u of towingEyes===2?[.267,.733]:[.5]){
+   const pin=surf.face(u,.86),reach=.032;
+   const shackle=new T.TorusGeometry(.039,.009,small(7,5,5,4),small(16,10,8,7)).scale(.86,1,1);
+   shackle.userData.constructionRole='External bumper towing eye';
+   put(name,'heatShield',new T.BoxGeometry(.062,.041,.028),[pin[0],pin[1]+.005,pin[2]+sign*.012]);
+   put(name,'chrome',shackle,[pin[0],pin[1]-.032,pin[2]+sign*reach]);
   }
   const {chromeBumperBand:bandDepth,chromeBandHeight,chromeBandPosition}=g.fascia[end];
   if(bandDepth>0){
@@ -731,7 +741,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     const fraction=trail/along;
     const face=patch(trail,down,(u,v)=>sampler(front?u*fraction:1-(1-u)*fraction,v),s<0);
     const polymer=g.body.polymerUtilityWings&&front;
-    const side=put(key,polymer?'trim':(g.body.lowerCladding||g.body.waistStripe)?'lower-clad':'paint',!polymer&&(g.body.lowerCladding||g.body.waistStripe)?claddingUV(face):face);
+    const side=put(key,polymer?'trim':(g.body.lowerCladding||g.body.waistStripe)?'lower-clad':front&&g.body.frontBumperRepair?'stripePaint':'paint',!polymer&&(g.body.lowerCladding||g.body.waistStripe)?claddingUV(face):face);
     lowerRails.push(readLowerRail(side,trail,down,i=>mix(a,b,front?i/along:1-(trail-i)/along)));
     const tipIndex=front?trail:0, at=i=>front?i:trail-i;
     for(let i=0;i<=trail;i++)weldNormals([roll,i*(across+1)+col],[side,at(i)*(down+1)]);
@@ -778,7 +788,11 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     }
     const polymer=g.body.polymerUtilityWings&&key.endsWith('Fenders')&&!duct&&!quarter&&!gill;
     const clad=(g.body.lowerCladding||g.body.waistStripe)&&!polymer&&!duct&&!quarter&&!gill;
-    put(key,duct?'side-duct':quarter?'quarter-duct':gill?'fender-duct':polymer?'trim':clad?'lower-clad':'paint',clad?claddingUV(panel):panel);
+    // Route actual shared side-panel surfaces to repair colors, never decals.
+    const repair=key==='rearFenders'&&g.body.rearQuarterRepair?'roofPaint':
+     key==='frontFenders'&&g.body.frontFenderRepair?'stripePaint':
+     key==='doors'&&b===doorFront&&s===g.body.frontDoorRepair?'roofPaint':'paint';
+    put(key,duct?'side-duct':quarter?'quarter-duct':gill?'fender-duct':polymer?'trim':clad?'lower-clad':repair,clad?claddingUV(panel):panel);
    }
    if(g.body.sideRubStrip&&['rearFenders','doors','frontFenders'].includes(key)){
     // Use the same authored panel chart as body paint and seams. Roll the
@@ -1220,13 +1234,15 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   }else if(s<0&&hatchUpright>0){
    // The rear hatch surround and its central glass share the identical chart.
    // Both panel seams and D-pillar paint stay present around the glass opening.
-   const lo=.139*hatchUpright,hi=1-.081*hatchUpright,left=(functionalTowers?.133:.086)*hatchUpright,right=1-left;
+   const lo=.139*hatchUpright,hi=1-.081*hatchUpright,left=(functionalTowers&&towerPlacement!==2?.133:.086)*hatchUpright,right=1-left;
    const f=(k,u,v,a,b,n,m)=>put(k==='glass'?'glass':'trunk',k,patch(n,m,(t,w)=>glassPoint(-1,mix(a,b,t),mix(u,v,w)),true));
    const n=small(12,6,5,4),m=small(16,10,9,8);
-   for(const [a,b,segments] of [[0,left,1],[left,right,m],[right,1,1]]){
-    f('paint',a,b,0,lo,1,segments);f('paint',a,b,hi,1,1,segments);
+   // Pillar-only lenses may extend down to the sill, never past it.
+   const towerLo=towerPlacement===1?Math.min(.027,lo):lo;
+   for(const [a,b,segments,floor] of [[0,left,1,towerLo],[left,right,m,lo],[right,1,1,towerLo]]){
+    f('paint',a,b,0,floor,1,segments);f('paint',a,b,hi,1,1,segments);
    }
-   if(canopy.wagonTallTail){
+   if(canopy.wagonTallTail&&towerPlacement!==2){
     // Partition the actual C/D-pillar skin, not the hatch glass. The
     // backing, red lens and two gasket rails live on the same chart.
     const top=lo+Math.min(hi-lo-.025,canopy.wagonTallTail*(hi-lo));
@@ -1235,7 +1251,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     // stamp. This follows the original trunk sheet with a slight lens rise
     // and stops inside its panel gap, rather than drawing a diagonal box.
     const upperStation=cabinRear-G,lowerStation=trunkEdge+.006;
-    if(upperStation-lowerStation>.065)for(const sign of [-1,1]){
+    if(!towerPlacement&&upperStation-lowerStation>.065)for(const sign of [-1,1]){
      const strip=(u,v)=>{
       const z=mix(lowerStation,upperStation,v);
       const lead=canopy.wagonTailWidth*.029+.014;
@@ -1251,7 +1267,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
      const band=(v,u)=>glassPoint(-1,v,mirrored?1-u:u);
      const add=(color,low,high,from,to,res=stations)=>
       put(color==='paint'?'trunk':'tails',color,patch(res,1,(v,u)=>{
-       const y=mix(from,to,v),t=clamp((y-lo)/Math.max(.01,top-lo));
+       const y=mix(from,to,v),t=clamp((y-towerLo)/Math.max(.01,top-towerLo));
        const c=.50-.09*Math.sin(Math.PI*t)+.17*t**4;
        const half=mix(.155,.409,canopy.wagonTailWidth)*(1-(functionalTowers?.29:.46)*t**2);
        const rails=[0,(c-half)*left,(c-half+.060)*left,(c+half-.060)*left,(c+half)*left,left];
@@ -1259,11 +1275,11 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
        if(color==='runningRed'||color==='opticRed'||functionalTowers&&['opticClear','rearSignalL','rearSignalR','signalL','signalR'].includes(color))p[2]-=(functionalTowers?.008:.004)*Math.sin(Math.PI*u);
        return p;
       },!mirrored));
-     for(const [k,mat] of ['paint','seamDark',functionalTowers?null:'runningRed','seamDark','paint'].entries())if(mat)add(mat,k,k+1,lo,top);
+     for(const [k,mat] of ['paint','seamDark',functionalTowers?null:'runningRed','seamDark','paint'].entries())if(mat)add(mat,k,k+1,towerLo,top);
      if(functionalTowers){
       // Same physical tower chart as the old decorative trim: working
       // sections share boundary samples, cavity lands and solid body skins.
-      const z=t=>mix(lo,top,t),leftHand=mirrored?'R':'L', signal=canopy.towerAmberTurns?(mirrored?'signalR':'signalL'):(mirrored?'rearSignalR':'rearSignalL');
+      const z=t=>mix(towerLo,top,t),leftHand=mirrored?'R':'L', signal=canopy.towerAmberTurns?(mirrored?'signalR':'signalL'):(mirrored?'rearSignalR':'rearSignalL');
       for(const [mat,a,b,r] of [
        ['runningRed',0,.284,4],[g.fascia.rear.bumperReverseSide?'runningRed':'opticClear',.284,.469,2],
        [signal,.469,.68,3],['opticRed',.68,1,5],
@@ -1277,6 +1293,10 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    if(canopy.cargoPanel){
     const a=.496,b=.504;
     f('paint',left,a,lo,hi,n,Math.max(3,m>>1));f('seamDark',a,b,lo,hi,n,1);f('paint',b,right,lo,hi,n,Math.max(3,m>>1));
+   }else if(canopy.rearGlassDivider){
+    // Seal both panes against a structurally shared, painted center rail.
+    const a=.5-canopy.rearGlassDivider/2,b=1-a,half=Math.max(3,m>>1);
+    f('glass',left,a,lo,hi,n,half);f('paint',a,b,lo,hi,n,1);f('glass',b,right,lo,hi,n,half);
    }else f('glass',left,right,lo,hi,n,m);
   }else if(pickupFrame){
    const edge=s>0?.041+.043*pickupFrame:.063+.087*pickupFrame;
