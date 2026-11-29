@@ -16,6 +16,9 @@ const profiles={
  'round-rect':[[-.84,-1],[.84,-1],[1,-.73],[1,.73],[.84,1],[-.84,1],[-1,.73],[-1,-.73]],
  // A rounded wedge with a low inboard tip and high outboard shoulder.
  // The aperture transforms this outline by signed chassis side.
+ // A late-2000s coupe lens extends up the hood rail, but its lower
+ // outboard edge is relatively horizontal. The inset tip narrows sharply.
+ 'ascending coupe lens':[[-1,.89],[-.87,.43],[-.58,-.03],[-.13,-.51],[.35,-.89],[.69,-1],[.92,-.65],[1,-.13],[.96,.39],[.76,.55],[.29,.64],[-.49,.82]],
  'high-outer wedge':[[-1,.30],[-.43,-.09],[.22,-.69],[.68,-1],[.93,-.64],[1,.42],[.83,.79],[.42,1],[-.47,.90],[-.87,.73]],
  trapezoid:[[-.72,-1],[.72,-1],[1,1],[-1,1]],
  'tapered hexagon':[[-.79,-1],[.79,-1],[1,-.40],[.63,1],[-.63,1],[-1,-.40]],
@@ -31,7 +34,7 @@ const profiles={
  shield:[[-.91,-.78],[-.54,-1],[.54,-1],[.91,-.78],[.75,-.19],[.43,.48],[.11,.96],[0,1],[-.11,.96],[-.43,.48],[-.75,-.19]],
  compound:[[-1,-.36],[-.79,-.77],[-.29,-.99],[.24,-.87],[.83,-.98],[1,-.69],[.95,.33],[.72,.89],[.27,.82],[-.36,1],[-.82,.78],[-1,.31]]
 };
-export const HOUSING_FAMILIES=['round-rect','circle','oval','rectangle','trapezoid','tapered hexagon','winged','shield','angular','high-outer wedge','swept','wrap','upright-wrap','compound','round-twin','dual-round','dual-trapezoid','stacked-round'];
+export const HOUSING_FAMILIES=['round-rect','circle','oval','rectangle','trapezoid','tapered hexagon','winged','shield','angular','high-outer wedge','ascending coupe lens','swept','wrap','upright-wrap','compound','round-twin','dual-round','dual-trapezoid','stacked-round'];
 const layouts=new Set(['projector','twin','led','mixed','factory-split','round-stack']);
 function curvePolygon(points,r,n){
  const controls=(p,q,t)=>p.map((x,i)=>mix(x,q[i],t));
@@ -167,7 +170,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -1064,6 +1067,28 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
     if(opt.tripleBowls){proj(-.30,.124,.36);proj(-.011,.124,.35,false);proj(.264,.114,.335,false);}
     else if(opt.flutedBowls){proj(-.34,.200,.38);proj(.072,.177,.358,false);}
     else{proj(-.21,.164,.315);proj(.165,.154,.29,false);}
+   }else if(opt.rearRoundClearStack){
+    // The US lens uses red running fill at the trunk end, a red stop/tail
+    // bowl at the outside and vertically stacked clear bulbs between them.
+    const boundary=([x,y])=>(x-cx)*side+.074*(y-cy);
+    const inner=clip(zones,q=>boundary(q)+w*.173,-1);
+    const outer=clip(zones,q=>boundary(q)-w*.191,1);
+    const silver=clip(clip(zones,q=>boundary(q)+w*.169,1),q=>boundary(q)-w*.188,-1);
+    plate(inner,'runningRed',d*.52);
+    plate(outer,'tail',d*.52);
+    plate(silver,'opticSilver',d*.54);
+    const optic=(xoff,yoff,rx,ry,colors)=>{
+     const p=fitted(cx+side*w*xoff,cy+h*yoff,w*rx,h*ry,compact?10:16);
+     const r=(k,dep)=>ring(k,dep,p.p,p.x,p.y);
+     if(colors[1]){
+      putGeo(colors[0],[r(1,d*.421),r(.79,d*.383),r(.65,d*.397)]);
+      putGeo(colors[1],[r(.65,d*.397),r(.42,d*.369)],pt(p.x,p.y,d*.361));
+     }else putGeo(colors[0],[r(1,d*.42),r(.77,d*.388)],pt(p.x,p.y,d*.374));
+    };
+    optic(.241,.018,.180,.32,['runningRed','opticRed']);
+    optic(-.281,.071,.089,.187,['runningRed']);
+    optic(-.026,-.138,.113,.102,['opticClear']);
+    optic(-.021,.152,.117,.103,[side>0?'signalR':'signalL']);
    }else if(opt.rearLiftgateSplit){
     const level=opt.rearLiftgateLower?-1:1;
     const split=([x,y])=>(y-cy+(x-cx)*side*.085)*level+h*.105;

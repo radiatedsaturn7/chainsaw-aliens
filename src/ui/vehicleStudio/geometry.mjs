@@ -384,9 +384,11 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    if(g.construction.exhaust.some(q=>q.fasciaHeight&&!pockets.some(p=>p.opt.outlet===q.id)))warnings.push('Raised exhaust could not fit the fascia; floor mount retained.');
   }
   const wrapped=openings.some(o=>o.kind==='lamp'&&o.opt.sideWrap>.0001);
+  // The long front lens follows a coupe hood rail; rear quarter controls stay independent.
+  const sweepCoupe=front&&openings.some(o=>o.kind==='lamp'&&o.opt.housing==='ascending coupe lens'&&o.opt.sideWrap>0);
   const returnReach=front?0:(g.fascia.rear.quarterLensReach??0);
   const returnHook=front?0:(g.fascia.rear.quarterLensHook??0);
-  const trail=wrapped?Math.max(1,Math.ceil(along*mix(.56,.10,returnReach))):along, wingSteps=along-trail;
+  const trail=wrapped?Math.max(1,Math.ceil(along*(sweepCoupe?.15:mix(.56,.10,returnReach)))):along, wingSteps=along-trail;
   const band=.125, t0=trail/along;
   const toAtlas=u=>band+(1-2*band)*u;
   const columns=wrapped?[...Array.from({length:wingSteps},(_,i)=>band*i/wingSteps),
@@ -407,14 +409,16 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const r=o.kind==='lamp'?o.opt.sideWrap:0;
    const far=Math.max(...o.outline.map(p=>(p[0]-cx)*side));
    const edge=cx+far*side;
-   const margin=mix(.042,.008,returnReach);
+   const longer=sweepCoupe&&o.kind==='lamp'&&o.opt.housing==='ascending coupe lens';
+   const margin=longer?.012:mix(.042,.008,returnReach);
    const travel=r*Math.max(0,(side>0?1-margin-toAtlas(edge):toAtlas(edge)-margin));
    o.outline=o.outline.map(([u,v])=>{
     const reach=Math.max(0,(u-cx)*side)/(far||1);
     // Move the lower part of the aperture along the same physical
     // shoulder, shaping a thicker forward lip without overlaying a decal.
     const lip=returnHook*returnReach*unitSmooth(clamp((v-.09)/.13))*.58;
-    const at=toAtlas(u)+side*travel*reach**(mix(2,1.05,returnReach)-lip);
+    const exponent=longer?1.08+.56*unitSmooth(clamp((v-.20)/.16)):mix(2,1.05,returnReach)-lip;
+    const at=toAtlas(u)+side*travel*reach**exponent;
     // On a tall hatch the corner lamp rides the shoulder, not the lower
     // bumper skin. Keep this smooth bias local to the rear corner return.
     const cornerDistance=(at-.5)*side-(.5-band);
