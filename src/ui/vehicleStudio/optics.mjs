@@ -446,6 +446,21 @@ export function makeOpenings({end,g,segments=32,face=null}){
    if(w>.04)for(const side of [-1,1])out.push(aperture({id:'upper-grille-'+(side<0?'r':'l'),component:'grille',kind:'duct',
     housing:fascia.grilleShape??'round-rect',cx:.5+side*(.026+w/2),cy,width:w,height:Math.min(h,1.9*Math.min(cy-.03,.965-cy)),side,segments,
     opt:{corner:.68,angle:.13,sweep:.59,bezel:num(fascia.grilleBezel,0)},style:'mesh'}));
+  }else if(gr.type==='paired bright swept slats'){
+   const target=mix(.112,.229,num(fascia.grilleWidth,.5));
+   const cy=mix(.300,.515,num(fascia.grilleHeightPosition,.5)),height=mix(.145,.314,num(fascia.grilleHeight,.5));
+   const gap=.014;
+   for(const side of [-1,1]){
+    const lens=out.find(o=>o.kind==='lamp'&&o.side===side);
+    const keep=lens?.outline.map(([u,v])=>[lens.center[0]+(u-lens.center[0])*1.08,lens.center[1]+(v-lens.center[1])*1.09]);
+    const contour=w=>[[0,-.34],[.13,-.50],[.69,-.43],[.93,-.28],[1,-.11],
+      [.91,.195],[.70,.409],[.36,.5],[.105,.40],[.005,.255]].map(([x,y])=>[.5+side*(gap+w*x),cy+height*y]);
+    let a=0,b=target;
+    for(let j=0;j<12;j++){const w=(a+b)*.5;if(!keep||separateContours(keep,contour(w)))a=w;else b=w;}
+    if(a>.065)out.push({id:'upper-grille-'+(side<0?'r':'l'),component:'grille',kind:'duct',style:'vertical',
+     center:[.5+side*(gap+a*.465),cy],width:a,height,side,outline:contour(a),
+     opt:{pairedBezel:true,bezel:.66,throatDepth:.018,matte:.68}});
+   }
   }else if(gr.type==='twin vertical slats'||gr.type==='twin mesh'){
    const mesh=gr.type==='twin mesh';
    // Keep a painted center ligament and derive both recesses from the
@@ -965,7 +980,7 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
   }
   const mouth=ring(1,0); const lip=ring(.965,.005), seat=ring(.912,.015);
   // Shared rim exactly duplicated at d=0 (no opening exists behind a closed slab).
-  const grilleBezel=a.id==='upper-grille'?sat(num(opt.bezel,0)):0;
+  const grilleBezel=a.id==='upper-grille'||opt.pairedBezel?sat(num(opt.bezel,0)):0;
   if(grilleBezel>0){
    const outer=ring(.986,.0018),inner=ring(mix(.967,.931,grilleBezel),.0068);
    putGeo('paint',[mouth,outer]);putGeo('chrome',[outer,inner]);putGeo('trim',[inner,seat]);

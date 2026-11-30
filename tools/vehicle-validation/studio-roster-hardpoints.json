@@ -22990,5 +22990,146 @@
       ]
     },
     "capability": "Tiny two-seat rear-engine city pod with solid charcoal safety cell and separate upright compact rear lamps"
+  },
+  {
+    "id": "bmw-z4-sdrive35i-2010-us",
+    "label": "Apricot Clover 2010",
+    "carId": "3d-apricot-clover-2010-3d-baeadd344727",
+    "bodyRef": "Apricot-Clover-2010",
+    "wheelRef": "Apricot-Clover-2010-Wheel",
+    "reference": "2010 U.S. BMW Z4 E89 sDrive35i, 3.0-litre N54 twin-turbo six, six-speed manual, stock Style 292 17-inch stagger and hardtop raised",
+    "radius": 0.31715,
+    "axles": [
+      {
+        "track": 1.511299967765808,
+        "y": 0.3171499967575073,
+        "z": 1.2484099864959717
+      },
+      {
+        "track": 1.559559941291809,
+        "y": 0.3171499967575073,
+        "z": -1.2484099864959717
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.49333783984184265,
+            0.652999997138977,
+            2.1623477935791016
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.49333783984184265,
+            0.652999997138977,
+            2.1623477935791016
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.4637913107872009,
+            0.7720000147819519,
+            -2.2174582481384277
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.4637913107872009,
+            0.7720000147819519,
+            -2.2174582481384277
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.755649983882904,
+            0.3171499967575073,
+            1.2484099864959717
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.755649983882904,
+            0.3171499967575073,
+            1.2484099864959717
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7797799706459045,
+            0.3171499967575073,
+            -1.2484099864959717
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7797799706459045,
+            0.3171499967575073,
+            -1.2484099864959717
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Long-nose two-seat closed hardtop with paired upright grilles, dual front optics and twin outboard exhausts"
   }
 ]
