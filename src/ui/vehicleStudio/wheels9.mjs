@@ -249,12 +249,13 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
  const eightPocket=w.type==='8-pocket steel cover',tenSlot=w.type==='10-slot steel cover',thinCover=ringSlots||eightPocket||tenSlot||w.type==='12-slot steel cover';
  const doubleRib=w.type==='5 double-rib steel cover';
  const ovalCover=w.type==='5 oval-port steel cover',roundedCover=w.type==='6 rounded steel cover',radialCover=w.type==='10 radial steel cover';
- const cover=ovalCover||roundedCover||radialCover||w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
+ const scallopCover=w.type==='10 scalloped steel cover',broadCover=w.type==='6 broad vent steel cover';
+ const cover=scallopCover||broadCover||ovalCover||roundedCover||radialCover||w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
  if(!cover)put('wheels','wheel',lathe(compact?hubProfile.filter((p,i)=>i!==1&&i!==3):hubProfile,innerN));
 
  if(w.type==='wire cross-laced'){
   for(const part of crossLacedWheel(rim,c,face,hub,compact,detail,w.depth))put('wheels','wheel',part);
- }else if(doubleRib||ovalCover||roundedCover||radialCover){
+ }else if(doubleRib||ovalCover||roundedCover||radialCover||scallopCover||broadCover){
   // Molded base-trim cover: five wide openings alternate with the narrow
   // slots between paired relief ribs. The pressed steel floor sits back.
   const x=face-.008,uv=([_,y,z])=>[.5+y/(2*rim),.5+z/(2*rim)];
@@ -272,9 +273,10 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
      return polar(radial,a+angle);
     }).reverse());
    }
-  }else if(roundedCover||radialCover){
-   const count=roundedCover?6:10;
-   const rimOutline=roundedCover
+  }else if(roundedCover||radialCover||scallopCover||broadCover){
+   const count=roundedCover||broadCover?6:10;
+   const rimOutline=scallopCover?[[.662,-.029],[.70,-.078],[.784,-.123],[.876,-.138],[.926,-.114],[.928,.119],[.874,.15],[.786,.131],[.701,.088],[.662,.032]]:
+    broadCover?[[.334,-.123],[.426,-.155],[.882,-.171],[.929,-.116],[.929,.142],[.874,.179],[.412,.153],[.335,.103]]:roundedCover
     ?[[.40,-.05],[.49,-.14],[.68,-.236],[.865,-.246],[.890,-.17],[.888,.165],[.855,.238],[.67,.227],[.48,.133],[.40,.049]]
     :[[.462,-.055],[.59,-.093],[.835,-.131],[.9,-.087],[.906,.084],[.851,.134],[.59,.096],[.465,.053]];
    for(let i=0;i<count;i++)holes.push(rimOutline.map(([r,a])=>polar(r,i*TAU/count+a)).reverse());
@@ -299,9 +301,11 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
    const points=[...faceEdge,...recess],m=hole.length;
    put('wheels','wheel',mesh(points,hole.flatMap((_,i)=>{const j=(i+1)%m;return [i,j,i+m,j,j+m,i+m];}),points.map(uv)));
    const floor=[...recess,[x-.020,my,mz]];
-   put('wheels','barrel',mesh(floor,hole.flatMap((_,i)=>ccw([m,i,(i+1)%m],floor)),floor.map(uv)));
+   const recessFloor=mesh(floor,hole.flatMap((_,i)=>ccw([m,i,(i+1)%m],floor)),floor.map(uv));
+   if(scallopCover||broadCover)recessFloor.userData.constructionRole='steel cover / recessed vent floor';
+   put('wheels','barrel',recessFloor);
   }
-  if(ovalCover||roundedCover||radialCover){
+  if(ovalCover||roundedCover||radialCover||scallopCover||broadCover){
    put('wheels','wheel',lathe([[rim*.203,x+.009],[rim*.181,x+.012],[0,x+.013]],innerN));
   }else for(let i=0;i<5;i++){
    const a=(i+.5)*TAU/5,r=rim*.181;

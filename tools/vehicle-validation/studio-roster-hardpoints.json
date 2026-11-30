@@ -24541,5 +24541,287 @@
         }
       ]
     }
+  },
+  {
+    "id": "audi-a2-14tdi-amf-8z-2000-eu",
+    "label": "Tormentil 2000",
+    "capability": "Launch TDI aluminum compact with four doors, sloping split rear glass and bridge",
+    "reference": "2000 continental European Audi A2 1.4 TDI AMF 55kW launch specification, five-door four-seater, LHD FWD EWO5MT,175/60R15,solid roof. Not1.2TDI3L,90PS ATL,laterBHC Euro4,FSI,color.storm,OpenSky or later42litre tank.",
+    "carId": "3d-tormentil-2000-3d-e52fee0bc24a",
+    "bodyRef": "Tormentil 2000 Body",
+    "wheelRef": "Tormentil 2000 Wheel",
+    "radius": 0.2955,
+    "axles": [
+      {
+        "track": 1.4620000123977661,
+        "y": 0.2955000102519989,
+        "z": 1.2024999856948853
+      },
+      {
+        "track": 1.4270000457763672,
+        "y": 0.2955000102519989,
+        "z": -1.2024999856948853
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5587819814682007,
+            0.6850000023841858,
+            1.9455209970474243
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5587819814682007,
+            0.6850000023841858,
+            1.9455209970474243
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5955880284309387,
+            0.9679999947547913,
+            -1.9455209970474243
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5955880284309387,
+            0.9679999947547913,
+            -1.9455209970474243
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7310000061988831,
+            0.2955000102519989,
+            1.2024999856948853
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7310000061988831,
+            0.2955000102519989,
+            1.2024999856948853
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7135000228881836,
+            0.2955000102519989,
+            -1.2024999856948853
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7135000228881836,
+            0.2955000102519989,
+            -1.2024999856948853
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "volkswagen-take-up-60-2011-de",
+    "label": "Roundhead Clover 2011",
+    "capability": "Launch 60 PS three-door with full covers, solid roof and panel-color bumper",
+    "reference": "2011 Germany Volkswagen up! take up! two-side-door/three-door hatch 1.0 MPI44kW five-speed manual, non-BlueMotion, standard14-inch steel wheels; not75PS, ASG, CNG or electric",
+    "carId": "3d-roundhead-clover-2011-3d-e8148a360352",
+    "bodyRef": "Roundhead Clover 2011 Body",
+    "wheelRef": "Roundhead Clover 2011 Wheel",
+    "radius": 0.2933,
+    "axles": [
+      {
+        "track": 1.4279999732971191,
+        "y": 0.29330000281333923,
+        "z": 1.2100000381469727
+      },
+      {
+        "track": 1.4240000247955322,
+        "y": 0.29330000281333923,
+        "z": -1.2100000381469727
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5374274849891663,
+            0.6899999976158142,
+            1.7452199459075928
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5374274849891663,
+            0.6899999976158142,
+            1.7452199459075928
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5866575241088867,
+            0.9929999709129333,
+            -1.801859974861145
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5866575241088867,
+            0.9929999709129333,
+            -1.801859974861145
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7139999866485596,
+            0.29330000281333923,
+            1.2100000381469727
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7139999866485596,
+            0.29330000281333923,
+            1.2100000381469727
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7120000123977661,
+            0.29330000281333923,
+            -1.2100000381469727
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7120000123977661,
+            0.29330000281333923,
+            -1.2100000381469727
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]
