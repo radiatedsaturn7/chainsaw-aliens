@@ -384,7 +384,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    const w=Math.min(mix(.234,(broadBars||singleBlade)?.545:.475,num(fascia.grilleWidth,.5)),2*free);
    if(w>.075)out.push(aperture({id:'upper-grille',component:'grille',kind:'duct',
     housing:fascia.grilleShape??'trapezoid',cx:.5,cy,width:w,height:h,
-    opt:{corner:.58,bezel:num(fascia.grilleBezel,0),throatDepth:num(fascia.lowerIntakeDepth,0)},segments,style:singleBlade?(gr.type==='satin shield mesh'?'satin-shield':'single-satin-blade'):spine?'spined-bars':satinBars?'satin-bars':broadBars?'broad-bars':gr.type==='deep vertical frame'?'vertical':'mesh'}));
+    opt:{corner:.58,bezel:num(fascia.grilleBezel,0),throatDepth:num(fascia.lowerIntakeDepth,0),bladeRaise:num(fascia.grilleBladeRaise,0)},segments,style:singleBlade?(gr.type==='satin shield mesh'?'satin-shield':'single-satin-blade'):spine?'spined-bars':satinBars?'satin-bars':broadBars?'broad-bars':gr.type==='deep vertical frame'?'vertical':'mesh'}));
   }else if(gr.type==='twin deep mesh'){
    const cy=.488+(num(fascia.grilleHeightPosition,.5)-.5)*.32;
    const h=mix(.16,.44,num(fascia.grilleHeight,.5))*num(gr.depth,1);
@@ -1089,12 +1089,25 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    if(a.style==='single-satin-blade'){
     // Use a single stamped blade and keep its ridge behind the perimeter.
     // The surrounding real duct keeps the black backing, without a badge.
-    const top=cy-h*.065,bottom=cy+h*.043;
+    const bladeY=cy-h*.29*sat(num(opt.bladeRaise,0));
+    const top=bladeY-h*.065,bottom=bladeY+h*.043;
     const [l,r]=spanAt(inset,top),[b,v]=spanAt(inset,bottom);
     const lo=Math.max(l,b),hi=Math.min(r,v);
     if(hi>lo){
      const path=[[lo,top],[hi,top],[hi,bottom],[lo,bottom]];
-     putGeo('opticSilver',[path.map(([x,y])=>pt(x,y,.017)),path.map(([x,y])=>pt(x,y,.024))],pt(cx,cy,.016));
+     putGeo('opticSilver',[path.map(([x,y])=>pt(x,y,.017)),path.map(([x,y])=>pt(x,y,.024))],pt(cx,bladeY,.016));
+    }
+    // The raised blade leaves a dark vent below it. Cut the ends of
+    // each radiator louver to the same inset on both sides.
+    if(opt.bladeRaise>0){
+     const depth=.031+extra*.19;
+     for(const v of [-.086,.038,.162,.263]){
+      const y0=cy+h*(v-.023),y1=cy+h*(v+.023);
+      const [l0,r0]=spanAt(inset,y0),[l1,r1]=spanAt(inset,y1);
+      if(y0<bottom+h*.032||l0>=r0||l1>=r1)continue;
+      const q=[[l0,y0],[r0,y0],[r1,y1],[l1,y1]];
+      putGeo('seamDark',[q.map(([x,y])=>pt(x,y,depth)),q.map(([x,y])=>pt(x,y,depth+.004))],pt(cx,(y0+y1)/2,depth-.001));
+     }
     }
     continue;
    }

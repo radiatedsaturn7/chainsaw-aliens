@@ -22567,5 +22567,146 @@
       ]
     },
     "capability": "Rounded first-generation utility shell, five cast spokes, separate upper louvers and lower air with stock lamp roles and anchors"
+  },
+  {
+    "id": "opel-mokka-selection-2013-de",
+    "label": "Bergamot Clover 2013",
+    "carId": "3d-bergamot-clover-2013-3d-f08e15d4acc1",
+    "bodyRef": "Bergamot Clover 2013 Body",
+    "wheelRef": "Bergamot Clover 2013 Wheel",
+    "reference": "German 2013 Opel Mokka A Selection 1.6 ecoFLEX 115, five-speed manual FWD and RRY 205/70 R16 covered steels",
+    "radius": 0.3322,
+    "axles": [
+      {
+        "track": 1.5399999618530273,
+        "y": 0.33219999074935913,
+        "z": 1.277500033378601
+      },
+      {
+        "track": 1.5399999618530273,
+        "y": 0.33219999074935913,
+        "z": -1.277500033378601
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.6229998469352722,
+            0.6600000262260437,
+            2.1440000534057617
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.707000195980072,
+            0.8899999856948853,
+            -2.125999927520752
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7699998617172241,
+            0.33219999074935913,
+            1.2775001525878906
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7700001001358032,
+            0.33219999074935913,
+            -1.2774999141693115
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.6230002045631409,
+            0.6600000262260437,
+            2.1440000534057617
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7069998383522034,
+            0.8899999856948853,
+            -2.125999927520752
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7700001001358032,
+            0.33219999074935913,
+            1.2774999141693115
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7699998617172241,
+            0.33219999074935913,
+            -1.2775001525878906
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        }
+      ]
+    },
+    "capability": "Base front-drive compact crossover with single bright grille bar, protected lower fascia, five double-rib steel covers and clear inboard tail chambers"
   }
 ]
