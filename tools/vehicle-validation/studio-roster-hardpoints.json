@@ -22849,5 +22849,146 @@
       ]
     },
     "capability": "Low four-door electric fastback with a pre-facelift open grille, angular daytime guides, full-width raised rear light signature and five V-spoke road alloys"
+  },
+  {
+    "id": "smart-fortwo-pure-2009-us",
+    "label": "Alyssum 2009",
+    "carId": "3d-alyssum-2009-3d-2b81098227e0",
+    "bodyRef": "Alyssum 2009 Body",
+    "wheelRef": "Alyssum 2009 Wheel",
+    "reference": "U.S. 2009 smart fortwo Pure coupe 451, 1.0 naturally aspirated three-cylinder, five-speed AMT, LHD, opaque roof, 15-inch steel covers",
+    "radius": 0.2835,
+    "axles": [
+      {
+        "track": 1.2826999425888062,
+        "y": 0.2867499887943268,
+        "z": 1.0499999523162842
+      },
+      {
+        "track": 1.3842999935150146,
+        "y": 0.2867499887943268,
+        "z": -1.0499999523162842
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5329998731613159,
+            0.5929999947547913,
+            1.559000015258789
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.6280001401901245,
+            0.8379999995231628,
+            -1.6579999923706055
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.6413498520851135,
+            0.2867499887943268,
+            1.0499999523162842
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.6921501159667969,
+            0.2867499887943268,
+            -1.0499998331069946
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.533000111579895,
+            0.5929999947547913,
+            1.559000015258789
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.6279999017715454,
+            0.8379999995231628,
+            -1.6579999923706055
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.6413500905036926,
+            0.2867499887943268,
+            1.0499999523162842
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.6921498775482178,
+            0.2867499887943268,
+            -1.0500000715255737
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        }
+      ]
+    },
+    "capability": "Tiny two-seat rear-engine city pod with solid charcoal safety cell and separate upright compact rear lamps"
   }
 ]

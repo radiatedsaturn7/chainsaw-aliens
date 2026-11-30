@@ -259,6 +259,21 @@ export function makeOpenings({end,g,segments=32,face=null}){
   }
   continue;
  }
+ if(!front&&housing==='stacked-round'){
+  // Independent US-spec round rear chambers. Keep a real body ligament
+  // between the red stop/turn lens and the clear lower backup lens.
+  const hw=mix(.039,.073,opt.width),hh=mix(.065,.099,opt.height);
+  const outer=.140-(sat(num(raw.outboard,.5))-.5)*.104;
+  const stop=.139+opt.position*.144;
+  for(let i=0;i<2;i++){
+   const u=outer+(i?.007:0),cx=s>0?1-u:u,cy=stop+i*(hh*2+.029);
+   out.push(aperture({id:'tail-'+(s>0?'l':'r')+(i?'-lower':''),component:'tails',
+    housing:'circle',cx,cy,width:2*hw*(i?.91:1),height:2*hh*(i?.94:1),side:s,segments,
+    opt:{...opt,angle:0,sideWrap:opt.sideWrap*.32,outline:[],layout:'round-stack',
+     rearStacked:true,secondaryLamp:i>0}}));
+  }
+  continue;
+ }
  if(!front&&fascia.connectedTailGuide===1){
   const top=mix(.097,.208,opt.position),bot=top+mix(.157,.238,opt.height),
     outer=mix(.058,.029,sat(num(raw.outboard,.5))),inner=outer+mix(.146,.245,opt.width);
@@ -358,6 +373,18 @@ export function makeOpenings({end,g,segments=32,face=null}){
      outline:[p(.358,.536),p(.390,.480),p(.416,.499),p(.449,.792),p(.435,.860),p(.334,.817),p(.345,.705)],
      center:p(.396,.690),width:.115,height:.38,opt:{}});
    }
+  }else if(gr.type==='compact swept mesh'){
+   const cy=mix(.415,.580,num(fascia.grilleHeightPosition,.5));
+   const h=mix(.13,.23,num(fascia.grilleHeight,.5));
+   const max=mix(.38,.57,num(fascia.grilleWidth,.5));
+   const poly=w=>[[-.50,-.43],[0,-.31],[.50,-.43],[.475,-.06],
+    [.365,.33],[.205,.50],[-.205,.50],[-.365,.33],[-.475,-.06]].map(([x,y])=>[.5+w*x,cy+h*y]);
+   const lamps=out.filter(o=>o.kind==='lamp').map(o=>o.outline.map(([u,v])=>[
+    o.center[0]+(u-o.center[0])*1.08,o.center[1]+(v-o.center[1])*1.11]));
+   let lo=0,hi=max;
+   for(let i=0;i<12;i++){const m=(lo+hi)/2;if(lamps.every(a=>separateContours(a,poly(m))))lo=m;else hi=m;}
+   if(lo>.11)out.push({id:'upper-grille',component:'grille',kind:'duct',style:'woven black mesh',
+    outline:poly(lo),center:[.5,cy],width:lo,height:h,opt:{bezel:0,throatDepth:.020,matte:.80}});
   }else if(fascia.rectangularGrilleFrame===1&&gr.type!=='closed'){
    // The upper edge stays nearly level. The cheeks taper underneath the
    // lamp tips. Fit the opening with a clearance margin in both directions.
@@ -945,6 +972,27 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
   }else{putGeo('paint',[mouth,lip]);putGeo('trim',[lip,seat]);}
   if(kind==='rally-corner-pocket'){
    putGeo('seamDark',[seat,ring(.81,.028),ring(.65,.047)],pt(cx,cy,.055));continue;
+  }
+  if(kind==='lamp'&&opt.rearStacked){
+   putGeo('trim',[seat,ring(.87,.021)]);
+   if(opt.secondaryLamp){
+    putGeo('tail',[ring(.87,.021),ring(.70,.018),ring(.61,.021)]);
+    putGeo('opticClear',[ring(.57,.018),ring(.42,.014)],pt(cx,cy,.014));
+   }else{
+    putGeo('runningRed',[ring(.87,.021),ring(.70,.018),ring(.63,.019)]);
+    // The real lamp shares a bulb. Model separate red sectors beneath
+    // the same cover so the stock game signals can light independently.
+    const sector=(mat,start,end)=>{
+     const n=compact?6:12,pol=Array.from({length:n},(_,i)=>{
+      const t=mix(start,end,i/(n-1));return [cx+Math.cos(t)*w*.288,cy+Math.sin(t)*h*.288];
+     });
+     putGeo(mat,[pol.map(([u,v])=>pt(u,v,.018))],pt(cx,cy,.016));
+    };
+    sector('opticRed',.079,Math.PI-.079);
+    sector(side>0?'rearSignalR':'rearSignalL',Math.PI+.079,tau-.079);
+   }
+   putGeo('opticCover',[ring(.93,.006),ring(.62,.003)],pt(cx,cy,.003));
+   mount('projector',.028);continue;
   }
   if(kind==='lamp'&&opt.connectedGuide){
    // The black center does not emit. The three molded red sections form

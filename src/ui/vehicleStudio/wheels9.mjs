@@ -244,7 +244,8 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
   [rim*.239,hub-.012],[rim*.221,hub-.004],[rim*.202,hub+.002],
   [rim*.188,hub+.004],[0,hub+.004]
  ];
- const eightPocket=w.type==='8-pocket steel cover',tenSlot=w.type==='10-slot steel cover',thinCover=eightPocket||tenSlot||w.type==='12-slot steel cover';
+ const ringSlots=w.type==='fine rim-slot steel cover';
+ const eightPocket=w.type==='8-pocket steel cover',tenSlot=w.type==='10-slot steel cover',thinCover=ringSlots||eightPocket||tenSlot||w.type==='12-slot steel cover';
  const doubleRib=w.type==='5 double-rib steel cover';
  const ovalCover=w.type==='5 oval-port steel cover',roundedCover=w.type==='6 rounded steel cover',radialCover=w.type==='10 radial steel cover';
  const cover=ovalCover||roundedCover||radialCover||w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
@@ -306,6 +307,20 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
    const well=new T.CircleGeometry(rim*.038,compact?6:10).rotateY(Math.PI*.5)
     .translate(x+.010,Math.cos(a)*r,Math.sin(a)*r);
    put('wheels','trim',well);
+  }
+ }else if(ringSlots){
+  // The plain center and short outer rim slots are backed by the steel
+  // barrel. Thin raised ribs sit between slots, not over the center cap.
+  const x=face-.011,count=18,angle=TAU/count;
+  put('wheels','wheel',lathe([[rim*.955,x-.008],[rim*.907,x-.006],[rim*.794,x],
+    [rim*.63,x+.004],[rim*.288,x+.010],[rim*.261,x+.012],[0,x+.012]],n));
+  for(let k=0;k<count;k++){
+   const a=k*angle,pt=(r,t,h)=>vec(x+h,rim*r,a+t);
+   const make=(m,vs)=>put('wheels',m,mesh(vs,[0,1,2,0,2,3],[[0,0],[1,0],[1,1],[0,1]]));
+   make('seamDark',[pt(.785,-.096,.0018),pt(.903,-.118,-.0040),
+    pt(.903,.118,-.0040),pt(.785,.096,.0018)]);
+   make('wheel',[pt(.750,.119,.004),pt(.924,.128,.0002),
+    pt(.924,.157,.0002),pt(.750,.146,.004)]);
   }
  }else if(cover){
   const dodge=w.type==='interface cover',s=eightPocket?8:tenSlot?10:thinCover?12:dodge?6:7,al=TAU/s,x=face-.006;

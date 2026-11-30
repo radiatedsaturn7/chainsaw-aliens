@@ -44,6 +44,42 @@ function patch(n,m,fn,flip=false){
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(tri);g.computeVertexNormals();return g;
 }
+// Split an existing skin on its native chart. The intersections are
+// cached across adjacent triangles and keep the original panel edge rails.
+function splitPanelSkin(src,value){
+ const attributes=['position','normal','uv'];
+ const source=Object.fromEntries(attributes.map(k=>[k,src.attributes[k]]));
+ const read=(name,i)=>Array.from({length:source[name].itemSize},(_,a)=>source[name].array[i*source[name].itemSize+a]);
+ const vertices=Array.from({length:source.position.count},(_,i)=>({key:i,side:value(...read('uv',i)),data:attributes.map(k=>read(k,i))}));
+ const cuts=new Map();
+ const cross=(a,b)=>{
+  if(a.side===0)return a;if(b.side===0)return b;
+  if(a.key>b.key)[a,b]=[b,a];
+  const key=a.key+':'+b.key;
+  if(!cuts.has(key))cuts.set(key,{key,side:0,data:a.data.map((part,i)=>part.map((n,j)=>mix(n,b.data[i][j],a.side/(a.side-b.side))))});
+  return cuts.get(key);
+ };
+ const triangles=src.index.array;
+ return [-1,1].map(sign=>{
+  const used=new Map(),data=attributes.map(()=>[]),index=[];
+  const install=p=>{
+   if(!used.has(p.key)){used.set(p.key,used.size);p.data.forEach((v,i)=>data[i].push(...v));}
+   return used.get(p.key);
+  };
+  for(let i=0;i<triangles.length;i+=3){
+   const poly=[];
+   for(let j=0;j<3;j++){
+    const a=vertices[triangles[i+j]],b=vertices[triangles[i+(j+1)%3]];
+    if(a.side*sign>=0)poly.push(a);
+    if(a.side*b.side<0)poly.push(cross(a,b));
+   }
+   for(let j=1;j+1<poly.length;j++)index.push(install(poly[0]),install(poly[j]),install(poly[j+1]));
+  }
+  const g=new T.BufferGeometry();
+  attributes.forEach((k,i)=>g.setAttribute(k,new T.Float32BufferAttribute(data[i],source[k].itemSize)));
+  g.setIndex(index);return g;
+ });
+}
 // Trace the sampled skin, not a second independently tessellated curve.
 // Each rail belongs to a panel: never bridge the intentional seam cut.
 function archHemRails(rails,min,max){
@@ -109,6 +145,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  if(t*2<1.2&&!g.body.openWheelShell){issues.push('Track below the runtime suspension envelope.');}
 
  if(floor>R-.03)warnings.push('Rocker sits above the hub; this is an elevated stance.');
+ const safetyCell=g.construction.cabin.citySafetyCell??0;
  const hatchUpright=g.construction.cabin.rearHatchUpright;
  const cabOver=g.construction.cabin.cabForwardFace;
  const targaBulk=c.roof.type==='targa fabric'?g.construction.cabin.targaRearBulkhead:0;
@@ -119,7 +156,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  const bumperFront=Lf-seamSpan('front',d.front),bumperRear=Lr+seamSpan('rear',d.rear);
  const wide=clamp(d.box),zC=(Lf+Lr)*.5+length*d.cabin;
  let cabinFront=zC+length*(d.cabinLength/2-d.hood),cabinRear=zC-length*(d.cabinLength/2-d.trunk);
- cabinFront=cabOver?bumperFront-.055:clamp(cabinFront,Lr+.9,Lf-.53);cabinRear=clamp(cabinRear-g.construction.cabin.rearPillarFoot-.22*hatchUpright,Math.max(Lr+(g.construction.cabin.rearPillarFoot?.40:.50)-.22*hatchUpright,hatchUpright?bumperRear+.025:-Infinity),cabinFront-1.52);
+ cabinFront=cabOver?bumperFront-.055:clamp(cabinFront,Lr+.9,Lf-mix(.53,.388,safetyCell));cabinRear=clamp(cabinRear-g.construction.cabin.rearPillarFoot-.22*hatchUpright,Math.max(Lr+(g.construction.cabin.rearPillarFoot?.40:.50)-.22*hatchUpright,hatchUpright?bumperRear+.025:-Infinity),cabinFront-1.52);
  const doorFront=cabOver?Math.min(cabinFront,bumperFront-.06):clamp(cabinFront+.12,-.15,L-.26),doorRear=clamp(cabinRear-.17,-L+.23,doorFront-.65);
  const asymDoors=c.doors.type==='three door right';
  const halfDoors=c.doors.type==='four door'&&g.construction.cabin.rearHalfDoors;
@@ -151,7 +188,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  }
  const canopy=g.construction.cabin,extension=(canopy.canopyLength-.5)*.15;
  const nominalRoofFront=mix(cabinFront,doorRear,.37+.10*c.glass.shape-extension);
- const roofFront=cabOver?cabinFront-.088:canopy.cargoPanel?clamp(cabinFront-.48,cabinRear+.8,cabinFront-.18):canopy.frontScreenRake?clamp(nominalRoofFront-canopy.frontScreenRake,cabinRear+.48,cabinFront-.14):nominalRoofFront;
+ const roofFront=cabOver?cabinFront-.088:canopy.cargoPanel||safetyCell?clamp(cabinFront-mix(.48,.55,safetyCell),cabinRear+.8,cabinFront-.18):canopy.frontScreenRake?clamp(nominalRoofFront-canopy.frontScreenRake,cabinRear+.48,cabinFront-.14):nominalRoofFront;
  const rearFraction=(g.family==='fastback'?.45:.22+.10*c.glass.shape)-extension;
  const rearDatum=mix(cabinRear,doorFront,rearFraction);
  const roofRear=hatchUpright&&canopy.rearHatchRoofSetback>0?clamp(cabinRear+canopy.rearHatchRoofSetback,cabinRear+.054,roofFront-.34):canopy.rearPillarFoot||canopy.rearRoofShift||hatchUpright||targaBulk?clamp(rearDatum+canopy.rearPillarFoot*(1-rearFraction)-canopy.rearRoofShift-.38*hatchUpright-.24*targaBulk,cabinRear+mix(.18,.078,hatchUpright),roofFront-.34):rearDatum;
@@ -793,7 +830,19 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     const repair=key==='rearFenders'&&g.body.rearQuarterRepair?'roofPaint':
      key==='frontFenders'&&g.body.frontFenderRepair?'stripePaint':
      key==='doors'&&b===doorFront&&s===g.body.frontDoorRepair?'roofPaint':'paint';
-    put(key,duct?'side-duct':quarter?'quarter-duct':gill?'fender-duct':polymer?'trim':clad?'lower-clad':repair,clad?claddingUV(panel):panel);
+    if(safetyCell&&(key==='rearFenders'||key==='doors'&&c.doors.type==='two door')&&!quarter&&!polymer){
+     // Two skins share the same swept rail sampling, rather than laying
+     // the contrasting C-pillar over opaque quarter-panel triangles.
+     // The rear arch remains in the painted shell; narrowing at the sill
+     // follows the die line's forward curl under the door.
+     const door=key==='doors';
+     const split=v=>door?mix(-.18,.74,clamp((v-.27)/.73))*safetyCell:
+      mix(.89,.20+.89*v**.79,safetyCell);
+     const [paint,cell]=splitPanelSkin(panel,(u,v)=>(door?-1:1)*(stations[Math.round(u*(stations.length-1))]-split(v)));
+     paint.userData.constructionRole='plastic quarter skin';
+     cell.userData.constructionRole='swept safety-cell quarter rail';
+     put(key,'paint',paint);put(key,'roofPaint',cell);panel.dispose();
+    }else put(key,duct?'side-duct':quarter?'quarter-duct':gill?'fender-duct':polymer?'trim':clad?'lower-clad':repair,clad?claddingUV(panel):panel);
    }
    if(g.body.sideRubStrip&&['rearFenders','doors','frontFenders'].includes(key)){
     // Use the same authored panel chart as body paint and seams. Roll the
@@ -1412,9 +1461,9 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
     if(u1-u0<=1e-5||v1-v0<=1e-5)return;
     put(mat==='glass'?'glass':'pillars',mat,patch(res,1,(u,v)=>side(mix(u0,u1,u),mix(v0,v1,v)),s<0));
    };
-   const windowSections=cabOver?[[0,.305,'paint'],[.305,uMid,'paint'],[uMid,1,rearMat]]:[[0,uMid,'paint'],[uMid,1,rearMat]];
+   const windowSections=cabOver?[[0,.305,'paint'],[.305,uMid,'paint'],[uMid,1,rearMat]]:[[0,uMid,safetyCell?'roofPaint':'paint'],[uMid,1,rearMat]];
    for(const [a,b,m] of windowSections){
-    if(canopy.cargoPanel&&a>0){
+    if((canopy.cargoPanel||safetyCell)&&a>0){
      // The cargo side has a shallow rolled seam rather than passenger glass.
      zone(m,a,b,0,.101,small(12,8,6,5));
      zone('seamDark',a,b,.101,.109,small(12,8,6,5));
