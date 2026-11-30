@@ -23,13 +23,19 @@ export function emitFlushHoodLids({cover,hoodLength,settings,across,along,compac
  const center=clamp(settings.lidSpread,.23,.36);
  const v0=clamp(settings.lidSetback/yLen+hv,.045+hv,.92-hv);
  const insetU=clamp(settings.lidGap/wide,.001,.012),insetV=clamp(settings.lidGap/yLen,.001,.020);
+ const taperedNose=inset&&settings.noseChargeDoor===1;
  const paired=[-1,1].map(side=>{
   const u=.5+side*center,v=v0;
-  const loop=(w,h)=>section.map(([x,y])=>[u+x*w-(inset?side*y*w*.13:0),v+y*h]);
+  const loop=(w,h)=>section.map(([x,y])=>[u+x*w*(taperedNose?.90-.28*y:1)+side*y*w*(taperedNose?.23:inset?-.13:0),v+y*h]);
   return {outline:loop(hw,hv),lip:loop(hw-insetU*.52,hv-insetV*.52),
    inner:loop(hw-insetU,hv-insetV),center:[u,v]};
  });
- const hood=fasciaMesh(surface,paired,{rear:true,across,down:along,tolerance:compact?.21:.114});
+ const charge=settings.noseChargeDoor===1?(()=>{
+  const u=.5,v=clamp(.183/yLen,.16,.41),x=clamp(.221/wide,.098,.162),y=clamp(.102/yLen,.065,.139);
+  const pts=(w,h)=>section.map(([a,b])=>[u+a*w,v+b*h*(.89+.11*a*a)]);
+  return {outline:pts(x,y),inner:pts(x-.003/wide,y-.003/yLen),center:[u,v]};
+ })():null;
+ const hood=fasciaMesh(surface,charge?[...paired,charge]:paired,{rear:true,across,down:along,tolerance:compact?.21:.114});
  if(settings.bonnetStripes){
   const uv=hood.getAttribute('uv');
   for(let i=0;i<uv.count;i++)uv.setXY(i,1-uv.getY(i),uv.getX(i));
@@ -51,6 +57,15 @@ export function emitFlushHoodLids({cover,hoodLength,settings,across,along,compac
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3));
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(index);geo.computeVertexNormals();
   return geo;
+ }
+ if(charge){
+  const bezel=strip([charge.outline,charge.inner],[0,.003]);
+  bezel.userData.constructionRole='nose charge port / recessed shutline';
+  put('hood','seamDark',bezel);
+  const mid=charge.inner.map(p=>p.map((v,i)=>(v+charge.center[i])*.5));
+  const panel=strip([charge.inner,mid],[.003,.001],charge.center);
+  panel.userData.constructionRole='nose charge port / closed body-color panel';
+  put('hood','paint',panel);
  }
  for(const lid of paired){
   if(inset){

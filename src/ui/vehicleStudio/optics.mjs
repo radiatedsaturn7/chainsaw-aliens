@@ -177,7 +177,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   frontBentGuide:front?sat(num(raw.frontBentGuide,0)):0,rearUpperSplitBulbs:!front&&raw.rearUpperSplitBulbs===1,rearCornerHook:!front&&raw.rearCornerHook===1,rearSplitHook:!front&&raw.rearSplitHook===1,rearInboardStrip:!front&&raw.rearInboardStrip===1,rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearClearNotchSplit:!front&&raw.rearClearNotchSplit===1,rearLowRedTurn:!front&&raw.rearLowRedTurn===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateRedQuarter:!front&&raw.rearLiftgateRedQuarter===1,rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   frontBentGuide:front?sat(num(raw.frontBentGuide,0)):0,rearGlassGuide:!front&&raw.rearGlassGuide===1,rearUpperSplitBulbs:!front&&raw.rearUpperSplitBulbs===1,rearCornerHook:!front&&raw.rearCornerHook===1,rearSplitHook:!front&&raw.rearSplitHook===1,rearInboardStrip:!front&&raw.rearInboardStrip===1,rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearClearNotchSplit:!front&&raw.rearClearNotchSplit===1,rearLowRedTurn:!front&&raw.rearLowRedTurn===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateRedQuarter:!front&&raw.rearLiftgateRedQuarter===1,rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -446,8 +446,8 @@ export function makeOpenings({end,g,segments=32,face=null}){
    if(w>.04)for(const side of [-1,1])out.push(aperture({id:'upper-grille-'+(side<0?'r':'l'),component:'grille',kind:'duct',
     housing:fascia.grilleShape??'round-rect',cx:.5+side*(.026+w/2),cy,width:w,height:Math.min(h,1.9*Math.min(cy-.03,.965-cy)),side,segments,
     opt:{corner:.68,angle:.13,sweep:.59,bezel:num(fascia.grilleBezel,0)},style:'mesh'}));
-  }else if(['paired bright swept slats','paired dark kidney slats','paired upright slats'].includes(gr.type)){
-   const dark=gr.type==='paired dark kidney slats',upright=gr.type==='paired upright slats';
+  }else if(['paired bright swept slats','paired dark kidney slats','paired upright slats','paired closed satin shields'].includes(gr.type)){
+   const sealed=gr.type==='paired closed satin shields',dark=gr.type==='paired dark kidney slats'||sealed,upright=gr.type==='paired upright slats';
    const target=mix(.112,upright?.239:dark?.227:.229,num(fascia.grilleWidth,.5));
    const cy=mix(.300,.515,num(fascia.grilleHeightPosition,.5)),height=mix(.145,upright?.425:dark?.351:.314,num(fascia.grilleHeight,.5));
    const gap=dark?.012:.014;
@@ -459,7 +459,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
       [.91,.195],[.70,.409],[.36,.5],[.105,.40],[.005,.255]]).map(([x,y])=>[.5+side*(gap+w*x),cy+height*y]);
     let a=0,b=target;
     for(let j=0;j<12;j++){const w=(a+b)*.5;if(!keep||separateContours(keep,contour(w)))a=w;else b=w;}
-    if(a>.065)out.push({id:'upper-grille-'+(side<0?'r':'l'),component:'grille',kind:'duct',style:'vertical',
+    if(a>.065)out.push({id:'upper-grille-'+(side<0?'r':'l'),component:'grille',kind:'duct',style:sealed?'sealed-shield':'vertical',
      center:[.5+side*(gap+a*.465),cy],width:a,height,side,outline:contour(a),
      opt:{pairedBezel:!dark||fascia.grilleBezel>0,darkSlats:dark,bezel:dark?num(fascia.grilleBezel,0):.66,throatDepth:dark?.027:.018,matte:dark?.99:.68}});
    }
@@ -572,7 +572,13 @@ export function makeOpenings({end,g,segments=32,face=null}){
     component:'rearBumper',kind:'bumper-reflector',side,outline,center:u(.391,.875),width:.105,height:.10,opt:{}});
   }
  }
- if(!front&&fascia.bumperReverseSide){
+ if(!front&&fascia.bumperReversePair===1){
+  for(const side of [-1,1]){
+   const lamp=aperture({id:'low-clear-reverse-'+(side<0?'l':'r'),component:'rearBumper',kind:'bumper-lamp',housing:'trapezoid',
+    cx:.5+side*.323,cy:.765,width:.123,height:.112,side,segments,opt:{corner:.56,angle:.13,reverse:true,reverseInset:true}});
+   if(out.every(o=>separateContours(o.outline,lamp.outline)))out.push(lamp);
+  }
+ }else if(!front&&fascia.bumperReverseSide){
   // Paired lower tower garnishes: a red fog housing and one clear,
   // independently powered reversing lamp on the specified chassis side.
   for(const side of [-1,1])out.push(aperture({
@@ -1081,7 +1087,10 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
   }
   if(kind==='bumper-lamp'){
    putGeo('trim',[seat,ring(.88,.017),ring(.82,.017)]);
-   putGeo(opt.reverse?'opticClear':'tail',[ring(.80,.016),ring(.63,.012)],pt(cx,cy,.011));
+   if(opt.reverseInset){
+    putGeo('tail',[ring(.80,.016),ring(.41,.015)]);
+    putGeo('opticClear',[ring(.40,.014),ring(.33,.012)],pt(cx,cy,.011));
+   }else putGeo(opt.reverse?'opticClear':'tail',[ring(.80,.016),ring(.63,.012)],pt(cx,cy,.011));
    putGeo('opticCover',[ring(.838,.010),ring(.53,.007)],pt(cx,cy,.006));
    continue;
   }
@@ -1165,6 +1174,11 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    putGeo('seamDark',[ring(.78,.024),ring(.75,.022)],pt(cx,cy,.021));continue;
   }
   if(kind==='duct'){
+   if(a.style==='sealed-shield'){
+    putGeo('chrome',[seat,ring(.88,.006),ring(.81,.014)]);
+    putGeo('trim',[ring(.81,.014),ring(.70,.016)],pt(cx,cy,.016));
+    continue;
+   }
    const extra=Math.min(.055,Math.max(0,num(opt.throatDepth,0)));
    const d=.047+extra, back=ring(mix(.79,.88,extra/.055),d);
    const ductMaterial=opt.matte?'ductMatte':opt.upperBar?'seamDark':'trim';
@@ -1498,6 +1512,27 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
     if(opt.tripleBowls){proj(-.30,.124,.36);proj(-.011,.124,.35,false);proj(.264,.114,.335,false);}
     else if(opt.flutedBowls){proj(-.34,.200,.38);proj(.072,.177,.358,false);}
     else{proj(-.21,.164,.315);proj(.165,.154,.29,false);}
+   }else if(opt.rearGlassGuide){
+    // Project a three-sided red running guide onto the same lens chart.
+    // The tailgate carries no active reverse geometry with this layout.
+    const n=compact?8:12,axis=zones.map(([x,y])=>[y,(x-cx)*side]);
+    const [left,right]=axis.reduce(([lo,hi],[,x])=>[Math.min(lo,x),Math.max(hi,x)],[Infinity,-Infinity]);
+    const cols=Array.from({length:n},(_,i)=>{
+     const t=i/(n-1),r=mix(left,right,mix(.15,.86,t)),x=cx+side*r;
+     const [upper,lower]=spanAt(axis,r),edge=Math.abs(2*t-1)**4;
+     const y=mix(upper,lower,.755-edge*.526), thick=(lower-upper)*.085;
+     return [[x,y-thick],[x,y+thick]];
+    });
+    plate(zones,'seamDark',d*.70);
+    if(cols.flat().every(([x,y])=>Number.isFinite(x)&&Number.isFinite(y)&&contains(outline,x,y)))for(let j=0;j<cols.length-1;j++){
+     const [a,b]=cols[j],[e,f]=cols[j+1],poly=[a,e,f,b];
+     const mid=poly.reduce(([x,y],[u,v])=>[x+u*.25,y+v*.25],[0,0]);
+     putGeo('runningRed',[poly.map(([x,y])=>pt(x,y,d*.305))],pt(...mid,d*.302));
+    }
+    for(const [mat,off] of [['opticRed',-.11],[side>0?'signalR':'signalL',.16]]){
+     const q=fitted(cx+side*w*off,cy-h*.103,w*.114,h*.050,compact?8:12);
+     putGeo(mat,[ring(1,d*.34,q.p,q.x,q.y)],pt(q.x,q.y,d*.336));
+    }
    }else if(opt.rearUpperSplitBulbs){
     // One sealed quarter housing with a red stop/tail chamber below two
     // independent bulb chambers. Inboard backup and outboard direction

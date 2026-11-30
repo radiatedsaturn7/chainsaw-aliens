@@ -24259,5 +24259,287 @@
         }
       ]
     }
+  },
+  {
+    "id": "bmw-i3-atelier-bev-i01-2013-eu",
+    "label": "Milkweed 60 2013",
+    "capability": "Short four-seat EV with coach doors, closed kidneys, black belt and separate bumper backup lights",
+    "reference": "Stock European launch October2013 BMW i3 BEV standard19inch wheels/Atelier base equipment, LHD, DIN1195kg; no range extender, later94/120Ah pack, i3s or US trim mixing",
+    "carId": "3d-milkweed-60-2013-3d-c517331c9eab",
+    "bodyRef": "Milkweed-60",
+    "wheelRef": "Milkweed-60-Wheel",
+    "radius": 0.3498,
+    "axles": [
+      {
+        "track": 1.5700000524520874,
+        "y": 0.3497999906539917,
+        "z": 1.3621000051498413
+      },
+      {
+        "track": 1.5700000524520874,
+        "y": 0.34887298941612244,
+        "z": -1.207900047302246
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5820000171661377,
+            0.6091079711914062,
+            1.965499997138977
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5820000171661377,
+            0.6091079711914062,
+            1.965499997138977
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.7042199969291687,
+            1.0067640542984009,
+            -1.9574999809265137
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7042199969291687,
+            1.0067640542984009,
+            -1.9574999809265137
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7850000262260437,
+            0.3497999906539917,
+            1.3621000051498413
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7850000262260437,
+            0.3497999906539917,
+            1.3621000051498413
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7850000262260437,
+            0.34887298941612244,
+            -1.207900047302246
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7850000262260437,
+            0.34887298941612244,
+            -1.207900047302246
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "nissan-leaf-sv-ze0-2011-us",
+    "label": "Rue 2011",
+    "capability": "Long five-seat hatch with plain spoiler, tall functional tail lamps and launch SV optics",
+    "reference": "2011 US Nissan LEAF SV, first-generation Japanese-built 24kWh nominal battery, 80kW front motor, LHD, standard16inch alloys. Not SL with photovoltaic spoiler/foglights, later30/40/62kWh cars, or 2012 cold-weather specification.",
+    "carId": "3d-rue-2011-3d-cf0b12e968db",
+    "bodyRef": "Rue-2011-body",
+    "wheelRef": "Rue-2011-wheel",
+    "radius": 0.31595,
+    "axles": [
+      {
+        "track": 1.5392400026321411,
+        "y": 0.3159500062465668,
+        "z": 1.4130100011825562
+      },
+      {
+        "track": 1.5341600179672241,
+        "y": 0.3159500062465668,
+        "z": -1.2870099544525146
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "-z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            -0.6650000214576721,
+            0.6259999871253967,
+            -2.2825000286102295
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            0.6650000214576721,
+            0.6259999871253967,
+            -2.2825000286102295
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            -0.6990000009536743,
+            0.9380000233650208,
+            2.2985000610351562
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            0.6990000009536743,
+            0.9380000233650208,
+            2.2985000610351562
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            -0.7696200013160706,
+            0.3159500062465668,
+            -1.4130100011825562
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            0.7696200013160706,
+            0.3159500062465668,
+            -1.4130100011825562
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            -0.7670800089836121,
+            0.3159500062465668,
+            1.2870099544525146
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            0.7670800089836121,
+            0.3159500062465668,
+            1.2870099544525146
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]

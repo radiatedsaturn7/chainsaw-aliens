@@ -705,7 +705,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   if(g.body.pickupSailRise)emitPickupSails(rim,aft,fore,(mat,geo,name)=>{
    geo.userData.section=name;put('trunk',mat,geo);
   },'paint');
- }else sheet('trunk',hoodDesign.deckStripes?'bonnet-stripes':'paint',trunkEdge,bedEnd,trunkCover,small(lod?8:14,5,4,4),across);
+ }else sheet('trunk',hoodDesign.deckStripes?'bonnet-stripes':hoodDesign.contrastDeck?'roofPaint':'paint',trunkEdge,bedEnd,trunkCover,small(lod?8:14,5,4,4),across);
  if(canopy.raisedEngineLid&&pickupDepth===0&&bedEnd-trunkEdge>.16){
   const amount=canopy.raisedEngineLid;
   for(const side of [-1,1])for(let i=0;i<4;i++){
