@@ -5,6 +5,7 @@ import {gzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {exportVehicle,GAMEPLAY_TRIANGLE_BUDGET} from '../../src/ui/vehicleStudio/export.mjs';
 import {encodeStudioRosterPair} from '../../src/model3d/StudioRosterPack.js';
+import {checkSideProfile,checkCardinalReview,referenceProfiles} from './studio-profile-fit.mjs';
 import {loadVehicle} from '../../src/ui/vehicleStudio/genome.mjs';
 
 const studioDir=new URL('../../src/ui/vehicleStudio/examples/',import.meta.url);
@@ -42,6 +43,13 @@ export function buildStudioRoster(target){
  const genome=loadVehicle(readFileSync(new URL(target.id+'.json',studioDir),'utf8'));
  const bundle=exportVehicle(genome,{quality:'drive'});
  const [body,wheel]=Object.values(bundle.models);
+ const reference=referenceProfiles[target.id];
+ if(reference){
+  const report=checkSideProfile(body,reference);
+  assert.equal(report.status,'pass',target.id+' failed measured side fit: '+JSON.stringify(report.failures));
+  const review=checkCardinalReview(body,reference);
+  assert.equal(review.status,'pass',target.id+' requires independent front/side/rear evidence for '+review.fingerprint+'; failed: '+review.failed.join(', ')+', pending: '+review.pending.join(', '));
+ }
  const [sF,sR]=['F','R'].map(a=>mean(get(body,a+'L'),get(body,a+'R')));
  const exactStock=normalizeStockFrame(target.stockFrame);
  const [tf,tr]=exactStock?['F','R'].map(a=>{
@@ -102,6 +110,10 @@ export function buildStudioRoster(target){
  for(const model of [wheel,wheel.rearAxleModel].filter(Boolean)){
   for(const v of model.vertices){v.position[1]*=rad;v.position[2]*=rad;}
   for(const f of model.faces)f.cornerNormals=f.cornerNormals?.map(n=>unit(n[0],n[1]/rad,n[2]/rad));
+ }
+ if(reference){
+  const report=checkSideProfile(body,reference);
+  assert.equal(report.status,'pass',target.id+' stock-aligned mesh failed measured side fit: '+JSON.stringify(report.failures));
  }
  body.name=target.label+' · Studio body';wheel.name=target.label+' · Studio wheel';
  const triangles=body.faces.length+2*(wheel.faces.length+(wheel.rearAxleModel?.faces.length??wheel.faces.length));

@@ -59,7 +59,10 @@ export function buildStructure({g,quality='preview',compact=0,put,sample,dims}){
  for(const r of rails)if(r.inside<.11)issues.push('Tire sweep leaves too little room for a closed central tray.');
  const floorAt=(z,x)=>{
   const tunnel=Math.exp(-((Math.abs(x)/.155)**4)), q=.011*Math.cos((z-(Lr+Lf)/2)*3);
-  return floor-.023+.031*tunnel+q*(1-tunnel);
+  // The lower skin and its closure must lift together. A fixed floor
+  // otherwise makes a dark, visibly detached apron on a rounded end.
+  const sill=sample.formedSill?.(z)??floor;
+  return sill-.023+.031*tunnel+q*(1-tunnel);
  };
  const widthAt=(z,s)=>{
   const outer=Math.abs(edge(z,s)[0]);

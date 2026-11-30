@@ -196,7 +196,9 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  // Optional longitudinal rake belongs on the shared body-side / top rail.
  // The cabin, doors, hood, deck and end surfaces still use identical stations.
  const beltRake=g.body.cabinBeltRake;
- const neutralY=z=>z>cabinFront?mix(B,nose,((z-cabinFront)/(Lf-cabinFront))**1.4):z<cabinRear?mix(B,deck,((cabinRear-z)/(cabinRear-Lr))**1.38):B;
+ const rearSlopeBlend=g.fascia.rear.deckSlopeBlend??0;
+ const rearFall=t=>rearSlopeBlend?mix(t**1.38,1-(1-t)**2.28,rearSlopeBlend):t**1.38;
+ const neutralY=z=>z>cabinFront?mix(B,nose,((z-cabinFront)/(Lf-cabinFront))**1.4):z<cabinRear?mix(B,deck,rearFall((cabinRear-z)/(cabinRear-Lr))):B;
  const standardY=beltRake?z=>neutralY(z)+beltRake*unitSmooth(clamp((cabinFront-z)/(cabinFront-cabinRear))):neutralY;
  const vintage=g.body.vintageFenders,cycles=g.body.cycleGuardPull;
  const baseSkinY=z=>vintage
@@ -270,8 +272,17 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   const u=(z+extent)/(extent*2),h=unitSmooth(clamp(u/.22))*unitSmooth(clamp((1-u)/.23));
   return g.body.sillRelief*h*(.60+.40*Math.sin(Math.PI*u)**.72);
  }
+ // Lift the actual lower sill shared by the quarter panel, bumper, and
+ // undertray. Moving only the fascia lip leaves the side foot in place.
+ const formedSill=z=>{
+  const end=z>0?'front':'rear',rise=g.fascia[end].quarterSillRise??0;
+  if(!rise||Math.abs(z)<=L)return floor;
+  const start=Math.min(R*.86,d[end]*.46);
+  const t=clamp((Math.abs(z)-L-start)/Math.max(.05,d[end]-start));
+  return floor+rise*unitSmooth(t);
+ };
  function skinPoint(z,v,sgn,comp){
-  const side=skinX(z), localBox=regionalBox(z), bottom=Math.min(skinY(z)-.022,lipHeight(z,sgn)+sillLift(z)),archAt=z>0?L:-L,
+  const side=skinX(z),localBox=regionalBox(z),bottom=Math.min(skinY(z)-.022,Math.max(formedSill(z),lipHeight(z,sgn)+sillLift(z))),archAt=z>0?L:-L,
       flare=clamp(1-Math.abs(z-archAt)/(radius+.25))**1.65;
   const lower=floor-.013;
   const source=c[comp], group=comp.endsWith('Fenders')?'fenders':comp==='doors'?'doors':null;
@@ -661,6 +672,15 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    outline.userData.constructionRole='liftgate / continuous rounded lower shutline';
    put('trunk','seamDark',outline);
   }
+  // The molded pull beneath the backlight follows the hatch face and
+  // has a shallow dark upturned return, not a badge or floating box.
+  const pull=(u,v)=>{
+   const span=1-.21*v,side=2*u-1;
+   const q=rear.face(.5+side*.061*span,.222+.059*v-.014*side*side);
+   q[2]-=.002+.006*Math.sin(Math.PI*u)*Math.sin(Math.PI*v);return q;
+  };
+  put('trunk','paint',patch(small(12,8,6,5),2,(u,v)=>pull(u,v*.75),false));
+  put('trunk','seamDark',patch(small(12,8,6,5),1,(u,v)=>pull(u,.75+.25*v),false));
  }
  const bedEnd=cabinRear-G, pickupDepth=g.body.pickupBedDepth;
  const emitPickupSails=(base,za,zb,tag,material)=>{
@@ -1077,7 +1097,9 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   if(open){header[1]=mix(boot[1],header[1],open);header[2]=mix(boot[2],header[2],open*.73);}
   const q=lerp3(boot,header,t);
   const zBow=sgn<0&&hatchUpright?Math.min(.045*c.glass.depth,(edge-gate)*.28):(.045*c.glass.depth+bubbleRoof*.11)*(open?open:1);
-  q[2]+=sgn*zBow*bell(t)*bell(u);
+  const hatchSweep=sgn<0&&hatchUpright?canopy.rearGlassSweep??0:0;
+  if(hatchSweep)q[2]=mix(boot[2],header[2],t+.42*hatchSweep*t*(1-t));
+  q[2]+=sgn*zBow*bell(t)*bell(u)*(1-.74*hatchSweep);
   if(shoulderRoll&&!(sgn<0&&hatchUpright)){
    // Roll the rail in actual world Y/Z, fading to zero at both shared
    // joins. Side glass and A/C-pillar paths inherit this boundary.
@@ -1402,7 +1424,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
        const y=mix(from,to,v),t=clamp((y-towerLo)/Math.max(.01,top-towerLo));
        const c=.50-.09*Math.sin(Math.PI*t)+.17*t**4;
        const half=mix(.155,.409,canopy.wagonTailWidth)*(1-(functionalTowers?.29:.46)*t**2);
-       const edge=canopy.clearTailTowerShell&&functionalTowers?Math.min(.132,half*.58):.060;
+       const edge=canopy.clearTailTowerShell&&functionalTowers?Math.min(.168,half*.71):.060;
        const rails=[0,(c-half)*left,(c-half+edge)*left,(c+half-edge)*left,(c+half)*left,left];
        const p=band(y,mix(rails[low],rails[high],u));
        if(color==='runningRed'||color==='opticRed'||functionalTowers&&['opticClear','rearSignalL','rearSignalR','signalL','signalR'].includes(color))p[2]-=(functionalTowers?.008:.004)*Math.sin(Math.PI*u);
@@ -1718,7 +1740,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   for(let i=0;i<12;i++){const m=(a+b)*.5;if(hoodPoint(z,m)[0]<x)a=m;else b=m;}
   return hoodPoint(z,(a+b)*.5)[1]-(g.body.lowHoodLinerCap?.025:0);
  }:null;
- const structure=buildStructure({g,compact,quality:lod?'drive':quality,put,dims,sample:{side:bodySide,arch:(z,s)=>sampleLowerRail(lowerPanelRails[s],z)??bodySide(z,1,s),front:ends.front.face,rear:ends.rear.face,upperSkin}});
+ const structure=buildStructure({g,compact,quality:lod?'drive':quality,put,dims,sample:{side:bodySide,arch:(z,s)=>sampleLowerRail(lowerPanelRails[s],z)??bodySide(z,1,s),front:ends.front.face,rear:ends.rear.face,upperSkin,formedSill}});
  issues.push(...(structure.issues??[]));
  buildUtilitySuspension({put,dims,compact,amount:canopy.rallyTubework,tireWidth:d.tireWidth});
  buildUtilityBumper({put,dims,cfg:canopy});

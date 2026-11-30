@@ -765,6 +765,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    if(triple&&k!==.5){height*=.84;cy=Math.min(.96-height/2,cy+.023);}
    let width=triple?(k===.5?.329:.202)*(.63+.74*num(fascia.intakeWidth,.5)):(iMode==='split'?(wideDucts?.24:.17):.365)*(.63+.74*num(fascia.intakeWidth,.5));
    if(iMode==='split')width=Math.min(width,pair[1]-pair[0]-.014);
+   if(front&&k===.5&&iMode==='single'&&fascia.bodyColorDuctCap===1)width*=1.12;
    const originalHeight=height, originalCenter=cy;
    const cornerRise=front&&k!==.5&&(iMode==='split'||triple)?num(fascia.cornerIntakeRise,0):0;
    if(cornerRise>0){
