@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadVehicle,serializeVehicle} from '../../src/ui/vehicleStudio/genome.mjs';
 import {generateVehicle,disposeDesign} from '../../src/ui/vehicleStudio/geometry.mjs';
+import {fasciaMesh} from '../../src/ui/vehicleStudio/fascia.mjs';
 import {exportVehicle} from '../../src/ui/vehicleStudio/export.mjs';
 const load=id=>loadVehicle(readFileSync(new URL('../../src/ui/vehicleStudio/examples/'+id+'.json',import.meta.url),'utf8'));
 const ids=['bmw-i3-atelier-bev-i01-2013-eu','nissan-leaf-sv-ze0-2011-us'];
@@ -94,4 +95,44 @@ test('Continuous nose tooling works on a different shell but leaves its approved
   assert.equal(trial.fascia.front.openings.filter(o=>o.component==='headlights').length,0);
   assert(exportVehicle(edited,{quality:'drive'}).metrics.carTriangles<=15000);
  }finally{disposeDesign(before);disposeDesign(trial);}
+});
+
+const mirroredShape=(geo)=>{
+ const p=geo.attributes.position,n=geo.attributes.normal;
+ const quant=v=>Math.round(v*1e5);
+ const xyz=(i,side=1)=>[quant(side*p.getX(i)),quant(p.getY(i)),quant(p.getZ(i))].join(':');
+ const faces=Array.from({length:geo.index.count/3},(_,i)=>[0,1,2].map(j=>geo.index.getX(3*i+j)));
+ const byPosition=new Map([...new Set(faces.flat())].map(i=>[xyz(i),i]));
+ const triangles=new Set(faces.map(f=>f.map(i=>xyz(i)).sort().join('|')));
+ for(const f of faces)assert(triangles.has(f.map(i=>xyz(i,-1)).sort().join('|')),'both sides use the same topology');
+ for(const i of byPosition.values()){
+  const j=byPosition.get(xyz(i,-1));
+  assert.notEqual(j,undefined);
+  const delta=Math.hypot(n.getX(i)+n.getX(j),n.getY(i)-n.getY(j),n.getZ(i)-n.getZ(j));
+  assert(delta<.001,'paint highlight vectors must reflect across the centerline');
+ }
+};
+test('LEAF rear bumper keeps symmetric paint curvature, cutouts, and specular normals',()=>{
+ const leaf=load(ids[1]);
+ for(const [quality,compact] of [['preview',0],['drive',2]]){
+  const d=generateVehicle(leaf,{quality,compact});
+  try{
+   const [bumper]=d.parts.filter(p=>p.component==='rearBumper'&&p.geometry.userData.mirroredTrim);
+   assert.ok(bumper,'native mirrored paint shell');
+   assert.equal(d.fascia.rear.trimArea.unmatched,0);
+   mirroredShape(bumper.geometry);
+   assert.equal(byRole(d,'liftgate / continuous rounded lower shutline').length,2);
+   assert.equal(matching(d,'tails','opticSilver').length,4);
+   assert.equal(byRole(d,'swept nose / charge-side panel split').length,2);
+  }finally{disposeDesign(d);}
+ }
+});
+test('Mirrored trim retains a deliberately one-sided opening rather than silently copying it',()=>{
+ const one=[{outline:[[.69,.25],[.84,.25],[.84,.51],[.69,.51]]}];
+ const plain=fasciaMesh((u,v)=>[u-.5,1-v,0],one,{across:12,down:6,rear:true,mirror:true});
+ try{
+  assert.equal(plain.userData.mirroredTrim,undefined);
+  assert.equal(plain.userData.trimArea.unmatched,0);
+  assert(Math.abs(plain.userData.trimArea.holes-.039)<1e-9);
+ }finally{plain.dispose();}
 });

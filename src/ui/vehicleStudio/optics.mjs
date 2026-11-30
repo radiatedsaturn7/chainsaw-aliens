@@ -567,9 +567,10 @@ export function makeOpenings({end,g,segments=32,face=null}){
  if(!front&&fascia.lowerCornerReflectors===1){
   for(const side of [-1,1]){
    const u=(x,y)=>[.5+side*x,y];
-   const outline=[u(.333,.827),u(.438,.841),u(.430,.898),u(.409,.926),u(.354,.918)];
+   const shallow=fascia.mirroredTrim===1;
+   const outline=shallow?[u(.281,.845),u(.403,.842),u(.417,.852),u(.404,.876),u(.300,.879),u(.284,.871)]:[u(.333,.827),u(.438,.841),u(.430,.898),u(.409,.926),u(.354,.918)];
    if(out.every(o=>separateContours(o.outline,outline)))out.push({id:'bumper-reflector-'+(side<0?'r':'l'),
-    component:'rearBumper',kind:'bumper-reflector',side,outline,center:u(.391,.875),width:.105,height:.10,opt:{}});
+    component:'rearBumper',kind:'bumper-reflector',side,outline,center:shallow?u(.352,.859):u(.391,.875),width:shallow?.136:.105,height:shallow?.037:.10,opt:{shallow}});
   }
  }
  if(!front&&fascia.bumperReversePair===1){
@@ -636,8 +637,17 @@ export function makeOpenings({end,g,segments=32,face=null}){
   const guideFloor=fascia.connectedTailGuide===1?
    Math.max(.18,...out.filter(o=>o.opt.connectedBridge).flatMap(o=>o.outline.map(([,v])=>v+.017))):.18;
   const y=Math.max(guideFloor+height/2,Math.min(num(fascia.platePosition,.615),.955-height/2));
-  out.push(aperture({id:'rear-plate-recess',component:'rearBumper',housing:'round-rect',cx:.5,cy:y,
-   width:mix(.155,.291,num(fascia.plateWidth,.5)),height,kind:'plate',opt:{mount:num(fascia.plateMount,0),painted:num(fascia.paintedPocket,0),corner:num(fascia.plateMount,0)>0?.23:.5},segments}));
+  const plate=aperture({id:'rear-plate-recess',component:'rearBumper',housing:'round-rect',cx:.5,cy:y,
+   width:mix(.155,.291,num(fascia.plateWidth,.5)),height,kind:'plate',opt:{mount:num(fascia.plateMount,0),painted:num(fascia.paintedPocket,0),corner:num(fascia.plateMount,0)>0?.23:.5},segments});
+  if(fascia.mirroredTrim===1){
+   // A center-mounted recess needs a truly symmetric perimeter, not arc
+   // samples picked from an arbitrary start on a pieced-together curve.
+   plate.outline=pairs(Math.max(12,4*Math.floor(segments/4)),t=>{
+    const a=t*tau,x=Math.cos(a),v=Math.sin(a),round=x=>Math.abs(x)<1e-10?0:Math.sign(x)*Math.abs(x)**.49;
+    return [.5+round(x)*plate.width*.53*(1+.19*v),y+round(v)*height*.5];
+   });
+  }
+  out.push(plate);
  }
  if(!front&&(fascia.deckPanel??0)>0){
   const plate=out.find(o=>o.kind==='plate');
@@ -778,7 +788,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    }
    if(width<.032)continue;
    const duct=aperture({id:(front?'lower-':'rear-')+'duct'+(k<.48?'-r':k>.52?'-l':''),component:grp,
-    housing:fascia.intakeShape??(front?'angular':'trapezoid'),cx:k,cy,width,height,kind:'duct',segments,style:fascia.ductStyle??'mesh',side:integratedFog&&k<.5?-1:1,opt:{integratedFog:integratedFog&&k!==.5,angle:integratedFog?-.58:0,throatDepth:front?num(fascia.lowerIntakeDepth,0):0,upperBar:front&&iMode==='single'?num(fascia.lowerDuctCap,0):0,matte:num(fascia.lowerDuctMatte,0)}});
+    housing:fascia.intakeShape??(front?'angular':'trapezoid'),cx:k,cy,width,height,kind:'duct',segments,style:fascia.ductStyle??'mesh',side:integratedFog&&k<.5?-1:1,opt:{integratedFog:integratedFog&&k!==.5,angle:integratedFog?-.58:0,throatDepth:front?num(fascia.lowerIntakeDepth,0):0,upperBar:front&&iMode==='single'?num(fascia.lowerDuctCap,0):0,matte:num(fascia.lowerDuctMatte,0),paintedCap:front&&iMode==='single'&&fascia.bodyColorDuctCap===1}});
    if(cornerRise>0&&height>originalHeight){
     // Angular profiles need not fill their entire authoring boxes.
     // Keep the actual contour lip (not merely its box) fixed.
@@ -1095,6 +1105,10 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    continue;
   }
   if(kind==='bumper-reflector'){
+   if(opt.shallow){
+    putGeo('seamDark',[seat,ring(.88,.0045)]);
+    putGeo('tail',[ring(.88,.0045),ring(.76,.0028)],pt(cx,cy,.0025));continue;
+   }
    putGeo('trim',[seat,ring(.84,.016)]);
    putGeo('opticCover',[ring(.83,.009),ring(.62,.007)],pt(cx,cy,.007));
    putGeo('tail',[ring(.81,.014),ring(.68,.017)],pt(cx,cy,.017));
@@ -1188,12 +1202,12 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    const n=shortBlack?5:satin?6:broad?3:compact?(a.style==='bars'?3:4):a.style==='bars'?4:7, inset=outline.map(([x,y])=>[mix(cx,x,broad||shortBlack?.86:.74),mix(cy,y,broad||shortBlack?.83:.73)]);
    // Join a recessed inlet cap to the inner outline, not over the rim.
    // Matching widths at the top/bottom keep the bar inside rounded corners.
-   if(opt.upperBar){
-    const top=cy-h*.315,bottom=top+h*(.060+.145*opt.upperBar);
+   if(opt.upperBar||opt.paintedCap){
+    const top=cy-h*(opt.paintedCap?.31:.315),bottom=opt.paintedCap?cy+h*.044:top+h*(.060+.145*opt.upperBar);
     const [tl,tr]=spanAt(inset,top),[bl,br]=spanAt(inset,bottom);
     if(tr>tl&&br>bl){
      const path=[[tl,top],[tr,top],[br,bottom],[bl,bottom]],depth=.018;
-     putGeo(opt.matte?'ductMatte':'seamDark',[path.map(([x,y])=>pt(x,y,depth)),path.map(([x,y])=>pt(x,y,depth+.006))],
+     putGeo(opt.paintedCap?'paint':opt.matte?'ductMatte':'seamDark',[path.map(([x,y])=>pt(x,y,depth)),path.map(([x,y])=>pt(x,y,depth+.006))],
       pt(cx,(top+bottom)*.5,depth));
     }
    }

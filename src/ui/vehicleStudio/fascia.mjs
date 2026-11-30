@@ -194,9 +194,73 @@ export function createEndSurface({settings:f,end,tip,seam,archEnd,cabin,floor,de
  return {face,bridge,upperPanel,quarter,bumperSide,guides,sweep,maxRetreat};
 }
 
+// Keep one tessellated half and reflect it across the body centerline. The
+// chart and its actual trim rings must first prove symmetry; this never
+// copies a one-sided duct, exhaust opening, or hand-edited rail.
+function mirroredFasciaFaces(surface,points,faces,fixed){
+ const eps=1e-9, key=([u,v])=>Math.round(u/eps)+':'+Math.round(v/eps);
+ const reflect=([u,v])=>[1-u,v];
+ const edge=(a,b)=>[key(a),key(b)].sort().join('|');
+ const fixedPairs=[...fixed].map(e=>e.split(':').map(Number));
+ const allEdges=new Set(fixedPairs.map(([a,b])=>edge(points[a],points[b])));
+ // Do not introduce a T-junction along a boundary that hasn't itself
+ // reserved a true center vertex, or silently mirror a one-sided cut.
+ if(fixedPairs.some(([i,j])=>{
+  const a=points[i],b=points[j];
+  return (a[0]-.5)*(b[0]-.5)<-eps*eps||!allEdges.has(edge(reflect(a),reflect(b)));
+ }))return null;
+ const rails=[...new Set(fixedPairs.flat())].map(i=>points[i]);
+ const samples=[...rails,...Array.from({length:7},(_,i)=>Array.from({length:7},(_,j)=>[i/6,j/6])).flat()];
+ if(samples.some(uv=>{
+  const p=surface(...uv),q=surface(...reflect(uv));
+  return Math.hypot(p[0]+q[0],p[1]-q[1],p[2]-q[2])>1e-6;
+ }))return null;
+ // A new triangle can meet the chart center between two input vertices.
+ // Reuse the split for adjacent faces and share its index across the mirror.
+ const index=new Map(points.map((p,i)=>[key(p),i]));
+ const vertex=p=>{
+  const k=key(p);
+  if(index.has(k))return index.get(k);
+  index.set(k,points.length);
+  points.push(p);
+  return points.length-1;
+ };
+ const mirrored=[];
+ for(const f of faces){
+  const clipped=[];
+  for(let j=0;j<3;j++){
+   const a=points[f[j]],b=points[f[(j+1)%3]];
+   const x=a[0]-.5,y=b[0]-.5;
+   if(x>=-eps)clipped.push(Math.abs(x)<eps?vertex([.5,a[1]]):f[j]);
+   if((x>eps&&y< -eps)||(x< -eps&&y>eps))clipped.push(vertex([.5,mix(a[1],b[1],x/(x-y))]));
+  }
+  for(let i=1;i+1<clipped.length;i++){
+   const [a,b,c]=[clipped[0],clipped[i],clipped[i+1]];
+   mirrored.push([a,b,c],[a,c,b].map(j=>vertex(reflect(points[j]))));
+  }
+ }
+ return mirrored;
+}
+
+export function pairFasciaNormals(geo){
+ if(!geo?.userData.mirroredTrim)return;
+ const p=geo.attributes.position,n=geo.attributes.normal,step=1e-6;
+ const key=(x,y,z)=>[x,y,z].map(v=>Math.round(v/step)).join(':');
+ const rows=new Map();
+ for(let i=0;i<p.count;i++)rows.set(key(p.getX(i),p.getY(i),p.getZ(i)),i);
+ const done=new Set();
+ for(let i=0;i<p.count;i++){
+  if(done.has(i))continue;
+  const j=rows.get(key(-p.getX(i),p.getY(i),p.getZ(i)));
+  if(j===undefined)continue;
+  const v=new T.Vector3(n.getX(i)-n.getX(j),n.getY(i)+n.getY(j),n.getZ(i)+n.getZ(j)).normalize();
+  n.setXYZ(i,v.x,v.y,v.z);n.setXYZ(j,-v.x,v.y,v.z);done.add(i);done.add(j);
+ }
+}
+
 // Tessellate with exact trim rings. Refinement only splits internal edges;
 // mounting walls and adjacent panels keep precisely the same boundary vertices.
-export function fasciaMesh(surface,openings,{rear=false,across=34,down=14,tolerance=.103,columns=null,rows=null,localTolerance=null}={}){
+export function fasciaMesh(surface,openings,{rear=false,across=34,down=14,tolerance=.103,columns=null,rows=null,localTolerance=null,mirror=false}={}){
  const xs=columns??Array.from({length:across+1},(_,i)=>i/across);across=xs.length-1;
  const ys=rows??Array.from({length:down+1},(_,i)=>i/down);down=ys.length-1;
  const outline=[];
@@ -278,6 +342,8 @@ export function fasciaMesh(surface,openings,{rear=false,across=34,down=14,tolera
   faces=out;
   if(!changed.size)break;
  }
+ const mirrored=mirror?mirroredFasciaFaces(surface,points,faces,fixed):null;
+ if(mirrored)faces=mirrored;
  const uv=points.flat(),pos=points.flatMap(p=>surface(...p)),norm=[];
  for(const [u,v] of points){
   const dp=(a,b,c,d)=>new T.Vector3(...surface(a,b)).sub(new T.Vector3(...surface(c,d)));
@@ -300,6 +366,7 @@ export function fasciaMesh(surface,openings,{rear=false,across=34,down=14,tolera
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
  geo.setAttribute('normal',new T.Float32BufferAttribute(norm,3));geo.setIndex(indices);
+ if(mirrored){geo.userData.mirroredTrim=true;pairFasciaNormals(geo);}
  geo.userData.trimArea={mesh:meshArea,holes:holeArea,expected:1-holeArea,unmatched:[...fixed].filter(k=>edgeUses.get(k)!==1).length};
  return geo;
 }

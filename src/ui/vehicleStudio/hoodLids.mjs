@@ -184,7 +184,7 @@ export function emitSweptNoseLenses({surface,length,settings,across,rows,compact
   const outline=Array.from({length:steps},(_,i)=>{
    const th=2*Math.PI*i/steps,x=Math.cos(th),y=Math.sin(th);
    const round=(a)=>Math.sign(a)*Math.abs(a)**.62;
-   return [u+round(x)*halfU*(1+.11*y),v+round(y)*halfV];
+   return [u+round(x)*halfU*(.92+.17*y),v+round(y)*halfV];
   });
   return {outline,center:[u,v]};
  })():null;
@@ -223,6 +223,28 @@ export function emitSweptNoseLenses({surface,length,settings,across,rows,compact
   const {outline,center}=charge,inner=inset(outline,center,.969);
   putNose('hood','seamDark',build([[outline,0],[inner,-.003]]),'nose charge port / quantized recessed shutline');
   putNose('hood','paint',build([[inner,-.003],[inset(outline,center,.52),-.001]],[center,-.0005]),'nose charge port / closed body-color panel');
+  // The factory split runs under the headlamp and charge-door surrounds;
+  // it ends at each real aperture rather than crossing the optical shell.
+  const intersections=(p,y)=>p.flatMap((a,i)=>{
+   const b=p[(i+1)%p.length];
+   return (a[1]>y)===(b[1]>y)?[]:[a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1])];
+  });
+  const y=center[1]+.025,cuts=intersections(outline,y);
+  for(const {outline:outer,side} of lens){
+   const at=intersections(outer,y);
+   if(at.length!==2||cuts.length!==2)continue;
+   const root=(side>0?Math.max(...cuts):Math.min(...cuts))+side*.005;
+   const end=(side>0?Math.min(...at):Math.max(...at))-side*.009;
+   if((end-root)*side<.025)continue;
+   const rim=new T.BufferGeometry(),positions=[],indices=[],count=compact?8:16;
+   for(let j=0;j<=count;j++)for(const k of [-1,1])positions.push(...offset([root+(end-root)*j/count,y+.002*k],.0015));
+   for(let j=0;j<count;j++){
+    const a=2*j,b=a+1,c=a+2,d=a+3;
+    indices.push(...(side>0?[a,c,d,a,d,b]:[a,d,c,a,b,d]));
+   }
+   rim.setAttribute('position',new T.Float32BufferAttribute(positions,3));rim.setIndex(indices);rim.computeVertexNormals();
+   putNose('hood','seamDark',rim,'swept nose / charge-side panel split');
+  }
  }
  for(const {outline,side,center} of lens){
   const scale=k=>inset(outline,center,k);
@@ -230,9 +252,9 @@ export function emitSweptNoseLenses({surface,length,settings,across,rows,compact
   putNose('headlights','reflector',build([[scale(.86),-.012],[scale(.72),-.016],[scale(.47),-.018]],[center,-.020]),'swept nose / reflector basin');
   const p=(a,b)=>[center[0]+side*half*a,start+(end-start)*b];
   for(const [j,t] of [.22,.51,.76].entries()){
-   const p0=p(-.20+.37*t,t),rx=half*(j===2?.35:.43),ry=(end-start)*(j===2?.093:.115);
+   const p0=p(-.20+.37*t,t),rx=half*(j===2?.22:.38),ry=(end-start)*(j===2?.070:.116);
    const oval=(p,k)=>Array.from({length:compact?8:12},(_,i)=>{const a=i*2*Math.PI/(compact?8:12);return [p[0]+rx*k*Math.cos(a),p[1]+ry*k*Math.sin(a)];});
-   putNose('headlights','seamDark',build([[oval(p0,1),-.008],[oval(p0,.82),-.013]]),'swept nose / chamber ring');
+   putNose('headlights','reflectorFluted',build([[oval(p0,1),-.008],[oval(p0,.82),-.013]]),'swept nose / chamber ring');
    putNose('headlights',j===2?(side>0?'signalR':'signalL'):'head',build([[oval(p0,.81),-.012],[oval(p0,.63),-.008]],[p0,-.007]),'swept nose / functional chamber');
   }
   const crown=settings.sweptLensCrown??.018;

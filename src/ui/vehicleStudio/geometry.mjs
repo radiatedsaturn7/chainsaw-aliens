@@ -1,7 +1,7 @@
 import {buildOpenWheelVintage,buildVintageBlower} from './vintage21.mjs';
 import {sideDuctMask,cowlDuctMask,quarterDuctMask,fenderGillMask} from './sideDuct.mjs';
 import * as T from '../../vendorBridge/three.js';
-import {createEndSurface,fasciaMesh} from './fascia.mjs';
+import {createEndSurface,fasciaMesh,pairFasciaNormals} from './fascia.mjs';
 import {emitFlushHoodLids,emitIntegratedHoodMarkers,emitSweptNoseLenses} from './hoodLids.mjs';
 import {makeOpenings,emitOpenings,exhaustMountOpenings,rearSculptOpening} from './optics.mjs';
 import {createMasterSide,buildPanelGap} from './seams.mjs';
@@ -365,6 +365,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  };
  const originalHood=(z,v)=>{const p=top(z,v,mix(hoodC,.019*c.frontBumper.size,clamp((z-(bumperFront-.28))/.28)**2),'hood');
   p[1]+=UP_PATCH(g,'hood',z,v,cabinFront,bumperFront)+hoodShoulder(z,v)+insetLampPod(z,v);return p;};
+ const liftgateOutline=g.fascia.rear.liftgateOutline===1;
  const trunkC=(c.trunk.type==='fastback'?.034:c.trunk.type==='ducktail'?.064:.047)*(.68+c.trunk.shape)*c.trunk.depth;
  const originalTrunk=(z,v)=>{const p=top(z,v,mix(trunkC,.019*c.rearBumper.size,clamp((bumperRear+.28-z)/.28)**2),'trunk');
   const rise=canopy.rearDeckButtresses;
@@ -373,6 +374,10 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const t=clamp((z-bumperRear)/Math.max(.10,cabinRear-bumperRear)),x=Math.abs(v*2-1);
    const bell=Math.exp(-(((x-.46)/.21)**2))*(1-unitSmooth(clamp((x-.69)/.31)));
    p[1]+=rise*unitSmooth(clamp(t/.86))*bell;
+  }
+  if(canopy.rearGlassSillSag){
+   const t=clamp((z-bumperRear)/Math.max(.10,cabinRear-bumperRear)),x=Math.abs(2*v-1);
+   p[1]-=canopy.rearGlassSillSag*unitSmooth(t)*(1-x*x)**1.5;
   }
   if(canopy.raisedEngineLid){
    const t=clamp((z-bumperRear)/Math.max(.10,cabinRear-bumperRear)),u=Math.abs(2*v-1);
@@ -493,7 +498,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const mask=front?flank>.135&&flank<.355&&v<.105:flank>.33&&flank<.44&&v<.34;
    return mask?Math.min(t,mix(t,lod?.065:.026,refine)):t;
   }:null;
-  const shell=put(name,shellMaterial,fasciaMesh(chart,faceOpenings,{rear:!front,across,down,columns,localTolerance,tolerance:small(wrapped?(lod?.097:.067):lod?.155:quality==='export'?.092:.115,.163,.178,.216)}));
+  const shell=put(name,shellMaterial,fasciaMesh(chart,faceOpenings,{rear:!front,across,down,columns,localTolerance,mirror:!front&&g.fascia.rear.mirroredTrim===1,tolerance:small(wrapped?(lod?.097:.067):lod?.155:quality==='export'?.092:.115,.163,.178,.216)}));
   const faceColumns=columns?columns.length-1:across;
   for(const opening of faceOpenings){
    const right=opening.center[0]>.5,p=opening.outline.map(uv=>chart(...uv)),letter=right?'R':'L';
@@ -584,14 +589,14 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   if(Math.abs(shell.userData.trimArea.mesh-shell.userData.trimArea.expected)>1e-6||shell.userData.trimArea.unmatched)issues.push('Overlapping or invalid '+end+' cutouts.');
   const rollMesh=patch(along,across,(t,u)=>{
    const q=surf.bridge(u,t);
-   if(!(front&&sweptNose)){q[2]+=sign*upper.gap*.5*(1-t)**3;q[1]+=upper.flush*.5*(1-t)**3;}
+   if(!(front?sweptNose:liftgateOutline)){q[2]+=sign*upper.gap*.5*(1-t)**3;q[1]+=upper.flush*.5*(1-t)**3;}
    return q;
   },!front);
   const roll=front&&sweptNose?rollMesh:put(name,'paint',rollMesh);
   surf.geometries={shell,roll,trail,wingSteps,faceColumns};
  }
  const hoodEdge=bumperFront+g.seams.hoodSeam.offset-g.seams.hoodSeam.gap*.5,
-  trunkEdge=bumperRear+g.seams.trunkSeam.offset+g.seams.trunkSeam.gap*.5;
+  trunkEdge=bumperRear+g.seams.trunkSeam.offset+(liftgateOutline?0:g.seams.trunkSeam.gap*.5);
  if(g.body.upperHoodMarkers>0&&(!g.body.hoodMarkerRecess||hoodDesign.lampLids!=='off'||g.body.cowlDuct)){
   // Trace both bonded upper marker housings on the hood itself. They
   // follow shoulder and nose edits without replacing the lower main beam.
@@ -638,7 +643,25 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   const p=hoodCover(z,u);p[1]-=g.body.cowlDuctDepth*cowlDuctMask(g.body,(z-hoodStart)/(hoodEdge-hoodStart),u);return p;
  },hoodAlong,across);
  else sheet('hood',hoodDesign.bonnetStripes?'bonnet-stripes':hoodDesign.contrastBonnet?'roofPaint':'paint',hoodStart,hoodEdge,hoodCover,hoodAlong,across);
- const trunkCover=(z,u)=>coverPoint(trunkPoint,trunkEdge,g.seams.trunkSeam,z,u);
+ const trunkCover=(z,u)=>liftgateOutline?trunkPoint(z,u):coverPoint(trunkPoint,trunkEdge,g.seams.trunkSeam,z,u);
+ if(liftgateOutline){
+  // The inverted U follows the stamped bumper face, not a floating box.
+  // Left and right share one cubic corridor with the base seam below the glass.
+  const rear=ends.rear,bezier=(a,b,c,d,t)=>{const s=1-t;return a*s**3+3*b*t*s*s+3*c*t*t*s+d*t**3;};
+  const side=t=>[bezier(.805,.820,.784,.720,t),bezier(.003,.252,.451,.459,t)];
+  const lower=t=>[mix(.72,.5,t),bezier(.459,.475,.479,.479,t)];
+  const path=fn=>patch(small(20,12,12,9),1,(u,v)=>{
+   const [x,y]=fn(u),[a,b]=fn(clamp(u+.001)),[c,d]=fn(clamp(u-.001));
+   const slope=Math.hypot(a-c,b-d)||1,w=mix(-1,1,v)*.0026;
+   const q=rear.face(clamp(x-(b-d)/slope*w),clamp(y+(a-c)/slope*w));q[2]-=.0011;return q;
+  },false);
+  const shape=t=>t<=.6?side(t/.6):lower((t-.6)/.4);
+  for(const x of [1,-1]){
+   const outline=path(t=>{const [u,v]=shape(x>0?t:1-t);return [.5+(u-.5)*x,v];});
+   outline.userData.constructionRole='liftgate / continuous rounded lower shutline';
+   put('trunk','seamDark',outline);
+  }
+ }
  const bedEnd=cabinRear-G, pickupDepth=g.body.pickupBedDepth;
  const emitPickupSails=(base,za,zb,tag,material)=>{
   for(const s of [-1,1]){
@@ -744,7 +767,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   for(const piece of seam.parts){
    // The legacy hood gap crosses both lenses. The swept skin is continuous
    // here; its optical openings and the access-lid shutline are real trims.
-   if(front&&sweptNose){piece.geometry.dispose();continue;}
+   if(front?sweptNose:liftgateOutline){piece.geometry.dispose();continue;}
    piece.geometry.userData.constructionRole='panel seams / '+piece.kind;put(name,piece.material,piece.geometry);
   }
   const metrics={...seam.metrics,targetPoints:seam.points.map((_,i)=>edgeB(i/across)),positionMm:Math.abs(settings.flush*1000)};
@@ -1031,6 +1054,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    p[0]-=Math.sign(k)*corner*(.26+.74*end)*Math.min(shoulderTaper,.34*roofW);
    p[1]-=.42*shoulderTaper*corner*(.45+.55*end);
   }
+  if(canopy.rearHeaderShoulderRise&&!roadster)p[1]+=canopy.rearHeaderShoulderRise*(1-clamp(t))**2*Math.abs(k)**1.62;
   return p;
  };
  const bubbleRoof=canopy.bubbleCanopy;
@@ -1378,12 +1402,15 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
        const y=mix(from,to,v),t=clamp((y-towerLo)/Math.max(.01,top-towerLo));
        const c=.50-.09*Math.sin(Math.PI*t)+.17*t**4;
        const half=mix(.155,.409,canopy.wagonTailWidth)*(1-(functionalTowers?.29:.46)*t**2);
-       const rails=[0,(c-half)*left,(c-half+.060)*left,(c+half-.060)*left,(c+half)*left,left];
+       const edge=canopy.clearTailTowerShell&&functionalTowers?Math.min(.132,half*.58):.060;
+       const rails=[0,(c-half)*left,(c-half+edge)*left,(c+half-edge)*left,(c+half)*left,left];
        const p=band(y,mix(rails[low],rails[high],u));
        if(color==='runningRed'||color==='opticRed'||functionalTowers&&['opticClear','rearSignalL','rearSignalR','signalL','signalR'].includes(color))p[2]-=(functionalTowers?.008:.004)*Math.sin(Math.PI*u);
        return p;
       },!mirrored));
-     for(const [k,mat] of ['paint','seamDark',functionalTowers?null:'runningRed','seamDark','paint'].entries())if(mat)add(mat,k,k+1,towerLo,top);
+     const clearTower=canopy.clearTailTowerShell&&functionalTowers;
+     const railMaterial=clearTower?'opticSilver':'seamDark';
+     for(const [k,mat] of ['paint',railMaterial,functionalTowers?null:'runningRed',railMaterial,'paint'].entries())if(mat)add(mat,k,k+1,towerLo,top);
      if(functionalTowers){
       // Same physical tower chart as the old decorative trim: working
       // sections share boundary samples, cavity lands and solid body skins.
@@ -1709,6 +1736,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   put(tag,'trim',patch(small(18,9,8,7),4,chart,side>0));
   for(const edge of [0,1])put(tag,'seamDark',patch(small(18,9,8,7),1,(u,v)=>chart(u,edge,-.009*v),edge===1));
  }
+ pairFasciaNormals(ends.rear.geometries.shell);
  if(sweptNose)ends.front.geometries.roll.dispose();
  const aero=buildAero({g,compact,quality:lod?'lod':quality,put,sample:{trunk:trunkPoint,rear:ends.rear.face,sideExhaust:(sign,z)=>skinPoint(z,.98,sign,z>doorRear?'doors':'rearFenders'),exhaustMount:(id,side)=>exhaustMounts.get(id+':'+side)},dims:{...dims,axleHalf:L,trunkEdge},evalFormula});
  for(const f of styleCurves)for(const side of (f.side==='both'?['L','R']:[f.side])){
