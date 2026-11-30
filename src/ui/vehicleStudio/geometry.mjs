@@ -1383,6 +1383,14 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const t=s>0?.966-.054*pickupFrame:.932-.095*pickupFrame;
    framePickupGlazing((u,v)=>glassPoint(s,v,u),[{l:edge,r:1-edge,b,t}],s>0);
   }else put('glass','glass',patch(small(12,6,5,4),small(16,10,9,8),(v,u)=>glassPoint(s,v,u),s<0));
+  if(s<0&&!roadster&&canopy.rearWindowWiper){
+   // Park the arm and rubber blade against the shared rear pane. Give
+   // each piece its own standoff so it follows the convex screen.
+   const parked=(t,u,clearance)=>{const q=glassPoint(-1,t,u);q[2]-=clearance;q[1]+=clearance*.24;return q;};
+   const rubber=patch(small(7,5,4,3),1,(t,u)=>parked(mix(.141,.226,t)+.022*(u-.5),mix(.448,.786,t),.012),true);
+   const hinge=patch(small(5,4,3,2),1,(t,u)=>parked(mix(.07,.198,t)+.018*(u-.5),mix(.509,.619,t),.020),true);
+   put('glass','seamDark',rubber);put('glass','trim',hinge);
+  }
   if(s<0&&!roadster&&canopy.rearDeckVents){
    // Sample the rear canopy rather than fitting a detached box in world
    // coords. Vents follow roof slope, taper and size for every genome.

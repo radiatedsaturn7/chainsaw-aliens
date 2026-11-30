@@ -23413,5 +23413,146 @@
         }
       ]
     }
+  },
+  {
+    "id": "bmw-z3-m-coupe-2002-us",
+    "label": "Silverweed 2002",
+    "carId": "3d-silverweed-2002-3d-3c06f4cd1535",
+    "bodyRef": "Silverweed-2002-body",
+    "wheelRef": "Silverweed-2002-wheel",
+    "capability": "Fixed shooting-brake roof with short hatch, recessed front fender gills, dark kidney slats, four grouped exhausts and staggered Style 40-style five spokes",
+    "reference": "2002 U.S. BMW Z3 M Coupe E36/8, S54 315 hp, ZF five-speed manual, 225/45R17 and 245/40R17 Style 40 Roadstars, fixed non-sunroof coupe",
+    "radius": 0.31715,
+    "axles": [
+      {
+        "track": 1.4223999977111816,
+        "y": 0.3171499967575073,
+        "z": 1.3473600149154663
+      },
+      {
+        "track": 1.4909800291061401,
+        "y": 0.3171499967575073,
+        "z": -1.11135995388031
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "-z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            -0.6430000066757202,
+            0.5789999961853027,
+            -2.0849499702453613
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            0.6430000066757202,
+            0.5789999961853027,
+            -2.0849499702453613
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            -0.6460000276565552,
+            0.6679999828338623,
+            2.091949939727783
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            0.6460000276565552,
+            0.6679999828338623,
+            2.091949939727783
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            -0.7111999988555908,
+            0.3171499967575073,
+            -1.3473600149154663
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            0.7111999988555908,
+            0.3171499967575073,
+            -1.3473600149154663
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            -0.7454900145530701,
+            0.3171499967575073,
+            1.11135995388031
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            0.7454900145530701,
+            0.3171499967575073,
+            1.11135995388031
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]
