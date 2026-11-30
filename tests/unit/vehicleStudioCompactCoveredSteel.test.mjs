@@ -10,7 +10,7 @@ import {makeOpenings,emitOpenings} from '../../src/ui/vehicleStudio/optics.mjs';
 const load=id=>loadVehicle(readFileSync(new URL('../../src/ui/vehicleStudio/examples/'+id+'.json',import.meta.url),'utf8'));
 const ids=['ford-focus-s-sedan-2012-us','mazda-mazda2-sport-2011-us'];
 
-test('six- and ten-aperture covered steel wheels have recessed wells without changing tires',()=>{
+test('five-, six- and ten-aperture covered steel wheels have recessed wells without changing tires',()=>{
  const build=type=>{
   const g=createVehicle('sedan'),parts=[];
   g.components.wheels.type=type;
@@ -22,7 +22,7 @@ test('six- and ten-aperture covered steel wheels have recessed wells without cha
   return parts;
  };
  const stock=build('stamped steel'),tire=parts=>parts.find(p=>p.material==='rubber').box;
- for(const [style,count,faces] of [['6 rounded steel cover',6,10],['10 radial steel cover',10,8]]){
+ for(const [style,count,faces] of [['5 oval-port steel cover',5,8],['6 rounded steel cover',6,10],['10 radial steel cover',10,8]]){
   const cover=build(style),wells=cover.filter(p=>p.part==='wheels'&&p.material==='barrel'&&p.faces===faces);
   assert.equal(wells.length,count);
   assert.ok(wells.every(p=>p.box.min.x===p.box.max.x));

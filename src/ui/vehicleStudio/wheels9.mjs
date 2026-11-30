@@ -246,20 +246,31 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
  ];
  const eightPocket=w.type==='8-pocket steel cover',tenSlot=w.type==='10-slot steel cover',thinCover=eightPocket||tenSlot||w.type==='12-slot steel cover';
  const doubleRib=w.type==='5 double-rib steel cover';
- const roundedCover=w.type==='6 rounded steel cover',radialCover=w.type==='10 radial steel cover';
- const cover=roundedCover||radialCover||w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
+ const ovalCover=w.type==='5 oval-port steel cover',roundedCover=w.type==='6 rounded steel cover',radialCover=w.type==='10 radial steel cover';
+ const cover=ovalCover||roundedCover||radialCover||w.type==='interface cover'||w.type==='swept steel cover'||thinCover||doubleRib;
  if(!cover)put('wheels','wheel',lathe(compact?hubProfile.filter((p,i)=>i!==1&&i!==3):hubProfile,innerN));
 
  if(w.type==='wire cross-laced'){
   for(const part of crossLacedWheel(rim,c,face,hub,compact,detail,w.depth))put('wheels','wheel',part);
- }else if(doubleRib||roundedCover||radialCover){
+ }else if(doubleRib||ovalCover||roundedCover||radialCover){
   // Molded base-trim cover: five wide openings alternate with the narrow
   // slots between paired relief ribs. The pressed steel floor sits back.
   const x=face-.008,uv=([_,y,z])=>[.5+y/(2*rim),.5+z/(2*rim)];
   const polar=(r,a)=>new T.Vector2(rim*r*Math.cos(a),rim*r*Math.sin(a));
   const contour=Array.from({length:n},(_,i)=>polar(.953,i*TAU/n));
   const holes=[];
-  if(roundedCover||radialCover){
+  if(ovalCover){
+   // Five rounded dark windows punched into a continuous molded cover.
+   // Shape the pockets on the cover plane and back them with pressed steel.
+   const ports=compact?8:14;
+   for(let k=0;k<5;k++){
+    const a=(k+.5)*TAU/5;
+    holes.push(Array.from({length:ports},(_,i)=>{
+     const t=i*TAU/ports, radial=.647+.188*Math.cos(t), angle=.243*Math.sin(t)*(1+.10*Math.cos(t));
+     return polar(radial,a+angle);
+    }).reverse());
+   }
+  }else if(roundedCover||radialCover){
    const count=roundedCover?6:10;
    const rimOutline=roundedCover
     ?[[.40,-.05],[.49,-.14],[.68,-.236],[.865,-.246],[.890,-.17],[.888,.165],[.855,.238],[.67,.227],[.48,.133],[.40,.049]]
@@ -288,7 +299,7 @@ export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
    const floor=[...recess,[x-.020,my,mz]];
    put('wheels','barrel',mesh(floor,hole.flatMap((_,i)=>ccw([m,i,(i+1)%m],floor)),floor.map(uv)));
   }
-  if(roundedCover||radialCover){
+  if(ovalCover||roundedCover||radialCover){
    put('wheels','wheel',lathe([[rim*.203,x+.009],[rim*.181,x+.012],[0,x+.013]],innerN));
   }else for(let i=0;i<5;i++){
    const a=(i+.5)*TAU/5,r=rim*.181;
