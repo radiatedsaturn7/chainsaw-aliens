@@ -23272,5 +23272,146 @@
         }
       ]
     }
+  },
+  {
+    "id": "bmw-z4-m-coupe-2007-us",
+    "label": "Satureja 2007",
+    "capability": "Twin-crown roof hatch, sweeping coupe body side, paired bright bezels with dark slats, corner brake ducts and 224M stagger",
+    "carId": "3d-satureja-2007-3d-960111333423",
+    "bodyRef": "Satureja 2007 Body",
+    "wheelRef": "Satureja 2007 Wheel",
+    "reference": "2007 U.S. BMW Z4 M Coupe E86 S54 3.2 330 hp, 6-speed manual, 18-inch Style 224M",
+    "radius": 0.32985,
+    "axles": [
+      {
+        "track": 1.4859000444412231,
+        "y": 0.3298499882221222,
+        "z": 1.2484099864959717
+      },
+      {
+        "track": 1.516379952430725,
+        "y": 0.3298499882221222,
+        "z": -1.2484099864959717
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.604999840259552,
+            0.6000000238418579,
+            2.0409998893737793
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-8
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.6050001978874207,
+            0.6000000238418579,
+            2.0409998893737793
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.6750001907348633,
+            0.7149999737739563,
+            -2.0889999866485596
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.6749998331069946,
+            0.7149999737739563,
+            -2.0889999866485596
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.742949903011322,
+            0.3298499882221222,
+            1.2484101057052612
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7429501414299011,
+            0.3298499882221222,
+            1.2484098672866821
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7581900954246521,
+            0.3298499882221222,
+            -1.2484098672866821
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.758189857006073,
+            0.3298499882221222,
+            -1.2484101057052612
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-8
+          ]
+        }
+      ]
+    }
   }
 ]

@@ -461,7 +461,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
     for(let j=0;j<12;j++){const w=(a+b)*.5;if(!keep||separateContours(keep,contour(w)))a=w;else b=w;}
     if(a>.065)out.push({id:'upper-grille-'+(side<0?'r':'l'),component:'grille',kind:'duct',style:'vertical',
      center:[.5+side*(gap+a*.465),cy],width:a,height,side,outline:contour(a),
-     opt:{pairedBezel:!dark,darkSlats:dark,bezel:dark?0:.66,throatDepth:dark?.027:.018,matte:dark?.99:.68}});
+     opt:{pairedBezel:!dark||fascia.grilleBezel>0,darkSlats:dark,bezel:dark?num(fascia.grilleBezel,0):.66,throatDepth:dark?.027:.018,matte:dark?.99:.68}});
    }
   }else if(gr.type==='twin vertical slats'||gr.type==='twin mesh'){
    const mesh=gr.type==='twin mesh';

@@ -1000,6 +1000,13 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  const roofPoint=(z,u)=>{
   const k=2*u-1,edge=g.body.roofEdge,t=(z-roofRear)/Math.max(.15,roofFront-roofRear);
   const p=[k*roofW*(1-(.067+.12*(canopy.canopyShoulder-.5))*Math.abs(2*t-1)**2),d.height+UP_PATCH(g,'roof',z,u,roofRear,roofFront)-roofC*Math.abs(k)**(2.28-.68*edge-.60*(canopy.canopyShoulder-.5))-.014*edge*Math.abs(k)**11-roofC*.45*Math.abs(2*t-1)**2,z];
+  // Shallow, pressed double crown. Fade into the common glass rails and
+  // preserve their exact edges and height; the same chart feeds the liner.
+  if(canopy.roofDoubleCrown>0&&!roadster&&!coveredTarga){
+   const a=Math.abs(k);
+   p[1]+=canopy.roofDoubleCrown*Math.sin(Math.PI*clamp(t))*(1-a*a)**2*
+     (.66*Math.exp(-(((a-.39)/.225)**2))-.46*Math.exp(-((a/.205)**2)));
+  }
   if(shoulderTaper){
    const end=Math.abs(2*t-1)**2,corner=Math.abs(k)**1.8;
    // Move the outside of the real roof shell, not a strip drawn over it.
