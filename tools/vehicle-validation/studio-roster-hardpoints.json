@@ -21840,5 +21840,146 @@
       ]
     },
     "capability": "Panoramic dual panes, unbadged satin shield, integrated lower lamps and quarter/red and hatch/reverse split"
+  },
+  {
+    "id": "subaru-impreza-rs-2024-us",
+    "label": "RTG-S",
+    "carId": "3d-rtg-s-3d-43d9c3976b9d",
+    "bodyRef": "RTG-S",
+    "wheelRef": "RTG-S-Wheel",
+    "reference": "2024 U.S. Subaru Impreza RS 2.5 AWD 182 hp, 8-mode Lineartronic CVT",
+    "radius": 0.3186,
+    "axles": [
+      {
+        "track": 1.5392400026321411,
+        "y": 0.31859999895095825,
+        "z": 1.1212067604064941
+      },
+      {
+        "track": 1.544319987297058,
+        "y": 0.31882500648498535,
+        "z": -1.5483331680297852
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5479999780654907,
+            0.5997321009635925,
+            2.1767399311065674
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5479999780654907,
+            0.5997321009635925,
+            2.1767399311065674
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.5589600205421448,
+            0.6885812878608704,
+            -2.205739974975586
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.5589600205421448,
+            0.6885812878608704,
+            -2.205739974975586
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7696200013160706,
+            0.31859999895095825,
+            1.1212067604064941
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7696200013160706,
+            0.31859999895095825,
+            1.1212067604064941
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.772159993648529,
+            0.31882500648498535,
+            -1.5483331680297852
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.772159993648529,
+            0.31882500648498535,
+            -1.5483331680297852
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Six-sided mesh grille, hooked factory fog pockets, dark RS alloys and split hatch lamps"
   }
 ]
