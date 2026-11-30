@@ -23695,5 +23695,287 @@
         }
       ]
     }
+  },
+  {
+    "id": "bmw-x5-xdrive35d-e70-2011-us",
+    "label": "Hawthorn Clover 2011",
+    "carId": "3d-hawthorn-clover-2011-3d-30beb2d1b7d7",
+    "bodyRef": "Hawthorn Clover 2011 Body",
+    "wheelRef": "Hawthorn Clover 2011 Wheel",
+    "capability": "Upright two-row E70 LCI, bold paired kidney grilles, twin round optics, layered split-hatch lamps and brushed broad five-spoke Style 209-type wheels",
+    "reference": "2011 U.S. BMW X5 E70 LCI xDrive35d, M57 3.0 twin-turbodiesel, six-speed automatic, 18-inch Style 209 with 255/55R18",
+    "radius": 0.36885,
+    "axles": [
+      {
+        "track": 1.643380045890808,
+        "y": 0.3688499927520752,
+        "z": 1.4668500423431396
+      },
+      {
+        "track": 1.6510000228881836,
+        "y": 0.3688499927520752,
+        "z": -1.4668500423431396
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.6389997601509094,
+            0.7200000286102295,
+            2.5160000324249268
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-08
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.6390002369880676,
+            0.7200000286102295,
+            2.5160000324249268
+          ],
+          "rotation": [
+            0,
+            0,
+            1,
+            4.371139183945161e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.738000214099884,
+            0.9200000166893005,
+            -2.515000104904175
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7379997372627258,
+            0.9200000166893005,
+            -2.515000104904175
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.8216899037361145,
+            0.3688499927520752,
+            1.4668501615524292
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.8216901421546936,
+            0.3688499927520752,
+            1.46684992313385
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.8255001306533813,
+            0.3688499927520752,
+            -1.46684992313385
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.8254998922348022,
+            0.3688499927520752,
+            -1.4668501615524292
+          ],
+          "rotation": [
+            0,
+            1,
+            0,
+            7.549790126404332e-08
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "bmw-x3-xdrive28i-f25-2012-us",
+    "label": "Pineneedle Clover 2012",
+    "carId": "3d-pineneedle-clover-2012-3d-c150625fe449",
+    "bodyRef": "Pineneedle-Clover-2012-finished",
+    "wheelRef": "Pineneedle-Clover-2012-wheel",
+    "capability": "More compact F25 roof and rising shoulders, rounded twin apertures, separate inboard reverse lens and narrow five-spoke Style 306-type wheels",
+    "reference": "2012 U.S. BMW X3 F25 xDrive28i, N52 3.0 naturally aspirated six, eight-speed automatic, 17-inch Style 306 with 245/55R17",
+    "radius": 0.35065,
+    "axles": [
+      {
+        "track": 1.615440011024475,
+        "y": 0.35065001249313354,
+        "z": 1.4049999713897705
+      },
+      {
+        "track": 1.6332199573516846,
+        "y": 0.35006099939346313,
+        "z": -1.4049999713897705
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5460000038146973,
+            0.7480000257492065,
+            2.3540000915527344
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5460000038146973,
+            0.7480000257492065,
+            2.3540000915527344
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.6549999713897705,
+            0.9350000023841858,
+            -2.3429999351501465
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.6549999713897705,
+            0.9350000023841858,
+            -2.3429999351501465
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-08
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.8077200055122375,
+            0.35065001249313354,
+            1.4049999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.8077200055122375,
+            0.35065001249313354,
+            1.4049999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.8166099786758423,
+            0.35006099939346313,
+            -1.4049999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.8166099786758423,
+            0.35006099939346313,
+            -1.4049999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    }
   }
 ]

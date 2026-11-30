@@ -446,15 +446,15 @@ export function makeOpenings({end,g,segments=32,face=null}){
    if(w>.04)for(const side of [-1,1])out.push(aperture({id:'upper-grille-'+(side<0?'r':'l'),component:'grille',kind:'duct',
     housing:fascia.grilleShape??'round-rect',cx:.5+side*(.026+w/2),cy,width:w,height:Math.min(h,1.9*Math.min(cy-.03,.965-cy)),side,segments,
     opt:{corner:.68,angle:.13,sweep:.59,bezel:num(fascia.grilleBezel,0)},style:'mesh'}));
-  }else if(['paired bright swept slats','paired dark kidney slats'].includes(gr.type)){
-   const dark=gr.type==='paired dark kidney slats';
-   const target=mix(.112,dark?.227:.229,num(fascia.grilleWidth,.5));
-   const cy=mix(.300,.515,num(fascia.grilleHeightPosition,.5)),height=mix(.145,dark?.351:.314,num(fascia.grilleHeight,.5));
+  }else if(['paired bright swept slats','paired dark kidney slats','paired upright slats'].includes(gr.type)){
+   const dark=gr.type==='paired dark kidney slats',upright=gr.type==='paired upright slats';
+   const target=mix(.112,upright?.239:dark?.227:.229,num(fascia.grilleWidth,.5));
+   const cy=mix(.300,.515,num(fascia.grilleHeightPosition,.5)),height=mix(.145,upright?.425:dark?.351:.314,num(fascia.grilleHeight,.5));
    const gap=dark?.012:.014;
    for(const side of [-1,1]){
     const lens=out.find(o=>o.kind==='lamp'&&o.side===side);
     const keep=lens?.outline.map(([u,v])=>[lens.center[0]+(u-lens.center[0])*1.08,lens.center[1]+(v-lens.center[1])*1.09]);
-    const contour=w=>(dark?[[0,-.35],[.10,-.46],[.67,-.48],[.92,-.39],[1,-.23],
+    const contour=w=>(upright?[[.01,-.34],[.10,-.46],[.69,-.49],[.93,-.38],[1,-.22],[.98,.26],[.89,.42],[.65,.50],[.17,.48],[.043,.34],[0,.18]]:dark?[[0,-.35],[.10,-.46],[.67,-.48],[.92,-.39],[1,-.23],
       [.92,.22],[.75,.42],[.44,.5],[.19,.42],[.04,.27]]:[[0,-.34],[.13,-.50],[.69,-.43],[.93,-.28],[1,-.11],
       [.91,.195],[.70,.409],[.36,.5],[.105,.40],[.005,.255]]).map(([x,y])=>[.5+side*(gap+w*x),cy+height*y]);
     let a=0,b=target;
@@ -544,7 +544,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    const trueRound=sideFog.type==='round'&&fascia.roundFogDiameter>0;
    const opening=aperture({id:'fog'+(s>0?'-l':'-r'),component:'fogs',
    housing:trueRound?'circle':blank&&fascia.lowerTriptych?'oval':sideFog.type==='strip'||blank?'round-rect':'oval',
-   cx:.5+s*(trueRound?.353:blank&&fascia.lowerTriptych?.369:.277),cy:blank&&fascia.lowerTriptych?.717:.765,
+   cx:.5+s*(trueRound?.353:blank&&fascia.lowerTriptych?.369:.277),cy:blank&&fascia.lowerTriptych?.717:.765-(trueRound?(fascia.roundFogLift??0):0),
    width:mix(.065,.151,sat(num(sideFog.size,1)*.53)),height:sideFog.type==='strip'?.070:mix(.107,.174,sat(num(sideFog.depth,1)*.52))*(blank?mix(.60,1.75,num(fascia.fogCoverHeight,.5))/1.175:1),
    kind:blank?'blank':'fog',segments,side:s,opt:{layout:'projector',protrusion:0,fogCoverStamp:fascia.fogCoverStamp,blackFogCover:sideFog.type==='black blank'}});
    if(trueRound&&face)projectRoundLamp(opening,face,fascia.roundFogDiameter,0,1,.96);
