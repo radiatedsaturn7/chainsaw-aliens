@@ -259,6 +259,18 @@ export function makeOpenings({end,g,segments=32,face=null}){
   }
   continue;
  }
+ if(!front&&fascia.connectedTailGuide===1){
+  const top=mix(.097,.208,opt.position),bot=top+mix(.157,.238,opt.height),
+    outer=mix(.058,.029,sat(num(raw.outboard,.5))),inner=outer+mix(.146,.245,opt.width);
+  const u=x=>s<0?x:1-x;
+  const outline=[[outer+.012,top],[inner-.009,top],[inner,top+.015],
+   [inner,bot-.014],[inner-.008,bot],[outer+.010,bot],[outer,bot-.016],[outer,top+.021]]
+   .map(([x,y])=>[u(x),y]);
+  out.push({id:'tail-'+(s>0?'l':'r'),component:'tails',kind:'lamp',side:s,outline,
+   center:[u((outer+inner)/2),(top+bot)/2],width:inner-outer,height:bot-top,
+   opt:{...opt,rearLiftgateSplit:0,rearDeckReverse:0,rearCornerHook:0,connectedGuide:true}});
+  continue;
+ }
  const opening=aperture({id:(front?'head':'tail')+(s>0?'-l':'-r'),
   component:front?'headlights':'tails',housing,cx:s>0?1-sideX:sideX,cy,width:w,height:h,side:s,opt,segments});
  if(opt.rearCornerHook&&opt.layout==='factory-split'){
@@ -346,6 +358,19 @@ export function makeOpenings({end,g,segments=32,face=null}){
      outline:[p(.358,.536),p(.390,.480),p(.416,.499),p(.449,.792),p(.435,.860),p(.334,.817),p(.345,.705)],
      center:p(.396,.690),width:.115,height:.38,opt:{}});
    }
+  }else if(fascia.rectangularGrilleFrame===1&&gr.type!=='closed'){
+   // The upper edge stays nearly level. The cheeks taper underneath the
+   // lamp tips. Fit the opening with a clearance margin in both directions.
+   const target=mix(.40,.64,num(fascia.grilleWidth,.5)),cy=mix(.318,.473,num(fascia.grilleHeightPosition,.5));
+   const h=mix(.174,.361,num(fascia.grilleHeight,.5));
+   const lamps=out.filter(o=>o.kind==='lamp').map(o=>o.outline.map(([u,v])=>[
+    o.center[0]+(u-o.center[0])*1.10,o.center[1]+(v-o.center[1])*1.12]));
+   const poly=w=>[[-.471,-.50],[.471,-.50],[.50,-.39],[.459,.34],[.383,.50],
+    [-.383,.50],[-.459,.34],[-.50,-.39]].map(([x,y])=>[.5+w*x,cy+h*y]);
+   let lo=0,hi=target;
+   for(let i=0;i<12;i++){const m=(lo+hi)/2;if(lamps.every(a=>separateContours(a,poly(m))))lo=m;else hi=m;}
+   if(lo>.15)out.push({id:'upper-grille',component:'grille',kind:'duct',style:'woven black mesh',
+    outline:poly(lo),center:[.5,cy],width:lo,height:h,opt:{bezel:num(fascia.grilleBezel,0),throatDepth:.024,matte:.79}});
   }else if(fascia.wideHexGrille===1&&gr.type!=='closed'){
    // Broad level header and chamfered corners below the narrow lamp tips.
    // Fit the complete polygon against both lamp contours plus clearance.
@@ -512,7 +537,26 @@ export function makeOpenings({end,g,segments=32,face=null}){
    opt:{corner:.74,angle:-.15,reverse:side===-Math.sign(fascia.bumperReverseSide)}
   }));
  }
- if(!front&&fascia.tailBridge>0&&!(g.construction?.cabin.rearHatchFold&&g.construction?.cabin.hatchEdgeLamps)){
+ if(!front&&fascia.tailBridge>0&&fascia.connectedTailGuide===1){
+  const lamps=out.filter(o=>o.opt.connectedGuide);
+  if(lamps.length===2){
+   const inner=Math.min(...lamps.find(o=>o.side>0).outline.map(q=>q[0]))-.5;
+   const reach=(inner-.005)*fascia.tailBridge;
+   const cy=lamps.reduce((sum,o)=>sum+o.center[1]+o.height*.235,0)*.5;
+   const h=Math.min(fascia.tailBridgeHeight||.032,...lamps.map(o=>o.height*.231));
+   if(reach>.024){
+    // Twice sampled ladder edges let the clear channel follow the curved
+    // fascia instead of spanning a long chord behind the painted rim.
+    const count=segments<16?9:17;
+    const edge=Array.from({length:count},(_,i)=>{
+     const t=i/(count-1);return [.5+mix(-reach,reach,t),h*.5*(.76+.24*Math.min(1,12*Math.min(t,1-t)))];
+    });
+    out.push({id:'rear-running-bridge',component:'tails',kind:'light-guide',
+     center:[.5,cy],width:2*reach,height:h,opt:{connectedBridge:true},
+     outline:[...edge.map(([u,d])=>[u,cy-d]),...edge.map(([u,d])=>[u,cy+d]).reverse()]});
+   }
+  }
+ }else if(!front&&fascia.tailBridge>0&&!(g.construction?.cabin.rearHatchFold&&g.construction?.cabin.hatchEdgeLamps)){
   const halves=out.filter(o=>o.kind==='liftgate-lens'),split=fascia.tailBridgeBetweenHalves===1&&halves.length===2;
   const lamps=split?halves:out.filter(o=>o.kind==='lamp');
   // One slim running section between the actual inner liftgate lights.
@@ -539,7 +583,9 @@ export function makeOpenings({end,g,segments=32,face=null}){
   }
  }else if(!front&&g.construction){
   const height=(.125+(num(fascia.plateHeight,.5)-.5)*.214)*(1+num(fascia.plateOpeningStretch,0));
-  const y=Math.max(.18+height/2,Math.min(num(fascia.platePosition,.615),.955-height/2));
+  const guideFloor=fascia.connectedTailGuide===1?
+   Math.max(.18,...out.filter(o=>o.opt.connectedBridge).flatMap(o=>o.outline.map(([,v])=>v+.017))):.18;
+  const y=Math.max(guideFloor+height/2,Math.min(num(fascia.platePosition,.615),.955-height/2));
   out.push(aperture({id:'rear-plate-recess',component:'rearBumper',housing:'round-rect',cx:.5,cy:y,
    width:mix(.155,.291,num(fascia.plateWidth,.5)),height,kind:'plate',opt:{mount:num(fascia.plateMount,0),painted:num(fascia.paintedPocket,0),corner:num(fascia.plateMount,0)>0?.23:.5},segments}));
  }
@@ -830,6 +876,24 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
    continue;
   }
   if(kind==='light-guide'){
+   if(opt.connectedBridge){
+    const count=outline.length/2,nodes=outline.slice(0,count);
+    const station=(i,level,inset,depth)=>{
+     const [x,v]=nodes[i];
+     return pt(mix(cx,x,inset),cy+level*(cy-v)*inset,depth);
+    };
+    putGeo('trim',[ring(1,0),ring(.967,.008)]);
+    for(let i=0;i<count-1;i++){
+     const strip=(level,inset,depth)=>station(i,level,inset,depth);
+     const next=(level,inset,depth)=>station(i+1,level,inset,depth);
+     const quad=(material,span,scale,z)=>putGeo(material,[
+      [strip(-span,scale,z),next(-span,scale,z),next(span,scale,z),strip(span,scale,z)]],
+      pt(mix(cx,(nodes[i][0]+nodes[i+1][0])*.5,scale),cy,z));
+     quad('seamDark',1,.967,.011);
+     quad('runningRed',.86,.963,.004);
+    }
+    continue;
+   }
    putGeo('seamDark',[ring(1,0),ring(.93,.004)]);
    putGeo('runningRed',[ring(.93,.004),ring(.78,.002)],pt(cx,cy,.002));
    continue;
@@ -881,6 +945,23 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
   }else{putGeo('paint',[mouth,lip]);putGeo('trim',[lip,seat]);}
   if(kind==='rally-corner-pocket'){
    putGeo('seamDark',[seat,ring(.81,.028),ring(.65,.047)],pt(cx,cy,.055));continue;
+  }
+  if(kind==='lamp'&&opt.connectedGuide){
+   // The black center does not emit. The three molded red sections form
+   // a C around independently lit stop, direction and backup chambers.
+   putGeo('seamDark',[seat,ring(.88,.031)],pt(cx,cy,.032));
+   const mat=(part,x0,x1,y0,y1,dep)=>{
+    const q=(u,v)=>pt(cx+side*w*u,cy+h*v,dep);
+    putGeo(part,[[q(x0,y0),q(x1,y0),q(x1,y1),q(x0,y1)]],q((x0+x1)/2,(y0+y1)/2));
+   };
+   mat('runningRed',-.33,.36,-.39,-.23,.012);
+   mat('runningRed',.277,.432,-.275,.245,.010);
+   mat('runningRed',-.471,.385,.145,.325,.010);
+   mat('opticRed',-.16,.219,-.20,-.093,.016);
+   mat(side>0?'rearSignalR':'rearSignalL',-.18,.23,-.058,.018,.016);
+   mat('opticClear',-.152,.195,.044,.107,.017);
+   putGeo('opticCover',[ring(.915,.007),ring(.64,.004)],pt(cx,cy,.004));
+   mount('projector',.020);continue;
   }
   if(kind==='lamp'&&opt.wideWarmLens){
    // Simple sealed beam uses the real cut circular outline and a full

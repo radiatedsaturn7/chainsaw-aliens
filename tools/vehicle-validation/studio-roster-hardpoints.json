@@ -22708,5 +22708,146 @@
       ]
     },
     "capability": "Base front-drive compact crossover with single bright grille bar, protected lower fascia, five double-rib steel covers and clear inboard tail chambers"
+  },
+  {
+    "id": "polestar-2-dual-motor-2021-uk",
+    "label": "Betony 2021",
+    "carId": "3d-betony-2021-3d-4e7c26c66844",
+    "bodyRef": "Betony-2021-body",
+    "wheelRef": "Betony-2021-wheel",
+    "reference": "2021 UK Polestar 2 Long Range Dual Motor 300 kW 78 kWh RHD, non-Performance, standard 19-inch 245/45R19",
+    "radius": 0.35155,
+    "axles": [
+      {
+        "track": 1.6019999980926514,
+        "y": 0.35155001282691956,
+        "z": 1.4049999713897705
+      },
+      {
+        "track": 1.6009999513626099,
+        "y": 0.35155001282691956,
+        "z": -1.3309999704360962
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "-z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            -0.6809999942779541,
+            0.6499999761581421,
+            -2.3980000019073486
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            0.6809999942779541,
+            0.6499999761581421,
+            -2.3980000019073486
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            -0.6970000267028809,
+            0.675000011920929,
+            2.390000104904175
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            0.6970000267028809,
+            0.675000011920929,
+            2.390000104904175
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            -0.8009999990463257,
+            0.35155001282691956,
+            -1.4049999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            0.8009999990463257,
+            0.35155001282691956,
+            -1.4049999713897705
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            -0.8004999756813049,
+            0.35155001282691956,
+            1.3309999704360962
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            0.8004999756813049,
+            0.35155001282691956,
+            1.3309999704360962
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Low four-door electric fastback with a pre-facelift open grille, angular daytime guides, full-width raised rear light signature and five V-spoke road alloys"
   }
 ]
