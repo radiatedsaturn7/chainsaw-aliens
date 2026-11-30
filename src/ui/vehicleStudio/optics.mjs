@@ -177,7 +177,7 @@ export function makeOpenings({end,g,segments=32,face=null}){
    width:sat(num(raw.width,.5)),height:sat(num(raw.height,.5)),corner:sat(num(raw.corner,.5)),
    angle:signed(num(raw.angle,(legacy.angle||0)/18)),sweep:sat(num(raw.sweep,.5)),
    curvature:sat(num(raw.curvature,.5)),recess:sat(num(raw.recess,.5)),convexity:sat(num(raw.convexity,.5)),
-   frontBentGuide:front?sat(num(raw.frontBentGuide,0)):0,rearCornerHook:!front&&raw.rearCornerHook===1,rearSplitHook:!front&&raw.rearSplitHook===1,rearInboardStrip:!front&&raw.rearInboardStrip===1,rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearClearNotchSplit:!front&&raw.rearClearNotchSplit===1,rearLowRedTurn:!front&&raw.rearLowRedTurn===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateRedQuarter:!front&&raw.rearLiftgateRedQuarter===1,rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
+   frontBentGuide:front?sat(num(raw.frontBentGuide,0)):0,rearUpperSplitBulbs:!front&&raw.rearUpperSplitBulbs===1,rearCornerHook:!front&&raw.rearCornerHook===1,rearSplitHook:!front&&raw.rearSplitHook===1,rearInboardStrip:!front&&raw.rearInboardStrip===1,rearRoundClearStack:!front&&raw.rearRoundClearStack===1,rearClearNotchSplit:!front&&raw.rearClearNotchSplit===1,rearLowRedTurn:!front&&raw.rearLowRedTurn===1,rearRoundTriplet:num(raw.rearRoundTriplet,0)===1,rearDeckReverse:sat(num(raw.rearDeckReverse,0)),rearLiftgateRedQuarter:!front&&raw.rearLiftgateRedQuarter===1,rearLiftgateSplit:sat(num(raw.rearLiftgateSplit,0)),rearLiftgateLower:raw.rearLiftgateLower===1,rearRoundReverse:sat(num(raw.rearRoundReverse,0)),sideWrap:sat(num(raw.sideWrap,0)),silverFront:sat(num(raw.silverFront,0)),silverUpper:sat(num(raw.silverUpper,0)),silverUpperSplit:Math.max(-.08,Math.min(.20,num(raw.silverUpperSplit,-.018))),tripleBowls:sat(num(raw.tripleBowls,0)),rearLightBlades:Math.max(0,Math.min(27,Math.round(num(raw.rearLightBlades,0)))),rearCells:sat(num(raw.rearCells,0)),rearClearNotch:sat(num(raw.rearClearNotch,0)),splitInnerRounds:sat(num(raw.splitInnerRounds,0)),headlampBrow:Math.max(0,Math.min(.36,num(raw.headlampBrow,0))),rearTriBars:Math.max(0,Math.min(2,num(raw.rearTriBars,0))),roundBowls:sat(num(raw.roundBowls,0)),flutedBowls:sat(num(raw.flutedBowls,0)),position:sat(num(raw.position,.5)),protrusion:sat(num(raw.protrusion,0)),formula:raw.formula??'',modules:Math.max(0,Math.min(8,Math.round(raw.modules??0))),spacing:sat(num(raw.spacing,.5)),inboardReach:sat(num(raw.inboardReach,.5)),formulaSide:g.construction?.symmetry?.[group]==='linked'?s:1,outline:Array.isArray(raw.outline)?raw.outline:[]};
 
  // The bands are deliberately disjoint even at all slider extremes:
  // lamp inside <= .366; center grille starts >= .388; lower intakes start >= .31.
@@ -1336,6 +1336,20 @@ export function emitOpenings({end,openings,surface,put,lod=false,compact=0,spati
     if(opt.tripleBowls){proj(-.30,.124,.36);proj(-.011,.124,.35,false);proj(.264,.114,.335,false);}
     else if(opt.flutedBowls){proj(-.34,.200,.38);proj(.072,.177,.358,false);}
     else{proj(-.21,.164,.315);proj(.165,.154,.29,false);}
+   }else if(opt.rearUpperSplitBulbs){
+    // One sealed quarter housing with a red stop/tail chamber below two
+    // independent bulb chambers. Inboard backup and outboard direction
+    // are recessed behind one clear cover; do not place another opaque
+    // plate in front of either active chamber.
+    const seam=([x,y])=>y-cy+(x-cx)*side*.064+h*.074;
+    const divide=([x,y])=>(x-cx)*side+w*.054+(y-cy)*.052;
+    const upper=clip(zones,q=>seam(q)+h*.012,-1);
+    const lower=clip(zones,q=>seam(q)-h*.012,1);
+    plate(lower,'opticRed',d*.58);
+    const running=clip(lower,q=>seam(q)-h*.131,1);
+    plate(running.map(([x,y])=>[mix(cx,x,.86),mix(cy+h*.24,y,.70)]),'runningRed',d*.455);
+    plate(clip(upper,q=>divide(q)+w*.014,-1),'opticClear',d*.465);
+    plate(clip(upper,q=>divide(q)-w*.014,1),side>0?'signalR':'signalL',d*.465);
    }else if(opt.rearCornerHook){
     const split=([x,y])=>y-cy+h*.017-(x-cx)*side*.06;
     const red=clip(zones,split,-1),clear=clip(zones,split,1);

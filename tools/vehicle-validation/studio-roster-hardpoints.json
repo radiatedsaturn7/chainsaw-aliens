@@ -22122,5 +22122,168 @@
       ]
     },
     "capability": "Original save-bound Forester Base salvage with five-port steel covers, separate black upper/lower grille, and independent rear lamp chambers"
+  },
+  {
+    "id": "acura-cl-type-s-us-2003",
+    "label": "Apple Clover 2003",
+    "capability": "Rounded 2003 CL coupe, low shield with painted surround, Type-S twin-spoke wheels, clear-top split taillamps and separate dual outlets",
+    "reference": "2003 U.S. Acura CL Type-S 3.2-liter V6, six-speed manual with helical limited-slip differential, non-navigation",
+    "carId": "3d-apple-clover-2003-3d-3eeda7af5a6d",
+    "bodyRef": "Apple-Clover-2003",
+    "wheelRef": "Apple-Clover-2003-Wheel",
+    "radius": 0.3234,
+    "axles": [
+      {
+        "track": 1.5519399642944336,
+        "y": 0.32339999079704285,
+        "z": 1.3576300144195557
+      },
+      {
+        "track": 1.5468599796295166,
+        "y": 0.32339999079704285,
+        "z": -1.3576300144195557
+      }
+    ],
+    "stockWheelPositions": {
+      "FL": [
+        -0.7759699821472168,
+        0.32339999079704285,
+        1.3576300144195557
+      ],
+      "FR": [
+        0.7759699821472168,
+        0.32339999079704285,
+        1.3576300144195557
+      ],
+      "RL": [
+        -0.7734299898147583,
+        0.32339999079704285,
+        -1.3576300144195557
+      ],
+      "RR": [
+        0.7734299898147583,
+        0.32339999079704285,
+        -1.3576300144195557
+      ]
+    },
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5226554274559021,
+            0.6740000247955322,
+            2.5074143409729004
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5226554274559021,
+            0.6740000247955322,
+            2.5074143409729004
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.4814167320728302,
+            0.8360000252723694,
+            -2.5317983627319336
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.4814167320728302,
+            0.8360000252723694,
+            -2.5317983627319336
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.7759699821472168,
+            0.32339999079704285,
+            1.3576300144195557
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.7759699821472168,
+            0.32339999079704285,
+            1.3576300144195557
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.7734299898147583,
+            0.32339999079704285,
+            -1.3576300144195557
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.7734299898147583,
+            0.32339999079704285,
+            -1.3576300144195557
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ],
+      "keepAxleClocking": true
+    }
   }
 ]
