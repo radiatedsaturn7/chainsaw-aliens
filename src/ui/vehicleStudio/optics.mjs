@@ -137,7 +137,7 @@ export function rearSculptOpening(g,openings){
 }
 // Solve the projected XY circle on the full curved fascia. UV circles
 // alone become tall slots where the corner compresses the horizontal axis.
-function projectRoundLamp(opening,face,diameter,lift,aspect=1){
+function projectRoundLamp(opening,face,diameter,lift,aspect=1,maxStation=.645){
  const [u,v0]=opening.center;
  const attempt=(v,scale)=>{
   const [X,Y]=face(u,v),radius=diameter*.5*scale;
@@ -155,7 +155,7 @@ function projectRoundLamp(opening,face,diameter,lift,aspect=1){
     y=sat(y+Math.max(-.14,Math.min(.14,(ey*ax-ex*ay)/det)));
    }
    const [px,py]=face(x,y);
-   if(Math.hypot(tx-px,ty-py)>.0005||x<=.03||x>=.97||y<=.036||y>=.645||(u<.5?x>=.435:x<=.565))valid=false;
+   if(Math.hypot(tx-px,ty-py)>.0005||x<=.03||x>=.97||y<=.036||y>=maxStation||(u<.5?x>=.435:x<=.565))valid=false;
    return [x,y];
   });
   if(!valid)return false;
@@ -472,11 +472,14 @@ export function makeOpenings({end,g,segments=32,face=null}){
     continue;
    }
    const blank=sideFog.type==='blank'||sideFog.type==='black blank';
-   out.push(aperture({id:'fog'+(s>0?'-l':'-r'),component:'fogs',
-   housing:blank&&fascia.lowerTriptych?'oval':sideFog.type==='strip'||blank?'round-rect':'oval',
-   cx:.5+s*(blank&&fascia.lowerTriptych?.369:.277),cy:blank&&fascia.lowerTriptych?.717:.765,
+   const trueRound=sideFog.type==='round'&&fascia.roundFogDiameter>0;
+   const opening=aperture({id:'fog'+(s>0?'-l':'-r'),component:'fogs',
+   housing:trueRound?'circle':blank&&fascia.lowerTriptych?'oval':sideFog.type==='strip'||blank?'round-rect':'oval',
+   cx:.5+s*(trueRound?.353:blank&&fascia.lowerTriptych?.369:.277),cy:blank&&fascia.lowerTriptych?.717:.765,
    width:mix(.065,.151,sat(num(sideFog.size,1)*.53)),height:sideFog.type==='strip'?.070:mix(.107,.174,sat(num(sideFog.depth,1)*.52))*(blank?mix(.60,1.75,num(fascia.fogCoverHeight,.5))/1.175:1),
-   kind:blank?'blank':'fog',segments,side:s,opt:{layout:'projector',protrusion:0,fogCoverStamp:fascia.fogCoverStamp,blackFogCover:sideFog.type==='black blank'}}));
+   kind:blank?'blank':'fog',segments,side:s,opt:{layout:'projector',protrusion:0,fogCoverStamp:fascia.fogCoverStamp,blackFogCover:sideFog.type==='black blank'}});
+   if(trueRound&&face)projectRoundLamp(opening,face,fascia.roundFogDiameter,0,1,.96);
+   out.push(opening);
   }
   // A blank-cover sport bumper may have dedicated smaller breaths just
   // below each cover. Derive space from that side's actual aperture so

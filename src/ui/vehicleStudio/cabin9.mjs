@@ -294,7 +294,7 @@ export function buildCabin({g,quality='preview',compact=0,put,sample,dims}){
   const y=floorY+.108+i*.019;
   const middleBench=i===1&&layout==='three-row'&&Boolean(g.construction.cabin.middleBench);
   const frontBench=i===0&&!central&&!driverOnly&&Boolean(cfg.frontBench);
-  const isBench=frontBench||middleBench||i>0&&(layout==='bench'||(layout==='three-row'&&i===2));
+  const isBench=frontBench||middleBench||i>0&&((['bench','bench-two'].includes(layout)||(layout==='three-row'&&i===2)));
   const middleJump=i===1&&layout==='three-row'&&!middleBench&&Boolean(cfg.middleJumpSeat);
   const middlePlaces=cfg.middleBenchSeats??3;
   const ordered=isBench||central?[0]:driverOnly?[cfg.driverSide==='right'?1:-1]:[-1,1];
@@ -306,7 +306,7 @@ export function buildCabin({g,quality='preview',compact=0,put,sample,dims}){
    addSeat({x,z,w:isBench?width*.93:captainW,l:length,y,bench:isBench,positions:frontBench?3:middleBench?middlePlaces:rowCount===3&&i===2?g.construction.cabin.rearBenchSeats:2,row:i,aft});
   }
   if(middleJump)addSeat({x:0,z:z-.018,w:Math.min(width*.194,.284),l:length*.77,y:y-.009,row:i,jump:true});
-  rowMeta.push({index:i,z,layout:isBench?'bench':'individual',count:central||driverOnly?1:middleJump||frontBench?3:middleBench?middlePlaces:isBench?(layout==='three-row'?g.construction.cabin.rearBenchSeats:3):2,parts:seats.length-rowStart,...(aft?{facing:'rear'}:{})});
+  rowMeta.push({index:i,z,layout:isBench?'bench':'individual',count:central||driverOnly?1:middleJump||frontBench?3:middleBench?middlePlaces:isBench?(layout==='three-row'?g.construction.cabin.rearBenchSeats:layout==='bench-two'?2:3):2,parts:seats.length-rowStart,...(aft?{facing:'rear'}:{})});
  }
 
  const dashZ=front-.118, dw=Math.min(widthAt(dashZ)*1.95,xBound(dashZ)*2*c.dash.size);

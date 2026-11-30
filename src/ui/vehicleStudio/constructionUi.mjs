@@ -58,7 +58,7 @@ export function renderConstruction(root,{state,get,edit,repaint,setLevel,level,s
  if(!data){root.append(node('p',{textContent:'Select a construction-enabled design.'}));return;}
  const choosePanel=v=>{state.panel=v;state.id=null;repaint();};
  select(root,'build-panel','Construction area',CONSTRUCTION_PANELS,state.panel,choosePanel);
- const sectionValue=(k,p)=>get().construction[k][p];
+ const sectionValue=(k,p)=>get().construction[k][p]??0;
  const sectionSet=(key,prop,v,opts)=>{
   const part=get().construction[key];return edit('construction',key,{...part,[prop]:v},null,opts);
  };
@@ -67,7 +67,7 @@ export function renderConstruction(root,{state,get,edit,repaint,setLevel,level,s
  if(state.panel==='cabin'){
   select(root,'build-cabin-layout','Seating layout',CABIN_LAYOUTS,data.cabin.layout,v=>sectionSet('cabin','layout',v));
   if(data.cabin.layout!=='center-driver')select(root,'build-driver-side','Driver side',DRIVER_SIDES,data.cabin.driverSide,v=>sectionSet('cabin','driverSide',v));
-  sectionNumbers('cabin',Object.fromEntries(Object.entries(BODY_EDITOR_FIELDS).filter(([k])=>(k!=='rearBenchSeats'||data.cabin.layout==='three-row')&&(k!=='openCompetitionCage'||initial.components.roof.type==='roadster open'))));
+  sectionNumbers('cabin',Object.fromEntries(Object.entries(BODY_EDITOR_FIELDS).filter(([k])=>(k!=='rearBenchSeats'||data.cabin.layout==='three-row')&&(!['openCompetitionCage','openRoofBoot'].includes(k)||initial.components.roof.type==='roadster open'))));
   numeric(root,'cabinBeltRake',BODY_FIELDS.cabinBeltRake,()=>get().body.cabinBeltRake,(v,o)=>edit('body','cabinBeltRake',v,null,o));
   root.append(node('p',{textContent:'Seats and interior panels fit the body dimensions. A lightweight cabin is exported for the drive preview.'}));
  }else if(state.panel==='finish'){
@@ -90,7 +90,7 @@ export function renderConstruction(root,{state,get,edit,repaint,setLevel,level,s
   if(spoiler==='wing')select(root,'build-wing-mount','Support mounting',WING_MOUNTS,data.wing.supportMount,v=>{
    const ok=sectionSet('wing','supportMount',v);if(ok!==false)repaint();return ok;
   });
-  sectionNumbers('wing',Object.fromEntries(Object.entries(WING_FIELDS).filter(([k])=>boxed?!['elements','spacing','supports'].includes(k):!k.startsWith('boxWall')&&!(spoiler==='wing'&&swan&&k==='elements'))));
+  sectionNumbers('wing',Object.fromEntries(Object.entries(WING_FIELDS).filter(([k])=>(k!=='deckLipRise'||spoiler==='lip')&&(boxed?!['elements','spacing','supports'].includes(k):!k.startsWith('boxWall')&&!(spoiler==='wing'&&swan&&k==='elements')))));
   if(spoiler==='wing'&&swan)root.append(node('p',{textContent:'Slim curved supports attach to the top of a single airfoil, leaving its underside clear.'}));
   if(level==='expert')formula(root,'build-wing-formula','Span profile formula',()=>sectionValue('wing','formula'),(v,o)=>sectionSet('wing','formula',v,o),'0.08*sin(pi*u)');
   else promote();

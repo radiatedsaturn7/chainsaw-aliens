@@ -43,6 +43,22 @@ function wingGeometry({cfg,sp,put,sample,dims,evalFormula,quality,compact=0}){
  if(sp.type==='off'||sp.type==='none')return {elements:0,supports:0};
  const {X,Lr,cabinRear}=dims,lip=sp.type==='lip'||sp.type==='ducktail',boxed=sp.type==='boxed wing',swan=!lip&&!boxed&&cfg.supportMount==='top';
  const wingMaterial=cfg.darkWing===1?'trim':'paint';
+ if(lip&&cfg.deckLipRise>0&&Number.isFinite(dims.trunkEdge)){
+  // Densely sample a shallow closed ridge directly on the deck datum.
+  // The end tips taper below the skin, unlike the elevated airfoil lip.
+  const across=compact?12:22,aft=dims.trunkEdge+.021,chord=.19*sp.depth;
+  const width=bounded(.84*sp.size,.64,.95,.83);
+  const rows=Array.from({length:across+1},(_,i)=>{
+   const u=i/across,t=2*u-1,edge=Math.abs(t),rise=cfg.deckLipRise*(1-edge**5);
+   const base=(v)=>sample.trunk(aft+.025*edge**2+v*chord*(1-.17*edge),.5+t*width*.5);
+   return [[0,-.003],[0,.44*rise],[.19,.89*rise],[.43,rise],[.75,.53*rise],[1,-.003],[.6,-.004],[.2,-.004]].map(([v,h])=>{
+    const p=base(v);return [p[0],p[1]+h,p[2]];
+   });
+  });
+  const lipGeo=loft(rows,true);lipGeo.userData.constructionRole='flush deck lip';
+  put('spoiler',wingMaterial,lipGeo);
+  return {elements:1,supports:0,flushDeckLip:true};
+ }
  const w=bounded((.66+.19*sp.size)*X,.24,X*.95,X*.8);
  const depth=bounded(sp.depth,.55,1.8,1),chord=lip?.21*depth:.31*depth;
  const z=mix(Lr,cabinRear,(boxed?.46:lip?.14:.29)+bounded(sp.bias,-1,1,0)*.075);

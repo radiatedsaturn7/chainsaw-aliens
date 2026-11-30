@@ -1113,7 +1113,29 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    return [p[0]*1.011,p[1]+.010,p[2]+.005];
   }));
   const aft=cabinRear-.002,dW=baseW(cabinRear);
-  put('roof','trim',patch(small(9,5,4,3),small(16,9,8,7),(t,u)=>{
+  const boot=canopy.openRoofBoot;
+  if(boot>0){
+   // The folded fabric cover spans the cabin behind the rear bench.
+   // Sample the same deck rail at the foot and close the front return
+   // onto the rear bulkhead, keeping the seatbacks and open roof visible.
+   const shape=(t,u)=>{
+    const k=2*u-1,e=Math.abs(k),w=dW*(.97-.045*t-.045*Math.sin(Math.PI*t));
+    const z=aft+(.278-.055*e**2)*t;
+    const base=skinY(cabinRear)+.006;
+    const body=(Math.sin(Math.PI*t*.89)**.86+.48*(1-t)**4)*(.80+.20*(1-e**7));
+    const corners=.028*Math.sin(Math.PI*t)*e**2;
+    return [k*w,base+boot*body+corners,z];
+   };
+   const n=small(18,11,10,8),m=small(13,9,8,7);
+   const putBoot=(name,geo)=>{geo.userData.constructionRole=name;put('roof','trim',geo);};
+   putBoot('folded fabric roof boot',patch(m,n,shape));
+   for(const end of [0,1])putBoot('folded roof boot end return',patch(2,n,(t,u)=>{
+    const p=shape(end,u);return [p[0],mix(skinY(cabinRear)-.018,p[1],t),p[2]-.015*(1-t)*(end?1:-1)];
+   },end===1));
+   for(const end of [0,1])putBoot('folded roof boot edge return',patch(m,2,(t,u)=>{
+    const p=shape(t,end);return [p[0]*(.99+.01*u),mix(skinY(cabinRear)-.018,p[1],u),p[2]];
+   },end===0));
+  }else put('roof','trim',patch(small(9,5,4,3),small(16,9,8,7),(t,u)=>{
    const k=2*u-1,z=aft+(.205-.044*Math.abs(k)**2)*t;
    const w=dW*(.95-.08*t),x=k*w;
    return [x,skinY(cabinRear)+.004+.052*bell(t)*Math.max(0,1-Math.abs(k)**5)+.013*t,z];
@@ -1577,7 +1599,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   put(tag,'trim',patch(small(18,9,8,7),4,chart,side>0));
   for(const edge of [0,1])put(tag,'seamDark',patch(small(18,9,8,7),1,(u,v)=>chart(u,edge,-.009*v),edge===1));
  }
- const aero=buildAero({g,compact,quality:lod?'lod':quality,put,sample:{trunk:trunkPoint,rear:ends.rear.face,sideExhaust:(sign,z)=>skinPoint(z,.98,sign,z>doorRear?'doors':'rearFenders'),exhaustMount:(id,side)=>exhaustMounts.get(id+':'+side)},dims:{...dims,axleHalf:L},evalFormula});
+ const aero=buildAero({g,compact,quality:lod?'lod':quality,put,sample:{trunk:trunkPoint,rear:ends.rear.face,sideExhaust:(sign,z)=>skinPoint(z,.98,sign,z>doorRear?'doors':'rearFenders'),exhaustMount:(id,side)=>exhaustMounts.get(id+':'+side)},dims:{...dims,axleHalf:L,trunkEdge},evalFormula});
  for(const f of styleCurves)for(const side of (f.side==='both'?['L','R']:[f.side])){
   const sign=side==='R'?1:-1;
   const points=curvePoints(u=>{const z=mix(Lr,Lf,mix(f.start,f.end,u));return bodySide(z,featureHeight(f,z),sign);});
