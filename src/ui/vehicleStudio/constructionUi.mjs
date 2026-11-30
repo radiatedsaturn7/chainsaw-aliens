@@ -78,7 +78,15 @@ export function renderConstruction(root,{state,get,edit,repaint,setLevel,level,s
   select(root,'build-hood-lids','Hood headlamp layout',HOOD_LIDS,data.hood.lampLids,v=>{
    const ok=sectionSet('hood','lampLids',v);if(ok!==false)repaint();return ok;
   });
-  if(data.hood.lampLids!=='off')sectionNumbers('hood',HOOD_LID_FIELDS);
+  const isInset=data.hood.lampLids==='inset',swept=isInset&&data.hood.sweptNoseLenses===1;
+  if(isInset)toggled(root,'build-swept-nose',HOOD_LID_FIELDS.sweptNoseLenses.label,swept,on=>{
+   const ok=sectionSet('hood','sweptNoseLenses',Number(on));if(ok!==false)repaint();return ok;
+  });
+  if(data.hood.lampLids!=='off'){
+   const shared=['noseChargeDoor','lidWidth','lidSpread','lidSetback'];
+   const keys=swept?[...shared,'sweptLensLength','sweptLensCrown']:Object.keys(HOOD_LID_FIELDS).filter(k=>!k.startsWith('swept'));
+   sectionNumbers('hood',Object.fromEntries(keys.map(k=>[k,HOOD_LID_FIELDS[k]])));
+  }
   sectionNumbers('hood',HOOD_CONSTRUCTION_FIELDS);
   root.append(node('p',{textContent:'Shoulder changes are formed into the hood surface. The scoop width and height can be edited separately; zero preserves the existing Size or Shape behavior.'}));
   button(root,'build-show-hood','Frame elevated front',()=>setView('frontElevated'));

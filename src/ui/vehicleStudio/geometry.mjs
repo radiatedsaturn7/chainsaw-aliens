@@ -2,7 +2,7 @@ import {buildOpenWheelVintage,buildVintageBlower} from './vintage21.mjs';
 import {sideDuctMask,cowlDuctMask,quarterDuctMask,fenderGillMask} from './sideDuct.mjs';
 import * as T from '../../vendorBridge/three.js';
 import {createEndSurface,fasciaMesh} from './fascia.mjs';
-import {emitFlushHoodLids,emitIntegratedHoodMarkers} from './hoodLids.mjs';
+import {emitFlushHoodLids,emitIntegratedHoodMarkers,emitSweptNoseLenses} from './hoodLids.mjs';
 import {makeOpenings,emitOpenings,exhaustMountOpenings,rearSculptOpening} from './optics.mjs';
 import {createMasterSide,buildPanelGap} from './seams.mjs';
 import {buildCabin} from './cabin9.mjs';
@@ -338,6 +338,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  const sheet=(name,material,z0,z1,fn,n=14,m=10)=>put(name,material,patch(n,m,(u,v)=>fn(mix(z0,z1,u),v)));
  const hoodC=(.027+.059*c.hood.shape)*(c.hood.type==='flat'?.29:c.hood.type==='power bulge'?1.32:1)*c.hood.depth;
  const hoodDesign=g.construction.hood;
+ const sweptNose=hoodDesign.lampLids==='inset'&&hoodDesign.sweptNoseLenses===1;
  const hoodShoulder=(z,v)=>{
   if(!hoodDesign.shoulderRise)return 0;
   const t=clamp((z-cabinFront)/(bumperFront-cabinFront)),a=Math.abs(v*2-1);
@@ -412,7 +413,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    put('fogs','trim',new T.BoxGeometry(Math.max(step,(count-1)*step+radius*.8),radius*.23,.048),bar);
   }
   const originalOpenings=makeOpenings({end,g,face:surf.face,segments:small(quality==='opponent'?14:lod?18:quality==='export'?32:24,13,12,9)});
-  const openings=!front&&(hatchLamps||functionalTowers)?originalOpenings.filter(o=>o.kind!=='lamp'):originalOpenings;
+  const openings=(front&&sweptNose||!front&&(hatchLamps||functionalTowers))?originalOpenings.filter(o=>o.kind!=='lamp'):originalOpenings;
   if(!front){
    const pockets=exhaustMountOpenings(g,surf.face,openings);
    openings.push(...pockets);
@@ -581,10 +582,12 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   const lamp=faceOpenings.find(x=>x.kind==='lamp'&&x.center[0]>.5);
   if(lamp){const ring=lamp.outline;fascia[end].guides.outline={points:Array.from({length:8},(_,i)=>chart(...ring[Math.floor(i*ring.length/8)])),axis:1,scale:.05};}
   if(Math.abs(shell.userData.trimArea.mesh-shell.userData.trimArea.expected)>1e-6||shell.userData.trimArea.unmatched)issues.push('Overlapping or invalid '+end+' cutouts.');
-  const roll=put(name,'paint',patch(along,across,(t,u)=>{
+  const rollMesh=patch(along,across,(t,u)=>{
    const q=surf.bridge(u,t);
-   q[2]+=sign*upper.gap*.5*(1-t)**3;q[1]+=upper.flush*.5*(1-t)**3;return q;
-  },!front));
+   if(!(front&&sweptNose)){q[2]+=sign*upper.gap*.5*(1-t)**3;q[1]+=upper.flush*.5*(1-t)**3;}
+   return q;
+  },!front);
+  const roll=front&&sweptNose?rollMesh:put(name,'paint',rollMesh);
   surf.geometries={shell,roll,trail,wingSteps,faceColumns};
  }
  const hoodEdge=bumperFront+g.seams.hoodSeam.offset-g.seams.hoodSeam.gap*.5,
@@ -613,7 +616,16 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
  };
  const hoodStart=cabinFront+G,hoodAlong=small(lod?8:14,5,4,4);
  const hoodCover=(z,u)=>coverPoint(hoodPoint,hoodEdge,g.seams.hoodSeam,z,u);
- if(hoodDesign.lampLids!=='off'){
+ if(sweptNose){
+  const nose=ends.front,seam=bumperFront+g.seams.hoodSeam.offset;
+  const reach=Math.max(.04,Math.hypot(...nose.bridge(.5,1).map((n,k)=>n-nose.bridge(.5,0)[k])));
+  const hoodLength=Math.max(.2,seam-hoodStart),length=reach+hoodLength,join=reach/length;
+  const surface=(u,v)=>v<=join?nose.bridge(u,1-v/join):hoodCover(mix(seam,hoodStart,(v-join)/(1-join)),u);
+  // Share the native bumper-side boundary vertices and carry that rail up the hood.
+  const rows=[...Array.from({length:along+1},(_,i)=>join*i/along),...Array.from({length:hoodAlong},(_,i)=>mix(join,1,(i+1)/hoodAlong))];
+  const bounds=emitSweptNoseLenses({surface,length,settings:hoodDesign,across,rows,compact,put,lampMounts});
+  if(Math.abs(bounds.mesh-bounds.expected)>1e-6||bounds.unmatched)issues.push('Overlapping or invalid swept nose cutouts.');
+ }else if(hoodDesign.lampLids!=='off'){
   const bounds=emitFlushHoodLids({cover:(u,v)=>hoodCover(mix(hoodEdge,hoodStart,v),u),hoodLength:hoodEdge-hoodStart,
    settings:hoodDesign,across,along:hoodAlong,compact,put,lampMounts});
   if(Math.abs(bounds.mesh-bounds.expected)>1e-6||bounds.unmatched)issues.push('Overlapping or invalid hood cover cutouts.');
@@ -729,7 +741,12 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const p=ends[end].bridge(u,0);p[2]+=sign*settings.gap*.5;p[1]+=settings.flush*.5;return p;
   };
   const seam=buildPanelGap({edgeA,edgeB,settings,stations:across,quality:slim?'compact':'preview'});
-  for(const piece of seam.parts){piece.geometry.userData.constructionRole='panel seams / '+piece.kind;put(name,piece.material,piece.geometry);}
+  for(const piece of seam.parts){
+   // The legacy hood gap crosses both lenses. The swept skin is continuous
+   // here; its optical openings and the access-lid shutline are real trims.
+   if(front&&sweptNose){piece.geometry.dispose();continue;}
+   piece.geometry.userData.constructionRole='panel seams / '+piece.kind;put(name,piece.material,piece.geometry);
+  }
   const metrics={...seam.metrics,targetPoints:seam.points.map((_,i)=>edgeB(i/across)),positionMm:Math.abs(settings.flush*1000)};
   features.push(guideFeature(k,'seam',SEAM_KEYS[k],name,seam.points,{key:k,end,view:'top',axis:2,scale:1,metrics}));
   seamChecks.push({id:k,...seam.metrics});
@@ -1075,11 +1092,23 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    const a=v*Math.PI*2,p=join(u),s=Math.abs(u*2-1);
    return [p[0],p[1]+lift*(.82+.18*s)+.012*Math.sin(a), p[2]-chord*(.45+.5*Math.cos(a))*(1-.17*s*s)];
   };
-  put('spoiler','trim',patch(small(11,8,6,5),6,skin,true));
+  const stopWidth=canopy.roofLipBrakeWidth;
+  const finish=stopWidth?'paint':'trim';
+  put('spoiler',finish,patch(small(11,8,6,5),6,skin,true));
+  if(stopWidth){
+   const span=Math.abs(join(1)[0]-join(0)[0]);
+   const halfStop=clamp(stopWidth/(2*span),.04,.25);
+   const lens=patch(small(12,8,7,6),2,(u,v)=>{
+    const q=skin(mix(.5-halfStop,.5+halfStop,u),mix(.79,.978,v));
+    q[2]-=.0025;q[1]-=.0013;return q;
+   },true);
+   lens.userData.constructionRole='roof spoiler / integrated center stop lamp';
+   put('spoiler','opticRed',lens);
+  }
   for(const end of [0,1]){
-   put('spoiler','trim',patch(1,6,(u,v)=>lerp3(skin(end,v),skin(end,.5),u),end===0));
+   put('spoiler',finish,patch(1,6,(u,v)=>lerp3(skin(end,v),skin(end,.5),u),end===0));
    const left=end===0?.045:.835,right=end===0?.165:.955;
-   put('spoiler','trim',patch(2,2,(u,v)=>{
+   put('spoiler',finish,patch(2,2,(u,v)=>{
     const s=mix(left,right,u), w=mix(.5-half,.5+half,s),a=glassPoint(-1,.94,w),b=skin(s,mix(.40,.79,u));
     return lerp3(a,b,v);
    },end===0));
@@ -1680,6 +1709,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   put(tag,'trim',patch(small(18,9,8,7),4,chart,side>0));
   for(const edge of [0,1])put(tag,'seamDark',patch(small(18,9,8,7),1,(u,v)=>chart(u,edge,-.009*v),edge===1));
  }
+ if(sweptNose)ends.front.geometries.roll.dispose();
  const aero=buildAero({g,compact,quality:lod?'lod':quality,put,sample:{trunk:trunkPoint,rear:ends.rear.face,sideExhaust:(sign,z)=>skinPoint(z,.98,sign,z>doorRear?'doors':'rearFenders'),exhaustMount:(id,side)=>exhaustMounts.get(id+':'+side)},dims:{...dims,axleHalf:L,trunkEdge},evalFormula});
  for(const f of styleCurves)for(const side of (f.side==='both'?['L','R']:[f.side])){
   const sign=side==='R'?1:-1;

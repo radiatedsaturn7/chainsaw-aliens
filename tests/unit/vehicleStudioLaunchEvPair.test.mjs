@@ -51,3 +51,47 @@ test('i3 places reverse in independently recessed low bumper chambers and LEAF k
   assert(Math.min(...high)-Math.max(...low)>.10);
  }finally{disposeDesign(a);disposeDesign(b);}
 });
+
+const byRole=(d,role)=>d.parts.filter(p=>p.geometry.userData.constructionRole===role);
+const assertSweptNose=(d,charge)=>{
+ const [skin]=byRole(d,'continuous swept nose / trimmed hood rollover');
+ assert.ok(skin,'one trimmed surface spans the hood and bumper rollover');
+ const {mesh,expected,holes,unmatched}=skin.geometry.userData.trimArea;
+ assert.equal(unmatched,0);assert(Math.abs(mesh-expected)<1e-6);assert(holes>.04);
+ const covers=byRole(d,'swept nose / raised clear cover');
+ assert.equal(covers.length,2);
+ for(const cover of covers){
+  const x=extent(cover,0),y=extent(cover,1),z=extent(cover,2);
+  assert(x.hi-x.lo>.12&&y.hi-y.lo>.097&&z.hi-z.lo>.22,'lens must follow the rollover, not sit as a hood decal');
+ }
+ assert(covers.some(p=>extent(p,0).lo>.20));assert(covers.some(p=>extent(p,0).hi<-.20));
+ assert.deepEqual(byRole(d,'swept nose / functional chamber').map(p=>p.material).sort(),['head','head','head','head','signalL','signalR']);
+ assert.equal(byRole(d,'nose charge port / closed body-color panel').length,charge?1:0);
+ assert.deepEqual(d.diagnostics.issues,[]);
+};
+test('LEAF uses a continuous trimmed nose, separate optics, closeable charge door and working center stop',()=>{
+ const [i3,leaf]=ids.map(load);
+ const model=generateVehicle(leaf,{quality:'drive',compact:2});
+ const baseline=generateVehicle(i3,{quality:'drive',compact:2});
+ try {
+  assertSweptNose(model,true);
+  assert.equal(byRole(model,'roof spoiler / integrated center stop lamp')[0].material,'opticRed');
+  assert.equal(model.fascia.rear.openings.filter(o=>o.id.startsWith('bumper-reflector-')).length,2);
+  assert.equal(byRole(baseline,'continuous swept nose / trimmed hood rollover').length,0);
+  assert.equal(byRole(baseline,'roof spoiler / integrated center stop lamp').length,0);
+ }finally{disposeDesign(model);disposeDesign(baseline);}
+});
+test('Continuous nose tooling works on a different shell but leaves its approved default geometry unchanged',()=>{
+ const donor=load('audi-a2-14tdi-amf-8z-2000-eu');
+ const options={quality:'drive',compact:2};
+ const before=generateVehicle(donor,options);
+ const edited=structuredClone(donor);
+ Object.assign(edited.construction.hood,{lampLids:'inset',sweptNoseLenses:1,sweptLensLength:.47,sweptLensCrown:.028});
+ const trial=generateVehicle(edited,options);
+ try{
+  assert.equal(byRole(before,'continuous swept nose / trimmed hood rollover').length,0);
+  assertSweptNose(trial,false);
+  assert.equal(trial.fascia.front.openings.filter(o=>o.component==='headlights').length,0);
+  assert(exportVehicle(edited,{quality:'drive'}).metrics.carTriangles<=15000);
+ }finally{disposeDesign(before);disposeDesign(trial);}
+});

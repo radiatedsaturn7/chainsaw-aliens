@@ -155,3 +155,89 @@ export function emitIntegratedHoodMarkers({cover,hoodLength,length,depth,across,
  }
  return hood.userData.trimArea;
 }
+
+// Integrated hood-to-fascia lens: the bumper rollover and bonnet are a
+// single trimmed chart. Molded optics use local surface normals, so a deep
+// hood slope cannot hide the lenses behind the panel's forward return.
+export function emitSweptNoseLenses({surface,length,settings,across,rows,compact,put,lampMounts}){
+ const steps=compact?16:26;
+ const unit=(x)=>Math.max(0,Math.min(1,x));
+ const width=surface(1,.31)[0]-surface(0,.31)[0];
+ const half=clamp(settings.lidWidth/width*.49,.041,.129);
+ const start=clamp(settings.lidSetback/length,.03,.145),end=clamp(start+(settings.sweptLensLength??.53)/length,.32,.69);
+ const spread=clamp(settings.lidSpread,.23,.36);
+ const centerV=(start+end)*.5;
+ const map=(side,theta,k=1)=>{
+  const t=(1-Math.cos(theta))*.5;
+  const v=start+(end-start)*t;
+  const mid=.5+side*(spread+.084*(t-.5));
+  const bulge=.85+.24*(1-t)**2-.39*t**2;
+  return [mid+side*Math.sin(theta)*half*bulge*k,v];
+ };
+ const lens=[-1,1].map(side=>{
+  const outline=Array.from({length:steps},(_,i)=>map(side,(side>0?i:-i)*2*Math.PI/steps));
+  const center=[.5+side*spread,centerV];
+  return {outline,center,side};
+ });
+ const charge=settings.noseChargeDoor===1?(()=>{
+  const u=.5,v=clamp(.21/length,.135,.295),halfU=clamp(.235/width,.09,.176),halfV=clamp(.124/length,.067,.145);
+  const outline=Array.from({length:steps},(_,i)=>{
+   const th=2*Math.PI*i/steps,x=Math.cos(th),y=Math.sin(th);
+   const round=(a)=>Math.sign(a)*Math.abs(a)**.62;
+   return [u+round(x)*halfU*(1+.11*y),v+round(y)*halfV];
+  });
+  return {outline,center:[u,v]};
+ })():null;
+ const skin=fasciaMesh(surface,charge?[...lens,charge]:lens,{rear:true,across,rows,tolerance:compact?.144:.083});
+ skin.userData.constructionRole='continuous swept nose / trimmed hood rollover';
+ put('hood','paint',skin);
+ const offset=([u,v],depth)=>{
+  const p=new T.Vector3(...surface(u,v));
+  if(!depth)return p.toArray();
+  const tangent=new T.Vector3(...surface(unit(u+.001),v)).sub(new T.Vector3(...surface(unit(u-.001),v)));
+  const down=new T.Vector3(...surface(u,unit(v+.001))).sub(new T.Vector3(...surface(u,unit(v-.001))));
+  return p.addScaledVector(tangent.cross(down).normalize(),depth).toArray();
+ };
+ const build=(loops,center=null)=>{
+  const n=loops[0][0].length,verts=loops.flatMap(([poly,depth])=>poly.map(p=>offset(p,depth)));
+  const uv=loops.flatMap(([poly])=>poly),idx=[];
+  const triangle=(a,b,c)=>{
+   const A=new T.Vector3(...verts[a]),B=new T.Vector3(...verts[b]).sub(A),C=new T.Vector3(...verts[c]).sub(A);
+   const [u,v]=uv[a],P=offset([u,v],1),Q=offset([u,v],0),N=new T.Vector3(...P).sub(new T.Vector3(...Q));
+   idx.push(...(B.cross(C).dot(N)>=0?[a,b,c]:[a,c,b]));
+  };
+  for(let r=1;r<loops.length;r++)for(let i=0;i<n;i++){
+   const j=(i+1)%n,a=(r-1)*n+i,b=(r-1)*n+j;triangle(a,b,b+n);triangle(a,b+n,a+n);
+  }
+  if(center){
+   const k=verts.length;verts.push(offset(...center));uv.push(center[0]);
+   for(let i=0;i<n;i++)triangle(k-n+i,k-n+(i+1)%n,k);
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(verts.flat(),3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv.flat(),2));g.setIndex(idx);g.computeVertexNormals();return g;
+ };
+ const inset=(poly,center,k)=>poly.map(p=>p.map((n,i)=>center[i]+(n-center[i])*k));
+ const putNose=(key,mat,geo,role)=>{geo.userData.constructionRole=role;put(key,mat,geo);};
+ if(charge){
+  const {outline,center}=charge,inner=inset(outline,center,.969);
+  putNose('hood','seamDark',build([[outline,0],[inner,-.003]]),'nose charge port / quantized recessed shutline');
+  putNose('hood','paint',build([[inner,-.003],[inset(outline,center,.52),-.001]],[center,-.0005]),'nose charge port / closed body-color panel');
+ }
+ for(const {outline,side,center} of lens){
+  const scale=k=>inset(outline,center,k);
+  putNose('headlights','seamDark',build([[outline,0],[scale(.92),-.007],[scale(.86),-.012]]),'swept nose / socket return');
+  putNose('headlights','reflector',build([[scale(.86),-.012],[scale(.72),-.016],[scale(.47),-.018]],[center,-.020]),'swept nose / reflector basin');
+  const p=(a,b)=>[center[0]+side*half*a,start+(end-start)*b];
+  for(const [j,t] of [.22,.51,.76].entries()){
+   const p0=p(-.20+.37*t,t),rx=half*(j===2?.35:.43),ry=(end-start)*(j===2?.093:.115);
+   const oval=(p,k)=>Array.from({length:compact?8:12},(_,i)=>{const a=i*2*Math.PI/(compact?8:12);return [p[0]+rx*k*Math.cos(a),p[1]+ry*k*Math.sin(a)];});
+   putNose('headlights','seamDark',build([[oval(p0,1),-.008],[oval(p0,.82),-.013]]),'swept nose / chamber ring');
+   putNose('headlights',j===2?(side>0?'signalR':'signalL'):'head',build([[oval(p0,.81),-.012],[oval(p0,.63),-.008]],[p0,-.007]),'swept nose / functional chamber');
+  }
+  const crown=settings.sweptLensCrown??.018;
+  putNose('headlights','opticCover',build([[scale(.91),-.002],[scale(.66),crown*.72],[scale(.32),crown]],[center,crown*1.06]),'swept nose / raised clear cover');
+  if(lampMounts)lampMounts['HeadlightMount_'+(side>0?'L':'R')]=surface(...p(-.13,.42));
+ }
+ return skin.userData.trimArea;
+}
