@@ -67,7 +67,7 @@ export function renderConstruction(root,{state,get,edit,repaint,setLevel,level,s
  if(state.panel==='cabin'){
   select(root,'build-cabin-layout','Seating layout',CABIN_LAYOUTS,data.cabin.layout,v=>sectionSet('cabin','layout',v));
   if(data.cabin.layout!=='center-driver')select(root,'build-driver-side','Driver side',DRIVER_SIDES,data.cabin.driverSide,v=>sectionSet('cabin','driverSide',v));
-  sectionNumbers('cabin',Object.fromEntries(Object.entries(BODY_EDITOR_FIELDS).filter(([k])=>(k!=='rearBenchSeats'||data.cabin.layout==='three-row')&&(!['openCompetitionCage','openRoofBoot'].includes(k)||initial.components.roof.type==='roadster open'))));
+  sectionNumbers('cabin',Object.fromEntries(Object.entries(BODY_EDITOR_FIELDS).filter(([k])=>(k!=='rearBenchSeats'||data.cabin.layout==='three-row')&&(k!=='closedRearCage'||data.cabin.layout==='front-only'&&initial.components.roof.type!=='roadster open')&&(!['openCompetitionCage','openRoofBoot'].includes(k)||initial.components.roof.type==='roadster open'))));
   numeric(root,'cabinBeltRake',BODY_FIELDS.cabinBeltRake,()=>get().body.cabinBeltRake,(v,o)=>edit('body','cabinBeltRake',v,null,o));
   root.append(node('p',{textContent:'Seats and interior panels fit the body dimensions. A lightweight cabin is exported for the drive preview.'}));
  }else if(state.panel==='finish'){

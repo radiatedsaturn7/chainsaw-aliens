@@ -179,6 +179,32 @@ export function buildCabin({g,quality='preview',compact=0,put,sample,dims}){
   const bar=s=>[s*span*.995,mix(y0,top,.61),station+.012];
   tube(bar(-1),bar(1));
  }
+ // Closed competition half cage against the true interior roof envelope.
+ // Rear braces terminate on the cabin floor, not the deck or glazing.
+ if(!roadster&&layout==='front-only'&&cfg.closedRearCage>0){
+  const station=mix(roofRear,roofFront,.13), y0=floorY+.050;
+  const tube=(a,b)=>{
+   const geo=rod(a,b,.014+.006*cfg.closedRearCage,compact?5:9);
+   geo.userData.constructionRole='closed rear competition cage';
+   add('pillars','chrome',geo);
+  };
+  const crown=s=>{
+   const q=roofAt(station,.5+s*.31);
+   return [q[0]*.96,q[1]-.075,station];
+  };
+  const shoulder=s=>{
+   const q=crown(s);
+   return [s*Math.min(Math.abs(q[0])+.069,.81*xBound(station)),q[1]-.064,station-.014];
+  };
+  const foot=s=>[s*xBound(station)*.83,y0,station+.088];
+  for(const s of [-1,1]){
+   tube(foot(s),shoulder(s));tube(shoulder(s),crown(s));
+   tube(shoulder(s),[s*xBound(rear+.07)*.79,y0+.029,rear+.07]);
+  }
+  tube(crown(-1),crown(1));tube(foot(1),shoulder(-1));
+  const brace=s=>ip(foot(s),shoulder(s),.64);
+  tube(brace(-1),brace(1));
+ }
  // Inner roof headliner and windshield/corner returns remain opaque, but the
  // actual glass is still exterior geometry controlled by the sheet shader.
  if(!roadster){

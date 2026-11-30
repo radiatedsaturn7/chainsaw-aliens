@@ -1616,6 +1616,23 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   }else for(const s of [-1,1])for(let i=0;i<3;i++)put('scoop','trim',ellipsoid(w*.33,.014,.042),[s*w*.26,p[1]-.008,z+l*(i-1)*.3]);
  }
  const dims={X,L,Lf,Lr,floor,B,cabinFront,cabinRear,roofFront,roofRear,tireTrack:t,rearTireTrack:rearTrack,wheelRadius:R,archRadius:radius,frontArchRadius:customArches?Math.max(archData(L,1).fore,archData(L,-1).fore):radius,rearArchRadius:customArches?Math.max(archData(-L,1).fore,archData(-L,-1).fore):radius};
+ // A closed splitter follows the actual lower front chart, even on a
+ // wrapped bumper. Its roots overlap the painted return inside the shell.
+ const bladeReach=g.fascia.front.frontSplitterReach;
+ if(bladeReach>0){
+  const face=ends.front.face;
+  const edge=(u,v,h)=>{
+   const a=2*u-1,p=face(.5+a*.436,.984);
+   const span=Math.abs(a),reach=bladeReach*(.31+.69*(1-span**3));
+   return [p[0]*(1+h*.006),p[1]-.018+.022*h+.009*span**4,p[2]+mix(-.047,reach,v)];
+  };
+  const n=compact?10:20;
+  const skin=geo=>{geo.userData.constructionRole='closed front splitter';put('frontBumper','trim',geo);};
+  skin(patch(n,2,(u,v)=>edge(u,v,1)));
+  skin(patch(n,2,(u,v)=>edge(u,v,0),true));
+  for(const v of [0,1])skin(patch(n,1,(u,h)=>edge(u,v,h),v===1));
+  for(const u of [0,1])skin(patch(2,1,(v,h)=>edge(u,v,h),u===0));
+ }
  const bodySide=(z,v,s)=>masters[s].at(z,v);
  const cabin=buildCabin({g,compact,quality:lod?'lod':quality,put,dims,sample:{
   side:(z,v,s)=>glassSides[s](clamp((cabinFront-z)/(cabinFront-cabinRear)),v),roof:roofPoint,
