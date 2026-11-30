@@ -21558,5 +21558,146 @@
       ]
     },
     "capability": "Rounded 2000 sedan shell, sage and bronze game palette, six-spoke cover, separate low backup and red rear turn chambers"
+  },
+  {
+    "id": "ford-edge-se-2012-us",
+    "label": "Beech Clover 2012",
+    "carId": "3d-beech-clover-2012-3d-1e58f87ce9f9",
+    "bodyRef": "Beech-Clover-2012-finished",
+    "wheelRef": "Beech-Clover-2012-wheel",
+    "reference": "2012 U.S. Ford Edge SE V6 FWD 100A, 6-speed auto and 17-inch painted split-spoke wheels",
+    "radius": 0.36865,
+    "axles": [
+      {
+        "track": 1.6611599922180176,
+        "y": 0.36864998936653137,
+        "z": 1.4122400283813477
+      },
+      {
+        "track": 1.6560800075531006,
+        "y": 0.36913201212882996,
+        "z": -1.4122400283813477
+      }
+    ],
+    "stockFrame": {
+      "basis": "raw-stock-model",
+      "forward": "+z",
+      "keepAxleClocking": true,
+      "joints": [
+        {
+          "name": "HeadlightMount_L",
+          "position": [
+            0.5519999861717224,
+            0.7070000171661377,
+            2.375339984893799
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "HeadlightMount_R",
+          "position": [
+            -0.5519999861717224,
+            0.7070000171661377,
+            2.375339984893799
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "TaillightMount_L",
+          "position": [
+            0.7490000128746033,
+            0.9470000267028809,
+            -2.4149999618530273
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "TaillightMount_R",
+          "position": [
+            -0.7490000128746033,
+            0.9470000267028809,
+            -2.4149999618530273
+          ],
+          "rotation": [
+            0,
+            -1,
+            0,
+            4.371138828673793e-8
+          ]
+        },
+        {
+          "name": "WheelMount_FL",
+          "position": [
+            0.8305799961090088,
+            0.36864998936653137,
+            1.4122400283813477
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_FR",
+          "position": [
+            -0.8305799961090088,
+            0.36864998936653137,
+            1.4122400283813477
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RL",
+          "position": [
+            0.8280400037765503,
+            0.36913201212882996,
+            -1.4122400283813477
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        },
+        {
+          "name": "WheelMount_RR",
+          "position": [
+            -0.8280400037765503,
+            0.36913201212882996,
+            -1.4122400283813477
+          ],
+          "rotation": [
+            0,
+            0,
+            0,
+            1
+          ]
+        }
+      ]
+    },
+    "capability": "Recessed triple chrome grille, raked tailgate, OE split-spoke alloys and upper white lower amber inboard lamps"
   }
 ]
