@@ -43,3 +43,8 @@ exploded, recentered, or rescaled. This preview skips side seam fitting,
 seam filler pieces and shared fascia normal welding. It does not remove
 optical housings or alter wheel and lamp mounts. Drive and export use the
 assembled design.
+
+Use **Expand parts** at 0% for the exact fitted view, or raise it
+slightly to separate the unjoined pieces. The slider only translates
+the diagnostic pieces; it never changes their mesh scale or the
+assembled design used by exports. Opposite sides move independently.

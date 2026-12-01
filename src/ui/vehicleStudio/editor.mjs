@@ -610,11 +610,16 @@ function inspector(){
   select(root,'projection','Camera projection',[['perspective','Perspective'],['ortho','Orthographic']],s.projection??'perspective',v=>viewport?.setProjection(v));
   select(root,'display','Assembly',[['complete','Complete vehicle'],['isolate','Isolate selected part'],['unjoined','Unjoined parts (in place)'],['exploded','Exploded']],s.display??'complete',setAssembly);
   if(s.display==='unjoined'){
+   const level=element('input',{id:'inspect-expand',type:'range',min:0,max:100,step:1,value:Math.round((s.inspectionExpansion??0)*100)});
+   level.setAttribute('aria-label','Expand parts');
+   const reading=element('output',{htmlFor:'inspect-expand',textContent:level.value+'%'});
+   const control=element('div');control.append(level,reading);fieldRow(root,'Expand parts').append(control);
+   level.oninput=()=>{viewport?.expandInspection(level.valueAsNumber/100);reading.textContent=level.value+'%';};
    const names=(viewport?.inspectionParts()??[]).map(k=>[k,assemblyNames[k]??COMPONENTS[k]?.label??k]);
    names.sort((a,b)=>a[1].localeCompare(b[1]));
    select(root,'unjoined-part','Inspect individual piece',[['','All unjoined pieces'],...names],unjoinedPart,
     v=>{unjoinedPart=v;viewport?.inspectPart(v);});
-   root.append(element('p',{textContent:'Original size and placement. Body panel seam fill, edge blending and welded normals are off. Export is always the assembled design.'}));
+   root.append(element('p',{textContent:'0% keeps all parts in place. Expand separates them without changing size. Seam fill and edge blending are off; export stays assembled.'}));
   }
   select(root,'feature-overlay-mode','Feature overlays',[['off','Off'],['all','All editable features'],['alignment','Panel alignment']],featureOverlayMode,v=>{featureOverlayMode=v;syncFeatureViewport();});
   select(root,'lighting','Lighting',[['studio','Automotive studio'],['studio-strips','Gloss booth'],['track-clear','Outdoor daylight']],s.light??'studio',v=>viewport?.setLighting(v));

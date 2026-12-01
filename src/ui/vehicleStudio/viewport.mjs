@@ -46,6 +46,11 @@ export function projectiveLineParameter(t,wStart,wEnd){
  if(wStart<=0||wEnd<=0)return null;
  return (t/wEnd)/((1-t)/wStart+t/wEnd);
 }
+export function unjoinedPartOffset({x,y,z},amount){
+ const f=clamp(Number.isFinite(amount)?amount:0,0,1);
+ if(!f)return [0,0,0];
+ return [clamp(x*1.35,-1,1)*.55*f,clamp((y-.45)*1.7,-1,1)*.66*f,clamp(z*.55,-1,1)*.72*f];
+}
 export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{},onFailure=()=>{},onRender=()=>{}}={}){
  const scene=new T.Scene();scene.background=new T.Color('#243747');
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
@@ -77,7 +82,7 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
  const ray=new T.Raycaster();let selected='',mode='production',light='studio',view='orbit',projection='perspective',display='complete',frame=0,geo=null,camActive=cam,mats={},az=.72,el=.26,zoom=1.18,pan=new T.Vector3(),batches=[],drag=new Map(),dragChanged=false;
  const highlight=new T.Group();scene.add(highlight);
  const featuresRoot=new T.Group();scene.add(featuresRoot);
- let activeFeature='',featureOverlay='off',byFeature=[],inspectionPart='';
+ let activeFeature='',featureOverlay='off',byFeature=[],inspectionPart='',inspectionExpansion=0;
  const curveStyles={
   selected:new T.LineBasicMaterial({color:'#ffe98a',depthTest:false,toneMapped:false}),
   rail:new T.LineBasicMaterial({color:'#82ebff',depthTest:true,transparent:true,opacity:.78,toneMapped:false}),
@@ -174,7 +179,10 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
     :display!=='isolate'||!selected||wanted;
    m.material=mode==='production'?mats[m.userData.surface]:diagnostic[mode];
    m.position.copy(m.userData.home);
-   if(display==='exploded'){
+   if(display==='unjoined'&&inspectionExpansion){
+    const [x,y,z]=unjoinedPartOffset(m.userData.inspectionCenter??m.userData.center,inspectionExpansion);
+    m.position.x+=x;m.position.y+=y;m.position.z+=z;
+   }else if(display==='exploded'){
     const p=m.userData.center,delta=new T.Vector3((p.x<-.10?-1:p.x>.10?1:0)*.48,.30+Math.max(0,p.y-.5)*.27,p.z*.31);
     if(['wheels','tires'].includes(key))delta.x*=2;
     m.position.add(delta);
@@ -204,17 +212,23 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
   }
   world.userData.automotiveMaterials=Object.values(mats);
   delete world.userData.automotiveEnvironmentKey;
-  const append=(p,location=null)=>{
+  const pieceKey=(p,location)=>{
+   if(location)return 'wheel|'+location.join(',');
+   const box=p.geometry.boundingBox;
+   const side=box.min.x>.03?'R':box.max.x<-.03?'L':'center';
+   return (p.geometry.userData.inspectionPart??p.component)+'|'+side;
+  };
+  const append=(p,location=null,groupKey=null)=>{
    const m=new T.Mesh(p.geometry,mats[p.material]);if(location)m.position.fromArray(location);
    if(location?.[0]<0)m.rotation.y=PI;
    m.userData={component:p.component,surface:p.material,home:m.position.clone(),center:p.geometry.boundingBox.getCenter(new T.Vector3()).add(m.position),
-    inspectionPart:p.inspectionPart??p.geometry.userData.inspectionPart??p.component};
+    inspectionPart:p.inspectionPart??p.geometry.userData.inspectionPart??p.component,groupKey:groupKey??pieceKey(p,location)};
    world.add(m);
   };
   const appendBatch=(parts,p=null)=>{
    const groups=new Map();
    for(const r of parts){
-    const debugKey=display==='unjoined'?r.geometry.userData.inspectionPart??'':'';
+    const debugKey=display==='unjoined'?pieceKey(r,p):'';
     const id=r.component+'|'+r.material+'|'+debugKey+'|'+Boolean(r.geometry.index)+'|'+Object.keys(r.geometry.attributes).sort().join(',');
     if(!groups.has(id))groups.set(id,[]);
     groups.get(id).push(r);
@@ -224,11 +238,20 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
     const geometry=mergeGeometries(group.map(q=>q.geometry));
     if(!geometry){group.forEach(x=>append(x,p));continue;}
     geometry.computeBoundingBox();batches.push(geometry);
-    append({...group[0],geometry,inspectionPart:group[0].geometry.userData.inspectionPart},p);
+    append({...group[0],geometry,inspectionPart:group[0].geometry.userData.inspectionPart},p,pieceKey(group[0],p));
    }
   };
   appendBatch(next.parts);
   Object.entries(next.wheels).forEach(([id,pos])=>appendBatch(id.startsWith('r')&&next.rearWheelParts?next.rearWheelParts:next.wheelParts,pos));
+  if(display==='unjoined'){
+   const groups=new Map();
+   for(const m of world.children){
+    const k=m.userData.groupKey,g=groups.get(k)??new T.Box3();
+    g.union(m.geometry.boundingBox.clone().translate(m.position));groups.set(k,g);
+   }
+   const centers=new Map([...groups].map(([k,g])=>[k,g.getCenter(new T.Vector3())]));
+   for(const m of world.children)m.userData.inspectionCenter=centers.get(m.userData.groupKey);
+  }
   shadow.scale.set(next.metadata.widthM*1.46,next.metadata.lengthM*1.19,1);
   setLighting(light);restyle();
  }
@@ -314,10 +337,11 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
   setProjection(p){projection=p;request();},setMode(m){if(m!=='production'&&!diagnostic[m])return;mode=m;restyle();},
   setDisplay(d){display=d;restyle();},select(s){selected=s;restyle();},
   inspectPart(k){inspectionPart=k;restyle();},
+  expandInspection(v){inspectionExpansion=clamp(Number.isFinite(v)?v:0,0,1);restyle();},
   inspectionParts:()=>[...new Set(world.children.map(m=>m.userData.inspectionPart))],
   setFeature(id){activeFeature=typeof id==='string'?id:'';showFeatureLabels();request();},
   setFeatureOverlay(v){if(!['off','all','alignment'].includes(v))return;featureOverlay=v;showFeatureLabels();request();},
-  state:()=>({mode,lift:el,az,zoom,projection,display,selected,inspectionPart,visibleInspectionParts:[...new Set(world.children.filter(m=>m.visible).map(m=>m.userData.inspectionPart))],feature:activeFeature,featureOverlay,light,view,drawCalls:renderer.info.render.calls,glError:renderer.getContext().getError()}),
+  state:()=>({mode,lift:el,az,zoom,projection,display,selected,inspectionPart,inspectionExpansion,visibleInspectionParts:[...new Set(world.children.filter(m=>m.visible).map(m=>m.userData.inspectionPart))],feature:activeFeature,featureOverlay,light,view,drawCalls:renderer.info.render.calls,glError:renderer.getContext().getError()}),
   dispose(){observer.disconnect();removeFeatureLabels();Object.values(curveStyles).forEach(x=>x.dispose());edgeDots.dispose();batches.forEach(x=>x.dispose());if(frame)cancelAnimationFrame(frame);Object.values(mats).forEach(disposeStudioMaterial);Object.values(diagnostic).filter(x=>x!==zebra).forEach(x=>x.dispose());mask.dispose();ground.geometry.dispose();ground.material.dispose();shadow.geometry.dispose();shadow.material.dispose();shadowTex.dispose();grid.geometry.dispose();grid.material.dispose();renderer.dispose();renderer.forceContextLoss();}
  };
 }

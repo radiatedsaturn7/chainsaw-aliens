@@ -33,3 +33,13 @@ test('unjoined mode is rejected in game and compact generation',()=>{
  assert.throws(()=>generateVehicle(g,{unjoinedPreview:true,quality:'export'}),/preview only/);
  assert.throws(()=>generateVehicle(g,{unjoinedPreview:true,compact:1}),/preview only/);
 });
+
+test('preview expander is bounded, proportional, and exactly zero when fitted',async()=>{
+ const {unjoinedPartOffset}=await import('../../src/ui/vehicleStudio/viewport.mjs');
+ const p={x:.82,y:1.32,z:1.81}, full=unjoinedPartOffset(p,1);
+ assert.deepEqual(unjoinedPartOffset(p,0),[0,0,0]);
+ assert.deepEqual(unjoinedPartOffset(p,NaN),[0,0,0]);
+ assert.deepEqual(unjoinedPartOffset(p,2),full);
+ assert.deepEqual(unjoinedPartOffset(p,.32),full.map(x=>x*.32));
+ assert.equal(unjoinedPartOffset({...p,x:-p.x},1)[0],-full[0]);
+});
