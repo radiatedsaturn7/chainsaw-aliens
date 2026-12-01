@@ -77,7 +77,7 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
  const ray=new T.Raycaster();let selected='',mode='production',light='studio',view='orbit',projection='perspective',display='complete',frame=0,geo=null,camActive=cam,mats={},az=.72,el=.26,zoom=1.18,pan=new T.Vector3(),batches=[],drag=new Map(),dragChanged=false;
  const highlight=new T.Group();scene.add(highlight);
  const featuresRoot=new T.Group();scene.add(featuresRoot);
- let activeFeature='',featureOverlay='off',byFeature=[];
+ let activeFeature='',featureOverlay='off',byFeature=[],inspectionPart='';
  const curveStyles={
   selected:new T.LineBasicMaterial({color:'#ffe98a',depthTest:false,toneMapped:false}),
   rail:new T.LineBasicMaterial({color:'#82ebff',depthTest:true,transparent:true,opacity:.78,toneMapped:false}),
@@ -109,6 +109,7 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
  }
  function showFeatureLabels(){
   removeFeatureLabels();
+  if(display==='unjoined')return;
   for(const feature of byFeature){
    const chosen=activeFeature===feature.id;
    if(display==='isolate'&&selected&&selected!==feature.component)continue;
@@ -169,7 +170,8 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
   highlight.clear();
   for(const m of world.children){
    const key=m.userData.component,wanted=key===selected;
-   m.visible=display!=='isolate'||!selected||wanted;
+   m.visible=display==='unjoined'?(!inspectionPart||m.userData.inspectionPart===inspectionPart)
+    :display!=='isolate'||!selected||wanted;
    m.material=mode==='production'?mats[m.userData.surface]:diagnostic[mode];
    m.position.copy(m.userData.home);
    if(display==='exploded'){
@@ -177,7 +179,7 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
     if(['wheels','tires'].includes(key))delta.x*=2;
     m.position.add(delta);
    }
-   if(wanted&&m.visible&&display!=='isolate'&&mode==='production'){
+   if(wanted&&m.visible&&!['isolate','unjoined'].includes(display)&&mode==='production'){
     const outline=new T.Mesh(m.geometry,mask);outline.position.copy(m.position);outline.quaternion.copy(m.quaternion);outline.renderOrder=4;
     highlight.add(outline);
    }
@@ -205,13 +207,15 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
   const append=(p,location=null)=>{
    const m=new T.Mesh(p.geometry,mats[p.material]);if(location)m.position.fromArray(location);
    if(location?.[0]<0)m.rotation.y=PI;
-   m.userData={component:p.component,surface:p.material,home:m.position.clone(),center:p.geometry.boundingBox.getCenter(new T.Vector3()).add(m.position)};
+   m.userData={component:p.component,surface:p.material,home:m.position.clone(),center:p.geometry.boundingBox.getCenter(new T.Vector3()).add(m.position),
+    inspectionPart:p.inspectionPart??p.geometry.userData.inspectionPart??p.component};
    world.add(m);
   };
   const appendBatch=(parts,p=null)=>{
    const groups=new Map();
    for(const r of parts){
-    const id=r.component+'|'+r.material+'|'+Boolean(r.geometry.index)+'|'+Object.keys(r.geometry.attributes).sort().join(',');
+    const debugKey=display==='unjoined'?r.geometry.userData.inspectionPart??'':'';
+    const id=r.component+'|'+r.material+'|'+debugKey+'|'+Boolean(r.geometry.index)+'|'+Object.keys(r.geometry.attributes).sort().join(',');
     if(!groups.has(id))groups.set(id,[]);
     groups.get(id).push(r);
    }
@@ -220,7 +224,7 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
     const geometry=mergeGeometries(group.map(q=>q.geometry));
     if(!geometry){group.forEach(x=>append(x,p));continue;}
     geometry.computeBoundingBox();batches.push(geometry);
-    append({...group[0],geometry},p);
+    append({...group[0],geometry,inspectionPart:group[0].geometry.userData.inspectionPart},p);
    }
   };
   appendBatch(next.parts);
@@ -309,9 +313,11 @@ export function createViewport(canvas,{onPick=()=>{},onFeature=null,onZoom=()=>{
  return {setDesign,setView,project,unprojectAt,nudge,focusWorld(p){pan.fromArray(p);pan.y-=(geo?.metadata.heightM??1.4)*.44;request();},setZoom,setLighting,resetPan(){pan.set(0,0,0);request();},
   setProjection(p){projection=p;request();},setMode(m){if(m!=='production'&&!diagnostic[m])return;mode=m;restyle();},
   setDisplay(d){display=d;restyle();},select(s){selected=s;restyle();},
+  inspectPart(k){inspectionPart=k;restyle();},
+  inspectionParts:()=>[...new Set(world.children.map(m=>m.userData.inspectionPart))],
   setFeature(id){activeFeature=typeof id==='string'?id:'';showFeatureLabels();request();},
   setFeatureOverlay(v){if(!['off','all','alignment'].includes(v))return;featureOverlay=v;showFeatureLabels();request();},
-  state:()=>({mode,lift:el,az,zoom,projection,display,selected,feature:activeFeature,featureOverlay,light,view,drawCalls:renderer.info.render.calls,glError:renderer.getContext().getError()}),
+  state:()=>({mode,lift:el,az,zoom,projection,display,selected,inspectionPart,visibleInspectionParts:[...new Set(world.children.filter(m=>m.visible).map(m=>m.userData.inspectionPart))],feature:activeFeature,featureOverlay,light,view,drawCalls:renderer.info.render.calls,glError:renderer.getContext().getError()}),
   dispose(){observer.disconnect();removeFeatureLabels();Object.values(curveStyles).forEach(x=>x.dispose());edgeDots.dispose();batches.forEach(x=>x.dispose());if(frame)cancelAnimationFrame(frame);Object.values(mats).forEach(disposeStudioMaterial);Object.values(diagnostic).filter(x=>x!==zebra).forEach(x=>x.dispose());mask.dispose();ground.geometry.dispose();ground.material.dispose();shadow.geometry.dispose();shadow.material.dispose();shadowTex.dispose();grid.geometry.dispose();grid.material.dispose();renderer.dispose();renderer.forceContextLoss();}
  };
 }

@@ -125,7 +125,8 @@ function addModelPart(out,component,material,geo,p=null,rotation=null){
  out.push({component,material,geometry:geo});return geo;
 }
 export const disposeDesign=design=>{for(const p of [...design.parts,...design.wheelParts,...(design.rearWheelParts??[])])p.geometry.dispose();};
-export function generateVehicle(input,{quality='preview',compact=0}={}){
+export function generateVehicle(input,{quality='preview',compact=0,unjoinedPreview=false}={}){
+ if(unjoinedPreview&&(quality!=='preview'||compact))throw new RangeError('Unjoined parts are preview only.');
  const slim=compact>0,small=(ordinary,...steps)=>slim?steps[compact-1]:ordinary;
  const g=normalizeVehicle(input),d=g.dimensions,c=g.components,G=g.constraints.gap*.5;
  const parts=[],issues=[],warnings=[], joins=[],features=[],seamChecks=[],masters={},lowerPanelRails={},glassSides={};
@@ -510,6 +511,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    return mask?Math.min(t,mix(t,lod?.065:.026,refine)):t;
   }:null;
   const shell=put(name,shellMaterial,fasciaMesh(chart,faceOpenings,{rear:!front,across,down,columns,localTolerance,mirror:!front&&g.fascia.rear.mirroredTrim===1,tolerance:small(wrapped?(lod?.097:.067):lod?.155:quality==='export'?.092:.115,.163,.178,.216)}));
+  shell.userData.inspectionPart=end+'FasciaFace';
   const faceColumns=columns?columns.length-1:across;
   for(const opening of faceOpenings){
    const right=opening.center[0]>.5,p=opening.outline.map(uv=>chart(...uv)),letter=right?'R':'L';
@@ -604,6 +606,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    return q;
   },!front);
   const roll=front&&sweptNose?rollMesh:put(name,'paint',rollMesh);
+  roll.userData.inspectionPart=end+'FasciaReturn';
   surf.geometries={shell,roll,trail,wingSteps,faceColumns};
  }
  const hoodEdge=bumperFront+g.seams.hoodSeam.offset-g.seams.hoodSeam.gap*.5,
@@ -787,7 +790,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   for(const piece of seam.parts){
    // The legacy hood gap crosses both lenses. The swept skin is continuous
    // here; its optical openings and the access-lid shutline are real trims.
-   if(front?sweptNose:liftgateOutline){piece.geometry.dispose();continue;}
+   if(unjoinedPreview||(front?sweptNose:liftgateOutline)){piece.geometry.dispose();continue;}
    piece.geometry.userData.constructionRole='panel seams / '+piece.kind;put(name,piece.material,piece.geometry);
   }
   const metrics={...seam.metrics,targetPoints:seam.points.map((_,i)=>edgeB(i/across)),positionMm:Math.abs(settings.flush*1000)};
@@ -795,6 +798,7 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   seamChecks.push({id:k,...seam.metrics});
  }
  function weldNormals(...entries){
+  if(unjoinedPreview)return;
   const get=(a,i)=>new T.Vector3().fromBufferAttribute(a,i);
   const [g0,i0]=entries[0],p=get(g0.attributes.position,i0);
   const n=new T.Vector3();
@@ -833,13 +837,15 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
    return geo;
   };
   for(let index=0;index<slabs.length;index++){
-   const {key,start:a,end:b}=slabs[index],sampler=(u,v)=>master.panel(index,u,v);
+   const slab=slabs[index],{key,start:a,end:b}=slab;
+   const sampler=unjoinedPreview?(u,v)=>slab.sample(mix(a,b,clamp(u)),v):(u,v)=>master.panel(index,u,v);
    if(key==='frontBumper'||key==='rearBumper'){
     const front=key==='frontBumper',surf=ends[front?'front':'rear'],col=s<0?0:across,{shell,roll,trail,faceColumns}=surf.geometries;
     const fraction=trail/along;
     const face=patch(trail,down,(u,v)=>sampler(front?u*fraction:1-(1-u)*fraction,v),s<0);
     const polymer=g.body.polymerUtilityWings&&front;
     const side=put(key,polymer?'trim':(g.body.lowerCladding||g.body.waistStripe)?'lower-clad':front&&g.body.frontBumperRepair?'stripePaint':'paint',!polymer&&(g.body.lowerCladding||g.body.waistStripe)?claddingUV(face):face);
+    side.userData.inspectionPart=front?'frontBumperWing':'rearBumperWing';
     lowerRails.push(readLowerRail(side,trail,down,i=>mix(a,b,front?i/along:1-(trail-i)/along)));
     const tipIndex=front?trail:0, at=i=>front?i:trail-i;
     for(let i=0;i<=trail;i++)weldNormals([roll,i*(across+1)+col],[side,at(i)*(down+1)]);
@@ -960,7 +966,10 @@ export function generateVehicle(input,{quality='preview',compact=0}={}){
   }
   for(const seam of master.seams){
    const k=seam.id,component=k.includes('Fender')?(k==='rearFenderSeam'?'rearFenders':'frontFenders'):'doors';
-   for(const p of seam.parts){p.geometry.userData.constructionRole='panel seams / '+p.kind;put(component,p.material,p.geometry);}
+   for(const p of seam.parts){
+    if(unjoinedPreview){p.geometry.dispose();continue;}
+    p.geometry.userData.constructionRole='panel seams / '+p.kind;put(component,p.material,p.geometry);
+   }
    seamChecks.push({id:k+'-'+letter,...seam.metrics});
    const metrics={...seam.metrics,matchedPoints:seam.points.map((_,i)=>seam.edgeB(i/(seam.points.length-1)))};
    features.push(guideFeature(k+'-'+letter,'seam',SEAM_KEYS[k]+' · '+letter,component,seam.points,

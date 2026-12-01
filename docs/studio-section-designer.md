@@ -32,3 +32,14 @@ paint triangles (14,836 total including the wheels). Retained textured
 fascia and all its original UVs are unchanged. The new region uses the
 existing untextured paint material; final seam, texture-chart mapping and
 shelf fit are separate work.
+
+## Inspect the unjoined panels
+
+Open **3D Car Design → View → Assembly → Unjoined parts (in place)**, or
+use **Inspect unjoined parts** in Parts. Pick one piece to hide the others.
+For the LEAF's nose, compare **Front bumper face**, **Front bumper wings**,
+**Front fenders**, and **Headlights** at the same camera angle. Nothing is
+exploded, recentered, or rescaled. This preview skips side seam fitting,
+seam filler pieces and shared fascia normal welding. It does not remove
+optical housings or alter wheel and lamp mounts. Drive and export use the
+assembled design.

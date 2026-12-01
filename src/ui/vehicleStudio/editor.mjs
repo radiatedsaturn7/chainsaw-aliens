@@ -23,7 +23,8 @@ const endOfTab=()=>Object.hasOwn(fasciaState,tab)?tab:null;
 let fasciaOverlay=null,bodyOverlay=null;
 const allowedLevels=['basic','advanced','expert'];
 let editLevel='basic',featureId='',featureDirect=false,featureGesture=null,wizardPreview=null;
-let featureOverlayMode='off';
+let featureOverlayMode='off',unjoinedPart='',assemblyMode='complete';
+const assemblyNames={frontFasciaFace:'Front bumper face',frontFasciaReturn:'Front bumper return',frontBumperWing:'Front bumper wings',rearFasciaFace:'Rear bumper face',rearFasciaReturn:'Rear bumper return',rearBumperWing:'Rear bumper wings'};
 const construct={panel:'cabin',id:null,end:'front',side:'L'};
 const wizard={command:'',intensity:.65};
 const featureItems=()=>Array.isArray(geo?.features)?geo.features:[];
@@ -58,8 +59,14 @@ function regenerate(){
  if(regeneration)cancelAnimationFrame(regeneration);regeneration=0;
  const started=performance.now();
  try{
-  const design=generateVehicle(wizardPreview&&!wizardPreview.before?wizardPreview.genome:work.get());
-  if(geo)disposeDesign(geo);geo=design;viewport?.setDesign(geo);syncFeatureViewport();fasciaOverlay?.render();bodyOverlay?.render();
+  const design=generateVehicle(wizardPreview&&!wizardPreview.before?wizardPreview.genome:work.get(),
+   {unjoinedPreview:assemblyMode==='unjoined'});
+  if(geo)disposeDesign(geo);geo=design;viewport?.setDesign(geo);
+  if(assemblyMode==='unjoined'&&!viewport.inspectionParts().includes(unjoinedPart)){
+   unjoinedPart='';viewport.inspectPart('');
+  }
+  if(tab==='view'&&assemblyMode==='unjoined')inspector();
+  syncFeatureViewport();fasciaOverlay?.render();bodyOverlay?.render();
   const {metadata:m,diagnostics:d}=geo,ms=Math.round(performance.now()-started);
   $('name-tag').textContent=geo.genome.name;
   $('metrics').textContent=[m.lengthM,m.widthM,m.heightM].map(n=>n.toFixed(2)).join(' × ')+' m · '+(d.bodyTriangles+4*d.wheelTriangles).toLocaleString()+' edit tris';
@@ -557,6 +564,8 @@ function inspector(){
   color(data,'glass','Glass tint',g);color(data,'seat','Seat upholstery',g);
   root.append(element('p',{id:'setup-status',textContent:geo?.diagnostics.warnings.join(' ')||'Shared body stations and suspension mounts update together.'}));
  }else if(tab==='parts'){
+  const inspect=element('button',{textContent:'Inspect unjoined parts'});
+  inspect.onclick=()=>{setTab('view');setAssembly('unjoined');};root.append(inspect);
   const search=element('input',{id:'find-part',type:'search',placeholder:'Search panels, lights, interior…'});search.setAttribute('aria-label','Search components');fieldRow(root,'Find component').append(search);
   const sel=select(root,'component','Component',Object.entries(COMPONENTS).map(([k,v])=>[k,v.label]),part,v=>selectComponent(v));
   search.oninput=()=>{
@@ -599,7 +608,14 @@ function inspector(){
   select(root,'shading','Diagnostic material',[['production','Production materials'],['clay','Neutral clay'],['glossy','Glossy reflection'],['wire','Wireframe'],['normals','Surface normals'],['zebra','Dense zebra']],s.mode??'production',v=>viewport?.setMode(v));
   select(root,'review-angle','Review camera',[['orbit','Three-quarter'],['front','Front • straight on'],['frontElevated','Front • slightly above'],['rear','Rear • straight on'],['rearElevated','Rear • slightly above'],['side','Side'],['top','Top']],viewMode,v=>setView(v));
   select(root,'projection','Camera projection',[['perspective','Perspective'],['ortho','Orthographic']],s.projection??'perspective',v=>viewport?.setProjection(v));
-  select(root,'display','Assembly',[['complete','Complete vehicle'],['isolate','Isolate selected part'],['exploded','Exploded']],s.display??'complete',v=>viewport?.setDisplay(v));
+  select(root,'display','Assembly',[['complete','Complete vehicle'],['isolate','Isolate selected part'],['unjoined','Unjoined parts (in place)'],['exploded','Exploded']],s.display??'complete',setAssembly);
+  if(s.display==='unjoined'){
+   const names=(viewport?.inspectionParts()??[]).map(k=>[k,assemblyNames[k]??COMPONENTS[k]?.label??k]);
+   names.sort((a,b)=>a[1].localeCompare(b[1]));
+   select(root,'unjoined-part','Inspect individual piece',[['','All unjoined pieces'],...names],unjoinedPart,
+    v=>{unjoinedPart=v;viewport?.inspectPart(v);});
+   root.append(element('p',{textContent:'Original size and placement. Body panel seam fill, edge blending and welded normals are off. Export is always the assembled design.'}));
+  }
   select(root,'feature-overlay-mode','Feature overlays',[['off','Off'],['all','All editable features'],['alignment','Panel alignment']],featureOverlayMode,v=>{featureOverlayMode=v;syncFeatureViewport();});
   select(root,'lighting','Lighting',[['studio','Automotive studio'],['studio-strips','Gloss booth'],['track-clear','Outdoor daylight']],s.light??'studio',v=>viewport?.setLighting(v));
   constructionButton(root,'open-paint-finish','Adjust paint finish','finish');
@@ -627,6 +643,14 @@ function inspector(){
   }
   range(root,'constraints','gap',DIMENSIONS.gap,g.constraints.gap);
  }
+}
+function setAssembly(mode){
+ if(!viewport||!['complete','isolate','unjoined','exploded'].includes(mode))return;
+ const rebuild=(assemblyMode==='unjoined')!==(mode==='unjoined');
+ assemblyMode=mode;viewport.setDisplay(mode);
+ if(mode==='unjoined')viewport.inspectPart(unjoinedPart);
+ if(rebuild)regenerate();
+ if(tab==='view')inspector();
 }
 function selectComponent(key,fromViewport=false){
  if(wizardPreview)return;
@@ -803,7 +827,7 @@ window.vehicleDesigner={
  disposePreview,getGenome:work.get,applyGenome(g,{record=false}={}){work.replace(g,{record});inspector();syncPanel();schedule();},
  restoreDraft(g){if(!hasDraft&&g){work.replace(g,{record:false});inspector();syncPanel();regenerate();}},
  loadRosterStudy,createGenome:createVehicle,edit(...args){const applied=edit(...args);if(applied)inspector();return applied;},setTab,selectComponent,openSurface:openAdvanced,closeSurface:closeAdvanced,setView,
- setMaterialMode:m=>viewport?.setMode(m),setLighting:v=>viewport?.setLighting(v),setDisplay:d=>viewport?.setDisplay(d),
+ setMaterialMode:m=>viewport?.setMode(m),setLighting:v=>viewport?.setLighting(v),setDisplay:setAssembly,
  undo(){afterUndo();return work.get();},redo(){afterUndo(true);return work.get();},
  duplicate(){work.duplicate();inspector();schedule();return work.get();},reset(){work.reset();inspector();syncPanel();schedule();return work.get();},
  setFasciaAdvanced,setFasciaGuide,selectGuidePoint,writeGuide,fasciaDemo,
