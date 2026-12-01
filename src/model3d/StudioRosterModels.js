@@ -18,7 +18,13 @@ export const isStudioRosterWheel=(model,ref)=>{
  return route?.key==='wheel'&&model?.name===route.entry.label+' · Studio wheel';
 };
 
-export function createStudioRosterLoader({fetchPair=readPair}={}){
+// Explicit LEAF-only geometry trial. Keep the reviewed stock pack as the normal
+// route and as the fallback, and do not change the stored editor genome.
+const leafCornerTrial=typeof location!=='undefined'&&
+ new URLSearchParams(location.search).get('leafCorner')==='trial';
+const leafCornerPack=new URL('./studio-roster/nissan-leaf-sv-ze0-2011-us-corner-trial.pack',import.meta.url);
+
+export function createStudioRosterLoader({fetchPair=readPair,tryLeafCorner=leafCornerTrial}={}){
  const pending=new Map(),ready=new Map();
  return async ref=>{
   const route=parts.get(ref);
@@ -29,13 +35,22 @@ export function createStudioRosterLoader({fetchPair=readPair}={}){
    ready.delete(entry.id);ready.set(entry.id,pair);
    return pair[key];
   }
-  if(!pending.has(entry.id))pending.set(entry.id,Promise.resolve().then(()=>fetchPair(entry.pack)).then(pair=>{
-   if(pair?.body?.kind!=='rtg-model'||pair?.wheel?.kind!=='rtg-model'
-     ||pair.body.name!==entry.label+' · Studio body'||pair.wheel.name!==entry.label+' · Studio wheel')
-    throw Error('Invalid Studio roster pair');
-   const documents=[pair.body,pair.wheel,...(pair.wheel.rearAxleModel?[pair.wheel.rearAxleModel]:[])];
-   documents.forEach(validateModelDocument);
-   documents.forEach(model=>validated.add(model));
+  if(!pending.has(entry.id))pending.set(entry.id,Promise.resolve().then(async()=>{
+   const read=async url=>{
+    const pair=await fetchPair(url);
+    if(pair?.body?.kind!=='rtg-model'||pair?.wheel?.kind!=='rtg-model'
+      ||pair.body.name!==entry.label+' · Studio body'||pair.wheel.name!==entry.label+' · Studio wheel')
+     throw Error('Invalid Studio roster pair');
+    const documents=[pair.body,pair.wheel,...(pair.wheel.rearAxleModel?[pair.wheel.rearAxleModel]:[])];
+    documents.forEach(validateModelDocument);
+    documents.forEach(model=>validated.add(model));
+    return pair;
+   };
+   let pair;
+   if(tryLeafCorner&&entry.id==='nissan-leaf-sv-ze0-2011-us'){
+    try{pair=await read(leafCornerPack);}catch{/* An unavailable or invalid trial must not replace the stock model. */}
+   }
+   pair??=await read(entry.pack);
    ready.set(entry.id,pair);
    while(ready.size>STUDIO_ROSTER_CACHE_PAIRS)ready.delete(ready.keys().next().value);
    return pair;
