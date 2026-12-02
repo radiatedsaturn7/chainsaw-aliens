@@ -1,0 +1,10 @@
+import * as T from './vendor/three.module.js';
+import {curvatureColors} from './curvature.js';
+export class SurfaceDiagnostics{
+ constructor(){this.mode='final';this.hidden=new Set();}
+ restore(c){if(!c?._diagnostics)return;for(const m of c.mesh.material)if(!c._diagnostics.materials.includes(m))m.dispose();c.mesh.material=c._diagnostics.materials;c.mesh.geometry.setAttribute('color',c._diagnostics.color);}
+ apply(c,mode=this.mode,hidden=this.hidden){this.restore(c);this.mode=mode;this.hidden=new Set(hidden);hidden=this.hidden;c._diagnostics??={materials:c.mesh.material,color:c.mesh.geometry.attributes.color};const original=c._diagnostics.materials;
+ if(mode==='curvature')c.mesh.geometry.setAttribute('color',curvatureColors(c.mesh.geometry,new Set(original.map((m,i)=>m.name==='skin'?i:-1))));
+ c.mesh.material=original.map(m=>{let n;if(mode==='final'||mode==='no-ao'||mode==='no-normal'){n=m.clone();if(mode==='no-ao'){n.aoMap=null;n.aoMapIntensity=0;}if(mode==='no-normal'){n.normalMap=null;n.bumpMap=null;}}else if(mode==='albedo')n=new T.MeshBasicMaterial({map:m.map,color:m.color,vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,side:T.DoubleSide,toneMapped:false});else if(mode==='normals')n=new T.MeshNormalMaterial({side:T.DoubleSide});else if(mode==='curvature')n=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});else if(mode==='alpha'){n=new T.MeshBasicMaterial({map:m.map,color:'white',alphaTest:0,side:T.DoubleSide,toneMapped:false});n.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#ifdef USE_MAP\nfloat coverage=texture2D(map,vMapUv).a;diffuseColor=vec4(vec3(coverage),1.0);\n#endif');};}else n=new T.MeshStandardMaterial({color:'#9b9b9b',roughness:.8,side:T.DoubleSide,wireframe:mode==='wire'});n.name=m.name;n.visible=!hidden.has(m.name)&&!(mode==='clay'&&['brows','lashes'].includes(m.name));return n;});}
+}
+export function neutralPose(c,pose){pose(c,'idle',0);for(const b of c.bones)if(/upperleg|lowerleg|foot|spine|head/.test(b.name))b.quaternion.identity();c.byName.root.position.copy(c.rest.get('root'));c.root.updateMatrixWorld(true);}

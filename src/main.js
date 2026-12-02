@@ -34,6 +34,7 @@ const CANVAS_EDITOR_IDS_BY_STATE = {
   'race-editor': 'race',
   'tire-editor': 'tire',
   'model-editor': 'model3d',
+  'character-studio': 'character',
   'car-editor': 'car'
 };
 

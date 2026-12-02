@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>Production character validation</title><canvas id="view" width="700" height="900"></canvas><script type="module">
+import {loadBundledCharacter} from '../../src/model3d/CharacterAssets.js';
+import {ModelCanvasRenderer,getModelFrame} from '../../src/model3d/ModelRender.js';
+import {sampleAnimation} from '../../src/model3d/ModelRig.js';
+window.ready=true;
+window.verify=async()=>{
+ const start=performance.now(),model=await loadBundledCharacter();window.model=model;
+ const renderer=new ModelCanvasRenderer({authoredVehiclePreview:true});window.modelRenderer=renderer;renderer.framing=getModelFrame(model);
+ window.draw=(clip='idle',time=.4)=>{const ctx=view.getContext('2d');ctx.clearRect(0,0,700,900);return renderer.draw(ctx,{x:0,y:0,w:700,h:900},model,{view:'orbit',yaw:.4,pitch:0,clip:model.animations.find(c=>c.name===clip)?.id,time});};
+ const clips=model.animations.map(c=>({name:c.name,tracks:Object.keys(c.tracks).length,duration:c.duration,posesDiffer:JSON.stringify(sampleAnimation(model,c.id,0))!==JSON.stringify(sampleAnimation(model,c.id,c.duration*.4))}));
+ draw();for(let i=0;i<400&&renderer.root.userData.materials.some(m=>Object.values(m).some(v=>v?.isTexture&&v.userData.loading));i++)await new Promise(r=>setTimeout(r,25));draw();return {seconds:(performance.now()-start)/1000,vertices:model.vertices.length,triangles:model.faces.length,joints:model.joints.length,materials:model.materials.length,clips};
+};
+</script>

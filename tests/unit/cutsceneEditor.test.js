@@ -1830,7 +1830,7 @@ test('game core treats cutscene editor as a shared editor transition state', () 
   const updateBody = gameCoreSource.slice(updateStart, updateEnd);
 
   assert.equal(constructorBody.includes("'cutscene-editor': 'cutsceneEditor'"), true);
-  assert.equal(constructorBody.includes('this.editorStateKeys = new Set(Object.keys(this.editorStateTargetKeys));'), true);
+  assert.equal(constructorBody.includes("this.editorStateKeys = new Set([...Object.keys(this.editorStateTargetKeys), 'surface-studio', 'character-studio']);"), true);
   assert.equal(isEditorBody.includes("state === 'pixel-preview'"), true);
   assert.equal(cleanupBody.includes('this.isEditorState(from)'), true);
   assert.equal(cleanupBody.includes('this.isEditorState(to)'), true);

@@ -440,7 +440,8 @@ export function openProjectBrowser({
         return;
       }
       if(folder==='music'&&isAudioMusic(payload.data)){window.__game?.playProjectBrowserMusicPreview?.(name,payload.data);activePreviewTrackId=name;refresh();return;}
-      onOpen?.({ folder, name, payload });
+      try { await onOpen?.({ folder, name, payload }); } catch(error) { openError=String(error?.message||error);refresh();return; }
+      if(closed)return;
       onPick?.({ action: 'open', folder, name, payload });
       cleanup({ action: 'open', folder, name, payload });
     }
@@ -646,6 +647,7 @@ export function openProjectBrowser({
             refresh();
           }));
         }
+        if(entry.bundled)for(const button of actions.querySelectorAll('button'))if(button.textContent!=='Open'){button.disabled=true;button.title='Bundled asset: open and save an editable copy';}
         row.appendChild(actions);
 
         if (mode !== 'saveAs' && renameTarget === entry.name) {

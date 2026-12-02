@@ -1646,6 +1646,7 @@ export const LATEST_MAJOR_WORK = {
 };
 
 export const LATEST_CHANGES = [
+  {date:'2026-12-02',time:'17:06 UTC',title:'Character Designer joins Graphics',details:['Edit the Cait benchmark with reusable anatomy, hair, garment, makeup and wardrobe controls.','Save editable presets with shared animated models; select them in Actor, Level, Menu and Cutscene workflows and apply Pixel Editor artwork.','Preserve imported smooth normals during skeletal playback and remove quadratic GLB triangle validation.']},
   {"date": "2026-11-22", "time": "16:00 UTC", "title": "Keep world-map cars anchored to the road", "details": ["Allow the world car to draw into the surrounding game-screen margin rather than clamping it away from edge nodes. Fit its size only when the actual screen edge requires it; preserve road and node positions."]},
   {"date": "2026-11-22", "time": "15:52 UTC", "title": "Refine detour connections and restore world pin positions", "details": ["Connect Oak Creek\u2019s left detour to stop two. Nudge Angeles Crest\u2019s right detour three percent right and route stop four\u2019s exit rightward.", "Restore the world-map node projection; keep the car artwork inside the edge without moving roads or destinations."]},
   {"date": "2026-11-22", "time": "15:37 UTC", "title": "Keep the whole world-map car visible", "details": ["Reserve car-sized margins when projecting world-map nodes and roads, preventing Providence and other edge stops from clipping the car while preserving node spacing."]},

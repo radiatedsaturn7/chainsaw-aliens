@@ -1,0 +1,11 @@
+import {writeFile} from 'node:fs/promises';
+import {connect,baseURL} from './browser.mjs';
+const browser=await connect();
+const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>console.log('ERROR',e.message));page.on('console',m=>{if(m.type()==='error')console.log('CONSOLE',m.text().slice(0,250));});
+await page.goto(baseURL+'/src/ui/characterStudio/designer.html');await page.bringToFront();
+await page.waitForFunction(()=>window.designer?.ready,null,{timeout:240000});
+await page.screenshot({path:'tools/character/designer-desktop.png'});
+console.log(await page.evaluate(()=>({title:document.title,mode:document.documentElement.dataset.layout,buttons:[...document.querySelectorAll('#host-actions button')].map(b=>b.textContent),name:designer.snapshot().name})));
+await page.setViewportSize({width:390,height:844});await page.waitForTimeout(1000);await page.screenshot({path:'tools/character/designer-portrait.png'});
+console.log(await page.evaluate(()=>({mode:document.documentElement.dataset.layout,overflow:document.documentElement.scrollWidth>innerWidth,buttons:[...document.querySelectorAll('#host-actions button')].map(b=>({name:b.textContent,box:b.getBoundingClientRect().toJSON()}))})));
+await browser.close();

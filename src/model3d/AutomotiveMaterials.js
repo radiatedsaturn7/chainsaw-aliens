@@ -198,9 +198,9 @@ export function automotiveMaterial(options, spec, { ormMap=null, normalMap=null 
  // Change only this owned texture, not color-space or sampling for sprites.
  if(map&&!spec.keepTextureSampling){
    map.magFilter=THREE.LinearFilter;
-   const pot=THREE.MathUtils.isPowerOfTwo(map.image.width)&&THREE.MathUtils.isPowerOfTwo(map.image.height);
+   const pot=THREE.MathUtils.isPowerOfTwo((map.image?.width??map.userData.width??1))&&THREE.MathUtils.isPowerOfTwo((map.image?.height??map.userData.height??1));
    map.minFilter=pot?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;
-   map.generateMipmaps=pot;map.needsUpdate=true;
+   map.generateMipmaps=pot;if(map.image)map.needsUpdate=true;
  }
  const shell=spec.preset==='clear-cover', imported=spec.preset==='gltf-pbr';
  const calibratedPaint=spec.preset==='paint'&&(spec.paintCalibration===true||

@@ -1,3 +1,5 @@
+import {modelSprites} from '../model3d/ModelSprites.js';
+import {modelAssets} from '../model3d/ModelAssets.js';
 import { openProjectBrowser } from './ProjectBrowserModal.js';
 import { ensureActorDefinition } from '../content/actorEditorData.js';
 import { discardCachedProjectFile, listProjectFiles, loadProjectFile, saveProjectFileAndConfirm, sanitizeProjectFileName } from './projectFiles.js';
@@ -1912,6 +1914,13 @@ function getVisualFrameCanvas(clip, asset, timeMs, cache = new Map()) {
       animationStartMs: event?.animationStartMs ?? clip.animationStartMs
     };
     const animation = getActorAnimationForClip(playbackClip, asset);
+    if(animation?.model?.ref){
+      const binding=animation.model, model=modelAssets.get(binding.ref);
+      const selected=model?.animations.find(c=>c.id===binding.clip||c.name===binding.clip);
+      let seconds=playbackClip.playAnimation?Math.max(0,(localTime-safeNumber(playbackClip.animationStartMs))*safeNumber(playbackClip.animationSpeed,1)/1000):0;
+      if(playbackClip.loopAnimation===false&&selected)seconds=Math.min(seconds,Math.max(0,selected.duration-0.0001)/Math.max(.0001,binding.speed??1));
+      return modelSprites.image(binding,seconds);
+    }
     const artRef = animation?.artRef || '';
     if (artRef) return chooseAnimationFrame(getCachedArtCanvases(artRef, cache), playbackClip, timeMs);
     return null;

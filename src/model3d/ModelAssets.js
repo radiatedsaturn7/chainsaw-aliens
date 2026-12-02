@@ -1,3 +1,4 @@
+import {decodeModelAsset} from './ModelArchive.js';
 import {applyAutomotiveEnvironment,automotivePilotEnabled,automotiveFleetEnabled} from './AutomotiveMaterials.js';
 import {wrxBundledModelUrl,loadWrxBundledModel,isWrxStudioDocument} from './WrxBundledModels.js';
 import {studioRosterModelUrl,loadStudioRosterModel,studioRosterEntry,isValidatedStudioPackModel,STUDIO_ROSTER_CACHE_PAIRS} from './StudioRosterModels.js';
@@ -8,7 +9,7 @@ export {normalizeModelBinding} from './ModelBinding.js';
 import * as THREE from '../vendorBridge/three.js';
 import {validateModelDocument} from './ModelDocument.js';
 import {buildModelObject,disposeModelObject,updateModelPose} from './ModelRender.js';
-import {loadProjectFile,hydrateProjectFilePayload} from '../ui/projectFiles.js';
+import {loadProjectFile,hydrateProjectFilePayload,projectFileCacheToken} from '../ui/projectFiles.js';
 
 // One loading cache per engine, shared by all placements of a saved model.
 // Placements own geometry and pose; animating one never changes another.
@@ -49,7 +50,7 @@ export class ModelAssetLibrary {
     // Studio bundle validation is atomic at the pair boundary, on a fresh decoded document.
     // Other documents remain isolated from their mutable editor sources.
     const model=fromBundle&&isValidatedStudioPackModel(document)?document:validateModelDocument(structuredClone(document));
-    this.entries.set(ref,{source:document,model,fromBundle,revision:++this.revision});this.errors.delete(ref);
+    this.entries.set(ref,{source:document,model,fromBundle,revision:++this.revision,sourceToken:this.load===loadProjectFile?projectFileCacheToken('models',ref):undefined});this.errors.delete(ref);
     this.studioWeak.delete(ref);
     if(this.bundled&&studioRosterModelUrl(ref))this.touchStudio(ref);
     return model;
@@ -75,7 +76,9 @@ export class ModelAssetLibrary {
       if(!this.pending.has(ref))void this.prepare(ref).catch(()=>{});
       return null;
     }
+    const retained=this.entries.get(ref);if(retained&&this.load===loadProjectFile&&retained.sourceToken===projectFileCacheToken('models',ref))return retained.model;
     const local=this.load('models',ref);
+    if(local?.data?.kind==='rtg-model-archive'){if(retained?.archiveSource===local.data)return retained.model;if(!this.pending.has(ref)&&!this.errors.has(ref))void this.prepare(ref).catch(()=>{});return null;}
     if(local){try{return this.adopt(ref,local);}catch(error){this.errors.set(ref,error);return null;}}
     if(this.entries.has(ref))return this.entries.get(ref).model;
     if(!this.pending.has(ref)&&!this.errors.has(ref))void this.prepare(ref).catch(()=>{});
@@ -85,6 +88,7 @@ export class ModelAssetLibrary {
     if(!ref)return Promise.reject(Error('Select a saved 3D model'));
     if(this.temporary.has(ref))return Promise.resolve(this.temporary.get(ref));
     if(this.pending.has(ref))return this.pending.get(ref);
+    const retained=this.entries.get(ref);if(retained&&this.load===loadProjectFile&&!bundledModelUrl(ref)&&retained.sourceToken===projectFileCacheToken('models',ref))return Promise.resolve(retained.model);
     if(this.bundled&&studioRosterModelUrl(ref)&&!this.studioRetryAfter.has(ref)&&!this.errors.has(ref)){
       const entry=this.bundledEntry(ref);if(entry?.fromBundle)return Promise.resolve(entry.model);
     }
@@ -107,7 +111,7 @@ export class ModelAssetLibrary {
       }
       const payload=this.load('models',ref)||await this.hydrate('models',ref);
       if(!payload)throw Error(`3D model not found: ${ref}`);
-      return this.adopt(ref,payload);
+      const model=this.adopt(ref,await decodeModelAsset(payload.data||payload));if(payload.data?.kind==='rtg-model-archive')this.entries.get(ref).archiveSource=payload.data;return model;
     }).catch(error=>{this.errors.set(ref,error);throw error;}).finally(()=>this.pending.delete(ref));
     this.pending.set(ref,request);return request;
   }

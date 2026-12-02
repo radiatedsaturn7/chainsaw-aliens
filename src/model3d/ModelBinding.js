@@ -48,3 +48,10 @@ export function placeOutboardWheelFace(binding, side, studioRosterWheel=false){
   // = Rx(x) Ry(y+pi) Rz(-z).
   return {...binding,rotation:[x,y+Math.PI,-z]};
 }
+
+// Prefer unique authored names so regenerated topology cannot invalidate animation selections.
+export function stableModelClipReference(model,value){
+ const clip=(model?.animations||[]).find(c=>c.id===value||c.name===value);
+ if(!clip)return value||'';
+ return clip.name&&model.animations.filter(c=>c.name===clip.name).length===1?clip.name:clip.id;
+}

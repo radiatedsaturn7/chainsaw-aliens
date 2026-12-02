@@ -1,0 +1,200 @@
+{
+  "image": "references/cait-user-gamerguides.png",
+  "width": 1024,
+  "height": 1024,
+  "view": "perspective, relaxed asymmetric stance",
+  "poseMatched": false,
+  "annotationMethod": "Assistant manual visual annotation; clothing obscures anatomical joints. Uncertainty retained. Excluded from neutral-pose fitting.",
+  "points": {
+    "cranialTop": {
+      "xy": [
+        491,
+        122
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "hair silhouette, not skull"
+    },
+    "shoulder_R": {
+      "xy": [
+        435,
+        279
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "shoulder_L": {
+      "xy": [
+        575,
+        277
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "clavicle_R": {
+      "xy": [
+        465,
+        270
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "clavicle_L": {
+      "xy": [
+        539,
+        265
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "ribCage_R": {
+      "xy": [
+        447,
+        358
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "ribCage_L": {
+      "xy": [
+        568,
+        358
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "waist_R": {
+      "xy": [
+        450,
+        416
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "waist_L": {
+      "xy": [
+        559,
+        417
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "pelvis_R": {
+      "xy": [
+        430,
+        483
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "pelvis_L": {
+      "xy": [
+        573,
+        484
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "elbow_R": {
+      "xy": [
+        410,
+        402
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "elbow_L": {
+      "xy": [
+        585,
+        397
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "wrist_R": {
+      "xy": [
+        403,
+        516
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "wrist_L": {
+      "xy": [
+        596,
+        503
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "knee_R": {
+      "xy": [
+        480,
+        673
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "knee_L": {
+      "xy": [
+        578,
+        695
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "ankle_R": {
+      "xy": [
+        495,
+        795
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    },
+    "ankle_L": {
+      "xy": [
+        575,
+        826
+      ],
+      "uncertaintyPx": 12,
+      "visible": true,
+      "verified": true,
+      "note": "inferred anatomical center under clothing"
+    }
+  }
+}

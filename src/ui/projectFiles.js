@@ -1,3 +1,4 @@
+import {CAIT_MODEL_NAME,loadBundledCharacter} from '../model3d/CharacterAssets.js';
 import {CAR_VERSIONS_FILE} from '../racing/CarVersions.js';
 import {invalidateProjectCarThumbnail} from './shared/carPreviewThumbnails.js';
 import { isSystemCarDocument, LEGACY_PROJECT_CAR_PRESET_NAMES } from '../racing/CarPresets.js';
@@ -144,6 +145,7 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
       listed.push({ name, updatedAt: cachedMeta.updatedAt, size: cachedMeta.size });
     }
   });
+  if(folder==='models'&&!listed.some(e=>e.name===CAIT_MODEL_NAME))listed.push({name:CAIT_MODEL_NAME,updatedAt:0,size:46220472,bundled:true});
   listed.sort((a, b) => b.updatedAt - a.updatedAt || a.name.localeCompare(b.name));
   return listed.filter((entry) => {
     if (folder==='cars'&&entry.name===CAR_VERSIONS_FILE)return false;
@@ -170,6 +172,9 @@ export function projectFileExists(folder, name) {
   const index = ensureProjectFileIndex();
   return Boolean(index?.[folder]?.[clean] && !index[folder][clean].deleted);
 }
+
+// Stable cache token lets heavy model consumers avoid reparsing documents evicted by another large asset.
+export function projectFileCacheToken(folder,name){return readCachedProjectFile(folder,sanitizeProjectFileName(name),{allowSyncFetch:false});}
 
 export function loadProjectFile(folder, name, options = {}) {
   assertFolder(folder);
@@ -198,6 +203,7 @@ export async function hydrateProjectFilePayload(folder, name, options = {}) {
     const cached = loadProjectFile(folder, clean, {allowSyncFetch:false});
     if (cached) return cached;
   }
+  if(folder==='models'&&clean===CAIT_MODEL_NAME)return {folder,name:clean,data:await loadBundledCharacter()};
   const payload = await hydrateProjectFile(folder, clean, options);
   if (!payload) return null;
   const raw = readCachedProjectFile(folder, clean, {allowSyncFetch:false}) || JSON.stringify(payload);
@@ -220,7 +226,7 @@ export function saveProjectFile(folder, name, dataObj, options = {}) {
   };
   const raw = JSON.stringify(payload);
   cacheParsedPayload(`${folder}:${clean}`, raw, payload);
-  upsertCachedProjectFile(folder, clean, raw);
+  upsertCachedProjectFile(folder, clean, raw, {savedAt});
   const index = ensureProjectFileIndex();
   index[folder][clean] = { updatedAt: savedAt, size: raw.length };
   saveIndex(index);
@@ -228,6 +234,7 @@ export function saveProjectFile(folder, name, dataObj, options = {}) {
     savedAt,
     version: 1,
     createVersion: options.createVersion !== false,
+    serializedPayload: options.createVersion===false?raw.slice(0,-1)+',"createVersion":false}':raw,
     timeoutMs: getProjectFileSaveTimeoutMs(raw.length, options)
   });
   return { ...payload, syncPromise };

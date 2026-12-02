@@ -1,0 +1,34 @@
+[
+  {
+    "outfit": "classic",
+    "revision": 14,
+    "eyebrowAlphaMode": "MASK",
+    "eyebrowCutoff": 0.15,
+    "bones": 163,
+    "fingerBones": 30,
+    "clips": [
+      "idle",
+      "walk",
+      "wave",
+      "tpose"
+    ],
+    "roughnessMaps": 2,
+    "normalMaps": 11
+  },
+  {
+    "outfit": "casual",
+    "revision": 14,
+    "eyebrowAlphaMode": "MASK",
+    "eyebrowCutoff": 0.15,
+    "bones": 163,
+    "fingerBones": 30,
+    "clips": [
+      "idle",
+      "walk",
+      "wave",
+      "tpose"
+    ],
+    "roughnessMaps": 1,
+    "normalMaps": 3
+  }
+]

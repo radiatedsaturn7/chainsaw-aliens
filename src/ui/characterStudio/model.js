@@ -1,0 +1,168 @@
+import {compileWorkCloth} from './work-cloth.js';
+import {compileTextureLayers} from './texture-layers.js';
+import {irisTexture} from './iris-material.js';
+import * as T from './vendor/three.module.js';
+import {strandTexture,browTexture,repairFabric,tailoredLeather,lashTexture,scalpTexture} from './hair-material.js';
+import {buildFaceMaps,faceSettings as defaultFaceSettings} from './face-material.js';
+export function createCharacterRuntime(definition={}){
+ definition=structuredClone(definition);
+ const faceSettings={...structuredClone(defaultFaceSettings),...structuredClone(definition.appearance||{})};
+let data,textures,sourceIdentity;
+function characterData(){return data;}
+function faceControls(){return structuredClone(faceSettings);}
+function updateFaceControls(settings){Object.assign(faceSettings,settings);const previous=textures.face;if(definition.textureLayers?.canvas){textures.classicSource=textures.classicSource||textures.classic.image;textures.classic.dispose();textures.classic=compileTextureLayers(textures.classicSource,textures.patch.image,definition.textureLayers.canvas);}textures.face=buildFaceMaps(data,textures.skin,faceSettings);for(const value of Object.values(previous))if(value?.isTexture)value.dispose();return textures.face;}
+async function loadAssets(modelURL='./assets/character.json'){
+ const r=await fetch(modelURL,{cache:'no-store'});if(!r.ok)throw Error('Character mesh could not be loaded');const bytes=await r.arrayBuffer();sourceIdentity={url:modelURL,sha256:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')};data=JSON.parse(new TextDecoder().decode(bytes));if(data.authoringDefinition){definition={...structuredClone(data.authoringDefinition),...definition};Object.assign(faceSettings,definition.appearance||{});}data.profile.brows={...data.profile.brows,...definition.brows};
+ const loader=new T.TextureLoader();textures={};textures.external={};await Promise.all(Object.entries(definition.textureOverrides||{}).map(async([name,url])=>{if(!/^data:image\/(png|jpeg|webp);base64,/.test(url))throw Error('Character textures must be embedded images');const t=await loader.loadAsync(url);t.colorSpace=T.SRGBColorSpace;textures.external[name]=t;}));await Promise.all(['skin','hair','eyes','brows','outfit','outfit-normal','shoes','shoes-normal'].map(async name=>{const t=await loader.loadAsync('./assets/'+name+'.png');t.colorSpace=name.includes('normal')?T.NoColorSpace:T.SRGBColorSpace;t.anisotropy=4;textures[name]=t;}));
+ await Promise.all(['leather','canvas','patch','cotton'].map(async name=>{const t=await loader.loadAsync('./assets/generated/'+(['leather','canvas'].includes(name)?name+'-v2':name)+'.png');t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;const repeat={patch:1,leather:6,canvas:12,cotton:8}[name];t.repeat.set(repeat,repeat);textures[name]=t;}));
+ textures.hairstrands=await loader.loadAsync('./assets/generated/hair-strands.png');textures.hairstrands.colorSpace=T.SRGBColorSpace;textures.hairstrands.anisotropy=8;
+ textures.bracer=await loader.loadAsync('./assets/generated/bracer-leather-v10.png');textures.bracer.colorSpace=T.SRGBColorSpace;textures.bracer.anisotropy=8;textures.bracer.wrapS=textures.bracer.wrapT=T.RepeatWrapping;textures.bracer.repeat.set(4,3.33);
+ textures.bootgrain=textures.bracer.clone();textures.bootgrain.channel=1;textures.bootgrain.repeat.set(1,1);
+ textures.corset=textures.leather.clone();textures.corset.repeat.set(2,2);
+ textures.leatherRelief=textures.corset.clone();textures.leatherRelief.colorSpace=T.NoColorSpace;
+ textures.steelwear=steelWear();
+ textures.classic=await loader.loadAsync('./assets/generated/classic-atlas-v10.png');textures.classic.colorSpace=T.SRGBColorSpace;textures.classic.anisotropy=8;textures.classicOriginal=textures.classic.image;if(definition.fabricMaterial?.regionalWeave){textures.workCloth=compileWorkCloth(data.meshes.find(m=>m.name===definition.fabricMaterial.mesh),textures.classic.image,definition.fabricMaterial);textures.classic.dispose();textures.classic=textures.workCloth.map;}
+ if(definition.iris){textures.eyes.dispose();textures.eyeSource=textures.eyes.image;textures.eyes=irisTexture(definition.iris,textures.eyeSource);}textures.face=buildFaceMaps(data,textures.skin,faceSettings);textures.guidedHair=strandTexture(definition.hairAtlas||{});textures.lashes=lashTexture();textures.scalp=scalpTexture();textures.directionalBrows=browTexture(data.profile.brows);textures.repair=repairFabric();textures.tailoredLeather=tailoredLeather(textures.leather.image,textures.classicOriginal,definition.leatherPalette||{});
+
+}
+function fabric(kind){return textures[kind];}
+function recolor(texture,rgb){const im=texture.image,c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);const image=x.getImageData(0,0,c.width,c.height),p=image.data;for(let i=0;i<p.length;i+=4){const value=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)/255;for(let j=0;j<3;j++)p[i+j]=rgb[j]*(.65+.45*value);}x.putImageData(image,0,0);const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;return map;}
+// Deterministic material-space abrasion, independent of lighting and camera.
+function steelWear(){const c=document.createElement('canvas');c.width=c.height=512;const ctx=c.getContext('2d');let seed=4291;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);const im=ctx.createImageData(512,512);for(let i=0;i<im.data.length;i+=4){const v=112+rnd()*22;im.data[i]=v;im.data[i+1]=v+2;im.data[i+2]=v;im.data[i+3]=255;}ctx.putImageData(im,0,0);for(let i=0;i<520;i++){const x=rnd()*512,y=rnd()*512;ctx.strokeStyle=i%3?'rgba(191,188,177,.23)':'rgba(48,43,38,.22)';ctx.lineWidth=.3+rnd()*.7;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+3+rnd()*38,y-2+rnd()*8);ctx.stroke();}const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;}
+function updateWorkCloth(cfg){definition.fabricMaterial=structuredClone(cfg);for(const t of Object.values(textures.workCloth||{}))t.dispose();textures.workCloth=compileWorkCloth(data.meshes.find(m=>m.name===cfg.mesh),textures.classicOriginal,cfg);textures.classicSource=textures.workCloth.map.image;textures.classic=compileTextureLayers(textures.classicSource,textures.patch.image,definition.textureLayers?.canvas||[]);}
+function updateLeatherPalette(cfg){definition.leatherPalette=cfg;for(const t of Object.values(textures.tailoredLeather||{}))t.dispose();textures.tailoredLeather=tailoredLeather(textures.leather.image,textures.classicOriginal,cfg);}
+function materials(){
+ const standard=(options)=>new T.MeshStandardMaterial(options);
+ return {tear:new T.MeshPhysicalMaterial({color:'#b29184',roughness:.12,clearcoat:.7,transparent:true,opacity:.45,depthWrite:false,side:T.DoubleSide}),cornea:new T.MeshPhysicalMaterial({color:'#ffffff',transparent:true,opacity:.10,roughness:.055,ior:1.376,envMapIntensity:1.3,clearcoat:1,clearcoatRoughness:.035,depthWrite:false}),lashes:standard({map:textures.lashes,color:'#ffffff',alphaTest:.1,alphaToCoverage:true,roughness:.9,side:T.DoubleSide}),skin:new T.MeshPhysicalMaterial({map:textures.face.map,normalMap:textures.face.normal,normalScale:new T.Vector2(.28,.28),roughnessMap:textures.face.roughness,vertexColors:false,color:'#e6e8eb',roughness:1,metalness:0,ior:1.4,specularIntensity:.25}),hair:standard({vertexColors:true,map:textures.hair,color:'#8f7770',roughness:.88,alphaTest:.35,side:T.DoubleSide}),hairbase:standard({map:textures.scalp,vertexColors:true,alphaTest:.08,alphaToCoverage:true,color:'#ffffff',roughness:.9,side:T.DoubleSide}),hairstrands:new T.MeshPhysicalMaterial({vertexColors:true,map:textures.guidedHair,color:'#b8a0a0',roughness:.80,specularIntensity:.17,anisotropy:.72,anisotropyRotation:Math.PI/2,alphaTest:.22,alphaToCoverage:true,side:T.DoubleSide}),eyes:new T.MeshPhysicalMaterial({map:textures.eyes,vertexColors:true,color:'#dedbd1',roughness:.12,alphaTest:.5,ior:1.376,specularIntensity:.7}),freckles:standard({vertexColors:true,color:'#825b44',transparent:true,opacity:.42,depthWrite:false,roughness:.95,polygonOffset:true,polygonOffsetFactor:-1}),brows:standard({map:textures.directionalBrows,color:'#ffffff',roughness:.9,transparent:true,opacity:1,depthWrite:false,alphaTest:data.profile.brows?.densityLayer?0:.015,alphaToCoverage:!data.profile.brows?.densityLayer,side:T.DoubleSide}),cotton:standard({map:fabric('cotton'),roughness:.94,side:T.DoubleSide}),jeans:standard({map:textures.outfit,normalMap:textures['outfit-normal'],normalScale:new T.Vector2(.4,.4),roughness:.92,side:T.DoubleSide}),canvas:standard({map:textures.classic,roughnessMap:textures.workCloth?.roughness,normalMap:textures.workCloth?.normal||textures['outfit-normal'],normalScale:new T.Vector2(definition.fabricMaterial?.normalStrength??.3,definition.fabricMaterial?.normalStrength??.3),roughness:.94,side:T.DoubleSide}),leather:new T.MeshPhysicalMaterial({vertexColors:true,map:textures.tailoredLeather.map,bumpMap:textures.tailoredLeather.bump,bumpScale:.00035,roughnessMap:textures.tailoredLeather.rough,color:'#ffffff',roughness:1,metalness:0,ior:1.46,specularIntensity:.65,clearcoat:.12,clearcoatRoughness:.5,side:T.DoubleSide}),shoes:standard({map:textures.shoes,normalMap:textures['shoes-normal'],normalScale:new T.Vector2(.45,.45),roughness:.8}),sneakers:standard({map:recolor(textures.shoes,[216,211,200]),alphaTest:.5,normalMap:textures['shoes-normal'],normalScale:new T.Vector2(.35,.35),roughness:.85}),bootleather:standard({map:textures.bootgrain,color:'#c2b4a6',alphaTest:.5,normalMap:textures['shoes-normal'],normalScale:new T.Vector2(.5,.5),roughness:.66}),darkleather:new T.MeshPhysicalMaterial({map:fabric('leather'),bumpMap:fabric('leather'),bumpScale:.00045,color:'#947c68',roughness:.56,metalness:0,ior:1.46,specularIntensity:.6,clearcoat:.06,clearcoatRoughness:.6,side:T.DoubleSide}),bracerleather:new T.MeshPhysicalMaterial({map:textures.bracer,bumpMap:textures.bracer,bumpScale:.00065,color:'#d5c6bc',roughness:.58,metalness:0,ior:1.46,specularIntensity:.6,clearcoat:.07,clearcoatRoughness:.6,side:T.DoubleSide}),steel:standard({map:textures.steelwear,bumpMap:textures.steelwear,bumpScale:.0003,roughness:.70,metalness:1}),agedmetal:standard({color:'#b1b3ad',roughness:.38,metalness:1}),hem:standard({map:fabric('canvas'),roughness:.94,side:T.DoubleSide}),patch:standard({map:textures.patch,roughness:.94,side:T.DoubleSide}),thread:standard({color:'#78634e',roughness:1}),metal:standard({color:'#8c8b81',roughness:.61,metalness:.65})};
+}
+function smoothNormals(g){const p=g.attributes.position,n=g.attributes.normal,groups=new Map();for(let i=0;i<p.count;i++){const key=[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v*100000)).join(',');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);}for(const ids of groups.values()){const v=new T.Vector3();for(const i of ids)v.add(new T.Vector3(n.getX(i),n.getY(i),n.getZ(i)));v.normalize();for(const i of ids)n.setXYZ(i,v.x,v.y,v.z);}}
+const vec=a=>new T.Vector3(...a);
+// One skinned mesh per selectable outfit, retaining material groups and one shared skeleton.
+function combineCharacter(c){
+ const parts=c.root.children.filter(o=>o.isSkinnedMesh),materials=[],offsets=new Map();
+ const arrays={position:[],normal:[],uv:[],uv1:[],color:[],skinIndex:[],skinWeight:[]},sizes={position:3,normal:3,uv:2,uv1:2,color:4,skinIndex:4,skinWeight:4};
+ const indices=[],groups=[];let offset=0;
+ for(const part of parts){const g=part.geometry;
+  // glTF always multiplies COLOR_0. Remove attributes ignored by the live material
+  // before merging so exported primitives receive neutral white, including eyes.
+  if(!part.material.vertexColors)g.deleteAttribute('color');
+  offsets.set(part,offset);let materialIndex=materials.indexOf(part.material);if(materialIndex<0){materialIndex=materials.length;materials.push(part.material);}
+  for(const [name,size] of Object.entries(sizes)){const a=g.attributes[name]||(name==='uv1'?g.attributes.uv:null);for(let i=0;i<g.attributes.position.count;i++)for(let k=0;k<size;k++)arrays[name].push(a&&k<a.itemSize?a.getComponent(i,k):name==='color'?1:0);}
+  const start=indices.length;for(let k=0;k<g.index.count;k+=3){const ids=[g.index.getX(k),g.index.getX(k+1),g.index.getX(k+2)],p=ids.map(i=>new T.Vector3().fromBufferAttribute(g.attributes.position,i));if(new T.Vector3().subVectors(p[1],p[0]).cross(new T.Vector3().subVectors(p[2],p[0])).lengthSq()>1e-24)indices.push(...ids.map(i=>i+offset));}if(indices.length>start)groups.push({start,count:indices.length-start,materialIndex});offset+=g.attributes.position.count;
+ }
+ const geometry=new T.BufferGeometry();for(const [name,size] of Object.entries(sizes))geometry.setAttribute(name,name==='skinIndex'?new T.Uint16BufferAttribute(arrays[name],size):new T.Float32BufferAttribute(arrays[name],size));geometry.setIndex(indices);for(const g of groups)geometry.addGroup(g.start,g.count,g.materialIndex);
+ const combined=new T.SkinnedMesh(geometry,materials);combined.name=(definition.name||'Cait')+'_'+c.outfit+'_skinned';combined.frustumCulled=false;combined.receiveShadow=true;
+ // Hair and eyelash alpha cards must not produce speckled shadow-map self-shadowing.
+ combined.castShadow=false;c.root.add(combined);combined.bind(c.skeleton);combined.normalizeSkinWeights();
+ c.soleSamples=c.soleSamples.map(i=>i+offsets.get(c.shoe));c.shoe=combined;c.mesh=combined;
+ // Retain authoring parts for export baking, without adding extra scene meshes.
+ c.parts=parts;for(const part of parts)c.root.remove(part);
+ combined.userData={materialParts:parts.map(p=>({name:p.name,vertexOffset:offsets.get(p),vertexCount:p.geometry.attributes.position.count})),skeletonBones:c.bones.length};
+}
+function makeCait(outfit='classic'){
+ if(!data)throw Error('Load character assets first');
+ const root=new T.Group();root.name=(definition.name||'Cait')+'_'+outfit;const bones=data.bones.map(b=>{const o=new T.Bone();o.name=b.name;return o;});const byName=Object.fromEntries(bones.map(b=>[b.name,b]));
+ data.bones.forEach((b,i)=>{const parent=b.parent<0?root:bones[b.parent];parent.add(bones[i]);bones[i].position.copy(vec(b.head));if(b.parent>=0)bones[i].position.sub(vec(data.bones[b.parent].head));});root.updateMatrixWorld(true);const skeleton=new T.Skeleton(bones);skeleton.calculateInverses();const mats=materials();for(const [name,material] of Object.entries(mats)){material.name=name;if(textures.external?.[name]){material.map=textures.external[name];material.color.set('#ffffff');}const v=definition.materialOverrides?.[name];if(v?.color)material.color.set(v.color);for(const property of ['alphaTest','roughness','opacity','clearcoat','clearcoatRoughness','specularIntensity','envMapIntensity','ior','metalness','transmission','thickness'])if(Number.isFinite(v?.[property]))material[property]=v[property];if(name==='eyes'&&definition.iris)material.vertexColors=false;if(v?.transmission>0)material.transparent=false;}
+ for(const m of (outfit==='anatomy'?[data.anatomy]:data.meshes)){if(m.name==='Face_freckles'||definition.hiddenMeshes?.includes(m.name))continue;if(m.name.startsWith('Casual')&&outfit!=='casual'||m.name.startsWith('Classic')&&outfit!=='classic')continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(m.position,3));if(m.material==='brows'&&m.name!=='Directional_brows'){const pos=g.attributes.position;for(let i=0;i<pos.count;i++)pos.setY(i,1.580+(pos.getY(i)-1.580)*1.25-.0035);}g.setAttribute('uv',new T.Float32BufferAttribute(m.uv,2));if(m.name==='Classic_boots'){const detail=[];for(let i=0;i<m.position.length;i+=3)detail.push((m.position[i]+.3)/.16,(m.position[i+1]+m.position[i+2])/.16);g.setAttribute('uv1',new T.Float32BufferAttribute(detail,2));}g.setAttribute('skinIndex',new T.Uint16BufferAttribute(m.skinIndex,4));g.setAttribute('skinWeight',new T.Float32BufferAttribute(m.skinWeight,4));if(m.color&&m.material!=='skin')g.setAttribute('color',new T.Float32BufferAttribute(m.color,m.color.length/(m.position.length/3)));if(m.material==='eyes'){const col=[];for(let i=0;i<m.uv.length;i+=2){const u=m.uv[i],v=m.uv[i+1],r=Math.min(Math.hypot(u-.3,v-.3),Math.hypot(u-.7,v-.7)),f=Math.max(0,Math.min(1,(.12-r)/.015));col.push(1-.05*f,1-.40*f,1-.23*f);}g.setAttribute('color',new T.Float32BufferAttribute(col,3));}g.setIndex(m.material==='lashes'?m.index.filter((_,i)=>{const first=i-i%3;const x=(m.position[m.index[first]*3]+m.position[m.index[first+1]*3])/2;return Math.abs(x)>.019&&Math.abs(x)<.047;}):m.material==='brows'&&m.name!=='Directional_brows'?m.index.filter((_,i)=>{const first=i-i%3,ids=m.index.slice(first,first+3);const x=ids.reduce((a,j)=>a+Math.abs(m.position[j*3]),0)/3,y=ids.reduce((a,j)=>a+m.position[j*3+1],0)/3;return x>.027||y>1.582;}):m.index);g.computeVertexNormals();smoothNormals(g);const mesh=new T.SkinnedMesh(g,mats[m.name.startsWith('Classic_wrap')?'bracerleather':m.name==='Classic_belt'?'darkleather':m.material]);mesh.name=m.name;mesh.castShadow=m.material!=='brows'&&m.material!=='freckles'&&m.material!=='hairstrands';mesh.receiveShadow=m.material!=='brows';mesh.frustumCulled=false;root.add(mesh);mesh.bind(skeleton);mesh.normalizeSkinWeights();}
+ const shoe=root.children.find(o=>o.isSkinnedMesh&&(o.name==='Classic_boots'||o.name==='Casual_shoes'||o.name==='Anatomy_body'));const soleSamples=[];for(let i=0;i<shoe.geometry.attributes.position.count;i++)if(shoe.geometry.attributes.position.getY(i)<.018)soleSamples.push(i);
+ const c={root,bones,byName,skeleton,mats,outfit,shoe,soleSamples,rest:new Map(bones.map(b=>[b.name,b.position.clone()]))};
+ // Small garment hardware is separate geometry; body, face and clothes are skinned meshes.
+ if(outfit==='classic'){
+ const vest=data.meshes.find(m=>m.name==='Classic_vest');
+ function surface(x,y){let hit=null;for(let i=0;i<vest.index.length;i+=3){const ids=vest.index.slice(i,i+3),ps=ids.map(j=>vest.position.slice(j*3,j*3+3));const [a,b,d]=ps;const den=(b[1]-d[1])*(a[0]-d[0])+(d[0]-b[0])*(a[1]-d[1]);if(Math.abs(den)<1e-10)continue;const u=((b[1]-d[1])*(x-d[0])+(d[0]-b[0])*(y-d[1]))/den,v=((d[1]-a[1])*(x-d[0])+(a[0]-d[0])*(y-d[1]))/den,w=1-u-v;if(Math.min(u,v,w)<-.001)continue;const z=u*a[2]+v*b[2]+w*d[2];if(Number.isFinite(definition.garments?.find(g=>g.mesh===vest.name)?.detailProjection?.minFrontDepth)&&z<definition.garments.find(g=>g.mesh===vest.name).detailProjection.minFrontDepth)continue;if(!hit||z>hit.z){const weights=new Map();ids.forEach((j,k)=>{for(let l=0;l<4;l++){const bi=vest.skinIndex[j*4+l],bw=vest.skinWeight[j*4+l]*[u,v,w][k];weights.set(bi,(weights.get(bi)||0)+bw);}});hit={z,weights:[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4)};}}return hit;}
+ function ornament(geometry,material,weightAt){const si=[],sw=[],p=geometry.attributes.position;for(let i=0;i<p.count;i++){const h=weightAt(p.getX(i),p.getY(i));let weights=h?.weights||[[data.bones.findIndex(b=>b.name==='spine02'),1]];weights=weights.map(([b,w])=>[b,Math.max(0,w)]);while(weights.length<4)weights.push([0,0]);const total=weights.reduce((s,a)=>s+a[1],0)||1;si.push(...weights.map(a=>a[0]));sw.push(...weights.map(a=>a[1]/total));}geometry.setAttribute('skinIndex',new T.Uint16BufferAttribute(si,4));geometry.setAttribute('skinWeight',new T.Float32BufferAttribute(sw,4));const m=new T.SkinnedMesh(geometry,material);m.frustumCulled=false;root.add(m);m.bind(skeleton);m.castShadow=true;}
+ for(let i=0;i<7;i++){const y=1.005+i*.045,h=surface(0,y);if(!h)continue;const g=new T.SphereGeometry(.0065,20,12).scale(1,1,.4).translate(0,y,h.z+.003);ornament(g,mats.metal,()=>h);}
+ const buckle=surface(0,.990);if(buckle){
+  const y=.975,z=buckle.z+.006;
+  ornament(new T.SphereGeometry(1,32,16).scale(.024,.024,.004).translate(0,y,z),mats.agedmetal,()=>buckle);
+  const rim=[];for(let i=0;i<=80;i++){const t=i/80*Math.PI*2;rim.push(new T.Vector3(.023*Math.cos(t),y+.023*Math.sin(t),z+.003));}
+  ornament(new T.TubeGeometry(new T.CatmullRomCurve3(rim),80,.0017,6,false),mats.metal,()=>buckle);
+  // Raised Celtic trefoil relief; fine engraving is estimated from the reference.
+  const knot=[];for(let i=0;i<=120;i++){const t=i/120*Math.PI*2;knot.push(new T.Vector3(.004*(Math.sin(t)+2*Math.sin(2*t)),y+.005*(Math.cos(t)-2*Math.cos(2*t)),z+.004+.0006*Math.sin(3*t)));}
+  ornament(new T.TubeGeometry(new T.CatmullRomCurve3(knot),120,.0011,6,false),mats.metal,()=>buckle);
+ }
+ const stitchPositions=[],stitchIndices=[];
+ for(const x of [-.079,-.071,-.013,.013,.071,.079])for(let y=1.015;y<1.345;y+=.006){const a=surface(x,y),b=surface(x,y+.0025);if(a&&b){const n=stitchPositions.length/3;stitchPositions.push(x-.0003,y,a.z+.0015,x+.0003,y,a.z+.0015,x+.0003,y+.0025,b.z+.0015,x-.0003,y+.0025,b.z+.0015);stitchIndices.push(n,n+1,n+2,n,n+2,n+3);}}
+ const stitchGeometry=new T.BufferGeometry();stitchGeometry.setAttribute('position',new T.Float32BufferAttribute(stitchPositions,3));stitchGeometry.setIndex(stitchIndices);stitchGeometry.computeVertexNormals();ornament(stitchGeometry,mats.thread,surface);
+ for(const x of [-.075,-.009,.009,.075]){const pts=[];for(let i=0;i<22;i++){const y=.985+i*.017,h=surface(x,y);if(h)pts.push(new T.Vector3(x,y,h.z+.0012));}if(pts.length>3)ornament(new T.TubeGeometry(new T.CatmullRomCurve3(pts),40,.0005,4,false),mats.thread,surface);}
+ }
+ combineCharacter(c);
+ root.userData={characterId:definition.id||'cait',characterName:definition.name||'Cait',description:'Character study. Anatomical MakeHuman CC0 topology, UV textures and weighted skinning. Reference-derived estimates, not a scan.',outfit,heightMetres:1.68};return c;
+}
+function point(name){return vec(data.bones.find(b=>b.name===name).head);}
+const q=new T.Quaternion();
+const handFrames={};
+function relaxFingers(n,side){
+ let frame=handFrames[side];
+ if(!frame){
+  const bone=name=>data.bones.find(b=>b.name===name+'_'+side);
+  const middle=bone('finger3-1'),index=bone('finger2-1'),pinky=bone('finger5-1');
+  frame=handFrames[side]={forward:vec(middle.tail).sub(vec(middle.head)).normalize(),axis:vec(pinky.head).sub(vec(index.head)).normalize().multiplyScalar(side==='L'?1:-1),directions:{}};
+  for(let f=1;f<=5;f++){const b=bone('finger'+f+'-1');frame.directions[f]=vec(b.tail).sub(vec(b.head)).normalize();}
+ }
+ for(let f=1;f<=5;f++){
+  const from=frame.directions[f],toward=from.clone().lerp(frame.forward,f===1?.32:.78).normalize();
+  const accumulated=new T.Quaternion().setFromUnitVectors(from,toward);
+  accumulated.premultiply(new T.Quaternion().setFromAxisAngle(frame.axis,f===1?.08:.16+(f-2)*.025));
+  n['finger'+f+'-1_'+side].quaternion.copy(accumulated);
+  for(let j=2;j<=3;j++){
+   const angle=f===1?.12:j===2?.32+(f-2)*.025:.17;
+   const axis=frame.axis.clone().applyQuaternion(accumulated.clone().invert());
+   const joint=n['finger'+f+'-'+j+'_'+side];
+   joint.quaternion.setFromAxisAngle(axis,angle);
+   accumulated.multiply(joint.quaternion);
+  }
+ }
+}
+function pose(c,mode,t){
+ for(const b of c.bones){b.quaternion.identity();b.position.copy(c.rest.get(b.name));}
+ const n=c.byName,walk=mode==='walk',wave=mode==='wave',tp=mode==='tpose';const period=walk?1.30:wave?3.6:6,phase=t*2*Math.PI/period;
+ // Small lateral transfer over the supporting foot; idle rests on the left leg.
+ n.root.position.x+=tp?0:walk?.009*Math.sin(phase):.045;
+ n.root.position.y+=walk?.004*(Math.cos(phase*2)-1):tp?0:.001*Math.sin(phase*2);
+ n.spine03.rotation.y=walk?.025*Math.sin(phase):tp?0:-.025;n.spine01.rotation.z=tp?0:walk?.008*Math.sin(phase):-.045+.003*Math.sin(phase);n.head.rotation.y=tp?0:wave?-.08:.025*Math.sin(phase);n.head.rotation.z=wave?-.025:0;
+ for(const side of ['L','R']){
+  const s=side==='L'?1:-1,p=phase+(s===1?0:Math.PI),swing=Math.sin(p);
+  n['upperleg01_'+side].rotation.z=tp?0:walk?-s*.135:side==='L'?-.16:.09;
+  n['upperleg01_'+side].rotation.x=walk?-.24*swing:tp?0:side==='R'?-.12:0;
+  n['lowerleg01_'+side].rotation.x=walk?.035+.43*Math.max(0,-swing):tp?0:side==='R'?.23:.015;
+  n['foot_'+side].rotation.x=walk?-.035-.16*Math.max(0,-swing):tp?0:side==='R'?-.11:-.015;
+  const upper=n['upperarm01_'+side],lower=n['lowerarm01_'+side],wrist=n['wrist_'+side];
+  const a=point('upperarm01_'+side),b=point('lowerarm01_'+side),d=point('wrist_'+side);const fromUpper=b.clone().sub(a).normalize(),fromLower=d.clone().sub(b).normalize();
+  let targetUpper=new T.Vector3(s*.16,-1,walk?.18*swing:.025),targetLower=new T.Vector3(s*.08,-1,walk?.16*swing+.09:.16);
+  if(tp){targetUpper.set(s,0,0);targetLower.set(s,0,0);}
+  if(wave&&side==='R'){targetUpper.set(-.8,-.45,.1);targetLower.set(-.15+.09*Math.sin(phase*3),1,.2);}
+  upper.quaternion.setFromUnitVectors(fromUpper,targetUpper.normalize());
+  lower.quaternion.setFromUnitVectors(fromLower,targetLower.normalize().applyQuaternion(q.copy(upper.quaternion).invert()));
+  if(wave&&side==='R'){wrist.rotation.y=-.25;wrist.rotation.z=.18*Math.sin(phase*3);wrist.rotation.x=.10*Math.cos(phase*3);}
+  if(!tp&&!(wave&&side==='R'))relaxFingers(n,side);
+ }
+ // Counter-rotate the ankles so hip adduction and the relaxed knee do not
+ // tip the whole boot onto an edge or onto its toe.
+ c.root.updateMatrixWorld(true);
+ for(const side of ['L','R']){
+  const foot=n['foot_'+side];
+  foot.quaternion.copy(foot.parent.getWorldQuaternion(new T.Quaternion())).invert();
+  if(walk){const p=phase+(side==='L'?0:Math.PI);foot.rotateX(-.09*Math.max(0,-Math.sin(p)));}
+ }
+ c.root.updateMatrixWorld(true);
+ let floor=Infinity;const solePoint=new T.Vector3();for(const i of c.soleSamples){solePoint.fromBufferAttribute(c.shoe.geometry.attributes.position,i);c.shoe.applyBoneTransform(i,solePoint);floor=Math.min(floor,solePoint.y);}if(Number.isFinite(floor)){n.root.position.y+=.002-floor;c.root.updateMatrixWorld(true);}
+}
+function clipsFor(c){return ['idle','walk','wave','tpose'].map(mode=>{const duration=mode==='walk'?1.30:mode==='wave'?3.6:6,count=mode==='tpose'?1:Math.ceil(duration*30),times=[],values=c.bones.map(()=>({q:[],p:[]}));for(let i=0;i<=count;i++){const t=i/count*duration;pose(c,mode,t);times.push(t);c.bones.forEach((b,j)=>{values[j].q.push(...b.quaternion.toArray());values[j].p.push(...b.position.toArray());});}const tracks=[];c.bones.forEach((b,j)=>{tracks.push(new T.QuaternionKeyframeTrack(b.name+'.quaternion',times,values[j].q));if(b.name==='root')tracks.push(new T.VectorKeyframeTrack(b.name+'.position',times,values[j].p));});return new T.AnimationClip(mode,duration,tracks);});}
+
+ return {get sourceIdentity(){return sourceIdentity;},updateWorkCloth,updateLeatherPalette,updateTextureLayers(layers){definition.textureLayers=structuredClone(layers);const source=textures.classicSource||textures.classic.image;textures.classicSource=source;textures.classic.dispose();textures.classic=compileTextureLayers(source,textures.patch.image,layers.canvas||[]);},updateHairAtlas(settings){const next=strandTexture(settings);definition.hairAtlas=structuredClone(settings);textures.guidedHair.dispose();textures.guidedHair=next;},updateIris(recipe){const next=irisTexture(recipe,textures.eyeSource||textures.eyes.image);definition.iris=structuredClone(recipe);textures.eyes.dispose();textures.eyes=next;},updateBrows(settings){data.profile.brows={...data.profile.brows,...settings};textures.directionalBrows.dispose();textures.directionalBrows=browTexture(data.profile.brows);},setDefinition(next){definition=structuredClone(next);for(const key of Object.keys(handFrames))delete handFrames[key];},dispose(){const seen=new Set();function visit(o){if(!o||typeof o!=="object"||seen.has(o))return;seen.add(o);if(o.isTexture){o.dispose();return;}for(const v of Object.values(o))visit(v);}visit(textures);data=null;textures=null;},loadAssets,characterData,faceControls,updateFaceControls,makeCharacter:makeCait,makeCait,pose,clipsFor,combineCharacter,smoothNormals};
+}
+const defaultRuntime=createCharacterRuntime();
+export const loadAssets=(...args)=>defaultRuntime.loadAssets(...args);
+export const characterData=(...args)=>defaultRuntime.characterData(...args);
+export const faceControls=(...args)=>defaultRuntime.faceControls(...args);
+export const updateFaceControls=(...args)=>defaultRuntime.updateFaceControls(...args);
+export const makeCait=(...args)=>defaultRuntime.makeCait(...args);
+export const pose=(...args)=>defaultRuntime.pose(...args);
+export const clipsFor=(...args)=>defaultRuntime.clipsFor(...args);
+export const combineCharacter=(...args)=>defaultRuntime.combineCharacter(...args);
+export const smoothNormals=(...args)=>defaultRuntime.smoothNormals(...args);
+
+export const loadedSourceIdentity=()=>defaultRuntime.sourceIdentity;
+
+export const exportCurrentRuntime=()=>defaultRuntime;

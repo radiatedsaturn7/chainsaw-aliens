@@ -1,3 +1,5 @@
+import {prepareCutsceneModels} from '../model3d/ModelPreparation.js';
+import CharacterStudioState from './state/states/CharacterStudioState.js';
 import {filterPlayableCarVersions,canonicalCarVersionRef,activeCarVersionRef} from '../racing/CarVersions.js';
 import {getRaceCarVersions,hydrateRaceCarVersions,resolveRaceCarVersionFile,hydrateRaceCarVersionFile} from '../ui/RaceCarVersionFiles.js';
 import {applyMotorsportRace} from '../menus/MotorsportEvents.js';
@@ -501,7 +503,7 @@ export default class Game {
       'item-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
       'doodad-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height]
     };
-    this.editorStateKeys = new Set([...Object.keys(this.editorStateTargetKeys), 'surface-studio']);
+    this.editorStateKeys = new Set([...Object.keys(this.editorStateTargetKeys), 'surface-studio', 'character-studio']);
     this.robterSession = new RobterSession({ input: this.input, audio: this.audio, isMobile: this.deviceIsMobile });
     this.editorReturnState = 'title';
     this.pixelStudioReturnState = 'title';
@@ -930,6 +932,8 @@ export default class Game {
         void openFontEditor().catch(error=>window.alert(error.message));
       } else if (action === 'menu-editor') {
         this.enterMenuEditor();
+      } else if (action === 'character-studio') {
+        this.enterCharacterStudio();
       } else if (action === 'surface-studio') {
         this.enterSurfaceStudio();
       } else if (action === 'model-editor') {
@@ -2360,6 +2364,15 @@ export default class Game {
     finally { this.menuLaunchPending = false; }
   }
 
+  enterCharacterStudio() {
+    this.transitionTo('character-studio');
+    this.setRevAudio(false);
+    this.playtestActive=false;
+  }
+  exitCharacterStudio() {
+    this.transitionTo('title', {forceCleanup:true});
+    this.title.setScreen('graphics');
+  }
   enterSurfaceStudio() {
     this.transitionTo('surface-studio');
     this.setRevAudio(false);
@@ -7119,6 +7132,7 @@ export default class Game {
   }
 
   async prepareCutsceneAudioResources(document = {}) {
+    await prepareCutsceneModels(document);
     const startedAt = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const assets = Array.isArray(document?.assets) ? document.assets : [];
     const clips = Array.isArray(document?.clips) ? document.clips : [];
@@ -11566,6 +11580,7 @@ export default class Game {
     this.stateManager.register('race-editor', createDelegatedState(this, 'raceEditor'));
     this.stateManager.register('car-editor', createDelegatedState(this, 'carEditor'));
     this.stateManager.register('tire-editor', createDelegatedState(this, 'tireEditor'));
+    this.stateManager.register('character-studio', new CharacterStudioState(this));
     this.stateManager.register('surface-studio', new SurfaceStudioState(this));
     this.stateManager.register('model-editor', createDelegatedState(this, 'modelEditor'));
     this.stateManager.register('radio-editor', createDelegatedState(this, 'radioEditor'));

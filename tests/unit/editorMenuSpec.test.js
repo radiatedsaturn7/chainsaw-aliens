@@ -71,6 +71,7 @@ test('shared editor menu specs validate for every editor', () => {
     sfx: 'timeline',
     cutscene: 'stage',
     race: 'stage',
+    character: 'stage',
     model3d: 'stage',
     'menu-designer': 'stage',
     radio: 'stage',

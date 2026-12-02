@@ -1,9 +1,10 @@
+import {normalizeModelBinding} from '../model3d/ModelBinding.js';
 import {createLoadingMenuScreen} from './MenuLoadingScreen.js';
 import {normalizeWorldMapStyle,normalizeWorldMapConnections} from './MenuWorldMap.js';
 import {DEFAULT_MUSIC_VOLUME} from '../audio/musicVolume.js';
 import {menuEmbeddedAsset} from './MenuAppearance.js';
 import {createGarageMenuScreen,createCarShowroomScreen,createTuningMenuScreen,createUpgradeMenuScreen,createWorldMapMenuScreen} from '../garage/GarageMenu.js';
-export const MENU_ELEMENT_TYPES = ['progress-bar','random-fact','garage-dialogue','garage-tuner','race-description','code-entry','world-map','car-showroom','garage-browser','shape','container','text','image','button','choice','slider','toggle','keybind','car-preview','car-description','car-stats','power-curve','video','property-display','asset-preview'];
+export const MENU_ELEMENT_TYPES = ['model','progress-bar','random-fact','garage-dialogue','garage-tuner','race-description','code-entry','world-map','car-showroom','garage-browser','shape','container','text','image','button','choice','slider','toggle','keybind','car-preview','car-description','car-stats','power-curve','video','property-display','asset-preview'];
 export const MENU_ACTION_TYPES = ['campaign-garage','save-slot','wheel-settings','haptics','cheat-code','screen','new-game','continue-game','back','set-param','race','level','movie','quit','garage-fit','garage-buy','garage-install','garage-remove','garage-tune','garage-reset'];
 export const MENU_ANIMATIONS = ['none','pulse','fade','bob','spin','typewriter'];
 export const MENU_SETTINGS = {
@@ -29,7 +30,7 @@ export function normalizeMenuElement(source={},index=0){
   const legacyIndicator=(source.selectionBorder===undefined?type==='car-showroom':source.selectionBorder===false)?'disabled':'border';
   const selectionIndicator=['cursor','border','disabled'].includes(source.selectionIndicator)?source.selectionIndicator:legacyIndicator;
   const binding=text(source.binding);if(source.angleBinding&&!validMenuParameter(source.angleBinding))throw Error('Invalid rotation binding');if(binding&&!validMenuParameter(binding))throw Error('Invalid parameter binding');
-  return {id:text(source.id,`element-${index+1}`),type,parentId:text(source.parentId),shape:['rectangle','ellipse','triangle'].includes(source.shape)?source.shape:'rectangle',fill:text(source.fill,'#49758c'),stroke:text(source.stroke,'#ffffff'),strokeWidth:number(source.strokeWidth,0,0,30),label:text(source.label,'New item'),
+  return {model:normalizeModelBinding(source.model),id:text(source.id,`element-${index+1}`),type,parentId:text(source.parentId),shape:['rectangle','ellipse','triangle'].includes(source.shape)?source.shape:'rectangle',fill:text(source.fill,'#49758c'),stroke:text(source.stroke,'#ffffff'),strokeWidth:number(source.strokeWidth,0,0,30),label:text(source.label,'New item'),
     x:number(source.x,0.1,-2,2),y:number(source.y,0.1,-2,2),w:number(source.w,0.8,0.01,3),h:number(source.h,0.08,0.01,3),
     tabOrder:Math.round(number(source.tabOrder,0,0,9999)),color:text(source.color,'#ffffff'),background:text(source.background,'#253c49'),transparentBackground:source.transparentBackground===true,showSelectedLabel:source.showSelectedLabel!==false,codeLength:Math.round(number(source.codeLength,6,1,16)),fontSize:number(source.fontSize,26,8,160),useDefaultFont:source.useDefaultFont??(!source.fontData&&(!source.fontFamily||source.fontFamily==='system-ui')),fontFamily:text(source.fontFamily,'system-ui'),fontData:menuEmbeddedAsset(source.fontData),fontFileName:text(source.fontFileName),cursorText:text(source.cursorText,'>'),cursorArtRef:text(source.cursorArtRef),cursorData:menuEmbeddedAsset(source.cursorData),cursorFileName:text(source.cursorFileName),cursorSize:number(source.cursorSize,24,8,160),selectionIndicator,selectionBorder:selectionIndicator==='border',
     dataSource:['cars','actors','parameters','doodads','garage'].includes(source.dataSource)?source.dataSource:'cars',assetRef:text(source.assetRef),property:text(source.property,'name'),suffix:text(source.suffix),decimals:number(source.decimals,0,0,6),

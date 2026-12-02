@@ -1,3 +1,4 @@
+import {isEncodedTexture} from './EncodedTexture.js';
 import * as THREE from '../vendorBridge/three.js';
 
 const clone = value => structuredClone(value);
@@ -106,7 +107,7 @@ export function weldVertices(model, ids) {
   const [keep,remove]=vertices;keep.position=vector(keep.position).add(vector(remove.position)).multiplyScalar(0.5).toArray();
   const weights=new Map();
   for(const influence of [...keep.weights,...remove.weights]){
-    const key=JSON.stringify([influence.joint,influence.bindMatrix||null]);
+    const key=JSON.stringify([influence.joint,influence.bindMatrix||model.bindMatrices?.[influence.bindMatrixRef]||null]);
     const merged=weights.get(key)||{...clone(influence),weight:0};
     merged.weight+=influence.weight/2;weights.set(key,merged);
   }
@@ -122,7 +123,7 @@ export function copyGeometry(model, {vertices=[],faces=[]}={}) {
   const selectedFaces=model.faces.filter(f=>faces.includes(f.id)||f.vertices.every(id=>vertices.includes(id)));
   const ids=new Set([...vertices,...selectedFaces.flatMap(f=>f.vertices)]);
   const materialIds=new Set(selectedFaces.map(face=>face.material));
-  return {vertices:clone(model.vertices.filter(v=>ids.has(v.id))),faces:clone(selectedFaces),
+  return {vertices:clone(model.vertices.filter(v=>ids.has(v.id)).map(v=>({...v,weights:v.weights.map(w=>{if(!w.bindMatrixRef)return w;const {bindMatrixRef,...rest}=w;return {...rest,bindMatrix:model.bindMatrices[bindMatrixRef]};})}))),faces:clone(selectedFaces),
     materials:clone(model.materials.filter(material=>materialIds.has(material.id)))};
 }
 export function pasteGeometry(model, clipboard, {offset=[0,0,0],mirror=null}={}) {
@@ -162,6 +163,7 @@ export function generateUVMap(model, faceIds=model.faces.map(f=>f.id)) {
 export function paintTexture(model, materialId, u, v, color, radius=1) {
   const material=model.materials.find(m=>m.id===materialId);if(!material)throw Error('Select a material');
   material.texture ||= {width:128,height:128,pixels:Array(128*128).fill('#ffffff')};
+  if(!material.texture.pixels)throw Error('Decode the texture before painting');
   const texture=material.texture,x=Math.round(u*(texture.width-1)),y=Math.round((1-v)*(texture.height-1));
   for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
     const px=x+dx,py=y+dy;if(dx*dx+dy*dy>radius*radius||px<0||py<0||px>=texture.width||py>=texture.height)continue;
@@ -181,12 +183,13 @@ export function validateModelDocument(model) {
   }
   const tuple=(value,size)=>Array.isArray(value)&&value.length===size&&value.every(Number.isFinite);
   const transform=value=>tuple(value.position,3)&&tuple(value.rotation,4)&&value.rotation.some(n=>n!==0)&&tuple(value.scale,3);
+  if(model.bindMatrices&&(typeof model.bindMatrices!=='object'||Array.isArray(model.bindMatrices)||Object.values(model.bindMatrices).some(m=>!tuple(m,16))))throw Error('Invalid bind matrix table');
   const vertices=new Set(model.vertices.map(v=>v.id)),joints=new Map(model.joints.map(j=>[j.id,j])),materials=new Set(model.materials.map(m=>m.id));
   if(!materials.size)throw Error('A model needs a material');
   for(const vertex of model.vertices){
     if(!tuple(vertex.position,3))throw Error('Invalid vertex position');vertex.weights||=[];
     if(!Array.isArray(vertex.weights))throw Error('Invalid vertex weights');
-    for(const w of vertex.weights)if(!joints.has(w.joint)||!Number.isFinite(w.weight)||w.weight<0||w.weight>1||(w.bindMatrix&&!tuple(w.bindMatrix,16)))throw Error('Invalid joint influence');
+    for(const w of vertex.weights)if(!joints.has(w.joint)||!Number.isFinite(w.weight)||w.weight<0||w.weight>1||(w.bindMatrix&&!tuple(w.bindMatrix,16))||(w.bindMatrixRef&&!Object.hasOwn(model.bindMatrices||{},w.bindMatrixRef)))throw Error('Invalid joint influence');
   }
   for(const face of model.faces){
     if(!Array.isArray(face.vertices)||face.vertices.length<3||new Set(face.vertices).size!==face.vertices.length||face.vertices.some(id=>!vertices.has(id))||!Array.isArray(face.uv)||face.uv.length!==face.vertices.length||face.uv.some(uv=>!tuple(uv,2))||!materials.has(face.material))throw Error('Invalid polygon');
@@ -205,7 +208,7 @@ export function validateModelDocument(model) {
   }
   for(const material of model.materials){
     const texture=material.texture;if(!texture)continue;
-    if(!Number.isInteger(texture.width)||!Number.isInteger(texture.height)||texture.width<1||texture.height<1||texture.width>4096||texture.height>4096||!Array.isArray(texture.pixels)||texture.pixels.length!==texture.width*texture.height||texture.pixels.some(p=>p!==null&&!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(p)))throw Error('Invalid material texture');
+    if(!Number.isInteger(texture.width)||!Number.isInteger(texture.height)||texture.width<1||texture.height<1||texture.width>4096||texture.height>4096||(!isEncodedTexture(texture)&&(!Array.isArray(texture.pixels)||texture.pixels.length!==texture.width*texture.height||texture.pixels.some(p=>p!==null&&!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(p)))))throw Error('Invalid material texture');
   }
   model.nextId=Math.max(nextId,Number.isSafeInteger(model.nextId)?model.nextId:1);
   model.symmetry||={x:false,y:false,z:false};model.backgrounds||={};

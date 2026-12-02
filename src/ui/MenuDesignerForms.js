@@ -1,3 +1,4 @@
+import {pickModelBinding} from './ModelPicker.js';
 import {openEditorForm,chooseEditorFiles} from './shared/editorForm.js';
 import {openProjectBrowser} from './ProjectBrowserModal.js';
 import {listProjectFiles,hydrateProjectFilePayload,saveProjectFileAndConfirm} from './projectFiles.js';
@@ -43,6 +44,7 @@ export async function setupWidget(editor){
     if(editor.mapDesigner.element&&(editor.mapDesigner.nodeId||editor.mapDesigner.linkId))return editor.mapDesigner.editSelection();
     editor.openPicker('map-tools');return;
   }
+  if(e.type==='model'){const model=await pickModelBinding(e.model);if(model)editor.change(()=>{editor.element.model=model;});return;}
   if(e.type==='image')return chooseImage(editor);
   if(e.type==='button'){
     const result=await openEditorForm('Button',[text('label','Button text',e.label),...navigationFields(e)]);if(!result)return;

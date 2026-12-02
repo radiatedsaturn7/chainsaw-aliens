@@ -1,3 +1,4 @@
+import {isEncodedTexture,textureLoaded} from './EncodedTexture.js';
 import {applyAutomotiveEnvironment,automotiveMaterial,automotivePilotEnabled} from './AutomotiveMaterials.js';
 import {benchmarkNormals,wrxMaterialKind,wrxPilotMaterial} from './WrxVisualPilot.js';
 import * as THREE from '../vendorBridge/three.js';
@@ -28,6 +29,7 @@ export function triangulateFace(model, face, vertexForId = id => model.vertices.
   return triangles;
 }
 function materialTexture(source, dataMap=false){
+  if(isEncodedTexture(source)){const texture=new THREE.TextureLoader().load(source.png,()=>{texture.userData.loading=false;textureLoaded();});texture.userData.loading=true;texture.userData.width=source.width;texture.userData.height=source.height;texture.colorSpace=dataMap?THREE.NoColorSpace:THREE.SRGBColorSpace;texture.flipY=true;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;return texture;}
   if(!source?.pixels)return null;
   const {width,height,pixels}=source;
   // Base-color hex values are already sRGB bytes. An ORM or tangent normal
@@ -64,6 +66,7 @@ export function classifyVehicleMaterial(name){
 }
 function automotiveSpecification(material,wrxPart,automotive){
   const authored=material.automotive;
+  if(authored?.preset==='gltf-pbr')return authored;
   if(!automotive)return null;
   if(authored&&typeof authored.preset==='string')return authored;
   if(!wrxPart){
@@ -129,7 +132,7 @@ export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automo
     const automotiveSurface=materials.get(material.id).userData.automotive;
     for(const face of model.faces.filter(f=>f.material===material.id))for(const triangle of triangulateFace(model,face,vertexForId,Boolean(automotiveSurface)))for(const index of triangle){
       const vertex=vertexForId(face.vertices[index]);vertices.push(...vertex.position);uvs.push(...face.uv[index]);vertexIds.push(vertex.id);faceIds.push(face.id);
-      const n=automotiveSurface&&face.cornerNormals?.[index];
+      const n=face.cornerNormals?.[index];
       if(Array.isArray(n)&&n.length===3&&n.every(Number.isFinite)){
         const len=Math.hypot(...n);
         if(len>.001) authoredCorners.push(vertexIds.length-1,n[0]/len,n[1]/len,n[2]/len);
@@ -148,17 +151,19 @@ export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automo
     // triangles around the cut without changing topology or affecting other models.
     for(let i=0;i<authoredCorners.length;i+=4)
       geometry.attributes.normal.setXYZ(authoredCorners[i],authoredCorners[i+1],authoredCorners[i+2],authoredCorners[i+3]);
-    const mesh=new THREE.Mesh(geometry,materials.get(material.id));mesh.material.name=material.name||'';mesh.userData.vertexIds=vertexIds;mesh.userData.faceIds=faceIds;mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
+    const mesh=new THREE.Mesh(geometry,materials.get(material.id));mesh.material.name=material.name||'';mesh.userData.vertexIds=vertexIds;mesh.userData.faceIds=faceIds;mesh.userData.authoredNormals=authoredCorners.length?geometry.attributes.normal.array.slice():null;mesh.castShadow=true;mesh.receiveShadow=true;root.add(mesh);
   }
   root.userData.materials=[...materials.values()];
   root.userData.automotiveMaterials=root.userData.materials.filter(m=>m.userData.automotive);
   return root;
 }
 export function updateModelPose(root,model,{clip=null,time=0,pose=null}={}){
-  const points=new Map(skinVertices(model,pose||sampleAnimation(model,clip,time)).map(v=>[v.id,v.position]));
+  const hasNormals=root.children.some(mesh=>mesh.userData.authoredNormals);
+  const points=new Map(skinVertices(model,pose||sampleAnimation(model,clip,time),{normals:hasNormals}).map(v=>[v.id,v]));
   for(const mesh of root.children){
-    const attribute=mesh.geometry.getAttribute('position');mesh.userData.vertexIds.forEach((id,index)=>attribute.setXYZ(index,...points.get(id)));
-    attribute.needsUpdate=true;mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();
+    const attribute=mesh.geometry.getAttribute('position');mesh.userData.vertexIds.forEach((id,index)=>attribute.setXYZ(index,...points.get(id).position));
+    attribute.needsUpdate=true;
+    if(mesh.userData.authoredNormals){const normal=mesh.geometry.attributes.normal,rest=mesh.userData.authoredNormals,v=new THREE.Vector3();mesh.userData.vertexIds.forEach((id,index)=>{v.fromArray(rest,index*3).applyMatrix3(points.get(id).normalMatrix).normalize();normal.setXYZ(index,v.x,v.y,v.z);});normal.needsUpdate=true;}else mesh.geometry.computeVertexNormals();mesh.geometry.computeBoundingSphere();
   }
 }
 export function disposeModelObject(root){

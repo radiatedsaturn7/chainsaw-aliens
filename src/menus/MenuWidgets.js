@@ -1,5 +1,6 @@
 // Widget metadata is shared by the designer and runtime; bindings are plain data.
 export const MENU_WIDGETS = [
+  ['model','Animated 3D model','Choose a saved model and skeletal animation.'],
   ['progress-bar','Loading progress','A movable progress bar bound to loadingProgress (0–1).'],
   ['random-fact','Random fact','A wrapped fact selected once per race load; edit the list in Properties.'],
   ['garage-dialogue','Garage dialogue','Wrapped dialogue for the highlighted tuning/upgrade option and garage events.'],
@@ -60,6 +61,7 @@ export function widgetDefaults(type){
   if(type==='asset-preview')Object.assign(shared,{dataSource:'actors',binding:'actorRef',property:''});
   if(type==='shape')Object.assign(shared,{w:0.3,h:0.2});
   if(type==='container')Object.assign(shared,{w:0.6,h:0.4});
+  if(type==='model')Object.assign(shared,{w:.35,h:.65,transparentBackground:true});
   if(type==='image')Object.assign(shared,{w:0.4,h:0.3});
   if(type==='progress-bar')Object.assign(shared,{binding:'loadingProgress',h:.045,fill:'#9bc9df'});
   if(type==='random-fact')Object.assign(shared,{facts:[],h:.16});

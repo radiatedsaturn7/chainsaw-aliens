@@ -1,3 +1,4 @@
+import {modelSprites} from '../model3d/ModelSprites.js';
 import {campaignCompletionMark,selectedCampaignPreview,drawCampaignRoutePreview} from './CampaignRoutePreview.js';
 import {campaignRegionDialogue} from './CampaignRegionDialogue.js';
 import {raceRewardQuote} from '../garage/CampaignEconomy.js';
@@ -154,6 +155,7 @@ export function drawMenuScreen(ctx,bounds,document,screen,parameters,{time=0,res
       ctx.fillStyle=element.fill;ctx.fill();if(element.strokeWidth){ctx.strokeStyle=element.stroke;ctx.lineWidth=element.strokeWidth;ctx.stroke();}
     }
     else if(element.type==='container'){if(editing){ctx.strokeStyle='#7496a8';ctx.lineWidth=1;ctx.setLineDash?.([5,4]);ctx.strokeRect(b.x,b.y,b.w,b.h);ctx.setLineDash?.([]);drawText(element.label,b.x+b.w/2,b.y+12,b.w-12);}}
+    else if(element.type==='model'){const image=modelSprites.image(element.model,time,{width:b.w,height:b.h});if(image)drawMenuImage(ctx,image,b,'contain');else drawText(element.model?.ref||'Choose a 3D model',b.x+b.w/2,b.y+b.h/2,b.w-12);}
     else if(element.type==='image'){const image=resources?.art(element.artRef,Math.floor(time*8));if(image)drawMenuImage(ctx,image,b,element.imageFit);else drawText(element.artRef||'Choose artwork',b.x+b.w/2,b.y+b.h/2,b.w-12);}
     else if(element.type==='video'){const video=videos?.get(element.id);if(video?.readyState>=2)ctx.drawImage(video,b.x,b.y,b.w,b.h);else drawText(editing?'Video: '+(element.videoUrl||'Choose source'):'Loading video…',b.x+b.w/2,b.y+b.h/2,b.w-12);}
     else if(element.type==='property-display'){const property=resources?.property(element,parameters);const shown=property==null?'—':typeof property==='number'?property.toFixed(element.decimals):typeof property==='object'?JSON.stringify(property):String(property);drawText(`${label}${label?': ':''}${shown}${element.suffix}`,b.x+b.w/2,b.y+b.h/2,Math.max(1,b.w-12));}

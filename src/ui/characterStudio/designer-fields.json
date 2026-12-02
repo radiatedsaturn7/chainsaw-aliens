@@ -1,0 +1,1784 @@
+{
+  "zygomaticProjection": {
+    "center": [
+      0.047,
+      1.55,
+      0.125
+    ],
+    "radius": [
+      0.022,
+      0.019,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "upperCheekVolume": {
+    "center": [
+      0.043,
+      1.54,
+      0.12
+    ],
+    "radius": [
+      0.026,
+      0.02,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "lowerCheekVolume": {
+    "center": [
+      0.046,
+      1.518,
+      0.12
+    ],
+    "radius": [
+      0.025,
+      0.022,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "mandibularAngle": {
+    "center": [
+      0.055,
+      1.49,
+      0.08
+    ],
+    "radius": [
+      0.025,
+      0.022,
+      0.07
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "jawWidth": {
+    "center": [
+      0.045,
+      1.49,
+      0.1
+    ],
+    "radius": [
+      0.04,
+      0.025,
+      0.08
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "chinWidth": {
+    "center": [
+      0.016,
+      1.468,
+      0.12
+    ],
+    "radius": [
+      0.028,
+      0.018,
+      0.06
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "chinHeight": {
+    "center": [
+      0,
+      1.47,
+      0.12
+    ],
+    "radius": [
+      0.035,
+      0.02,
+      0.06
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "chinProjection": {
+    "center": [
+      0,
+      1.47,
+      0.12
+    ],
+    "radius": [
+      0.035,
+      0.02,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "templeDepth": {
+    "center": [
+      0.065,
+      1.6,
+      0.07
+    ],
+    "radius": [
+      0.02,
+      0.03,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "browRidge": {
+    "center": [
+      0.033,
+      1.585,
+      0.12
+    ],
+    "radius": [
+      0.03,
+      0.014,
+      0.05
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "orbitalDepth": {
+    "center": [
+      0.032,
+      1.566,
+      0.11
+    ],
+    "radius": [
+      0.027,
+      0.019,
+      0.05
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "upperEyelidCurvature": {
+    "center": [
+      0.032,
+      1.572,
+      0.12
+    ],
+    "radius": [
+      0.02,
+      0.006,
+      0.04
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "upperEyelidHooding": {
+    "center": [
+      0.032,
+      1.578,
+      0.12
+    ],
+    "radius": [
+      0.023,
+      0.009,
+      0.04
+    ],
+    "direction": [
+      0,
+      -1,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "lowerEyelidCurvature": {
+    "center": [
+      0.032,
+      1.56,
+      0.12
+    ],
+    "radius": [
+      0.02,
+      0.006,
+      0.04
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "innerCanthus": {
+    "center": [
+      0.013,
+      1.565,
+      0.12
+    ],
+    "radius": [
+      0.017,
+      0.012,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "outerCanthus": {
+    "center": [
+      0.052,
+      1.566,
+      0.11
+    ],
+    "radius": [
+      0.017,
+      0.012,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "nasalBridgeWidth": {
+    "center": [
+      0.008,
+      1.55,
+      0.14
+    ],
+    "radius": [
+      0.012,
+      0.025,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "nasalBridgeProjection": {
+    "center": [
+      0,
+      1.55,
+      0.14
+    ],
+    "radius": [
+      0.015,
+      0.026,
+      0.04
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "nasalTip": {
+    "center": [
+      0,
+      1.537,
+      0.155
+    ],
+    "radius": [
+      0.015,
+      0.012,
+      0.035
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "nostrilOrientation": {
+    "center": [
+      0.012,
+      1.532,
+      0.14
+    ],
+    "radius": [
+      0.008,
+      0.007,
+      0.03
+    ],
+    "direction": [
+      0,
+      -1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "upperLipVolume": {
+    "center": [
+      0,
+      1.512,
+      0.15
+    ],
+    "radius": [
+      0.024,
+      0.008,
+      0.025
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "lowerLipVolume": {
+    "center": [
+      0,
+      1.497,
+      0.145
+    ],
+    "radius": [
+      0.024,
+      0.009,
+      0.025
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "mouthWidth": {
+    "center": [
+      0.022,
+      1.507,
+      0.14
+    ],
+    "radius": [
+      0.012,
+      0.012,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "cupidsBow": {
+    "center": [
+      0.006,
+      1.514,
+      0.15
+    ],
+    "radius": [
+      0.006,
+      0.007,
+      0.03
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "philtrum": {
+    "center": [
+      0.004,
+      1.521,
+      0.14
+    ],
+    "radius": [
+      0.005,
+      0.008,
+      0.035
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "mouthCorner": {
+    "center": [
+      0.023,
+      1.507,
+      0.14
+    ],
+    "radius": [
+      0.009,
+      0.009,
+      0.035
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "clavicles": {
+    "center": [
+      0.1,
+      1.39,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "deltoids": {
+    "center": [
+      0.2,
+      1.34,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperRibCage": {
+    "center": [
+      0.11,
+      1.29,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "lowerRibCage": {
+    "center": [
+      0.1,
+      1.18,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "chest": {
+    "center": [
+      0.07,
+      1.3,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "naturalWaist": {
+    "center": [
+      0.1,
+      1.07,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperPelvis": {
+    "center": [
+      0.13,
+      0.96,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.05,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "lowerPelvis": {
+    "center": [
+      0.14,
+      0.86,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperThighs": {
+    "center": [
+      0.13,
+      0.72,
+      0.025
+    ],
+    "radius": [
+      0.08,
+      0.1,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "knees": {
+    "center": [
+      0.14,
+      0.47,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.055,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "calves": {
+    "center": [
+      0.15,
+      0.31,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.08,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "ankles": {
+    "center": [
+      0.16,
+      0.11,
+      0.025
+    ],
+    "radius": [
+      0.045,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "claviclesDepth": {
+    "center": [
+      0.1,
+      1.39,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "claviclesHeight": {
+    "center": [
+      0.1,
+      1.39,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "deltoidsDepth": {
+    "center": [
+      0.2,
+      1.34,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "deltoidsHeight": {
+    "center": [
+      0.2,
+      1.34,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperRibCageDepth": {
+    "center": [
+      0.11,
+      1.29,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperRibCageHeight": {
+    "center": [
+      0.11,
+      1.29,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "lowerRibCageDepth": {
+    "center": [
+      0.1,
+      1.18,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "lowerRibCageHeight": {
+    "center": [
+      0.1,
+      1.18,
+      0.025
+    ],
+    "radius": [
+      0.09,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "chestDepth": {
+    "center": [
+      0.07,
+      1.3,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "chestHeight": {
+    "center": [
+      0.07,
+      1.3,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "naturalWaistDepth": {
+    "center": [
+      0.1,
+      1.07,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "naturalWaistHeight": {
+    "center": [
+      0.1,
+      1.07,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperPelvisDepth": {
+    "center": [
+      0.13,
+      0.96,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.05,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperPelvisHeight": {
+    "center": [
+      0.13,
+      0.96,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.05,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "lowerPelvisDepth": {
+    "center": [
+      0.14,
+      0.86,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "lowerPelvisHeight": {
+    "center": [
+      0.14,
+      0.86,
+      0.025
+    ],
+    "radius": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperThighsDepth": {
+    "center": [
+      0.13,
+      0.72,
+      0.025
+    ],
+    "radius": [
+      0.08,
+      0.1,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "upperThighsHeight": {
+    "center": [
+      0.13,
+      0.72,
+      0.025
+    ],
+    "radius": [
+      0.08,
+      0.1,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "kneesDepth": {
+    "center": [
+      0.14,
+      0.47,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.055,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "kneesHeight": {
+    "center": [
+      0.14,
+      0.47,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.055,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "calvesDepth": {
+    "center": [
+      0.15,
+      0.31,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.08,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "calvesHeight": {
+    "center": [
+      0.15,
+      0.31,
+      0.025
+    ],
+    "radius": [
+      0.06,
+      0.08,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "anklesDepth": {
+    "center": [
+      0.16,
+      0.11,
+      0.025
+    ],
+    "radius": [
+      0.045,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "anklesHeight": {
+    "center": [
+      0.16,
+      0.11,
+      0.025
+    ],
+    "radius": [
+      0.045,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "wendland",
+    "magnitude": 0,
+    "category": "body"
+  },
+  "foreheadHeight": {
+    "center": [
+      0,
+      1.642,
+      0.1
+    ],
+    "radius": [
+      0.08,
+      0.052,
+      0.09
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "foreheadCurvature": {
+    "center": [
+      0,
+      1.618,
+      0.128
+    ],
+    "radius": [
+      0.075,
+      0.04,
+      0.04
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "cheekboneHeight": {
+    "center": [
+      0.05,
+      1.548,
+      0.12
+    ],
+    "radius": [
+      0.029,
+      0.023,
+      0.05
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "cheekboneWidth": {
+    "center": [
+      0.058,
+      1.55,
+      0.106
+    ],
+    "radius": [
+      0.029,
+      0.024,
+      0.055
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "alarWidth": {
+    "center": [
+      0.013,
+      1.532,
+      0.15
+    ],
+    "radius": [
+      0.009,
+      0.011,
+      0.026
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "nasalTipHeight": {
+    "center": [
+      0,
+      1.538,
+      0.16
+    ],
+    "radius": [
+      0.014,
+      0.012,
+      0.026
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "philtrumLength": {
+    "center": [
+      0,
+      1.516,
+      0.144
+    ],
+    "radius": [
+      0.025,
+      0.018,
+      0.035
+    ],
+    "direction": [
+      0,
+      -1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "outerCanthusElevation": {
+    "center": [
+      0.043,
+      1.566,
+      0.122
+    ],
+    "radius": [
+      0.01,
+      0.01,
+      0.025
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "innerCanthusElevation": {
+    "center": [
+      0.019,
+      1.565,
+      0.127
+    ],
+    "radius": [
+      0.008,
+      0.009,
+      0.022
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "facialAsymmetry": {
+    "center": [
+      0.039,
+      1.533,
+      0.125
+    ],
+    "radius": [
+      0.035,
+      0.042,
+      0.05
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "none",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "eyeApertureUpper": {
+    "center": [
+      0.031,
+      1.571,
+      0.131
+    ],
+    "radius": [
+      0.017,
+      0.005,
+      0.016
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  },
+  "eyeApertureLower": {
+    "center": [
+      0.031,
+      1.562,
+      0.131
+    ],
+    "radius": [
+      0.017,
+      0.004,
+      0.016
+    ],
+    "direction": [
+      0,
+      -1,
+      0
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ]
+  }
+}

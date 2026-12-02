@@ -53,13 +53,15 @@ export function sampleAnimation(model,clipId,time,{loop=true}={}){
     pose[id]={position:v(a.position).lerp(v(b.position),alpha).toArray(),rotation:q(a.rotation).slerp(q(b.rotation),alpha).normalize().toArray(),scale:v(a.scale).lerp(v(b.scale),alpha).toArray()};
   }return pose;
 }
-export function skinVertices(model,pose={}){
+export function skinVertices(model,pose={}, {normals=false}={}){
   const bind=jointMatrices(model),animated=jointMatrices(model,pose),skin=new Map([...bind].map(([id,matrix])=>[id,animated.get(id).clone().multiply(matrix.clone().invert())]));
+  const referenced=new Map();for(const vertex of model.vertices)for(const influence of vertex.weights||[]){const ref=influence.bindMatrixRef,key=influence.joint+':'+ref;if(ref&&!referenced.has(key)&&model.bindMatrices?.[ref]&&animated.has(influence.joint))referenced.set(key,animated.get(influence.joint).clone().multiply(new THREE.Matrix4().fromArray(model.bindMatrices[ref])));}
   return model.vertices.map(vertex=>{
-    const output=new THREE.Vector3();let total=0;
-    for(const influence of vertex.weights||[]){const matrix=influence.bindMatrix&&animated.has(influence.joint)?animated.get(influence.joint).clone().multiply(new THREE.Matrix4().fromArray(influence.bindMatrix)):skin.get(influence.joint);if(!matrix||!(influence.weight>0))continue;output.addScaledVector(v(vertex.position).applyMatrix4(matrix),influence.weight);total+=influence.weight;}
+    const output=new THREE.Vector3(),blended=normals?new THREE.Matrix4():null; if(blended)blended.elements.fill(0);let total=0;
+    for(const influence of vertex.weights||[]){const matrix=influence.bindMatrixRef?referenced.get(influence.joint+':'+influence.bindMatrixRef):influence.bindMatrix&&animated.has(influence.joint)?animated.get(influence.joint).clone().multiply(new THREE.Matrix4().fromArray(influence.bindMatrix)):skin.get(influence.joint);if(!matrix||!(influence.weight>0))continue;output.addScaledVector(v(vertex.position).applyMatrix4(matrix),influence.weight);total+=influence.weight;if(blended)for(let i=0;i<16;i++)blended.elements[i]+=matrix.elements[i]*influence.weight;}
     if(total<1)output.addScaledVector(v(vertex.position),1-total);else if(total>1)output.divideScalar(total);
-    return {id:vertex.id,position:output.toArray()};
+    if(blended){if(total<1)for(const i of [0,5,10,15])blended.elements[i]+=1-total;else if(total>1)for(let i=0;i<16;i++)blended.elements[i]/=total;}
+    return {id:vertex.id,position:output.toArray(),...(blended?{normalMatrix:new THREE.Matrix3().getNormalMatrix(blended)}:{})};
   });
 }
 export function solveIK(model,pose,endJointId,target,{chainLength=3,iterations=24,tolerance=0.001}={}){

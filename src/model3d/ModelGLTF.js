@@ -1,10 +1,12 @@
+import {encodeTexture} from './EncodedTexture.js';
 import * as THREE from '../vendorBridge/three.js';
 import {GLTFLoader} from '../../vendor/three-addons/loaders/GLTFLoader.js';
 import {createModelDocument,addVertex,joinPolygon,modelId,validateModelDocument} from './ModelDocument.js';
 import {addAnimation,setKeyframe} from './ModelRig.js';
 
+const textureReadCache=new WeakMap(),textureColorCache=new WeakMap();
 function readTexture(texture) {
-  const image=texture?.image;if(!image)return null;
+  const image=texture?.image;if(!image)return null;if(textureReadCache.has(image))return textureReadCache.get(image);
   const ratio=Math.min(1,1024/Math.max(image.width,image.height));
   const width=Math.max(1,Math.round(image.width*ratio)),height=Math.max(1,Math.round(image.height*ratio));
   if(texture.isDataTexture&&image.data instanceof Uint8Array&&image.data.length===image.width*image.height*4&&ratio===1)
@@ -13,15 +15,16 @@ function readTexture(texture) {
   const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
   const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)return null;
   ctx.drawImage(image,0,0,width,height);
-  return {width,height,data:ctx.getImageData(0,0,width,height).data};
+  const result={width,height,data:ctx.getImageData(0,0,width,height).data};textureReadCache.set(image,result);return result;
 }
 const byteHex=Array.from({length:256},(_,v)=>v.toString(16).padStart(2,'0'));
 function textureDocument(width,height,rgba) {
+  const encoded=encodeTexture(width,height,rgba);if(encoded)return encoded;
   const pixels=new Array(width*height);
   for(let i=0;i<pixels.length;i++)pixels[i]='#'+rgba(i).map(v=>byteHex[v]).join('');
   return {width,height,pixels};
 }
-const colorTexture=image=>image&&textureDocument(image.width,image.height,i=>Array.from(image.data.subarray(i*4,i*4+4)));
+const colorTexture=image=>{if(!image)return null;if(textureColorCache.has(image))return textureColorCache.get(image);const result=encodeTexture(image.width,image.height,image.data)||textureDocument(image.width,image.height,i=>Array.from(image.data.subarray(i*4,i*4+4)));textureColorCache.set(image,result);return result;};
 function compatibleMap(texture,flipY) {
   return texture&& !texture.isCompressedTexture && Number(texture.channel||0)===0&&
     (texture.flipY===false)===flipY&&texture.offset.x===0&&texture.offset.y===0&&
@@ -57,9 +60,10 @@ function importedMaterial(id,source) {
   return material;
 }
 export function convertGLTFScene(gltf,name='Imported model'){
-  const model=createModelDocument(name),scene=gltf.scene,nodes=[],nodeIds=new Map(),materials=new Map();scene.updateMatrixWorld(true);
+  const model=createModelDocument(name),bindingKeys=new Map(),scene=gltf.scene,nodes=[],nodeIds=new Map(),materials=new Map();scene.updateMatrixWorld(true);
   scene.traverse(node=>{nodes.push(node);nodeIds.set(node.uuid,modelId(model,'joint'));});
   for(const node of nodes)model.joints.push({id:nodeIds.get(node.uuid),name:node.name||node.type,parent:nodeIds.get(node.parent?.uuid)||null,position:node.position.toArray(),rotation:node.quaternion.toArray(),scale:node.scale.toArray()});
+  model.bindMatrices={};
   for(const node of nodes.filter(n=>n.isMesh)){
     const geometry=node.geometry,positions=geometry.getAttribute('position');if(!positions)continue;
     if(geometry.morphAttributes.position?.length)throw Error('Morph-target animation is not yet editable; import a bone-animated model');
@@ -69,6 +73,7 @@ export function convertGLTFScene(gltf,name='Imported model'){
       const id=modelId(model,'material');materials.set(source.uuid,id);model.materials.push(importedMaterial(id,source));
     }
     const inverseWorld=node.matrixWorld.clone().invert(),normalWorld=new THREE.Matrix3().getNormalMatrix(node.matrixWorld),mirrored=node.matrixWorld.determinant()<0,ids=[];
+    const bindingRefs=node.isSkinnedMesh?node.skeleton.boneInverses.map(inverse=>{const matrix=inverse.clone().multiply(node.bindMatrix).multiply(inverseWorld).toArray(),key=matrix.join(',');if(!bindingKeys.has(key)){const id='bind-'+bindingKeys.size;bindingKeys.set(key,id);model.bindMatrices[id]=matrix;}return bindingKeys.get(key);}):[];
     for(let i=0;i<positions.count;i++){
       const point=new THREE.Vector3().fromBufferAttribute(positions,i).applyMatrix4(node.matrixWorld);ids.push(addVertex(model,point.toArray()));
       const vertex=model.vertices.at(-1);
@@ -76,8 +81,7 @@ export function convertGLTFScene(gltf,name='Imported model'){
         for(let lane=0;lane<4;lane++){
           const boneIndex=skinIndex.getComponent(i,lane),weight=skinWeight.getComponent(i,lane),bone=node.skeleton.bones[boneIndex];
           if(!bone||weight<=0)continue;
-          const bindMatrix=node.skeleton.boneInverses[boneIndex].clone().multiply(node.bindMatrix).multiply(inverseWorld);
-          vertex.weights.push({joint:nodeIds.get(bone.uuid),weight,bindMatrix:bindMatrix.toArray()});
+          vertex.weights.push({joint:nodeIds.get(bone.uuid),weight,bindMatrixRef:bindingRefs[boneIndex]});
         }
       }else vertex.weights=[{joint:nodeIds.get(node.uuid),weight:1}];
     }
@@ -87,8 +91,11 @@ export function convertGLTFScene(gltf,name='Imported model'){
       // Three reverses its front-face rule for negative world determinants.
       // Once flattened to positions, preserve that parity in the indices.
       if(mirrored)[corners[1],corners[2]]=[corners[2],corners[1]];
-      joinPolygon(model,corners.map(index=>ids[index]),materials.get(source.uuid));
-      const face=model.faces.at(-1);
+      // Indexed GLTF triangles already refer to this geometry. Avoid O(faces * vertices) editor validation.
+      if(corners.some(index=>!Number.isInteger(index)||index<0||index>=ids.length))throw Error('Invalid GLTF triangle index');
+      if(new Set(corners).size<3)continue;
+      const face={id:modelId(model,'f'),vertices:corners.map(index=>ids[index]),material:materials.get(source.uuid),uv:[]};
+      model.faces.push(face);
       face.uv=corners.map(index=>{const point=uv?[uv.getX(index),uv.getY(index)]:[0,0];return materialFlipY(source)?[point[0],1-point[1]]:point;});
       if(normal)face.cornerNormals=corners.map(index=>new THREE.Vector3().fromBufferAttribute(normal,index).applyNormalMatrix(normalWorld).toArray());
     }

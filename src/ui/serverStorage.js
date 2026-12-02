@@ -16,6 +16,7 @@ const ASSET_REF_MARKER = '__chainsawAssetRef';
 
 let syncQueue = Promise.resolve();
 const volatileFiles = new Map();
+const volatileFileRevisions = new Map();
 const volatileFileSources = new Map();
 let showroomEpoch=0;
 const showroomRevisions=new Map();
@@ -161,16 +162,17 @@ function normalizeIndex(index = {}) {
 
 function updateCachedPayload(payload, source = 'server') {
   if (!payload?.folder || !payload?.name) return false;
-  const raw = JSON.stringify(payload);
   const key = fileKey(payload.folder, payload.name);
   // A late response must not replace edits saved while its request was in flight.
   const current = volatileFiles.get(key);
   if (current) {
     try {
-      if (Number(JSON.parse(current).savedAt || 0) > Number(payload.savedAt || 0)) return false;
+      if (Number(volatileFileRevisions.get(key) ?? JSON.parse(current).savedAt ?? 0) > Number(payload.savedAt || 0)) return false;
     } catch { /* Replace invalid cache entries. */ }
   }
+  const raw = JSON.stringify(payload);
   invalidateShowroomArt(payload.folder,payload.name);
+  volatileFileRevisions.set(key,Number(payload.savedAt||0));
   volatileFiles.set(key, raw);
   volatileFileSources.set(key, source);
   if (!serverIndex[payload.folder]) serverIndex[payload.folder] = {};
@@ -582,7 +584,7 @@ export function setServerStorageEnabled(enabled) {
   void enabled;
 }
 
-export function upsertCachedProjectFile(folder, name, raw) {
+export function upsertCachedProjectFile(folder, name, raw, metadata = null) {
   if (!folder || !name || typeof raw !== 'string') return;
   const key = fileKey(folder, name);
   invalidateShowroomArt(folder,name);
@@ -591,7 +593,8 @@ export function upsertCachedProjectFile(folder, name, raw) {
   if (!serverIndex[folder]) serverIndex[folder] = {};
   const existing = serverIndex[folder][name];
   try {
-    const payload = JSON.parse(raw);
+    const payload = metadata || JSON.parse(raw);
+    volatileFileRevisions.set(key,Number(payload.savedAt||0));
     serverIndex[folder][name] = {
       ...existing,
       updatedAt: Number(existing?.updatedAt || payload?.savedAt || Date.now()),
@@ -611,6 +614,7 @@ export function deleteCachedProjectFile(folder, name) {
   const key = fileKey(folder, name);
   invalidateShowroomArt(folder,name);
   volatileFiles.delete(key);
+  volatileFileRevisions.delete(key);
   volatileFileSources.delete(key);
   if (serverIndex[folder]) delete serverIndex[folder][name];
 }
@@ -694,6 +698,7 @@ export function listCachedProjectFiles(folder) {
 export function clearCachedProjectFilesForTests() {
   showroomEpoch++;showroomRevisions.clear();
   volatileFiles.clear();
+  volatileFileRevisions.clear();
   volatileFileSources.clear();
   staticManifestPromise = null;
   staticLegacyPresetMetadataPromise = null;
@@ -718,7 +723,7 @@ export async function saveServerFile(folder, name, data, options = {}) {
     const payload = await requestJson('/__storage/file', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ folder, name, savedAt, version, createVersion, data }),
+      body: options.serializedPayload || JSON.stringify({ folder, name, savedAt, version, createVersion, data }),
       timeoutMs: options.timeoutMs
     });
     const responseFile = payload.file && typeof payload.file === 'object' ? payload.file : {};
@@ -730,7 +735,9 @@ export async function saveServerFile(folder, name, data, options = {}) {
       ...responseFile,
       data: hasOwn(responseFile, 'data') ? responseFile.data : data
     };
-    updateCachedPayload(savedFile, 'server');
+    const key=fileKey(folder,name);
+    if(responseFile.dataOmitted===true&&volatileFileRevisions.get(key)===savedAt&&volatileFiles.has(key)){volatileFileSources.set(key,'server');}
+    else updateCachedPayload(savedFile, 'server');
     setStorageApiAvailability(true);
     return { ...savedFile, persisted: true };
   } catch (error) {
