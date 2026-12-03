@@ -36,6 +36,7 @@ export async function exportForRuntime(runtime,outfit,profile={}){
  c.shoe=c.parts.find(p=>p.name===(outfit==='classic'?'Classic_boots':'Casual_shoes'));c.soleSamples=[];for(let i=0;i<c.shoe.geometry.attributes.position.count;i++)if(c.shoe.geometry.attributes.position.getY(i)<.018)c.soleSamples.push(i);runtime.combineCharacter(c);
  // Uniform unused attributes are safe; remove COLOR_0 and UV1 from the engine asset.
  c.mesh.geometry.deleteAttribute('color');c.mesh.geometry.deleteAttribute('uv1');const animations=runtime.clipsFor(c);runtime.pose(c,'tpose',0);c.root.updateMatrixWorld(true);
+ if(profile.provenance)c.root.userData.provenance=structuredClone(profile.provenance);
  c.root.userData.engineTarget='Chainsaw Aliens editable ModelGLTF importer; UV0 baked materials';
  return compactGLB(await new GLTFExporter().parseAsync(c.root,{binary:true,animations}));
 }

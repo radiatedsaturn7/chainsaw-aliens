@@ -1,7 +1,8 @@
+import {subdivideGarment} from './garment-subdivision.js';
 import * as T from './vendor/three.module.js';
 // A reusable coverage surface derived from the anatomical topology. The hairline is an asset curve.
 export function buildScalp(data,cfg){
- if(!cfg)return;const source=data.anatomy,g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(source.position,3));g.setIndex(source.index);g.computeVertexNormals();const n=g.attributes.normal.array,boundary=cfg.boundary;
+ if(!cfg)return;const source=structuredClone(data.anatomy);if(cfg.subdivision){const low=Math.min(...cfg.boundary.map(p=>p[1]))-.02;source.index=source.index.filter((_,i)=>source.index.slice(i-i%3,i-i%3+3).some(j=>source.position[j*3+1]>low));subdivideGarment(source,cfg.subdivision);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(source.position,3));g.setIndex(source.index);g.computeVertexNormals();const n=g.attributes.normal.array,boundary=cfg.boundary;
  if(!Array.isArray(boundary)||boundary.length<3||boundary.some(p=>p.length!==2||p.some(x=>!Number.isFinite(x))))throw Error('Scalp requires angle/height boundary samples');
  const edge=a=>{for(let i=1;i<boundary.length;i++)if(a<=boundary[i][0]){const t=(a-boundary[i-1][0])/(boundary[i][0]-boundary[i-1][0]);return boundary[i-1][1]*(1-t)+boundary[i][1]*t;}return boundary.at(-1)[1];};
  const m={name:cfg.mesh||'Hair_scalp',material:'hairbase',position:[],uv:[],index:[],skinIndex:[],skinWeight:[],color:[]},ids=new Map(),alpha=[];

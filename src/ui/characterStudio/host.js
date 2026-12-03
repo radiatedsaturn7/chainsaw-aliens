@@ -10,7 +10,7 @@ const zoom=el('input',{type:'range',min:0,max:100,value:50,ariaLabel:'Preview zo
 const hotbar=el('nav',{id:'host-hotbar',ariaLabel:'Character tools'});document.body.append(hotbar);
 for(const title of ['Wardrobe & movement','Characters'].reverse()){const node=[...aside.children].find(e=>e.querySelector('legend')?.textContent===title);if(node)aside.prepend(node);}
 const groups=[...aside.children].filter(e=>e.matches('fieldset,details'));
-for(const [label,pattern] of [['Character',/character/i],['Body',/anatom|sculpt/i],['Face',/face|skin|makeup/i],['Hair',/hair/i],['Clothes',/garment|wardrobe/i],['Materials',/material|leather/i]]){
+for(const [label,pattern] of [['Character',/character/i],['Body',/anatom|sculpt/i],['Face',/^Skin & makeup layers$/i],['Hair',/hair/i],['Clothes',/garment|wardrobe/i],['Materials',/material|leather/i]]){
  const b=el('button',{textContent:label});b.onclick=()=>{const target=groups.find(g=>pattern.test(g.querySelector('legend,summary')?.textContent||''))||groups[0];aside.classList.add('host-open');if(target.tagName==='DETAILS')target.open=true;target.scrollIntoView({block:'start'});};hotbar.append(b);const top=el('button',{textContent:label});top.onclick=b.onclick;document.querySelector('header').insertBefore(top,document.querySelector('header strong'));
 }
 const close=el('button',{textContent:'Done',id:'host-inspector-close'});close.onclick=()=>aside.classList.remove('host-open');aside.prepend(close);
