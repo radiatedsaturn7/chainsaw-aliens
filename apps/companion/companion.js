@@ -57,7 +57,41 @@ try{
   const lighting=createCharacterLighting(T,renderer,scene);lighting.apply({preset:'neutral'});
   const floor=new T.Mesh(new T.PlaneGeometry(12,12),new T.MeshStandardMaterial({color:0x343b43}));floor.rotation.x=-Math.PI/2;scene.add(floor);
   const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix();};new ResizeObserver(resize).observe(stage);resize();
-  const gltf=await new GLTFLoader().loadAsync(new URL('../../src/ui/characterStudio/benchmark/cait-benchmark-chainsaw.glb',import.meta.url).href);
+  // Decode embedded GLB images directly, avoiding sandboxed blob URLs.
+  const textureStats={decoded:0,failed:0};
+  const loader=new GLTFLoader();
+  if(typeof createImageBitmap==='function')loader.register(parser=>{
+    const original=parser.loadImageSource.bind(parser);
+    const directCache=new Map();
+    parser.loadImageSource=function(index,imageLoader){
+      const source=parser.json.images?.[index];
+      if(source?.bufferView===undefined)return original(index,imageLoader);
+      if(directCache.has(index))return directCache.get(index).then(texture=>texture.clone());
+      const promise=parser.getDependency('bufferView',source.bufferView).then(async bytes=>{
+        try{
+          const bitmap=await createImageBitmap(new Blob([bytes],{type:source.mimeType}),{premultiplyAlpha:'none',colorSpaceConversion:'none'});
+          const texture=new T.Texture(bitmap);
+          texture.needsUpdate=true;
+          textureStats.decoded++;
+          return texture;
+        }catch(error){
+          console.warn('Companion direct texture decode failed',index,error);
+          try{return await original(index,imageLoader);}
+          catch(fallbackError){textureStats.failed++;throw fallbackError;}
+        }
+      });
+      directCache.set(index,promise);
+      return promise;
+    };
+    return {name:'RTG_companion_embedded_images'};
+  });
+  const gltf=await loader.loadAsync(new URL('../../src/ui/characterStudio/benchmark/cait-benchmark-chainsaw.glb',import.meta.url).href);
+  const mapped=new Set();
+  gltf.scene.traverse(node=>{if(node.isMesh)for(const material of [].concat(node.material||[]))for(const value of Object.values(material))if(value?.isTexture)mapped.add(value);});
+  const diagnostics=document.createElement('small');
+  diagnostics.style.cssText='display:block;color:inherit;opacity:.8;overflow-wrap:anywhere';
+  diagnostics.textContent='Texture decoder v2 · '+textureStats.decoded+' direct images · '+textureStats.failed+' failed · '+mapped.size+' material textures';
+  status.insertAdjacentElement('afterend',diagnostics);
   scene.add(gltf.scene);mixer=new T.AnimationMixer(gltf.scene);clips=gltf.animations;
   for(const c of clips){const opt=document.createElement('option');opt.value=opt.textContent=c.name;motion.append(opt);}
   if(!clips.length)status.textContent='Character loaded; no animation clips in export.';
