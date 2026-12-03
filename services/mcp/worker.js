@@ -29,6 +29,7 @@ export function dispatch(m,base){
 }
 export default {async fetch(req,env){
   const url=new URL(req.url);
+  if(url.pathname==='/healthz' && req.method==='GET')return Response.json({status:'ok',service:'rtg-companion',version:'0.1.0'});
   if(url.pathname!=='/mcp')return new Response('RTG Companion MCP prototype. POST /mcp',{status:404});
   if(req.method!=='POST')return new Response(null,{status:405,headers:{Allow:'POST'}});
   let base;try{const u=new URL(env.ASSET_BASE);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)throw Error();base=u.href.replace(/\/$/,'');}catch{return new Response('Configure HTTPS ASSET_BASE',{status:503});}
