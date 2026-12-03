@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cait-benchmark",
-  "name": "Cait — surface reconstruction candidate",
+  "name": "Cait — facial likeness review candidate",
   "modelURL": "./assets/character.json",
   "profile": {
     "height": 1.68,
@@ -382,14 +382,14 @@
   "appearance": {
     "oralPigment": 0.55,
     "pigmentation": 0.1,
-    "noseRedness": 0.12,
+    "noseRedness": 0.18,
     "browPigmentation": 0.15,
     "pores": 0.85,
     "skinRoughness": 0.58,
-    "eyeshadow": 0.045,
-    "eyeliner": 0.3,
-    "underEye": 0.09,
-    "lipPigment": 0.76,
+    "eyeshadow": 0,
+    "eyeliner": 0.12,
+    "underEye": 0.02,
+    "lipPigment": 0.55,
     "blush": 0.1,
     "freckles": 0.72,
     "weathering": 0.04,
@@ -452,9 +452,24 @@
         ]
       ]
     },
-    "nasalShadowRecovery": 0.95,
+    "nasalShadowRecovery": 0.8,
     "regionalVariation": 0.55,
-    "orbitalShadowRecovery": 0.65
+    "orbitalShadowRecovery": 0.85,
+    "cheekPink": 0.55,
+    "earPink": 0.35,
+    "chinPink": 0.2,
+    "neckPink": 0.15,
+    "lipSeparation": 0.9,
+    "upperLipColor": "#985640",
+    "lowerLipColor": "#B66D52",
+    "lipRecessColor": "#754236",
+    "regionalRoughness": 1,
+    "foreheadRoughness": 0.44,
+    "noseRoughness": 0.37,
+    "cheekboneRoughness": 0.47,
+    "lowerCheekRoughness": 0.58,
+    "chinRoughness": 0.5,
+    "lipRoughness": 0.29
   },
   "materialOverrides": {
     "cornea": {
@@ -475,34 +490,37 @@
       "color": "#ffffff"
     },
     "hairbase": {
-      "color": "#b7a39a",
+      "color": "#ffffff",
       "alphaToCoverage": false,
-      "alphaTest": 0.15
+      "alphaTest": 0.15,
+      "roughness": 0.9,
+      "specularIntensity": 0.1
     },
     "hairstrands": {
-      "roughness": 0.72,
-      "specularIntensity": 0.24,
-      "color": "#c6aaa1",
+      "roughness": 0.78,
+      "specularIntensity": 0.15,
+      "color": "#ffffff",
       "alphaTest": 0.32,
       "alphaToCoverage": false,
       "anisotropy": 0.82
     },
     "canvas": {
       "color": "#ffffff",
-      "roughness": 0.82
+      "roughness": 0.94
     },
     "patch": {
       "color": "#c4bc96",
       "roughness": 0.91
     },
     "steel": {
-      "roughness": 0.6,
+      "roughness": 0.95,
       "metalness": 1,
       "color": "#ffffff"
     },
     "bracerleather": {
-      "roughness": 0.69,
-      "color": "#b8a99b"
+      "roughness": 0.82,
+      "color": "#b8a99b",
+      "clearcoat": 0.02
     },
     "bootleather": {
       "roughness": 0.72,
@@ -638,6 +656,212 @@
       ]
     },
     {
+      "name": "Malar pad continuity",
+      "center": [
+        0.036,
+        1.544,
+        0.128
+      ],
+      "radius": [
+        0.028,
+        0.023,
+        0.035
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "magnitude": 0.004,
+      "symmetry": "x",
+      "falloff": "smooth",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ]
+    },
+    {
+      "name": "Lateral cheek blend",
+      "center": [
+        0.058,
+        1.527,
+        0.09
+      ],
+      "radius": [
+        0.032,
+        0.033,
+        0.06
+      ],
+      "direction": [
+        0.45,
+        0,
+        1
+      ],
+      "magnitude": 0.0055,
+      "symmetry": "x",
+      "falloff": "smooth",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ]
+    },
+    {
+      "name": "Nasolabial soft transition",
+      "center": [
+        0.019,
+        1.528,
+        0.143
+      ],
+      "path": [
+        [
+          0.017,
+          1.529,
+          0.145
+        ],
+        [
+          0.022,
+          1.52,
+          0.143
+        ],
+        [
+          0.026,
+          1.508,
+          0.137
+        ]
+      ],
+      "radius": [
+        0.006,
+        0.008,
+        0.025
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "magnitude": 0.00045,
+      "symmetry": "x",
+      "falloff": "smooth",
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "affectSkeleton": false
+    },
+    {
+      "name": "Alar outer curvature",
+      "center": [
+        0.014,
+        1.533,
+        0.149
+      ],
+      "radius": [
+        0.008,
+        0.009,
+        0.025
+      ],
+      "direction": [
+        1,
+        0.15,
+        0.25
+      ],
+      "magnitude": 0.00075,
+      "symmetry": "x",
+      "falloff": "smooth",
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "affectSkeleton": false
+    },
+    {
+      "name": "Upper lip vermilion definition",
+      "center": [
+        0.008,
+        1.508,
+        0.147
+      ],
+      "radius": [
+        0.012,
+        0.005,
+        0.022
+      ],
+      "direction": [
+        0,
+        0.12,
+        1
+      ],
+      "magnitude": 0.0014,
+      "symmetry": "x",
+      "falloff": "smooth",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ]
+    },
+    {
+      "name": "Neutral lip contact",
+      "center": [
+        0,
+        1.501,
+        0.145
+      ],
+      "radius": [
+        0.025,
+        0.006,
+        0.022
+      ],
+      "direction": [
+        0,
+        1,
+        0.45
+      ],
+      "magnitude": 0.0038,
+      "symmetry": "x",
+      "falloff": "smooth",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ]
+    },
+    {
+      "name": "Philtrum transition",
+      "center": [
+        0,
+        1.518,
+        0.148
+      ],
+      "radius": [
+        0.004,
+        0.008,
+        0.022
+      ],
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "magnitude": 0.00035,
+      "symmetry": "x",
+      "falloff": "smooth",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ]
+    },
+    {
       "center": [
         0,
         1.642,
@@ -684,7 +908,7 @@
       ],
       "symmetry": "x",
       "falloff": "wendland",
-      "magnitude": 0.0018,
+      "magnitude": 0.0003,
       "category": "face",
       "affectSkeleton": false,
       "meshes": [
@@ -723,35 +947,6 @@
       ],
       "name": "cheekboneHeight",
       "controlId": "cheekboneHeight"
-    },
-    {
-      "center": [
-        0.045,
-        1.49,
-        0.1
-      ],
-      "radius": [
-        0.06,
-        0.035,
-        0.12
-      ],
-      "direction": [
-        1,
-        0,
-        0
-      ],
-      "symmetry": "x",
-      "falloff": "wendland",
-      "magnitude": 0.006,
-      "category": "face",
-      "affectSkeleton": false,
-      "meshes": [
-        "anatomy",
-        "Classic_body",
-        "Casual_body"
-      ],
-      "name": "jawWidth",
-      "controlId": "jawWidth"
     },
     {
       "center": [
@@ -800,7 +995,7 @@
       ],
       "symmetry": "x",
       "falloff": "smooth",
-      "magnitude": -0.0019,
+      "magnitude": 0.0002,
       "category": "face",
       "affectSkeleton": false,
       "meshes": [
@@ -858,7 +1053,7 @@
       ],
       "symmetry": "x",
       "falloff": "wendland",
-      "magnitude": 0.005,
+      "magnitude": 0.003,
       "category": "face",
       "affectSkeleton": false,
       "meshes": [
@@ -897,35 +1092,6 @@
       ],
       "name": "lowerCheekVolume",
       "controlId": "lowerCheekVolume"
-    },
-    {
-      "center": [
-        0.024,
-        1.468,
-        0.12
-      ],
-      "radius": [
-        0.04,
-        0.023,
-        0.08
-      ],
-      "direction": [
-        1,
-        0,
-        0
-      ],
-      "symmetry": "x",
-      "falloff": "wendland",
-      "magnitude": 0.005,
-      "category": "face",
-      "affectSkeleton": false,
-      "meshes": [
-        "anatomy",
-        "Classic_body",
-        "Casual_body"
-      ],
-      "name": "chinWidth",
-      "controlId": "chinWidth"
     },
     {
       "center": [
@@ -1129,6 +1295,311 @@
       ],
       "name": "chinHeight",
       "controlId": "chinHeight"
+    },
+    {
+      "center": [
+        0.024,
+        1.468,
+        0.12
+      ],
+      "radius": [
+        0.04,
+        0.023,
+        0.08
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "symmetry": "x",
+      "falloff": "wendland",
+      "magnitude": -0.003,
+      "category": "face",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "name": "chinWidth",
+      "controlId": "chinWidth"
+    },
+    {
+      "center": [
+        0,
+        1.47,
+        0.12
+      ],
+      "radius": [
+        0.035,
+        0.02,
+        0.06
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "symmetry": "x",
+      "falloff": "wendland",
+      "magnitude": -0.003,
+      "category": "face",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "name": "chinProjection",
+      "controlId": "chinProjection"
+    },
+    {
+      "direction": [
+        0,
+        1,
+        -0.3
+      ],
+      "symmetry": "x",
+      "falloff": "smooth",
+      "magnitude": 0.002,
+      "category": "face",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "center": [
+        0.022,
+        1.464,
+        0.125
+      ],
+      "radius": [
+        0.018,
+        0.018,
+        0.07
+      ],
+      "name": "chinRounding",
+      "controlId": "chinRounding"
+    },
+    {
+      "center": [
+        0.045,
+        1.49,
+        0.1
+      ],
+      "radius": [
+        0.06,
+        0.035,
+        0.12
+      ],
+      "direction": [
+        1,
+        0,
+        0
+      ],
+      "symmetry": "x",
+      "falloff": "wendland",
+      "magnitude": 0.0025,
+      "category": "face",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "name": "jawWidth",
+      "controlId": "jawWidth"
+    },
+    {
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "symmetry": "x",
+      "falloff": "smooth",
+      "magnitude": 0.003,
+      "category": "body",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "center": [
+        0.015,
+        1.385,
+        0.072
+      ],
+      "path": [
+        [
+          0.015,
+          1.385,
+          0.072
+        ],
+        [
+          0.045,
+          1.38,
+          0.067
+        ],
+        [
+          0.075,
+          1.38,
+          0.057
+        ],
+        [
+          0.11,
+          1.373,
+          0.052
+        ]
+      ],
+      "radius": [
+        0.017,
+        0.009,
+        0.035
+      ],
+      "name": "clavicleRidge",
+      "controlId": "clavicleRidge"
+    },
+    {
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "symmetry": "x",
+      "falloff": "smooth",
+      "magnitude": 0.0018,
+      "category": "body",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "center": [
+        0.039,
+        1.46,
+        0.054
+      ],
+      "path": [
+        [
+          0.039,
+          1.46,
+          0.054
+        ],
+        [
+          0.032,
+          1.43,
+          0.066
+        ],
+        [
+          0.022,
+          1.405,
+          0.067
+        ],
+        [
+          0.012,
+          1.387,
+          0.072
+        ]
+      ],
+      "radius": [
+        0.009,
+        0.016,
+        0.025
+      ],
+      "name": "neckTendon",
+      "controlId": "neckTendon"
+    },
+    {
+      "direction": [
+        0,
+        0,
+        -1
+      ],
+      "symmetry": "x",
+      "falloff": "smooth",
+      "magnitude": 0.0015,
+      "category": "body",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "center": [
+        0,
+        1.386,
+        0.072
+      ],
+      "radius": [
+        0.018,
+        0.015,
+        0.035
+      ],
+      "name": "sternalNotch",
+      "controlId": "sternalNotch"
+    },
+    {
+      "center": [
+        0.033,
+        1.585,
+        0.12
+      ],
+      "radius": [
+        0.03,
+        0.014,
+        0.05
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "symmetry": "x",
+      "falloff": "wendland",
+      "magnitude": -0.0015,
+      "category": "face",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "name": "browRidge",
+      "controlId": "browRidge"
+    },
+    {
+      "center": [
+        0.032,
+        1.566,
+        0.11
+      ],
+      "radius": [
+        0.027,
+        0.019,
+        0.05
+      ],
+      "direction": [
+        0,
+        0,
+        1
+      ],
+      "symmetry": "x",
+      "falloff": "wendland",
+      "magnitude": 0.0015,
+      "category": "face",
+      "affectSkeleton": false,
+      "meshes": [
+        "anatomy",
+        "Classic_body",
+        "Casual_body"
+      ],
+      "name": "orbitalDepth",
+      "controlId": "orbitalDepth"
     }
   ],
   "notes": "Review candidate. Original preset and assets preserved. Localized face reconstruction, authored hair guides, panel garment fit and material repairs are serialized here. See benchmark review report for unresolved likeness, hair and posed garment limitations. | Jeans silhouette locked; crown/likeness fitting candidate.",
@@ -1416,7 +1887,7 @@
           0.046
         ],
         "symmetry": "x",
-        "fairing": 0.65
+        "fairing": 1.2
       }
     ]
   },
@@ -1427,10 +1898,10 @@
     "tailDrop": 0.003,
     "thickness": 0.0068,
     "taper": 0.72,
-    "innerSoftness": 0.12,
+    "innerSoftness": 0.06,
     "hairDirection": 0.85,
     "densityLayer": true,
-    "density": 4.7
+    "density": 4.3
   },
   "eyeAttachments": {
     "globe": "high-poly",
@@ -1471,10 +1942,10 @@
             ]
           ],
           "widths": [
-            0.0055,
+            0.0075,
             0.008,
             0.006,
-            0.0018
+            0.0016
           ]
         },
         {
@@ -1501,14 +1972,14 @@
             ]
           ],
           "widths": [
-            0.0055,
+            0.0075,
             0.008,
             0.006,
-            0.0018
+            0.0016
           ]
         }
       ],
-      "arch": 0.0026,
+      "arch": 0.001,
       "elevation": -0.0004,
       "widthScale": 1.08
     }
@@ -1526,9 +1997,9 @@
     ],
     "radius": 0.115,
     "pupilRatio": 0.34,
-    "color": "#526047",
-    "sclera": "#c6c1b5",
-    "limbalColor": "#27312b",
+    "color": "#626b48",
+    "sclera": "#cbc5b9",
+    "limbalColor": "#293227",
     "seed": 17,
     "transparentIslands": [
       {
@@ -1544,327 +2015,336 @@
     "preserveFiberLuminance": true
   },
   "referenceFit": {
-    "image": "references/cait-user-original.jpg",
-    "width": 1920,
-    "height": 1080,
-    "view": "oblique portrait; not frontal",
-    "annotationMethod": "Manually visually reviewed by assistant against original and 2x crop. Not user-verified, not automatic detector ground truth.",
+    "image": "references/cait-warm-portrait.jpg",
+    "width": 355,
+    "height": 500,
+    "view": "Warm portrait, slight three-quarter angle",
+    "annotationMethod": "Approximate manual assistant annotation of supplied 355x500 original; uncertainty included, not ground truth.",
     "points": {
       "eyeOuter_R": {
         "xy": [
-          845,
-          467
+          68,
+          221
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "eyeInner_R": {
         "xy": [
-          938,
-          472
+          118,
+          224
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "lidUpper_R": {
         "xy": [
-          892,
-          454
+          94,
+          211
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "lidLower_R": {
         "xy": [
-          892,
-          480
+          94,
+          228
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "eyeInner_L": {
         "xy": [
-          1062,
-          457
+          184,
+          223
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "eyeOuter_L": {
         "xy": [
-          1157,
-          452
+          238,
+          218
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "lidUpper_L": {
         "xy": [
-          1105,
-          438
+          211,
+          209
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "lidLower_L": {
         "xy": [
-          1105,
-          461
+          211,
+          228
         ],
-        "uncertaintyPx": 5,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "browInner_R": {
         "xy": [
-          950,
-          423
+          126,
+          193
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "browArch_R": {
         "xy": [
-          894,
-          407
+          93,
+          188
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "browOuter_R": {
         "xy": [
-          836,
-          433
+          64,
+          207
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "browInner_L": {
         "xy": [
-          1043,
-          402
+          177,
+          189
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "browArch_L": {
         "xy": [
-          1120,
-          387
+          216,
+          184
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "browOuter_L": {
         "xy": [
-          1178,
-          401
+          250,
+          199
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "nasalBridge": {
         "xy": [
-          995,
-          480
+          153,
+          235
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "nasalTip": {
         "xy": [
-          990,
-          582
+          151,
+          278
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "nostril_R": {
         "xy": [
-          957,
-          585
+          137,
+          289
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "nostril_L": {
         "xy": [
-          1025,
-          578
+          170,
+          288
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "mouthCorner_R": {
         "xy": [
-          930,
-          675
+          119,
+          333
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "mouthCorner_L": {
         "xy": [
-          1075,
-          666
+          197,
+          336
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "upperLip": {
         "xy": [
-          995,
-          649
+          155,
+          327
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "lipPeak_R": {
         "xy": [
-          963,
-          643
+          142,
+          322
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "lipPeak_L": {
         "xy": [
-          1025,
-          643
+          166,
+          322
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "lowerLip": {
         "xy": [
-          1005,
-          702
+          157,
+          348
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       },
       "chin": {
         "xy": [
-          1009,
-          792
+          160,
+          401
         ],
-        "uncertaintyPx": 9,
+        "uncertaintyPx": 4,
         "visible": true,
         "verified": true,
-        "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+        "reviewedBy": "assistant approximate visual annotation"
       }
     },
     "silhouette": [
       {
         "xy": [
-          845,
-          614
+          66,
+          277
         ],
-        "uncertaintyPx": 12,
+        "uncertaintyPx": 6,
         "verified": true,
-        "region": "visible lower face; assistant manual annotation"
+        "region": "visible lower face"
       },
       {
         "xy": [
-          880,
-          698
+          81,
+          333
         ],
-        "uncertaintyPx": 12,
+        "uncertaintyPx": 6,
         "verified": true,
-        "region": "visible lower face; assistant manual annotation"
+        "region": "visible lower face"
       },
       {
         "xy": [
-          941,
-          765
+          106,
+          377
         ],
-        "uncertaintyPx": 12,
+        "uncertaintyPx": 6,
         "verified": true,
-        "region": "visible lower face; assistant manual annotation"
+        "region": "visible lower face"
       },
       {
         "xy": [
-          1009,
-          792
+          160,
+          401
         ],
-        "uncertaintyPx": 12,
+        "uncertaintyPx": 6,
         "verified": true,
-        "region": "visible lower face; assistant manual annotation"
+        "region": "visible lower face"
       },
       {
         "xy": [
-          1120,
-          761
+          204,
+          386
         ],
-        "uncertaintyPx": 12,
+        "uncertaintyPx": 6,
         "verified": true,
-        "region": "visible lower face; assistant manual annotation"
+        "region": "visible lower face"
       },
       {
         "xy": [
-          1209,
-          701
+          242,
+          348
         ],
-        "uncertaintyPx": 12,
+        "uncertaintyPx": 6,
         "verified": true,
-        "region": "visible lower face; assistant manual annotation"
+        "region": "visible lower face"
+      },
+      {
+        "xy": [
+          267,
+          287
+        ],
+        "uncertaintyPx": 6,
+        "verified": true,
+        "region": "visible lower face"
       }
     ],
-    "notes": "Hair hides cranial outline. Body landmarks require separately posed full-body reference. Single-view fit does not establish depth.",
+    "notes": "Small source portrait; apparent illumination and expression differ. Camera-only landmark fit cannot establish depth or a likeness score.",
     "camera": {
-      "yaw": 0.09990234375000014,
-      "pitch": 0.037709960937499995,
-      "roll": 0.047236328125,
-      "distance": 0.6849218749999998,
-      "centerX": 1033.28857421875,
-      "centerY": 485.478515625
+      "yaw": 0.10167968750000003,
+      "pitch": 0.03665039062499999,
+      "roll": 0.031347656250000015,
+      "distance": 0.6051953125000002,
+      "centerX": 173.16347656250008,
+      "centerY": 236.19140625
     },
     "fov": 30,
     "target": [
@@ -2616,7 +3096,12 @@
         0.07,
         0.2
       ]
-    ]
+    ],
+    "imageTransform": {
+      "scale": 1,
+      "x": 0,
+      "y": 0
+    }
   },
   "surfaceRegions": [
     {
@@ -2694,11 +3179,11 @@
         "twist": -0.16092681978530476,
         "taper": 0.23,
         "clump": 0,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "crown",
         "thicknessProfile": [
@@ -2772,11 +3257,11 @@
         "twist": -0.01769795941111027,
         "taper": 0.23,
         "clump": 1,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "crown",
         "thicknessProfile": [
@@ -2850,11 +3335,11 @@
         "twist": -0.012301772212597012,
         "taper": 0.23,
         "clump": 2,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "crown",
         "thicknessProfile": [
@@ -2928,11 +3413,11 @@
         "twist": 0.010649248182327126,
         "taper": 0.23,
         "clump": 3,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "crown",
         "thicknessProfile": [
@@ -3009,8 +3494,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3081,8 +3566,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3153,8 +3638,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3220,8 +3705,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3287,8 +3772,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3354,8 +3839,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3426,8 +3911,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3495,11 +3980,11 @@
         "twist": 0.04678744153628153,
         "taper": 0.4,
         "clump": 11,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -3576,8 +4061,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "thicknessProfile": [
@@ -3645,11 +4130,11 @@
         "twist": 0.04045169894752343,
         "taper": 0.4,
         "clump": 13,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -3723,11 +4208,11 @@
         "twist": 0.007831193370744477,
         "taper": 0.4,
         "clump": 14,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -3801,11 +4286,11 @@
         "twist": 0.24973710918733147,
         "taper": 0.4,
         "clump": 15,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -3879,11 +4364,11 @@
         "twist": -0.22461748699015688,
         "taper": 0.4,
         "clump": 16,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -3957,11 +4442,11 @@
         "twist": 0.16104996159311546,
         "taper": 0.4,
         "clump": 17,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4035,11 +4520,11 @@
         "twist": -0.18392932046029048,
         "taper": 0.4,
         "clump": 18,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4113,11 +4598,11 @@
         "twist": 0.06344613231645525,
         "taper": 0.4,
         "clump": 19,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4191,11 +4676,11 @@
         "twist": -0.04756997114116268,
         "taper": 0.4,
         "clump": 20,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4269,11 +4754,11 @@
         "twist": 0.20708123797341157,
         "taper": 0.4,
         "clump": 21,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4347,11 +4832,11 @@
         "twist": -0.08910022266761364,
         "taper": 0.4,
         "clump": 22,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4425,11 +4910,11 @@
         "twist": -0.024191569314801042,
         "taper": 0.4,
         "clump": 23,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4503,11 +4988,11 @@
         "twist": -0.22382756376151283,
         "taper": 0.4,
         "clump": 24,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4581,11 +5066,11 @@
         "twist": 0.25574001222309484,
         "taper": 0.4,
         "clump": 25,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4659,11 +5144,11 @@
         "twist": -0.2605546239098238,
         "taper": 0.4,
         "clump": 26,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4732,11 +5217,11 @@
         "twist": 0.12033218521060651,
         "taper": 0.4,
         "clump": 27,
-        "strandDensity": 0.95,
+        "strandDensity": 0.6,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "primary",
         "thicknessProfile": [
@@ -4813,8 +5298,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -4879,8 +5364,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -4940,8 +5425,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5001,8 +5486,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5067,8 +5552,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5133,8 +5618,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5199,8 +5684,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5265,8 +5750,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5331,8 +5816,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5397,8 +5882,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5463,8 +5948,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5529,8 +6014,8 @@
         "strandDensity": 0.1,
         "alphaCoverage": 0.55,
         "gravity": 0.001,
-        "rootColor": "#38262a",
-        "tipColor": "#68453e",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "flyaway",
         "rootTaper": 0.14,
@@ -5590,8 +6075,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#432b2d",
-        "tipColor": "#5e3934",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "surfaceFrame": 0,
@@ -5669,8 +6154,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#432b2d",
-        "tipColor": "#5e3934",
+        "rootColor": "#512922",
+        "tipColor": "#9b5540",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "surfaceFrame": 0,
@@ -5748,8 +6233,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#432b2d",
-        "tipColor": "#5e3934",
+        "rootColor": "#42221e",
+        "tipColor": "#914d3b",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "surfaceFrame": 0,
@@ -5827,8 +6312,8 @@
         "strandDensity": 0.95,
         "alphaCoverage": 1,
         "gravity": 0.001,
-        "rootColor": "#432b2d",
-        "tipColor": "#5e3934",
+        "rootColor": "#492620",
+        "tipColor": "#854332",
         "flyawayVariation": 0.00065,
         "layer": "fringe",
         "surfaceFrame": 0,
@@ -6145,15 +6630,36 @@
         "maxTravel": 0.06,
         "edgeClearance": 0.0006
       }
+    },
+    "outerLayer": {
+      "enabled": true,
+      "volume": 0.0007,
+      "length": 0.009,
+      "curvature": 0.001,
+      "density": 12,
+      "width": 0.012,
+      "direction": 0,
+      "rootColor": "#492620",
+      "tipColor": "#914d3b"
+    },
+    "clusters": {
+      "enabled": true,
+      "count": 2,
+      "minWidth": 0.014,
+      "overlap": 0.5,
+      "curvature": 0.002,
+      "tipVariation": 0.008
     }
   },
   "hairAtlas": {
     "featheredTips": true,
     "densityScale": 1,
-    "baseCoverage": 1,
-    "fiberScale": 1.35,
+    "baseCoverage": 0.5,
+    "fiberScale": 0.9,
     "rootOpacity": 0,
-    "rootFade": 0.28
+    "rootFade": 0.28,
+    "normalBlend": 0.85,
+    "foundationColor": "#63362b"
   },
   "garments": [
     {
@@ -6565,9 +7071,9 @@
             ]
           ],
           "color": [
-            0.64,
-            0.58,
-            0.53
+            0.48,
+            0.4,
+            0.35
           ],
           "boundaryLinks": {
             "left": {
@@ -7190,9 +7696,9 @@
             ]
           ],
           "color": [
-            0.64,
-            0.58,
-            0.53
+            0.48,
+            0.4,
+            0.35
           ],
           "boundaryLinks": {
             "left": {
@@ -7639,7 +8145,10 @@
   "textureLayers": {
     "canvas": []
   },
-  "hiddenMeshes": [],
+  "hiddenMeshes": [
+    "Classic_patch_L_binding",
+    "Classic_patch_R_binding"
+  ],
   "surfaceFitting": [
     {
       "mesh": "Classic_patch_L",
@@ -7650,16 +8159,18 @@
       "radius": 0.08,
       "transferWeights": true,
       "thickness": 0.0006,
-      "subdivision": 4,
+      "subdivision": 2,
       "project": true,
       "projection": "front",
       "normalizeUV": true,
       "stitching": {
         "radius": 0.00024,
         "spacing": 0.0035,
-        "clearance": 0.0002
+        "clearance": 0.0002,
+        "mode": "texture"
       },
-      "uvProjection": "front"
+      "uvProjection": "front",
+      "boundaryFallback": "closest"
     },
     {
       "mesh": "Classic_patch_R",
@@ -7676,9 +8187,11 @@
       "stitching": {
         "radius": 0.00024,
         "spacing": 0.0035,
-        "clearance": 0.0002
+        "clearance": 0.0002,
+        "mode": "texture"
       },
-      "uvProjection": "front"
+      "uvProjection": "front",
+      "boundaryFallback": "closest"
     },
     {
       "mesh": "Classic_patch_L_binding",
@@ -7713,6 +8226,102 @@
       "transferWeights": true,
       "subdivision": 2,
       "onlyOutward": true
+    },
+    {
+      "mesh": "Classic_boots",
+      "target": "Classic_steel_toe_L",
+      "projection": "top",
+      "normalSign": -1,
+      "mode": "clearance",
+      "clearance": 0.0012,
+      "maxMove": 0.012,
+      "onlyOutward": true,
+      "bounds": [
+        [
+          -0.3,
+          0.3
+        ],
+        [
+          0.028,
+          0.09
+        ],
+        [
+          0.16,
+          0.22
+        ]
+      ]
+    },
+    {
+      "mesh": "Classic_boots",
+      "target": "Classic_steel_toe_R",
+      "projection": "top",
+      "normalSign": -1,
+      "mode": "clearance",
+      "clearance": 0.0012,
+      "maxMove": 0.012,
+      "onlyOutward": true,
+      "bounds": [
+        [
+          -0.3,
+          0.3
+        ],
+        [
+          0.028,
+          0.09
+        ],
+        [
+          0.16,
+          0.22
+        ]
+      ]
+    },
+    {
+      "mesh": "Classic_boot_shaft_L",
+      "target": "Classic_boots",
+      "mode": "clearance",
+      "clearance": 0.0015,
+      "maxMove": 0.035,
+      "radius": 0.05,
+      "onlyOutward": true,
+      "transferWeights": true,
+      "bounds": [
+        [
+          -0.3,
+          0.3
+        ],
+        [
+          0.11,
+          0.35
+        ],
+        [
+          -0.1,
+          0.15
+        ]
+      ]
+    },
+    {
+      "mesh": "Classic_boot_shaft_R",
+      "target": "Classic_boots",
+      "mode": "clearance",
+      "clearance": 0.0015,
+      "maxMove": 0.035,
+      "radius": 0.05,
+      "onlyOutward": true,
+      "transferWeights": true,
+      "bounds": [
+        [
+          -0.3,
+          0.3
+        ],
+        [
+          0.11,
+          0.35
+        ],
+        [
+          -0.1,
+          0.15
+        ]
+      ]
     }
   ],
   "exportProfiles": {
@@ -7725,10 +8334,20 @@
           "roughness": 0.035
         }
       },
-      "notes": "Installed ModelGLTF importer retains PBR and transparency but omits transmission, anisotropy, vertex colors and UV1. Export bakes colors/UV transforms; corneal reflection uses a transparent approximation. Directional hair highlights remain a renderer limitation."
+      "notes": "Installed ModelGLTF importer retains PBR and transparency but omits transmission, anisotropy, vertex colors and UV1. Export bakes colors/UV transforms; corneal reflection uses a transparent approximation. Directional hair highlights remain a renderer limitation.",
+      "textureSize": 512,
+      "materialTextureSizes": {
+        "skin": 1024,
+        "canvas": 1024,
+        "leather": 1024,
+        "hairstrands": 1024,
+        "hairbase": 1024,
+        "bootleather": 1024,
+        "eyes": 1024
+      }
     }
   },
-  "benchmarkStatus": "Structural correction trial; visual acceptance pending.",
+  "benchmarkStatus": "Surface-detail and budget candidate; visual acceptance remains pending.",
   "bodyCoverage": [
     {
       "mesh": "Classic_body",
@@ -7823,8 +8442,8 @@
     "wear": "#b58a60",
     "seam": "#34231e",
     "edgeWear": 0.4,
-    "recoverSourceDetail": true,
-    "detailContrast": 0.62,
+    "recoverSourceDetail": false,
+    "detailContrast": 0.32,
     "seamPositions": [
       0,
       0.32,
@@ -7832,24 +8451,78 @@
       1
     ],
     "boundaryStitching": true,
-    "centralWarmth": 0.45,
+    "centralWarmth": 0.55,
     "resolution": 2048,
-    "grainStrength": 1.35,
+    "grainStrength": 0.7,
     "procedural": true,
     "accessories": {
-      "base": "#3e271e",
-      "midtone": "#765039",
-      "wear": "#ab8258",
+      "base": "#53352a",
+      "midtone": "#8e6148",
+      "wear": "#b28a63",
       "seam": "#281c17",
       "centralWarmth": 0.25,
-      "grainStrength": 1.6
-    }
+      "grainStrength": 0.8,
+      "creaseBands": [
+        {
+          "v": 0.2,
+          "depth": 17,
+          "width": 0.016,
+          "centerU": 0.5,
+          "radiusU": 0.55,
+          "curvature": 0.06
+        },
+        {
+          "v": 0.48,
+          "depth": 17,
+          "width": 0.016,
+          "centerU": 0.5,
+          "radiusU": 0.55,
+          "curvature": 0.06
+        },
+        {
+          "v": 0.78,
+          "depth": 17,
+          "width": 0.016,
+          "centerU": 0.5,
+          "radiusU": 0.55,
+          "curvature": 0.06
+        }
+      ]
+    },
+    "panelContrast": 0.3,
+    "stitchMode": "texture",
+    "creaseBands": [
+      {
+        "v": 0.12,
+        "depth": 18,
+        "width": 0.014,
+        "centerU": 0.18,
+        "radiusU": 0.3,
+        "curvature": 0.025
+      },
+      {
+        "v": 0.2,
+        "depth": 16,
+        "width": 0.014,
+        "centerU": 0.8,
+        "radiusU": 0.3,
+        "curvature": 0.025
+      },
+      {
+        "v": 0.27,
+        "depth": 12,
+        "width": 0.014,
+        "centerU": 0.15,
+        "radiusU": 0.3,
+        "curvature": 0.025
+      }
+    ]
   },
   "fabricMaterial": {
     "normalStrength": 0.55,
     "regionalWeave": true,
     "mesh": "Classic_trousers",
-    "color": "#927947",
+    "color": "#aa884e",
     "resolution": 2048,
     "wearZones": [
       {
@@ -7877,8 +8550,8 @@
       "startHeight": 0.76,
       "endHeight": 0.9,
       "sourceMidtone": 105,
-      "upperContrast": 0.4,
-      "lowerContrast": 0.45
+      "upperContrast": 0,
+      "lowerContrast": 0.16
     },
     "patch": {
       "base": "#6f7250",
@@ -7887,10 +8560,25 @@
       "repeat": 4
     },
     "weaveSize": 0.0018,
-    "weaveContrast": 3.5,
-    "dirtStrength": 7,
+    "weaveContrast": 1.2,
+    "dirtStrength": 2,
     "sourceMesh": "Casual_jeans",
-    "roughnessBase": 210
+    "roughnessBase": 202,
+    "normalRecovery": 0.03,
+    "normalRecoveryZones": [
+      {
+        "height": 0.49,
+        "radius": 0.095,
+        "strength": 0.55
+      },
+      {
+        "height": 0.26,
+        "radius": 0.035,
+        "strength": 0.3
+      }
+    ],
+    "suppressSourcePockets": true,
+    "sourceDetailStrength": 0.1
   },
   "fabricRegions": [
     {
@@ -7923,11 +8611,12 @@
               0.798
             ]
           ],
-          "clearance": 0.003,
+          "clearance": 0.0015,
           "stitching": {
             "radius": 0.0002,
             "spacing": 0.0035,
-            "clearance": 0.0002
+            "clearance": 0.0002,
+            "mode": "texture"
           },
           "material": "canvasDetail",
           "continuousUV": true
@@ -8001,11 +8690,12 @@
               0.9322
             ]
           ],
-          "clearance": 0.003,
+          "clearance": 0.0015,
           "stitching": {
             "radius": 0.0002,
             "spacing": 0.0035,
-            "clearance": 0.0002
+            "clearance": 0.0002,
+            "mode": "texture"
           },
           "material": "canvasDetail",
           "continuousUV": true
@@ -8035,11 +8725,12 @@
               0.798
             ]
           ],
-          "clearance": 0.003,
+          "clearance": 0.0015,
           "stitching": {
             "radius": 0.0002,
             "spacing": 0.0035,
-            "clearance": 0.0002
+            "clearance": 0.0002,
+            "mode": "texture"
           },
           "material": "canvasDetail",
           "continuousUV": true
@@ -8113,11 +8804,12 @@
               0.9322
             ]
           ],
-          "clearance": 0.003,
+          "clearance": 0.0015,
           "stitching": {
             "radius": 0.0002,
             "spacing": 0.0035,
-            "clearance": 0.0002
+            "clearance": 0.0002,
+            "mode": "texture"
           },
           "material": "canvasDetail",
           "continuousUV": true
@@ -8125,18 +8817,119 @@
       ],
       "waistband": {
         "mesh": "Classic_waistband",
-        "bottom": 0.93,
-        "top": 0.986,
+        "bottom": 0.926,
+        "top": 0.975,
         "referenceHeight": 0.915,
         "centerZ": 0.025,
         "clearance": 0.0015,
         "thickness": 0.001,
         "material": "canvasDetail",
         "continuousUV": true,
-        "uvRepeat": 8
+        "uvRepeat": 8,
+        "followSurface": true
       },
       "sourceMesh": "Casual_jeans",
-      "hiddenBelow": 0.22
+      "hiddenBelow": 0.22,
+      "continuousHem": true,
+      "compression": [
+        {
+          "center": [
+            -0.14,
+            0.465,
+            0.055
+          ],
+          "radius": [
+            0.095,
+            0.135,
+            0.14
+          ],
+          "count": 4,
+          "depth": 0.006,
+          "width": 0.0045,
+          "spacing": 0.028,
+          "orientation": -0.12,
+          "curvature": 0.18,
+          "falloff": 1.4,
+          "asymmetry": 0.55,
+          "side": 1
+        },
+        {
+          "center": [
+            0.14,
+            0.465,
+            0.055
+          ],
+          "radius": [
+            0.095,
+            0.135,
+            0.14
+          ],
+          "count": 4,
+          "depth": 0.006,
+          "width": 0.0045,
+          "spacing": 0.028,
+          "orientation": 0.12,
+          "curvature": 0.18,
+          "falloff": 1.4,
+          "asymmetry": 0.55,
+          "side": 1
+        }
+      ],
+      "hiddenAbove": 0.93
+    },
+    {
+      "mesh": "Classic_wrap_L",
+      "regions": [],
+      "compression": [
+        {
+          "center": [
+            0.376,
+            1.11,
+            0.09
+          ],
+          "radius": [
+            0.095,
+            0.09,
+            0.12
+          ],
+          "count": 3,
+          "depth": 0.0018,
+          "width": 0.005,
+          "spacing": 0.024,
+          "orientation": 0.4,
+          "curvature": 0.2,
+          "falloff": 1.5,
+          "asymmetry": 0.5,
+          "direction": "normal"
+        }
+      ]
+    },
+    {
+      "mesh": "Classic_wrap_R",
+      "regions": [],
+      "compression": [
+        {
+          "center": [
+            -0.376,
+            1.11,
+            0.09
+          ],
+          "radius": [
+            0.095,
+            0.09,
+            0.12
+          ],
+          "count": 3,
+          "depth": 0.0018,
+          "width": 0.005,
+          "spacing": 0.024,
+          "orientation": -0.4,
+          "curvature": 0.2,
+          "falloff": 1.5,
+          "asymmetry": 0.5,
+          "direction": "normal"
+        }
+      ]
     }
   ],
   "sectionSurfaces": [
@@ -8234,20 +9027,27 @@
     }
   ],
   "makeup": {
-    "upperThickness": 0.0026,
-    "lowerThickness": 0.0014,
+    "upperThickness": 0.0014,
+    "lowerThickness": 0.00065,
     "outerExtension": 0.0035,
     "innerCoverage": 0.72,
-    "color": "#171719",
-    "opacity": 0.96,
-    "edgeSoftness": 0.15,
-    "shadowIntensity": 0.42,
-    "shadowFalloff": 0.008
+    "color": "#302b2a",
+    "opacity": 0.8,
+    "edgeSoftness": 0.75,
+    "shadowIntensity": 0.4,
+    "shadowFalloff": 0.006,
+    "angularShadow": 1,
+    "shadowHeight": 0.007,
+    "shadowOuterWidth": 0.007,
+    "shadowInnerWidth": 0.002,
+    "shadowAngle": 0.25,
+    "lowerShadow": 0.12,
+    "shadowColor": "#4c413b"
   },
   "waistBand": {
     "mesh": "Classic_belt",
     "target": "Classic_waistband",
-    "height": 0.958,
+    "height": 0.952,
     "width": 0.036,
     "thickness": 0.0028,
     "radiusX": 0.169,
@@ -8258,7 +9058,25 @@
     "buckleHeight": 0.05,
     "buckleThickness": 0.007,
     "fitToTarget": true,
-    "clearance": 0.001,
-    "edgeRadius": 0.0006
-  }
+    "clearance": 0.0018,
+    "edgeRadius": 0.0006,
+    "loopExtension": 0.004
+  },
+  "lighting": {
+    "preset": "neutral",
+    "exposure": 1,
+    "ambientFill": 1,
+    "quality": "high"
+  },
+  "idlePose": {
+    "weight": 0.83,
+    "pelvisShift": 0.045,
+    "pelvisTilt": 0.075,
+    "freeKnee": 0.28,
+    "shoulderCounterTilt": 0.05,
+    "torsoTurn": 0.045
+  },
+  "geometryQuality": "balanced",
+  "textureQuality": "balanced",
+  "batchMaterials": true
 }

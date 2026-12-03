@@ -67,7 +67,7 @@ export function convertGLTFScene(gltf,name='Imported model'){
   for(const node of nodes.filter(n=>n.isMesh)){
     const geometry=node.geometry,positions=geometry.getAttribute('position');if(!positions)continue;
     if(geometry.morphAttributes.position?.length)throw Error('Morph-target animation is not yet editable; import a bone-animated model');
-    const uv=geometry.getAttribute('uv'),normal=geometry.getAttribute('normal'),skinIndex=geometry.getAttribute('skinIndex'),skinWeight=geometry.getAttribute('skinWeight');
+    const color=geometry.getAttribute('color'),uv=geometry.getAttribute('uv'),normal=geometry.getAttribute('normal'),skinIndex=geometry.getAttribute('skinIndex'),skinWeight=geometry.getAttribute('skinWeight');
     const sourceMaterials=Array.isArray(node.material)?node.material:[node.material];
     for(const source of sourceMaterials)if(!materials.has(source.uuid)){
       const id=modelId(model,'material');materials.set(source.uuid,id);model.materials.push(importedMaterial(id,source));
@@ -77,6 +77,7 @@ export function convertGLTFScene(gltf,name='Imported model'){
     for(let i=0;i<positions.count;i++){
       const point=new THREE.Vector3().fromBufferAttribute(positions,i).applyMatrix4(node.matrixWorld);ids.push(addVertex(model,point.toArray()));
       const vertex=model.vertices.at(-1);
+      if(color&&sourceMaterials.some(m=>m.vertexColors))vertex.color=Array.from({length:4},(_,k)=>k<color.itemSize?color.getComponent(i,k):1);
       if(node.isSkinnedMesh&&skinIndex&&skinWeight){
         for(let lane=0;lane<4;lane++){
           const boneIndex=skinIndex.getComponent(i,lane),weight=skinWeight.getComponent(i,lane),bone=node.skeleton.bones[boneIndex];

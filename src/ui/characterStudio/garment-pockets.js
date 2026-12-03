@@ -1,3 +1,4 @@
+import {captureStitchBoundary} from './surface-maps.js';
 import {buildStitches} from './garment-stitches.js';
 import * as T from './vendor/three.module.js';
 import {frontSurface} from './surface-fitting.js';
@@ -10,6 +11,6 @@ export function buildPockets(data,target,configs=[]){
  subdivideGarment(m,3);for(let i=0;i<m.position.length;i+=3){const p=m.position.slice(i,i+3),h=query(p);if(!h)throw Error('Pocket outline leaves support garment: '+c.name);m.position[i+2]=h.point[2]+sign*(c.clearance??.0018);const weights=new Map();for(let j=0;j<3;j++)for(let k=0;k<4;k++){const id=target.skinIndex[h.ids[j]*4+k];weights.set(id,(weights.get(id)||0)+target.skinWeight[h.ids[j]*4+k]*h.weights[j]);}const ordered=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4);while(ordered.length<4)ordered.push([0,0]);const total=ordered.reduce((v,p)=>v+p[1],0)||1;m.skinIndex.splice(i/3*4,4,...ordered.map(p=>p[0]));m.skinWeight.splice(i/3*4,4,...ordered.map(p=>p[1]/total));for(let k=0;k<2;k++)m.uv[i/3*2+k]=c.continuousUV?p[k]*10:h.ids.reduce((v,id,j)=>v+target.uv[id*2+k]*h.weights[j],0);}
  // Explicit orientation makes the backing offset point into the garment on both sides.
  for(let i=0;i<m.index.length;i+=3){const [a,b,c]=m.index.slice(i,i+3).map(id=>m.position.slice(id*3,id*3+3));if(((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]))*sign<0)[m.index[i+1],m.index[i+2]]=[m.index[i+2],m.index[i+1]];}
- if(c.stitching){const thread=buildStitches(m,c.stitching);data.meshes=data.meshes.filter(x=>x.name!==thread.name);data.meshes.push(thread);}solidifyGarment(m,.0008);data.meshes=data.meshes.filter(x=>x.name!==m.name);data.meshes.push(m);
+ if(c.stitching?.mode==='texture'){const min=[0,1].map(k=>Math.min(...c.outline.map(p=>p[k]))),max=[0,1].map(k=>Math.max(...c.outline.map(p=>p[k])));for(let i=0;i<m.uv.length;i++)m.uv[i]=.025+.95*(m.position[Math.floor(i/2)*3+i%2]-min[i%2])/(max[i%2]-min[i%2]);captureStitchBoundary(m);}else if(c.stitching){const thread=buildStitches(m,c.stitching);data.meshes=data.meshes.filter(x=>x.name!==thread.name);data.meshes.push(thread);}solidifyGarment(m,.0008);data.meshes=data.meshes.filter(x=>x.name!==m.name);data.meshes.push(m);
  }
 }

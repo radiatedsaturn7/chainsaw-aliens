@@ -91,7 +91,7 @@ export function extrudeFaces(model, ids, distance = 0.25) {
   const remap=new Map();
   for(const [id,normal] of normals){
     const original=model.vertices.find(v=>v.id===id);const point=vector(original.position).addScaledVector(normal.normalize(),distance);
-    const next=addVertex(model,point.toArray());model.vertices.at(-1).weights=clone(original.weights);remap.set(id,next);
+    const next=addVertex(model,point.toArray());model.vertices.at(-1).weights=clone(original.weights);if(original.color)model.vertices.at(-1).color=clone(original.color);remap.set(id,next);
   }
   const capIds=[];
   for(const face of selected){face.vertices=face.vertices.map(id=>remap.get(id));capIds.push(face.id);}
@@ -112,6 +112,7 @@ export function weldVertices(model, ids) {
     merged.weight+=influence.weight/2;weights.set(key,merged);
   }
   keep.weights=[...weights.values()];
+  if(keep.color||remove.color)keep.color=Array.from({length:4},(_,i)=>((keep.color?.[i]??1)+(remove.color?.[i]??1))/2);
   model.vertices=model.vertices.filter(v=>v.id!==remove.id);
   model.faces=model.faces.filter(face=>{
     const corners=face.vertices.map((id,i)=>({id:id===remove.id?keep.id:id,uv:face.uv[i]}));
@@ -137,7 +138,7 @@ export function pasteGeometry(model, clipboard, {offset=[0,0,0],mirror=null}={})
   }
   for(const vertex of clipboard.vertices){
     const position=vertex.position.map((n,i)=>(axes[i]===mirror?-n:n)+offset[i]);
-    const id=addVertex(model,position);model.vertices.at(-1).weights=clone(vertex.weights).filter(w=>model.joints.some(j=>j.id===w.joint));remap.set(vertex.id,id);
+    const id=addVertex(model,position);model.vertices.at(-1).weights=clone(vertex.weights).filter(w=>model.joints.some(j=>j.id===w.joint));if(vertex.color)model.vertices.at(-1).color=clone(vertex.color);remap.set(vertex.id,id);
   }
   for(const original of clipboard.faces){
     const ids=original.vertices.map(id=>remap.get(id)),uv=clone(original.uv);
@@ -188,6 +189,7 @@ export function validateModelDocument(model) {
   if(!materials.size)throw Error('A model needs a material');
   for(const vertex of model.vertices){
     if(!tuple(vertex.position,3))throw Error('Invalid vertex position');vertex.weights||=[];
+    if(vertex.color!==undefined&&(![3,4].some(n=>tuple(vertex.color,n))||vertex.color.some((v,i)=>v<0||(i===3&&v>1))))throw Error('Invalid vertex color');
     if(!Array.isArray(vertex.weights))throw Error('Invalid vertex weights');
     for(const w of vertex.weights)if(!joints.has(w.joint)||!Number.isFinite(w.weight)||w.weight<0||w.weight>1||(w.bindMatrix&&!tuple(w.bindMatrix,16))||(w.bindMatrixRef&&!Object.hasOwn(model.bindMatrices||{},w.bindMatrixRef)))throw Error('Invalid joint influence');
   }

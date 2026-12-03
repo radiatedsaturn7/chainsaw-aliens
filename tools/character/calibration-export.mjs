@@ -22,6 +22,7 @@ try{
   await writeFile(path,Buffer.concat(chunks));await page.evaluate(()=>delete window.exportBytes);console.log(method,length);
  }
  const ref=await page.evaluate(()=>designer.referenceComparison(false));for(const key of ['model','overlay'])await writeFile(output+'/reference-'+key+'.png',Buffer.from(ref[key].split(',')[1],'base64'));await writeFile(output+'/reference-measurements.json',JSON.stringify(ref.measurements,null,2));
+ await page.evaluate(()=>document.getElementById('reference-dialog')?.close());
  await writeFile(output+'/export-preset.json',JSON.stringify(await page.evaluate(()=>designer.snapshot()),null,2));
 }
-}finally{await page.close();await browser.close();}
+}finally{if(!existing)await page.close();await browser.close();}

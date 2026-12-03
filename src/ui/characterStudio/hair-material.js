@@ -57,12 +57,12 @@ export function tailoredLeather(source,atlas,cfg={}){
   let tailoredFold=fold,roughVariation=0;
   if(cfg.procedural&&palette){
    const age=noise(u*13,v*17),local=noise(u*49,v*61),fine=noise(u*180,v*210),handled=Math.max(0,age-.62)*2.2;
-   const panelShade=.83+.17*Math.sin(Math.PI*u),warm=(cfg.centralWarmth??.3)*(.3+.7*noise(u*3,v*4));
+   const panelShade=1-(cfg.panelContrast??.17)*Math.pow(Math.abs(u-.5)*2,1.5),warm=(cfg.centralWarmth??.3)*(.3+.7*noise(u*3,v*4));
    const crease=Math.sin(v*210+noise(u*9,v*8)*4)*Math.exp(-(((v-.20)/.13)**2))*Math.pow(Math.max(0,Math.sin(u*17+v*9)),4);
    tailoredFold=crease;roughVariation=(local-.5)*18-handled*26;
-   for(let k=0;k<3;k++){const pigment=palette.base[k]*(1-warm)+palette.mid[k]*warm,abrade=Math.min(.35,wear*.26+handled*.10);im.data[i+k]=(pigment*(.8+age*.32+local*.10)*panelShade)*(1-abrade)+palette.wear[k]*abrade+(fine-.5)*5+crease*2;}
+   for(let k=0;k<3;k++){const pigment=palette.base[k]*(1-warm)+palette.mid[k]*warm,abrade=Math.min(.35,wear*.26+handled*.10);const sourceDetail=(preserved[i+k]/Math.max(1,sourceMean[k])-1),recovered=cfg.recoverSourceDetail?Math.max(-.18,Math.min(.18,sourceDetail*(cfg.detailContrast??.4))):0;im.data[i+k]=(pigment*(.8+age*.32+local*.10+recovered)*panelShade)*(1-abrade)+palette.wear[k]*abrade+(fine-.5)*5+crease*2;}
   }
-  const height=128+pebble+tailoredFold*6-wear*9;for(let k=0;k<3;k++)im.data[i+k]+=pebble*.25;hm.data.set([height,height,height,255],i);
+  const creaseRelief=(cfg.creaseBands||[]).reduce((sum,f)=>{const du=(u-f.centerU)/f.radiusU;if(Math.abs(du)>=1)return sum;const dy=(v-f.v-f.curvature*du*du)/f.width;return sum-f.depth*Math.exp(-dy*dy*.5)*(1-du*du)**2;},0);const height=128+pebble+(cfg.creaseBands?creaseRelief:tailoredFold*6)-wear*9;for(let k=0;k<3;k++)im.data[i+k]+=pebble*.25;hm.data.set([height,height,height,255],i);
   const roughness=163+pebble*.8+cell*12-wear*32+tailoredFold*3+roughVariation;rm.data.set([roughness,roughness,roughness,255],i);
  }
  ctx.putImageData(im,0,0);b.putImageData(hm,0,0);r.putImageData(rm,0,0);
@@ -75,8 +75,8 @@ export function tailoredLeather(source,atlas,cfg={}){
 
 export function lashTexture(){const c=document.createElement('canvas');c.width=32;c.height=128;const x=c.getContext('2d'),im=x.createImageData(32,128);for(let y=0;y<128;y++)for(let u=0;u<32;u++){const edge=Math.max(0,1-Math.abs(u-15.5)/15.5),tip=Math.min(1,(128-y)/18),i=(y*32+u)*4;im.data.set([35,27,25,Math.round(255*Math.min(1,edge*3)*tip)],i)}x.putImageData(im,0,0);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t;}
 
-export function scalpTexture(){
- const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.fillStyle='#342320';x.fillRect(0,0,1024,1024);
+export function scalpTexture(cfg={}){
+ const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');x.fillStyle=cfg.foundationColor||'#342320';x.fillRect(0,0,1024,1024);
  // Fine continuous fibers with unequal spacing, mild curvature and auburn variation.
  let seed=417;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  for(let i=0;i<2100;i++){const u=random()*1024,sway=(random()-.5)*12;x.strokeStyle=i%4?'rgba(87,53,42,.26)':'rgba(25,17,19,.4)';x.lineWidth=.45+random()*.7;x.beginPath();x.moveTo(u,0);x.bezierCurveTo(u+sway,300,u-sway*.5,710,u,1024);x.stroke();}

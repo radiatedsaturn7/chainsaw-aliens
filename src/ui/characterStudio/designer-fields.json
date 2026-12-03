@@ -1780,5 +1780,157 @@
       "Classic_body",
       "Casual_body"
     ]
+  },
+  "clavicleRidge": {
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "body",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ],
+    "center": [
+      0.015,
+      1.385,
+      0.072
+    ],
+    "path": [
+      [
+        0.015,
+        1.385,
+        0.072
+      ],
+      [
+        0.045,
+        1.38,
+        0.067
+      ],
+      [
+        0.075,
+        1.38,
+        0.057
+      ],
+      [
+        0.11,
+        1.373,
+        0.052
+      ]
+    ],
+    "radius": [
+      0.017,
+      0.009,
+      0.035
+    ]
+  },
+  "neckTendon": {
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "body",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ],
+    "center": [
+      0.039,
+      1.46,
+      0.054
+    ],
+    "path": [
+      [
+        0.039,
+        1.46,
+        0.054
+      ],
+      [
+        0.032,
+        1.43,
+        0.066
+      ],
+      [
+        0.022,
+        1.405,
+        0.067
+      ],
+      [
+        0.012,
+        1.387,
+        0.072
+      ]
+    ],
+    "radius": [
+      0.009,
+      0.016,
+      0.025
+    ]
+  },
+  "sternalNotch": {
+    "direction": [
+      0,
+      0,
+      -1
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "body",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ],
+    "center": [
+      0,
+      1.386,
+      0.072
+    ],
+    "radius": [
+      0.018,
+      0.015,
+      0.035
+    ]
+  },
+  "chinRounding": {
+    "direction": [
+      0,
+      1,
+      -0.3
+    ],
+    "symmetry": "x",
+    "falloff": "smooth",
+    "magnitude": 0,
+    "category": "face",
+    "affectSkeleton": false,
+    "meshes": [
+      "anatomy",
+      "Classic_body",
+      "Casual_body"
+    ],
+    "center": [
+      0.022,
+      1.464,
+      0.125
+    ],
+    "radius": [
+      0.018,
+      0.018,
+      0.07
+    ]
   }
 }

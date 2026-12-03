@@ -1,11 +1,13 @@
 import {eyelidPigment,makeupDefaults} from './eyelid-makeup.js';
 import * as T from './vendor/three.module.js';
 // Procedural anatomical layers, baked into UV0 for ordinary glTF materials.
-export const faceSettings={orbitalShadowRecovery:0,regionalVariation:0,nasalShadowRecovery:0,oralPigment:.85,pigmentation:.10,noseRedness:.12,browPigmentation:.15,pores:.7,skinRoughness:.58,eyeshadow:.14,eyeliner:.85,underEye:.16,lipPigment:.65,blush:.10,freckles:.72,weathering:.04,freckleDensity:.90,curves:{shadow:[[0,0],[.4,.2],[1,1]],liner:[[0,0],[.4,.1],[1,1]],lips:[[0,0],[.3,.18],[1,1]],blush:[[0,0],[.5,.3],[1,1]]}};
+const defaultRegionalSettings={regionalRoughness:0,foreheadRoughness:.44,noseRoughness:.37,cheekboneRoughness:.48,lowerCheekRoughness:.58,chinRoughness:.50,lipRoughness:.32,cheekPink:0,earPink:0,chinPink:0,neckPink:0,lipSeparation:0,upperLipColor:"#985640",lowerLipColor:"#B66D52",lipRecessColor:"#754236"};
+export const faceSettings={...defaultRegionalSettings,orbitalShadowRecovery:0,regionalVariation:0,nasalShadowRecovery:0,oralPigment:.85,pigmentation:.10,noseRedness:.12,browPigmentation:.15,pores:.7,skinRoughness:.58,eyeshadow:.14,eyeliner:.85,underEye:.16,lipPigment:.65,blush:.10,freckles:.72,weathering:.04,freckleDensity:.90,curves:{shadow:[[0,0],[.4,.2],[1,1]],liner:[[0,0],[.4,.1],[1,1]],lips:[[0,0],[.3,.18],[1,1]],blush:[[0,0],[.5,.3],[1,1]]}};
+const rgb=h=>[1,3,5].map(k=>parseInt(h.slice(k,k+2),16));
 function curve(value,points){for(let i=1;i<points.length;i++){if(value<=points[i][0]){const [a,b]=[points[i-1],points[i]],t=(value-a[0])/(b[0]-a[0]||1);return a[1]+Math.max(0,t)*(b[1]-a[1]);}}return points.at(-1)[1];}
 const clamp=x=>Math.max(0,Math.min(1,x)),gauss=(x,c,r)=>Math.exp(-(((x-c)/r)**2));
 export function buildFaceMaps(data,skin,faceSettingsOverride=faceSettings){
- const faceSettings=faceSettingsOverride;
+ const faceSettings={...defaultRegionalSettings,...faceSettingsOverride};
  const makeup=faceSettings.makeup?{...makeupDefaults,...faceSettings.makeup}:null,makeupColor=makeup?[1,3,5].map(k=>parseInt(makeup.color.slice(k,k+2),16)):null;
  const marginAt=(x,edge)=>{const rows=data.eyelidMargins?.[x<0?'-1':'1'];if(!rows)return null;const ax=Math.abs(x);if(ax<rows[0].x||ax>rows.at(-1).x)return null;let lo=0,hi=rows.length-1;while(hi-lo>1){const m=(hi+lo)>>1;if(rows[m].x<ax)lo=m;else hi=m;}const t=(ax-rows[lo].x)/(rows[hi].x-rows[lo].x);return rows[lo][edge][0]*(1-t)+rows[hi][edge][0]*t;};
  const size=2048,c=document.createElement('canvas');c.width=c.height=size;
@@ -21,7 +23,7 @@ export function buildFaceMaps(data,skin,faceSettingsOverride=faceSettings){
  const blend=(i,rgb,a)=>{a=clamp(a);for(let k=0;k<3;k++)albedo.data[i+k]=albedo.data[i+k]*(1-a)+rgb[k]*a;};
  for(let k=0;k<body.index.length;k+=3){
   const ids=body.index.slice(k,k+3),positions=ids.map(i=>body.position.slice(i*3,i*3+3));
-  const facial=positions.every(p=>p[1]>=1.47&&p[1]<=1.65&&p[2]>=.075);if(!facial&&!faceSettings.regionalVariation)continue;
+  const facial=positions.every(p=>p[1]>=1.47&&p[1]<=1.65&&p[2]>=.075);if(!facial&&!faceSettings.regionalVariation&&!faceSettings.earPink&&!faceSettings.neckPink)continue;
   const uv=ids.map(i=>[body.uv[i*2]*size,(1-body.uv[i*2+1])*size]),[a,b,d]=uv;
   const den=(b[1]-d[1])*(a[0]-d[0])+(d[0]-b[0])*(a[1]-d[1]);if(Math.abs(den)<1e-8)continue;
   const x0=Math.max(0,Math.floor(Math.min(a[0],b[0],d[0]))),x1=Math.min(size-1,Math.ceil(Math.max(a[0],b[0],d[0]))),y0=Math.max(0,Math.floor(Math.min(a[1],b[1],d[1]))),y1=Math.min(size-1,Math.ceil(Math.max(a[1],b[1],d[1])));
@@ -36,6 +38,7 @@ export function buildFaceMaps(data,skin,faceSettingsOverride=faceSettings){
     for(let k=0;k<3;k++)albedo.data[i+k]+=amount*variation*5;
     rough[i+1]=Math.round(148+amount*(variation*12-clamp(vascular)*10));
     normal[i]=128+Math.sin(px*2.31+Math.sin(py))*amount*2;normal[i+1]=128+Math.cos(py*2.13+Math.sin(px))*amount*2;
+    if(y>1.365){const ear=gauss(Math.abs(x),.078,.016)*gauss(y,1.55,.035),neck=gauss(x,0,.048)*gauss(y,1.425,.035);blend(i,[190,125,113],ear*faceSettings.earPink*.35+neck*faceSettings.neckPink*.25);}
     continue;
    }
    blend(i,[199,181,167],faceSettings.pigmentation*front);
@@ -55,12 +58,19 @@ export function buildFaceMaps(data,skin,faceSettingsOverride=faceSettings){
    blend(i,[48,42,41],faceSettings.eyeliner*curve(Math.max(liner,lowerLiner*(data.eyelidMargins?.85:.65)),faceSettings.curves.liner)*front);
    if(faceSettings.makeup){
     const pigment=eyelidPigment(x,y,data.eyelidMargins?.[x<0?'-1':'1'],makeup);
-    blend(i,[43,39,42],pigment.shadow*front);
+    blend(i,rgb(makeup.shadowColor),pigment.shadow*front);
     blend(i,makeupColor,pigment.liner*front);
    }
    const oral=py>size*.80&&Math.abs(x)<.04&&y>1.48&&y<1.53?1:0;
-   blend(i,[75,37,32],faceSettings.oralPigment*oral);
+   blend(i,faceSettings.lipSeparation?rgb(faceSettings.lipRecessColor):[75,37,32],faceSettings.oralPigment*oral);
    blend(i,[132,83,70],faceSettings.lipPigment*curve(lip,faceSettings.curves.lips));
+   if(faceSettings.lipSeparation){
+    const lower=clamp((1.504-y)/.002+.5),color=rgb(faceSettings.upperLipColor).map((v,k)=>v*(1-lower)+rgb(faceSettings.lowerLipColor)[k]*lower);
+    blend(i,color,lip*faceSettings.lipSeparation);
+   }
+   const malar=gauss(Math.abs(x),.040,.022)*gauss(y,1.549,.018)*front,chin=gauss(x,0,.025)*gauss(y,1.478,.014)*front;
+   blend(i,[203,133,122],malar*faceSettings.cheekPink*.38);
+   blend(i,[192,133,119],chin*faceSettings.chinPink*.3);
    blend(i,[182,142,131],faceSettings.blush*curve(gauss(Math.abs(x),.042,.025)*gauss(y,1.546,.013),faceSettings.curves.blush)*front);
    blend(i,[143,130,114],faceSettings.weathering*gauss(Math.abs(x),.055,.025)*gauss(y,1.54,.04)*front*(.5+.5*Math.sin(x*180)*Math.sin(y*140)));
    const gx=Math.floor(x/.004),gy=Math.floor(y/.004);
@@ -70,7 +80,12 @@ export function buildFaceMaps(data,skin,faceSettingsOverride=faceSettings){
    blend(i,[174,124,112],faceSettings.noseRedness*gauss(x,0,.016)*gauss(y,1.537,.012)*front);
    blend(i,[75,51,42],faceSettings.browPigmentation*gauss(Math.abs(x),.033,.023)*gauss(y,1.584,.003)*front);
    const nose=gauss(x,0,.014)*gauss(y,1.545,.018),forehead=gauss(x,0,.06)*gauss(y,1.611,.022);
-   const r=faceSettings.skinRoughness-.20*nose*front-.09*forehead*front-.20*lip;
+   let r=faceSettings.skinRoughness-.20*nose*front-.09*forehead*front-.20*lip;
+   if(faceSettings.regionalRoughness){
+    let regional=faceSettings.skinRoughness;
+    for(const [mask,value] of [[gauss(Math.abs(x),.045,.026)*gauss(y,1.52,.024)*front,faceSettings.lowerCheekRoughness],[malar,faceSettings.cheekboneRoughness],[forehead*front,faceSettings.foreheadRoughness],[nose*front,faceSettings.noseRoughness],[chin,faceSettings.chinRoughness],[lip,faceSettings.lipRoughness]])regional=regional*(1-clamp(mask))+value*clamp(mask);
+    r=r*(1-faceSettings.regionalRoughness)+regional*faceSettings.regionalRoughness;
+   }
    rough[i+1]=Math.round(r*255+faceSettings.regionalVariation*6*Math.sin(x*541+y*327));
    // Subtle UV micro-normal, separate from pigmentation; never freckle relief.
    const pore=Math.sin(px*2.31+Math.sin(py*1.7))*Math.cos(py*2.13);

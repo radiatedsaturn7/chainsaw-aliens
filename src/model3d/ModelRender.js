@@ -1,3 +1,4 @@
+import {createCharacterLighting} from '../ui/characterStudio/lighting.js';
 import {isEncodedTexture,textureLoaded} from './EncodedTexture.js';
 import {applyAutomotiveEnvironment,automotiveMaterial,automotivePilotEnabled} from './AutomotiveMaterials.js';
 import {benchmarkNormals,wrxMaterialKind,wrxPilotMaterial} from './WrxVisualPilot.js';
@@ -99,9 +100,10 @@ export function modelMaterialNeedsBlending(material) {
   }));
 }
 export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automotivePilotEnabled)}={}){
-  const verticesById = new Map();
+  const verticesById = new Map();let hasVertexColors=false;
   // Match Array.find on duplicate IDs and strict equality (which never matches NaN).
   for (const vertex of model.vertices) {
+    hasVertexColors ||= Array.isArray(vertex.color);
     if (!Number.isNaN(vertex.id) && !verticesById.has(vertex.id)) verticesById.set(vertex.id, vertex);
   }
   const vertexForId = id => verticesById.get(id);
@@ -128,10 +130,11 @@ export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automo
   }));
   root.userData.wrxVisualPilot=wrxPart;
   for(const material of model.materials){
-    const vertices=[],uvs=[],vertexIds=[],faceIds=[],authoredCorners=[];
+    const vertices=[],uvs=[],vertexIds=[],faceIds=[],authoredCorners=[],colors=[];let hasColors=false;
     const automotiveSurface=materials.get(material.id).userData.automotive;
     for(const face of model.faces.filter(f=>f.material===material.id))for(const triangle of triangulateFace(model,face,vertexForId,Boolean(automotiveSurface)))for(const index of triangle){
       const vertex=vertexForId(face.vertices[index]);vertices.push(...vertex.position);uvs.push(...face.uv[index]);vertexIds.push(vertex.id);faceIds.push(face.id);
+      if(hasVertexColors){const color=vertex.color;const validColor=Array.isArray(color)&&[3,4].includes(color.length)&&color.every((v,i)=>Number.isFinite(v)&&v>=0&&(i!==3||v<=1));colors.push(...(validColor?[...color.slice(0,3),color[3]??1]:[1,1,1,1]));hasColors ||= validColor;}
       const n=face.cornerNormals?.[index];
       if(Array.isArray(n)&&n.length===3&&n.every(Number.isFinite)){
         const len=Math.hypot(...n);
@@ -140,6 +143,7 @@ export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automo
     }
     if(!vertices.length)continue;
     const geometry=new THREE.BufferGeometry();geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));geometry.computeVertexNormals();geometry.computeBoundingSphere();
+    if(hasColors){geometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,4));materials.get(material.id).vertexColors=true;}
     const kind=wrxMaterialKind(material.name,wrxPart);
     if(automotiveSurface?.crease>0){
       benchmarkNormals(geometry,automotiveSurface.crease,true);
@@ -186,13 +190,13 @@ export function getModelFrame(model) {
 // Shared canvas renderer for editor work surfaces and side-view Level assets.
 // Race integration can attach buildModelObject directly to its existing scene.
 export class ModelCanvasRenderer {
-  constructor({cacheSize=1,authoredVehiclePreview=false}={}){this.cacheSize=cacheSize;this.authoredVehiclePreview=authoredVehiclePreview;this.roots=new Map();this.renderer=null;this.model=null;this.root=null;this.revision=null;}
+  constructor({cacheSize=1,authoredVehiclePreview=false,characterLighting=null}={}){this.characterLightingConfig=characterLighting;this.cacheSize=cacheSize;this.authoredVehiclePreview=authoredVehiclePreview;this.roots=new Map();this.renderer=null;this.model=null;this.root=null;this.revision=null;}
   frameModel(model){this.framing=getModelFrame(model);}
   ensure(){
     if(this.renderer)return true;if(typeof document==='undefined')return false;
     this.renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(1);
     this.scene=new THREE.Scene();this.scene.add(new THREE.HemisphereLight(0xffffff,0x35403a,2));
-    const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(3,5,7);this.scene.add(light);return true;
+    const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(3,5,7);this.scene.add(light);if(this.characterLightingConfig){for(const child of [...this.scene.children])if(child.isLight)this.scene.remove(child);this.characterLighting=createCharacterLighting(THREE,this.renderer,this.scene);this.characterLighting.apply(this.characterLightingConfig);}return true;
   }
   draw(ctx,bounds,model,{revision=0,view='orbit',yaw=0.7,pitch=0.35,zoom=1,pan=[0,0,0],clip=null,time=0,pose=null,wireframe=false,grid=false,transform=null}={}){
     if(!this.ensure())return false;
@@ -210,7 +214,7 @@ export class ModelCanvasRenderer {
       }
       this.roots.delete(model);this.roots.set(model,entry);
       while(this.roots.size>this.cacheSize){const [key,old]=this.roots.entries().next().value;disposeModelObject(old.root);this.roots.delete(key);}
-      this.root=entry.root;this.scene.add(this.root);this.model=model;this.revision=revision;
+      this.root=entry.root;if(this.characterLighting)this.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;this.characterLighting.tuneTextures(o);if(this.characterLighting.config.preset==='unlit'){const convert=m=>{const n=new THREE.MeshBasicMaterial({map:m.map,color:m.color,vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,side:m.side,toneMapped:false});m.dispose();return n;};o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);}}});this.scene.add(this.root);this.model=model;this.revision=revision;
     }
     this.root.position.fromArray(transform?.position||[0,0,0]);
     this.root.rotation.set(...(transform?.rotation||[0,0,0]));
@@ -257,7 +261,7 @@ export class ModelCanvasRenderer {
     const plane=new THREE.Plane().setFromNormalAndCoplanarPoint(normal,new THREE.Vector3(...origin)),out=new THREE.Vector3();
     return ray.ray.intersectPlane(plane,out)?out.toArray():origin;
   }
-  dispose(){if(this.grid){this.grid.geometry.dispose();this.grid.material.dispose();this.grid=null;}for(const {root} of this.roots.values())disposeModelObject(root);this.roots.clear();this.model=null;this.renderer?.dispose();this.renderer=null;this.root=null;this.framing=null;}
+  dispose(){this.characterLighting?.dispose();if(this.grid){this.grid.geometry.dispose();this.grid.material.dispose();this.grid=null;}for(const {root} of this.roots.values())disposeModelObject(root);this.roots.clear();this.model=null;this.renderer?.dispose();this.renderer=null;this.root=null;this.framing=null;}
 }
 
 export function ensureModelSceneLighting(scene){
