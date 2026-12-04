@@ -210,7 +210,11 @@ export function automotiveMaterial(options, spec, { ormMap=null, normalMap=null 
    clearcoatRoughness:bounded(spec.paintClearcoatRoughness,calibratedPaintDefaults.clearcoatRoughness,.0525),
  }:{};
  const importedCoat=imported?{clearcoat:bounded(spec.clearcoat,0),
-   clearcoatRoughness:bounded(spec.clearcoatRoughness,0),ior:bounded(spec.ior,1.5,1,2.333)}:{};
+   clearcoatRoughness:bounded(spec.clearcoatRoughness,0),ior:bounded(spec.ior,1.5,1,2.333),
+   transmission:bounded(spec.transmission,0),thickness:bounded(spec.thickness,0,0,1000),
+   attenuationDistance:bounded(spec.attenuationDistance,Infinity,1e-6,1e9),
+   attenuationColor:new THREE.Color(spec.attenuationColor||'#ffffff'),
+   specularIntensity:bounded(spec.specularIntensity,1),specularColor:new THREE.Color(spec.specularColor||'#ffffff')}:{};
  const normalScale=imported&&Array.isArray(spec.normalScale)
    ?new THREE.Vector2(bounded(spec.normalScale[0],1,-16,16),bounded(spec.normalScale[1],1,-16,16))
    :new THREE.Vector2().setScalar(bounded(spec.normalStrength,1,0,2));

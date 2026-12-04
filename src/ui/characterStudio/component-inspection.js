@@ -3,7 +3,7 @@ export function inspectComponents(character,settings={}){
  const mode=settings.mode||'merged',separate=!!settings.isolate||mode!=='merged'||Object.values(settings.visible||{}).some(v=>!v);
  character.mesh.visible=!separate;
  const materials=new Map(character.mesh.material.map(m=>[m.name,m]));
- for(const part of character.parts){const name=part.name,kind=name==='Hair_scalp'?'foundation':name==='Hair_primary_mass'?'support':name==='Hair_guided_cards'?'primary':name==='Hair_crown_locks'?'crown':name==='Hair_fringe_locks'?'fringe':name==='Hair_secondary_cards'?'secondary':name==='Hair_detail_cards'?'detail':part.material.name==='skin'?'body':'clothing';
+ for(const part of character.parts){const name=part.name,kind=name==='Hair_scalp'?'foundation':name==='Hair_primary_mass'?'support':name==='Hair_guided_cards'?'primary':['Hair_crown_locks','Hair_scalp_ribbons'].includes(name)?'crown':name==='Hair_fringe_locks'?'fringe':name==='Hair_secondary_cards'?'secondary':name==='Hair_detail_cards'?'detail':['skin','face'].includes(part.material.name)?'body':'clothing';
  if(part._inspectionColor!==undefined){if(part._inspectionColor)part.geometry.setAttribute('color',part._inspectionColor);else part.geometry.deleteAttribute('color');delete part._inspectionColor;}
  if(!separate){part.removeFromParent();part.position.set(0,0,0);continue;}
  const color=character.mesh.geometry.attributes.color,base=character._diagnostics?.color;if(base&&color!==base){const info=character.mesh.userData.materialParts.find(p=>p.name===name);if(info){part._inspectionColor=part.geometry.attributes.color||null;part.geometry.setAttribute('color',new color.constructor(color.array.slice(info.vertexOffset*color.itemSize,(info.vertexOffset+info.vertexCount)*color.itemSize),color.itemSize));}}

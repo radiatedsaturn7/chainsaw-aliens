@@ -51,6 +51,10 @@ function importedMaterial(id,source) {
   const orm=ormTexture(source,flipY);
   material.automotive={preset:'gltf-pbr',creaseAngle:0,metalness:source.metalness,roughness:source.roughness,
     clearcoat:source.clearcoat??0,clearcoatRoughness:source.clearcoatRoughness??0,ior:source.ior??1.5,
+    transmission:source.transmission??0,thickness:source.thickness??0,
+    attenuationColor:'#'+(source.attenuationColor?.getHexString()||'ffffff'),
+    ...(Number.isFinite(source.attenuationDistance)?{attenuationDistance:source.attenuationDistance}:{}),
+    specularIntensity:source.specularIntensity??1,specularColor:'#'+(source.specularColor?.getHexString()||'ffffff'),
     alphaMode:source.transparent?'blend':source.alphaTest>0?'mask':'opaque',
     opacity:source.opacity,alphaCutoff:source.alphaTest,doubleSided:source.side===THREE.DoubleSide,
     emissive:'#'+source.emissive.getHexString(),emissiveIntensity:source.emissiveIntensity,

@@ -1,5 +1,7 @@
+import {clusteredStrandTexture} from './hair-cluster-atlas.js';
 import * as T from './vendor/three.module.js';
 export function strandTexture(cfg={}){
+ if(cfg.clusterAtlas)return clusteredStrandTexture(cfg);
  if(cfg.featheredTips)return featheredStrandTexture(cfg);
  const c=document.createElement('canvas');c.width=1024;c.height=1024;const x=c.getContext('2d');let seed=317;const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
  for(let lane=0;lane<4;lane++)for(let i=0;i<[500,300,130,25][lane];i++){

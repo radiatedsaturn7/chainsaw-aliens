@@ -1,9 +1,11 @@
+import {repairGLBSkeletonRoots,repairSkeletonRoots} from './gltf-skeleton-root.js';
 // Keep one glTF mesh while giving each material primitive only the vertices it uses.
 // Chainsaw Aliens flattens loaded primitives, so shared whole-character accessors
 // otherwise duplicate the complete character once for every material.
 export function compactGLB(input){
  const bytes=new Uint8Array(input),dv=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength),jsonLength=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLength)));
- if(json.asset.extras?.compactMaterialGeometry)return input;
+ if(json.asset.extras?.compactMaterialGeometry)return repairGLBSkeletonRoots(input);
+ repairSkeletonRoots(json);
  const binStart=20+jsonLength+8,binLength=dv.getUint32(20+jsonLength,true),original=bytes.slice(binStart,binStart+binLength),chunks=[original];let size=original.length;
  const componentSize={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4},components={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16};
  const readIndex=(accessor,i)=>{const a=json.accessors[accessor],v=json.bufferViews[a.bufferView],offset=(v.byteOffset||0)+(a.byteOffset||0)+i*(v.byteStride||componentSize[a.componentType]);const view=new DataView(original.buffer);return a.componentType===5125?view.getUint32(offset,true):a.componentType===5123?view.getUint16(offset,true):view.getUint8(offset);};

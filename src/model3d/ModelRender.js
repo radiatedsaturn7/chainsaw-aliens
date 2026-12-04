@@ -1,3 +1,4 @@
+import {configureCharacterShadows} from '../ui/characterStudio/character-shadows.js';
 import {createCharacterLighting} from '../ui/characterStudio/lighting.js';
 import {isEncodedTexture,textureLoaded} from './EncodedTexture.js';
 import {applyAutomotiveEnvironment,automotiveMaterial,automotivePilotEnabled} from './AutomotiveMaterials.js';
@@ -209,12 +210,12 @@ export class ModelCanvasRenderer {
       if(!entry){
         const authoredVehicle=this.authoredVehiclePreview&&model.materials.some(material=>typeof material.automotive?.preset==='string');
         const root=buildModelObject(model,{automotive:authoredVehicle});
-        if(authoredVehicle)applyAutomotiveEnvironment(root,'studio',this.renderer);
+        if(authoredVehicle&&!this.characterLighting)applyAutomotiveEnvironment(root,'studio',this.renderer);
         entry={root,revision,authoredVehicle,restBuffers:null};
       }
       this.roots.delete(model);this.roots.set(model,entry);
       while(this.roots.size>this.cacheSize){const [key,old]=this.roots.entries().next().value;disposeModelObject(old.root);this.roots.delete(key);}
-      this.root=entry.root;if(this.characterLighting)this.root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;this.characterLighting.tuneTextures(o);if(this.characterLighting.config.preset==='unlit'){const convert=m=>{const n=new THREE.MeshBasicMaterial({map:m.map,color:m.color,vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,side:m.side,toneMapped:false});m.dispose();return n;};o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);}}});this.scene.add(this.root);this.model=model;this.revision=revision;
+      this.root=entry.root;if(this.characterLighting)this.root.traverse(o=>{if(o.isMesh){configureCharacterShadows(o);this.characterLighting.tuneTextures(o);if(this.characterLighting.config.preset==='unlit'){const convert=m=>{const n=new THREE.MeshBasicMaterial({map:m.map,color:m.color,vertexColors:m.vertexColors,transparent:m.transparent,opacity:m.opacity,alphaTest:m.alphaTest,side:m.side,toneMapped:false});m.dispose();return n;};o.material=Array.isArray(o.material)?o.material.map(convert):convert(o.material);}}});this.scene.add(this.root);this.model=model;this.revision=revision;
     }
     this.root.position.fromArray(transform?.position||[0,0,0]);
     this.root.rotation.set(...(transform?.rotation||[0,0,0]));

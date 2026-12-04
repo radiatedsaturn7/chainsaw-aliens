@@ -1,7 +1,7 @@
-export const outerLayerDefaults={enabled:true,volume:.0007,length:.009,curvature:.001,density:12,width:.012,direction:0,rootColor:'#362127',tipColor:'#684237'};
+export const outerLayerDefaults={enabled:true,tipFade:0,volume:.0007,length:.009,curvature:.001,density:12,width:.012,direction:0,rootColor:'#362127',tipColor:'#684237'};
 // Deterministic crown-to-nape locks, layered over the existing fitted foundation.
 export function validateOuterLayer(c){
- if(!c)return;for(const [k,lo,hi] of [['volume',0,.015],['length',0,.05],['curvature',-.02,.02],['density',4,32],['width',.01,.045],['direction',-.5,.5]])if(!Number.isFinite(c[k])||c[k]<lo||c[k]>hi)throw Error('Invalid outer hair '+k);
+ if(!c)return;if(c.tipFade!==undefined&&(!Number.isFinite(c.tipFade)||c.tipFade<0||c.tipFade>.6))throw Error('Invalid crown tip fade');if(c.crownSweeps!==undefined&&typeof c.crownSweeps!=='boolean')throw Error('Hair crown sweeps must be boolean');if(c.coverageRibbons!==undefined&&typeof c.coverageRibbons!=='boolean')throw Error('Hair ribbon coverage must be boolean');for(const [k,lo,hi] of [['volume',0,.015],['length',0,.05],['curvature',-.02,.02],['density',4,32],['width',.01,.045],['direction',-.5,.5]])if(!Number.isFinite(c[k])||c[k]<lo||c[k]>hi)throw Error('Invalid outer hair '+k);
  if(!Number.isInteger(c.density))throw Error('Outer hair density must be an integer');
  for(const k of ['rootColor','tipColor'])if(!/^#[a-f0-9]{6}$/i.test(c[k]||''))throw Error('Invalid outer hair '+k);
 }

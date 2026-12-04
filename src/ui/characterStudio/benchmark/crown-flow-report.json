@@ -1,0 +1,82 @@
+{
+  "status": "Side-part crown layer accepted as an incremental flow improvement; hairstyle and likeness remain incomplete.",
+  "baseline": "../scalp-coverage-final/clearance",
+  "trials": [
+    {
+      "folder": "part-strips",
+      "triangles": 3456,
+      "finding": "Part-line roots replace radial wheel with overly regular herringbone."
+    },
+    {
+      "folder": "blended-strips",
+      "triangles": 3456,
+      "finding": "Tapering depth at tips improves transition but intersecting layers remain."
+    },
+    {
+      "folder": "asymmetric",
+      "triangles": 2688,
+      "finding": "Side part provides coherent directional flow; visible depth fighting."
+    },
+    {
+      "folder": "raised",
+      "triangles": 2688,
+      "finding": "Increasing separation from underlying locks alone does not resolve artifacts."
+    },
+    {
+      "folder": "separated",
+      "triangles": 2688,
+      "finding": "Alternating neighboring ribbon depth reduces stepped overlap artifacts; style remains too combed."
+    },
+    {
+      "folder": "irregular",
+      "decision": "rejected",
+      "finding": "Stronger irregularity reveals underlying radial flow through gaps."
+    },
+    {
+      "folder": "integrated",
+      "decision": "rejected",
+      "finding": "Opposite winding cancels shared-root normals and creates black part seam."
+    },
+    {
+      "folder": "corrected",
+      "decision": "accepted incrementally",
+      "finding": "Outward winding restores smooth part; side-part sweep replaces central wheel with directional flow."
+    },
+    {
+      "folder": "feathered",
+      "decision": "rejected",
+      "finding": "Edge alpha makes little visible improvement to rear join."
+    }
+  ],
+  "nextExperiment": "Blend sweep endpoints into side/rear guide flow; then return to dialogue-distance facial pigmentation and lip authorship.",
+  "preserved": "Body, face, eyes, brows, garments and accessory triangle attributes preserved. Animation/skin descriptors and 163-bone rig preserved. No new material maps or draw groups.",
+  "implementation": {
+    "module": "hair-crown-sweeps.js",
+    "setting": "hairstyle.outerLayer.crownSweeps",
+    "editor": "Side-part crown sweeps checkbox; existing width/density/volume/direction/curvature/palette controls",
+    "geometry": "14 scalp-fitted skinned ribbons; neighboring depth separation; consistent outward winding",
+    "newTextureMaps": 0,
+    "newDrawGroups": 0,
+    "addedTriangles": 2688,
+    "mobileSweepTriangles": 1344
+  },
+  "validation": {
+    "unitTests": 79,
+    "controlRoundtrip": "control-check.json",
+    "nonHairPreservation": "final/all-preservation-export.json",
+    "complexity": "final/complexity.json",
+    "coverage": "final/coverage.json",
+    "GLBReimport": [
+      "front",
+      "profile",
+      "speaking"
+    ]
+  },
+  "remaining": [
+    "Rear/top transition still too abrupt",
+    "Grouping still too neatly combed",
+    "Existing radial tips remain visible around outer crown",
+    "Facial likeness, lips and nasal underside remain incomplete",
+    "No new hardware frame-time or transparency-overdraw benchmark"
+  ]
+}

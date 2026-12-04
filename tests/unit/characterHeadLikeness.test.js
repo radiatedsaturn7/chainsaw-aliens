@@ -15,3 +15,21 @@ import {SurfaceDiagnostics} from '../../src/ui/characterStudio/surface-diagnosti
 test('base-color inspection exposes the iris beneath transmission-only cornea',()=>{const cornea=new T.MeshPhysicalMaterial({transmission:1,opacity:1});cornea.name='cornea';const iris=new T.MeshStandardMaterial();iris.name='eyes';const geometry=new T.BufferGeometry();geometry.setAttribute('color',new T.Float32BufferAttribute([1,1,1],3));const c={mesh:{material:[cornea,iris],geometry}};const d=new SurfaceDiagnostics();d.apply(c,'albedo');assert.equal(c.mesh.material[0].visible,false);assert.equal(c.mesh.material[1].visible,true);d.restore(c);assert.equal(c.mesh.material[0],cornea);geometry.dispose();cornea.dispose();iris.dispose();});
 import {nondegenerateHairIndices} from '../../src/ui/characterStudio/guide-mesh.js';
 test('projected hair roots discard collapsed float32 triangles without moving vertices',()=>{const p=[0,1.6,0,1e-12,1.6,0,.01,1.6,0,0,1.61,0],copy=p.slice();assert.deepEqual(nondegenerateHairIndices(p,[0,1,2,0,2,3]),[0,2,3]);assert.deepEqual(p,copy);});
+import {meshFromGuides} from '../../src/ui/characterStudio/guide-mesh.js';
+test('clustered hair retains authored cross-section curvature without extruding the card',()=>{
+ const guide={name:'curved lock',width:.03,root:[0,1.7,0],rootOrientation:[0,0,1],rootTangent:[0,-.1,0],controlPoints:[[0,1.7,0],[0,1.6,0],[0,1.5,0]],layer:'primary',widthProfile:[1,1,1,1],thickness:.004,twist:0,taper:.1,strandDensity:.8,alphaCoverage:1,gravity:0,clump:0,rootColor:'#492620',tipColor:'#914d3b'};
+ const cfg={count:2,minWidth:.014,overlap:.5,curvature:0,tipVariation:0},child=clusteredGuides([guide],cfg)[0],flat={...child,thickness:0};
+ const curved=meshFromGuides([child],8),plane=meshFromGuides([flat],8);
+ assert.equal(curved.position.length,plane.position.length);assert.equal(curved.index.length,plane.index.length);
+ const row=16,cols=8,at=col=>(row*(cols+1)+col)*3;
+ const displacement=col=>Math.hypot(...curved.position.slice(at(col),at(col)+3).map((v,k)=>v-plane.position[at(col)+k]));
+ assert(displacement(cols/2)>.001,'authored bend must survive clustering instead of being flattened to 0.12 mm');
+ assert(displacement(0)<1e-10&&displacement(cols)<1e-10,'bend keeps card edges on the guide frame');
+ assert(curved.position.every(Number.isFinite));
+});
+
+test('cluster expansion honors authored taper and width profile instead of imposing pointed blades',()=>{
+ const guide={name:'nape',width:.03,root:[0,1.7,0],controlPoints:[[0,1.7,0],[.06,1.65,.02],[.08,1.5,0]],layer:'primary',widthProfile:[.8,1,.7,.3],taper:.18};
+ const children=clusteredGuides([guide],{count:2,minWidth:.014,overlap:.5,curvature:0,tipVariation:0});
+ for(const child of children){assert.equal(child.taper,.18);assert.deepEqual(child.widthProfile,guide.widthProfile);assert.notEqual(child.widthProfile,guide.widthProfile);}
+});
