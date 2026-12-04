@@ -133,6 +133,13 @@ def build_site(source, destination, *, max_site_bytes=850 * 1024 * 1024, remote_
             shutil.copyfile(item, destination / name)
         else:
             raise ValueError(f'Missing application path: {name}')
+    # Publish the companion entry point alongside the existing shared src assets.
+    companion = source / 'apps/companion'
+    if companion.is_dir():
+        target_app = destination / 'apps/companion'
+        target_app.mkdir(parents=True)
+        for filename in ('index.html', 'companion.js'):
+            shutil.copyfile(companion / filename, target_app / filename)
     # Include runtime data (e.g. car presets/setlists), but no server-only data.
     shutil.copytree(source / 'data', destination / 'data',
                     ignore=lambda directory, names: ['server-storage'] if Path(directory) == source / 'data' else [])
