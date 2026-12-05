@@ -1,3 +1,4 @@
+import {textureLoadRevision} from './EncodedTexture.js';
 import {ModelCanvasRenderer,getModelFrame} from './ModelRender.js';
 import {modelAssets} from './ModelAssets.js';
 import {normalizeModelBinding} from './ModelBinding.js';
@@ -5,7 +6,7 @@ import {normalizeModelBinding} from './ModelBinding.js';
 // Level actors share one WebGL context. Render into the existing 2D pipeline,
 // preserving its facing, damage effects, camera and collision dimensions.
 export class ModelSpriteRenderer {
-  constructor({library=modelAssets,renderer=new ModelCanvasRenderer({cacheSize:16})}={}){
+  constructor({library=modelAssets,renderer=new ModelCanvasRenderer({cacheSize:16,authoredVehiclePreview:true})}={}){
     this.library=library;this.renderer=renderer;this.frames=new WeakMap();this.canvas=null;this.snapshots=new Map();
   }
   image(binding,time=0,{width=256,height=256}={}){
@@ -25,7 +26,7 @@ export class ModelSpriteRenderer {
     const normalized=normalizeModelBinding(binding);if(!normalized)return null;
     const model=this.library.get(normalized.ref);if(!model)return null;
     const animated=Boolean(normalized.clip&&normalized.speed);
-    const key=JSON.stringify([normalized,dimensions,animated?Math.floor(time*30):0]);
+    const key=JSON.stringify([textureLoadRevision(),normalized,dimensions,animated?Math.floor(time*30):0]);
     const previous=this.snapshots.get(key);if(previous?.model===model)return previous.canvas;
     const source=this.image(normalized,animated?Math.floor(time*30)/30:0,dimensions);if(!source)return null;
     const canvas=document.createElement('canvas');canvas.width=source.width;canvas.height=source.height;canvas.getContext('2d').drawImage(source,0,0);

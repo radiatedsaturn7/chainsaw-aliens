@@ -23,7 +23,7 @@ def _stock_preview_path(root, relative):
     return resolved
 
 
-def publish_stock_preview_binding(source, root, target, manifest, remote_commit=None):
+def publish_stock_preview_binding(source, root, target, manifest, remote_commit=None, *, verify_only=False):
     """Bind only a sealed stock package to this exact built project index."""
     asset_manifest = source / 'assets/car-previews/manifest.json'
     source_binding = root / 'stock-preview-release.json'
@@ -100,6 +100,9 @@ def publish_stock_preview_binding(source, root, target, manifest, remote_commit=
                 print('Stock previews omitted: optimized local documents differ from the verified source bytes.')
                 return
 
+    if verify_only:
+        return
+
     served = target / 'manifest.json'
     published = {'schemaVersion': 1, 'stockPreviewReleaseRevision': release,
                  'projectManifestSha256': _stock_preview_digest(served)}
@@ -130,6 +133,13 @@ def build_site(source, destination, *, max_site_bytes=850 * 1024 * 1024, remote_
             shutil.copyfile(item, destination / name)
         else:
             raise ValueError(f'Missing application path: {name}')
+    # Publish the companion entry point alongside the existing shared src assets.
+    companion = source / 'apps/companion'
+    if companion.is_dir():
+        target_app = destination / 'apps/companion'
+        target_app.mkdir(parents=True)
+        for filename in ('index.html', 'companion.js'):
+            shutil.copyfile(companion / filename, target_app / filename)
     # Include runtime data (e.g. car presets/setlists), but no server-only data.
     shutil.copytree(source / 'data', destination / 'data',
                     ignore=lambda directory, names: ['server-storage'] if Path(directory) == source / 'data' else [])

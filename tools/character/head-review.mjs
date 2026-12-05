@@ -1,0 +1,11 @@
+import {connect,activeDesigner} from './browser.mjs';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+const out=process.env.HEAD_OUTPUT||'artifacts/head-likeness/baseline';await mkdir(out,{recursive:true});
+const browser=await connect(),page=await activeDesigner(browser);
+const pose=JSON.parse(await readFile('artifacts/surface-detail/baseline/comparison-pose.json'));
+const cameras={front:[[0,1.565,.72],[0,1.565,.07]],threeQuarter:[[.36,1.58,.65],[0,1.555,.065]],opposite:[[-.36,1.58,.65],[0,1.555,.065]],profile:[[.68,1.565,.035],[0,1.565,.035]],eyes:[[0,1.573,.37],[0,1.573,.10]],nose:[[.08,1.534,.40],[0,1.532,.12]],lips:[[0,1.505,.32],[0,1.505,.12]],crown:[[.08,2.13,.24],[0,1.62,.035]],hairRear:[[0,1.57,-.63],[0,1.57,.035]],neck:[[.2,1.43,.68],[0,1.43,.06]]};
+for(const name of (process.env.VIEWS||'front,threeQuarter,opposite,profile,eyes,nose,lips,crown,hairRear,neck').split(',')){
+ const modes=(process.env.MODES||'final').split(','),lights=(process.env.LIGHTS||'neutral').split(',');
+ for(const mode of modes)for(const light of lights){const png=await page.evaluate(({camera,pose,mode,light})=>{const d=designer;document.getElementById('reference-dialog')?.close();document.getElementById('neutral').checked=true;document.getElementById('diagnostic').value=mode;d.applyDiagnostic();for(const b of pose){const bone=d.character.byName[b.name];bone.position.fromArray(b.position);bone.quaternion.fromArray(b.quaternion);}d.character.root.updateMatrixWorld(true);d.lighting.apply({preset:light==='warm'?'interior':light==='cool'?'daylight':light,quality:'low'});if(light==='cool'){const lights=d.scene.getObjectByName('Character lighting');lights.children.find(x=>x.isDirectionalLight).color.set('#c2d8ff');}d.renderer.setPixelRatio(1);d.renderer.setSize(720,800,false);d.camera.aspect=.9;d.camera.fov=28;d.camera.position.set(...camera[0]);d.camera.lookAt(...camera[1]);d.camera.updateProjectionMatrix();d.renderer.render(d.scene,d.camera);return d.renderer.domElement.toDataURL().split(',')[1];},{camera:cameras[name],pose,mode,light});await writeFile(`${out}/${name}-${mode}-${light}.png`,Buffer.from(png,'base64'));console.log(name,mode,light);}
+}
+await writeFile(out+'/cameras.json',JSON.stringify(cameras,null,2));await browser.close();

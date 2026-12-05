@@ -1,4 +1,4 @@
-import { FullscreenPrompt } from './ui/FullscreenPrompt.js?v=startup-566';
+import { FullscreenPrompt } from './ui/FullscreenPrompt.js?v=startup-567';
 
 // Keep this entry point independent of Game and its editor/module graph. The
 // HTML loading message is visible while those much larger downloads arrive.
@@ -79,4 +79,4 @@ Promise.all(stylesheetLoads).then(() => {
 
 // Import explicitly so a dependency or syntax failure reports its real error,
 // rather than blaming main.js through a generic script-element error event.
-import('./main.js?v=startup-566').catch(fail);
+import('./main.js?v=startup-567').catch(fail);

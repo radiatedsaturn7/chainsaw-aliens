@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "vehicles": {
+    "3d-rue-2011-3d-cf0b12e968db": {
+      "reviewed": "2026-11-30",
+      "assets": {
+        "src/ui/vehicleStudio/examples/nissan-leaf-sv-ze0-2011-us.json": "a35fd64c09d6da0b17b7135732419cde9fb9168c",
+        "src/model3d/studio-roster/nissan-leaf-sv-ze0-2011-us.pack": "b5d45ebb025d5b4d1f2cacb1bad70480dd084146"
+      },
+      "sideOverhangs": {
+        "modelFrontMm": 943,
+        "modelRearMm": 813,
+        "referenceFrontMm": 950,
+        "referenceRearMm": 795,
+        "source": "https://www.carsandracingstuff.com/library/reports/5626.pdf"
+      },
+      "views": {
+        "front": {
+          "status": "pass",
+          "references": [
+            "owner-front",
+            "commons-2011-front"
+          ],
+          "note": "Checked wheel-to-body width, advancing hood, charge lid between the swept lenses, wide low intake and rolled corners. Lens interiors remain stylized; no SL-trim fogs."
+        },
+        "side": {
+          "status": "pass",
+          "references": [
+            "nhtsa-110-left",
+            "nhtsa-110-right",
+            "nissan-us-2012-brochure",
+            "owner-side"
+          ],
+          "note": "Wheel-center registration; independent forward and aft axle-to-tip distances; traced continuous hatch glass-to-bumper sweep, lower sill-to-bumper join and tucked undertray."
+        },
+        "rear": {
+          "status": "pass",
+          "references": [
+            "owner-rear",
+            "commons-2011-rear"
+          ],
+          "note": "Checked broad backlight, tall paired pillar lenses, integrated hatch contour and pull, low centered plate recess and lower valance. Keep the wiper asymmetric; check paired bumper triangulation and normals independently."
+        }
+      },
+      "quarterViews": "pass",
+      "next": "Approved baseline. No refit."
+    },
+    "3d-tormentil-2000-3d-e52fee0bc24a": {
+      "reviewed": "2026-11-30",
+      "assets": {
+        "src/ui/vehicleStudio/examples/audi-a2-14tdi-amf-8z-2000-eu.json": "e8d38cdb64a3666258acc5a4881b85cbf40f00e0",
+        "src/model3d/studio-roster/audi-a2-14tdi-amf-8z-2000-eu.pack": "b9c7c26de315049454159083e8c6a545e8dedefb"
+      },
+      "sideOverhangs": {
+        "modelFrontMm": 743,
+        "modelRearMm": 664,
+        "referenceFrontMm": 749,
+        "referenceRearMm": 672,
+        "source": "https://es.scribd.com/doc/75876866/SSP-240-Audi-A2-Technology"
+      },
+      "views": {
+        "front": {
+          "status": "needs-reference",
+          "references": [],
+          "note": "Two factory-body front quarter photos corroborate trim landmarks; add two straight-on shots for proportions."
+        },
+        "side": {
+          "status": "needs-reference",
+          "references": [],
+          "note": "Both measured overhangs are close, but add two level side photos before deciding the roof and sill fit."
+        },
+        "rear": {
+          "status": "fail",
+          "references": [
+            "https://commons.wikimedia.org/wiki/File:2001_Audi_A2_TDi_SE_1.4_Rear.jpg",
+            "https://commons.wikimedia.org/wiki/File:A2Heck.jpg"
+          ],
+          "note": "Both rear photos show tall, squared outer lamp housings running down from the rear-window base. Staged lamps are small, too low and inboard, leaving too much body between glass and lamp; fix their openings, not the light intensity."
+        }
+      },
+      "quarterViews": "pending",
+      "next": "Fix rear optical openings; collect straight reference pairs and recheck all angles."
+    },
+    "3d-roundhead-clover-2011-3d-e8148a360352": {
+      "reviewed": "2026-11-30",
+      "assets": {
+        "src/ui/vehicleStudio/examples/volkswagen-take-up-60-2011-de.json": "aae0718076102faff4b8b9e5fec4811b2df38b55",
+        "src/model3d/studio-roster/volkswagen-take-up-60-2011-de.pack": "fd2224119e04ae9960ab48b863f5b1240ca673c7"
+      },
+      "sideOverhangs": {
+        "modelFrontMm": 572,
+        "modelRearMm": 536,
+        "referenceFrontMm": 585,
+        "referenceRearMm": 535,
+        "source": "https://www.volkswagen-newsroom.com/de/up-die-fahrvorstellung-3071/download"
+      },
+      "views": {
+        "front": {
+          "status": "needs-reference",
+          "references": [],
+          "note": "Exact three-door front-quarter available, but two straight frontal photos are still needed."
+        },
+        "side": {
+          "status": "needs-reference",
+          "references": [],
+          "note": "Need two wheel-center-level exact three-door profiles; do not substitute the five-door for side proportions."
+        },
+        "rear": {
+          "status": "fail",
+          "references": [
+            "https://www.autoexpress.co.uk/volkswagen/up/18640/volkswagen-take (rear road shot, photo 506452)",
+            "https://www.autoexpress.co.uk/volkswagen/up/18640/volkswagen-take (separate hatch and lamp detail, photo 506446)"
+          ],
+          "note": "The stock car has a continuous hatch face and shaped rear lamp openings with a lower shoulder. The staged hatch has a raised transverse bar splitting the face, and its lamps are straight rectangular strips. Check the body section and lamp outlines in clay before setting hatch material."
+        }
+      },
+      "quarterViews": "pending",
+      "next": "Refit the rear hatch and lamp contour, then verify reference pairs for the remaining angles."
+    },
+    "3d-milkweed-60-2013-3d-c517331c9eab": {
+      "reviewed": "2026-11-30",
+      "assets": {
+        "src/ui/vehicleStudio/examples/bmw-i3-atelier-bev-i01-2013-eu.json": "07610cc8ebc7a7a40419c6541396ee86f5063049",
+        "src/model3d/studio-roster/bmw-i3-atelier-bev-i01-2013-eu.pack": "4a861eafa5c1763d27a2c80e0f0c7683725856b9"
+      },
+      "sideOverhangs": {
+        "modelFrontMm": 711,
+        "modelRearMm": 720,
+        "referenceFrontMm": 707,
+        "referenceRearMm": 722,
+        "source": "https://www.press.bmwgroup.com/global/article/attachment/T0148284EN/276973#page=47"
+      },
+      "views": {
+        "front": {
+          "status": "needs-reference",
+          "references": [],
+          "note": "Only a badge and grille detail was verified so far; get two full launch-BEV fronts."
+        },
+        "side": {
+          "status": "needs-reference",
+          "references": [],
+          "note": "Measured overhangs match closely. Need two full side shots to resolve the distinctive rear-door window step before editing."
+        },
+        "rear": {
+          "status": "needs-reference",
+          "references": [],
+          "note": "Need two factory hatch views to separate a real section break from the staged material boundary."
+        }
+      },
+      "quarterViews": "pending",
+      "next": "Hold geometry until launch BEV reference pairs are reviewed."
+    }
+  }
+}

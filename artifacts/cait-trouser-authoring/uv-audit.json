@@ -1,0 +1,971 @@
+{
+  "overlapByChart": [
+    {
+      "id": 22,
+      "name": "Classic_waistband_thickness",
+      "samples": 1832
+    },
+    {
+      "id": 27,
+      "name": "Classic_pocket_front_R_thickness",
+      "samples": 538
+    },
+    {
+      "id": 34,
+      "name": "Classic_pocket_front_L_thickness",
+      "samples": 546
+    },
+    {
+      "id": 35,
+      "name": "Classic_patch_R_thickness",
+      "samples": 2073
+    },
+    {
+      "id": 36,
+      "name": "Classic_patch_L_thickness",
+      "samples": 2523
+    }
+  ],
+  "interIslandOverlapSamples": 0,
+  "visibleSelfOverlapSamples": 0,
+  "concealedThicknessOverlapSamples": 7512,
+  "chartWinding": [
+    {
+      "id": 0,
+      "name": "right_rear_leg",
+      "counts": [
+        8752,
+        0
+      ]
+    },
+    {
+      "id": 1,
+      "name": "right_front_leg",
+      "counts": [
+        7832,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "name": "left_rear_leg",
+      "counts": [
+        8451,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "name": "left_front_leg",
+      "counts": [
+        7895,
+        0
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Classic_waistband_front",
+      "counts": [
+        3456,
+        0
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Classic_waistband_back",
+      "counts": [
+        0,
+        3456
+      ]
+    },
+    {
+      "id": 6,
+      "name": "right_rear_crotch_gusset",
+      "counts": [
+        827,
+        0
+      ]
+    },
+    {
+      "id": 7,
+      "name": "left_front_crotch_gusset",
+      "counts": [
+        725,
+        0
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Classic_pocket_rear_L_front",
+      "counts": [
+        0,
+        192
+      ]
+    },
+    {
+      "id": 9,
+      "name": "left_rear_crotch_gusset",
+      "counts": [
+        855,
+        0
+      ]
+    },
+    {
+      "id": 10,
+      "name": "Classic_pocket_rear_R_front",
+      "counts": [
+        0,
+        192
+      ]
+    },
+    {
+      "id": 11,
+      "name": "right_front_crotch_gusset",
+      "counts": [
+        681,
+        0
+      ]
+    },
+    {
+      "id": 12,
+      "name": "Classic_patch_R_front",
+      "counts": [
+        640,
+        0
+      ]
+    },
+    {
+      "id": 13,
+      "name": "Classic_patch_L_front",
+      "counts": [
+        864,
+        0
+      ]
+    },
+    {
+      "id": 14,
+      "name": "Classic_pocket_rear_L_back",
+      "counts": [
+        192,
+        0
+      ]
+    },
+    {
+      "id": 15,
+      "name": "Classic_pocket_rear_R_back",
+      "counts": [
+        192,
+        0
+      ]
+    },
+    {
+      "id": 16,
+      "name": "Classic_patch_R_back",
+      "counts": [
+        0,
+        640
+      ]
+    },
+    {
+      "id": 17,
+      "name": "Classic_patch_L_back",
+      "counts": [
+        0,
+        864
+      ]
+    },
+    {
+      "id": 18,
+      "name": "Classic_pocket_front_L_front",
+      "counts": [
+        896,
+        0
+      ]
+    },
+    {
+      "id": 19,
+      "name": "Classic_pocket_front_R_front",
+      "counts": [
+        896,
+        0
+      ]
+    },
+    {
+      "id": 20,
+      "name": "Classic_pocket_front_L_back",
+      "counts": [
+        0,
+        896
+      ]
+    },
+    {
+      "id": 21,
+      "name": "Classic_pocket_front_R_back",
+      "counts": [
+        0,
+        896
+      ]
+    },
+    {
+      "id": 22,
+      "name": "Classic_waistband_thickness",
+      "counts": [
+        264,
+        192
+      ]
+    },
+    {
+      "id": 23,
+      "name": "Classic_belt_loop_2_front",
+      "counts": [
+        160,
+        0
+      ]
+    },
+    {
+      "id": 24,
+      "name": "Classic_belt_loop_1_front",
+      "counts": [
+        160,
+        0
+      ]
+    },
+    {
+      "id": 25,
+      "name": "Classic_belt_loop_3_front",
+      "counts": [
+        160,
+        0
+      ]
+    },
+    {
+      "id": 26,
+      "name": "Classic_belt_loop_0_front",
+      "counts": [
+        160,
+        0
+      ]
+    },
+    {
+      "id": 27,
+      "name": "Classic_pocket_front_R_thickness",
+      "counts": [
+        144,
+        112
+      ]
+    },
+    {
+      "id": 28,
+      "name": "Classic_belt_loop_1_back",
+      "counts": [
+        0,
+        160
+      ]
+    },
+    {
+      "id": 29,
+      "name": "Classic_belt_loop_2_back",
+      "counts": [
+        0,
+        160
+      ]
+    },
+    {
+      "id": 30,
+      "name": "Classic_pocket_rear_R_thickness",
+      "counts": [
+        80,
+        0
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Classic_pocket_rear_L_thickness",
+      "counts": [
+        80,
+        0
+      ]
+    },
+    {
+      "id": 32,
+      "name": "Classic_belt_loop_3_back",
+      "counts": [
+        0,
+        160
+      ]
+    },
+    {
+      "id": 33,
+      "name": "Classic_belt_loop_0_back",
+      "counts": [
+        0,
+        160
+      ]
+    },
+    {
+      "id": 34,
+      "name": "Classic_pocket_front_L_thickness",
+      "counts": [
+        144,
+        112
+      ]
+    },
+    {
+      "id": 35,
+      "name": "Classic_patch_R_thickness",
+      "counts": [
+        442,
+        326
+      ]
+    },
+    {
+      "id": 36,
+      "name": "Classic_patch_L_thickness",
+      "counts": [
+        636,
+        388
+      ]
+    },
+    {
+      "id": 37,
+      "name": "Classic_trousers_binding_front_15",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 38,
+      "name": "Classic_trousers_binding_front_26",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 39,
+      "name": "Classic_trousers_binding_front_22",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 40,
+      "name": "Classic_trousers_binding_front_19",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 41,
+      "name": "Classic_trousers_binding_front_12",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 42,
+      "name": "Classic_trousers_binding_front_23",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 43,
+      "name": "Classic_trousers_binding_front_10",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 44,
+      "name": "Classic_trousers_binding_front_30",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 45,
+      "name": "Classic_trousers_binding_front_14",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 46,
+      "name": "Classic_trousers_binding_front_35",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 47,
+      "name": "Classic_trousers_binding_front_48",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 48,
+      "name": "Classic_trousers_binding_front_0",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 49,
+      "name": "Classic_trousers_binding_front_51",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 50,
+      "name": "Classic_trousers_binding_front_43",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 51,
+      "name": "Classic_trousers_binding_front_8",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 52,
+      "name": "Classic_trousers_binding_front_47",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 53,
+      "name": "Classic_trousers_binding_front_44",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 54,
+      "name": "Classic_trousers_binding_front_27",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 55,
+      "name": "Classic_trousers_binding_front_4",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 56,
+      "name": "Classic_trousers_binding_front_40",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 57,
+      "name": "Classic_trousers_binding_front_55",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 58,
+      "name": "Classic_trousers_binding_front_38",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 59,
+      "name": "Classic_trousers_binding_front_5",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 60,
+      "name": "Classic_trousers_binding_front_56",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 61,
+      "name": "Classic_trousers_binding_front_37",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 62,
+      "name": "Classic_trousers_binding_front_32",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 63,
+      "name": "Classic_trousers_binding_front_68",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 64,
+      "name": "Classic_trousers_binding_front_52",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 65,
+      "name": "Classic_belt_loop_1_thickness",
+      "counts": [
+        64,
+        0
+      ]
+    },
+    {
+      "id": 66,
+      "name": "Classic_belt_loop_2_thickness",
+      "counts": [
+        64,
+        0
+      ]
+    },
+    {
+      "id": 67,
+      "name": "Classic_belt_loop_0_thickness",
+      "counts": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": 68,
+      "name": "Classic_belt_loop_3_thickness",
+      "counts": [
+        0,
+        64
+      ]
+    },
+    {
+      "id": 69,
+      "name": "Classic_trousers_binding_front_63",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 70,
+      "name": "Classic_trousers_binding_front_71",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 71,
+      "name": "Classic_trousers_binding_front_59",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 72,
+      "name": "Classic_trousers_binding_front_73",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 73,
+      "name": "Classic_trousers_binding_front_60",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 74,
+      "name": "Classic_trousers_binding_front_11",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 75,
+      "name": "Classic_trousers_binding_front_66",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 76,
+      "name": "Classic_trousers_binding_front_74",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 77,
+      "name": "Classic_trousers_binding_front_50",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 78,
+      "name": "Classic_trousers_binding_front_18",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 79,
+      "name": "Classic_trousers_binding_front_49",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 80,
+      "name": "Classic_trousers_binding_front_57",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 81,
+      "name": "Classic_trousers_binding_front_45",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 82,
+      "name": "Classic_trousers_binding_front_46",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 83,
+      "name": "Classic_trousers_binding_front_65",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 84,
+      "name": "Classic_trousers_binding_front_58",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 85,
+      "name": "Classic_trousers_binding_front_39",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 86,
+      "name": "Classic_trousers_binding_front_54",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 87,
+      "name": "Classic_trousers_binding_front_1",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 88,
+      "name": "Classic_trousers_binding_front_36",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 89,
+      "name": "Classic_trousers_binding_front_31",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 90,
+      "name": "Classic_trousers_binding_front_53",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 91,
+      "name": "Classic_trousers_binding_front_67",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 92,
+      "name": "Classic_trousers_binding_front_29",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 93,
+      "name": "Classic_trousers_binding_front_25",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 94,
+      "name": "Classic_trousers_binding_front_28",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 95,
+      "name": "Classic_trousers_binding_front_62",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 96,
+      "name": "Classic_trousers_binding_front_72",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 97,
+      "name": "Classic_trousers_binding_front_24",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 98,
+      "name": "Classic_trousers_binding_front_64",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 99,
+      "name": "Classic_trousers_binding_front_7",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 100,
+      "name": "Classic_trousers_binding_front_42",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 101,
+      "name": "Classic_trousers_binding_front_75",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 102,
+      "name": "Classic_trousers_binding_front_6",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 103,
+      "name": "Classic_trousers_binding_front_61",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 104,
+      "name": "Classic_trousers_binding_front_41",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 105,
+      "name": "Classic_trousers_binding_front_69",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 106,
+      "name": "Classic_trousers_binding_front_21",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 107,
+      "name": "Classic_trousers_binding_front_70",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 108,
+      "name": "Classic_trousers_binding_front_34",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 109,
+      "name": "Classic_trousers_binding_front_20",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 110,
+      "name": "Classic_trousers_binding_front_33",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 111,
+      "name": "Classic_trousers_binding_front_16",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 112,
+      "name": "Classic_trousers_binding_front_17",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 113,
+      "name": "Classic_trousers_binding_front_9",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 114,
+      "name": "Classic_trousers_binding_front_13",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 115,
+      "name": "Classic_trousers_binding_front_2",
+      "counts": [
+        2,
+        0
+      ]
+    },
+    {
+      "id": 116,
+      "name": "Classic_trousers_binding_front_3",
+      "counts": [
+        2,
+        0
+      ]
+    }
+  ],
+  "outOfBoundsVertices": 0
+}

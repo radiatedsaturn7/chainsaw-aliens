@@ -131,6 +131,7 @@ const EDITOR_ACTION_LABEL_OVERRIDES = {
   'car-category': 'Category & Performance',
   'car-installable-parts':'Installable Upgrades',
   'car-load-preset': 'Load Preset',
+  'car-availability': 'Car Availability',
   'race-ai-cars': 'AI Cars & Classes',
   'load-preset': 'Load Preset',
   'tire-select': 'Select Tire',
@@ -161,6 +162,7 @@ const EDITOR_ACTION_LABEL_OVERRIDES = {
   'car-gauges-interior': 'Interior Gauges',
   'car-camera-settings': 'Camera Settings',
   'draw-road': 'Add',
+  'race-location': 'Location',
   'race-complete': 'On Race Complete',
   gearing: 'Gearing'
 };
@@ -182,14 +184,14 @@ export const DESKTOP_DYNAMIC_EMPTY_SECTION_IDS = {
   midi: ['tracks']
 };
 export const STANDARD_EDITOR_ACTION_RAIL_PREFIX = ['menu', 'undo', 'redo'];
-export const SHARED_EDITOR_IDS = ['pixel', 'level', 'actor', 'midi', 'sfx', 'cutscene', 'race', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'tile', 'item', 'doodad'];
+export const SHARED_EDITOR_IDS = ['pixel', 'level', 'actor', 'midi', 'sfx', 'cutscene', 'race', 'character', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'tile', 'item', 'doodad'];
 export const SUPPORTED_EDITOR_WORK_SURFACES = ['canvas', 'stage', 'grid', 'timeline'];
 export const EDITOR_STANDARD_REFERENCE = deepFreeze({
   primaryEditorId: 'midi',
   secondaryEditorId: 'pixel',
   comparisonEditorIds: ['level', 'cutscene', 'actor'],
   portraitRepairEditorIds: ['level', 'race', 'car'],
-  rolloutOrder: ['midi', 'pixel', 'level', 'cutscene', 'actor', 'race', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'sfx', 'tile', 'item', 'doodad']
+  rolloutOrder: ['midi', 'pixel', 'level', 'cutscene', 'actor', 'race', 'character', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'sfx', 'tile', 'item', 'doodad']
 });
 export const EDITOR_DESKTOP_LEFT_CONTEXT_ROLES = deepFreeze({
   pixel: ['active-tool', 'swatches', 'layers', 'frames'],
@@ -201,6 +203,7 @@ export const EDITOR_DESKTOP_LEFT_CONTEXT_ROLES = deepFreeze({
   race: ['active-tool', 'tile-palette', 'route-painting', 'track-settings'],
   radio: ['document-summary', 'active-tool-summary', 'status'],
   tire: ['tire-properties', 'preview-settings'],
+  character: ['active-tool', 'preview-settings'],
   model3d: ['active-tool', 'preview-settings'],
   'menu-designer': ['screen-list', 'selected-element', 'preview-settings'],
   car: ['active-tool', 'car-properties', 'paint-swatches', 'test-drive-settings'],
@@ -459,8 +462,17 @@ export const EDITOR_MENU_SPECS = {
         'ground-brush-strength-100'
       ]),
       sprites: section('sprites', 'Paint', ['paint-kind-doodad', 'paint-kind-fence', 'paint-kind-decal', 'paint-kind-tile', 'paint-kind-sprite']),
-      settings: section('settings', 'Settings', ['race-reverse', 'race-ground-texture', 'race-radio', 'race-music', 'race-cutscenes', 'race-countdown', 'race-auto-extend', 'race-driving-guide', 'race-pace-notes', 'race-rolling-start', 'race-rolling-speed', 'ai-count', 'race-ai-cars', 'race-complete', 'skybox-next', 'race-weather', 'race-mechanics', 'race-fuel', 'race-road-textures', 'race-timing-lines', 'race-shoulder-textures', 'race-margin', 'race-tiles', 'race-tire-fx', 'race-texture-scale', 'race-debug'])
+      settings: section('settings', 'Settings', ['race-location', 'race-reverse', 'race-ground-texture', 'race-radio', 'race-music', 'race-cutscenes', 'race-countdown', 'race-auto-extend', 'race-driving-guide', 'race-pace-notes', 'race-rolling-start', 'race-rolling-speed', 'ai-count', 'race-ai-cars', 'race-complete', 'skybox-next', 'race-weather', 'race-mechanics', 'race-fuel', 'race-road-textures', 'race-timing-lines', 'race-shoulder-textures', 'race-margin', 'race-tiles', 'race-tire-fx', 'race-texture-scale', 'race-debug'])
     }
+  },
+  character: {
+    editorId:'character',title:'Character Designer',workSurface:'stage',
+    root:['file','edit','view','body','face','hair','clothes'],
+    portraitRoot:['file',{id:'tools',label:'Tools',panel:'edit'},{id:'camera',label:'Camera',panel:'view'},'body','face','hair','clothes'],
+    sections:{file:section('file','File',['new','save','save-as','open','export','import','exit-main']),
+      edit:section('edit','Edit',['undo','redo','duplicate']),view:section('view','View',['view-x','view-y','view-z','view-orbit']),
+      body:section('body','Body',['body-sculpt']),face:section('face','Face',['face-sculpt']),
+      hair:section('hair','Hair',['hair-guides']),clothes:section('clothes','Clothes',['wardrobe','materials'])}
   },
   model3d: {
     editorId:'model3d',title:'3D Object Editor',workSurface:'stage',
@@ -470,10 +482,10 @@ export const EDITOR_MENU_SPECS = {
       file:section('file','File',['new','save','save-as','open','export','import','exit-main']),
       edit:section('edit','Edit',['undo','redo','copy','cut','paste','select-all','duplicate','mirror-x','mirror-y','mirror-z','symmetry-x','symmetry-y','symmetry-z','delete']),
       view:section('view','View',['view-x','view-y','view-z','view-orbit','zoom-fit','wireframe','background-image','background-clear']),
-      mesh:section('mesh','Mesh',['shape-box','shape-sphere','shape-cylinder','shape-cone','shape-plane','shape-torus','select-vertices','select-faces','select-object','place-vertex','move-vertices','move-selection','rotate-selection','scale-selection','join-polygon','extrude-faces','weld-vertices','transform-selection']),
+      mesh:section('mesh','Mesh',['character-edit','shape-box','shape-sphere','shape-cylinder','shape-cone','shape-plane','shape-torus','select-vertices','select-faces','select-object','place-vertex','move-vertices','move-selection','rotate-selection','scale-selection','join-polygon','extrude-faces','weld-vertices','transform-selection']),
       rig:section('rig','Rig',['select-joints','joint-select-list','place-joint','joint-root','joint-properties','joint-reparent','joint-delete','select-joint-vertices','assign-joint','toggle-ik','pose-joint']),
       animation:section('animation','Animation',['animation-new','animation-select','animation-properties','keyframe-prev','keyframe-next','animation-time','keyframe-set','keyframe-delete','animation-play','bind-pose']),
-      texture:section('texture','Texture',['uv-generate','uv-editor','uv-move','uv-paint','texture-material','paint-color','paint-size','texture-import','texture-export'])
+      texture:section('texture','Texture',['uv-generate','uv-editor','uv-move','uv-paint','texture-material','paint-color','paint-size','texture-import','texture-project','texture-export'])
     }
   },
   'menu-designer': {
@@ -527,7 +539,7 @@ export const EDITOR_MENU_SPECS = {
       { id: 'tuning', label: 'Tune' }
     ],
     sections: {
-      file: section('file', 'File', ['new', 'save', 'save-as', 'open', 'export', 'import', 'car-load-preset', 'car-description', 'exit-main']),
+      file: section('file', 'File', ['new', 'save', 'save-as', 'open', 'export', 'import', 'car-load-preset', 'car-description', 'car-availability', 'exit-main']),
       edit: section('edit', 'Edit', ['undo', 'redo']),
       view: section('view', 'View', ['zoom-fit']),
       art: section('art', 'Art', ['car-art-exterior', 'car-art-interior', 'car-gauges-exterior', 'car-gauges-interior', 'car-indicators', 'car-smoke', 'car-import-graphic', 'car-body-model', 'car-wheel-model', 'car-clear-body-model', 'car-clear-wheel-model', 'car-art-settings', 'car-camera-settings']),
@@ -1220,3 +1232,4 @@ export function validateEditorStandardReferenceMetadata() {
   });
   return Array.from(new Set(errors));
 }
+
