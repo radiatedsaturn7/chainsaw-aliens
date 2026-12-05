@@ -14,10 +14,12 @@ test('animated menu model binding survives serialized document roundtrip',()=>{
  const out=normalizeMenuDocument(JSON.parse(JSON.stringify(normalizeMenuDocument(doc))));
  const model=out.screens[0].elements.find(e=>e.id==='character');assert.equal(model.type,'model');assert.equal(model.model.clip,'walk');assert.equal(model.model.speed,.8);assert.equal(model.model.rotation[1],.4);
 });
-test('bundled benchmark retains skin, fingers and all four skeletal animations',()=>{
+test('bundled benchmark retains skin, fingers, movement and ten dialogue animations',()=>{
  const bytes=fs.readFileSync(new URL('../../src/ui/characterStudio/benchmark/cait-benchmark-chainsaw.glb',import.meta.url));
  const gltf=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString().trim());
- assert.deepEqual(gltf.animations.map(a=>a.name).sort(),['idle','tpose','walk','wave']);assert.equal(gltf.skins[0].joints.length,163);
+ const dialogue=JSON.parse(fs.readFileSync(new URL('../../src/ui/characterStudio/animations/dialogue-library.json',import.meta.url))).clips;
+ assert.deepEqual(gltf.animations.map(a=>a.name).sort(),['idle','tpose','walk','wave',...dialogue.map(c=>c.name)].sort());
+ for(const clip of dialogue){const animation=gltf.animations.find(a=>a.name===clip.name);assert.equal((animation.extras||gltf.nodes.find(n=>n.extras?.animationSettings)?.extras.animationSettings[clip.name]).loop,clip.loop);assert.ok(animation.channels.every(c=>!/^eye_|^jaw$/.test(gltf.nodes[c.target.node].name)));}assert.equal(gltf.skins[0].joints.length,163);
  assert.equal(gltf.meshes.length,1);assert.ok(gltf.images.length>0);
  const preset=JSON.parse(fs.readFileSync(new URL('../../src/ui/characterStudio/benchmark/candidate.json',import.meta.url)));
  assert.ok(preset.hairstyle.guides.length>20);assert.ok(preset.wardrobe.includes('casual'));

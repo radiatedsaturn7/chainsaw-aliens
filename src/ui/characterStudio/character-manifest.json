@@ -200,6 +200,106 @@
       "name": "tpose",
       "duration": 6,
       "loop": false
+    },
+    {
+      "name": "dialogue_idle_relaxed",
+      "duration": 10,
+      "loop": true,
+      "phases": {
+        "entry": 0,
+        "hold": 10,
+        "exit": 0
+      }
+    },
+    {
+      "name": "dialogue_explain_casual",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_explain_detailed",
+      "duration": 5,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 3.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_skeptical",
+      "duration": 3,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 1.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_sarcastic",
+      "duration": 3.5,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 1.9,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_frustrated",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_arms_crossed",
+      "duration": 7,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 5.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_amused",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_vulnerable",
+      "duration": 6,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 4.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_listening",
+      "duration": 8,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 6.4,
+        "exit": 0.8
+      }
     }
   ],
   "rootMotion": "Walk is in place. Move the character with the game controller.",
@@ -227,7 +327,7 @@
       "bone hierarchy",
       "skin weights",
       "inverse bind matrices",
-      "four animations",
+      "four movement animations and ten dialogue clips",
       "material groups",
       "embedded images"
     ],
@@ -662,5 +762,6 @@
     "productionGLBViewerRevision": 14,
     "nativeConverterLastValidatedRevision": 13,
     "nativeConverterRerunFor14": false
-  }
+  },
+  "dialogueLibrary": "animations/dialogue-library.json"
 }

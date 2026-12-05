@@ -1,10 +1,10 @@
 {
-  "sourceRevision": "8786f8ac85d107b765995fcd2c92d65d92b7310c",
+  "sourceRevision": "96f1663bca5b834623a6d2f4154619b4c197496d",
   "preset": "benchmark/candidate.json",
   "mesh": "assets/character.json",
   "sharedRuntime": {
-    "model.js": "1ff395eebbfcddb3c24fe9f387f40b77c73835fb834c6b03da28833da00616b5",
-    "character-definition.js": "95c541b30072afaaaf9a839fab0e9d181edf78edc3b0de945e8adb6aecc3cbfc",
+    "model.js": "24a758257cf3b0fa86ae7a30db85c8b2d0716553c3705ff4fc2d1774a947b811",
+    "character-definition.js": "433f2d2ca5dee5dfcdfae14cb68f41b2ff62a5ca98fbfccc7586af5b3babe7ba",
     "surface-sculpt.js": "0db65f2cfd04c23a3088308a4b8e48fd259c24dc2fc71322f40ef249e96889c2",
     "sculpt-controls.js": "b0fa170faf1bdf9a2cb0ead804f0bf4464ec3d143042cd6b9f20129d1f27aca9",
     "designer-fields.json": "cd26a103e6fd33eb9b34000955c5fcecab3c17643e17a4db8156bd7bfadf0ed0"
@@ -5005,8 +5005,8 @@
                     0.12
                   ],
                   [
-                    -0.057,
-                    1.58,
+                    -0.0525,
+                    1.581,
                     0.12
                   ]
                 ],
@@ -5035,8 +5035,8 @@
                     0.12
                   ],
                   [
-                    0.057,
-                    1.58,
+                    0.0525,
+                    1.581,
                     0.12
                   ]
                 ],
@@ -5387,9 +5387,41 @@
         },
         "facialPose": {
           "neutralJaw": -0.03490658503988659
-        }
+        },
+        "textureRegistration.face": [
+          {
+            "name": "lip corner left",
+            "from": [
+              0.748,
+              0.467
+            ],
+            "to": [
+              0.748,
+              0.479
+            ],
+            "radius": [
+              0.045,
+              0.026
+            ]
+          },
+          {
+            "name": "lip corner right",
+            "from": [
+              0.748,
+              0.535
+            ],
+            "to": [
+              0.748,
+              0.523
+            ],
+            "radius": [
+              0.045,
+              0.026
+            ]
+          }
+        ]
       },
-      "recipeHash": "f873dc31cb0bbdaa8290afa7049a32b5399aaec9dac83510ac25826e42d529d7",
+      "recipeHash": "13ec55221d21753b50b10265b3bd26b9dce0ab0e12b506348bc739b566f4445e",
       "dependencies": {
         "eyelid-makeup.js": "dfc27c43a0c50ff478c3dc05c278ab9aa7d3b7103a17ff5478fc5e2894b0644c",
         "face-appearance.js": "a54e2cc45d18dffdde2a546bee771f529155d475639f9ddddccc09574e28c7df",
@@ -5399,9 +5431,10 @@
         "iris-material.js": "0e7a532ac3c1392392b92ee77d0390838cb20b2807b6cbe1b8cbcb47c3985a31",
         "surface-query.js": "b33eb7de4007ae9eb2ef3ccc7be341aa8e1d4c0094f4386e9988706e9f515dde",
         "surface-reconstruction.js": "04952ade034d35e4bb3e009d431fa3852515969d487f52a0c4252e32d53db28a",
-        "surface-sculpt.js": "0db65f2cfd04c23a3088308a4b8e48fd259c24dc2fc71322f40ef249e96889c2"
+        "surface-sculpt.js": "0db65f2cfd04c23a3088308a4b8e48fd259c24dc2fc71322f40ef249e96889c2",
+        "texture-registration.js": "6a01e49f6713a0e440ed86cfa3220ef2e64c411d0aeb153cab405a92158c2107"
       },
-      "version": "4b5de5592ec72f2f"
+      "version": "48f7057168f3223c"
     },
     "body": {
       "recipe": {
@@ -8914,11 +8947,11 @@
       "dependencies": {
         "garment-attachment.js": "8b137b8c23fc915691c53c6b2b1ea3f400751697318130f3190ebfaeb1c041b6",
         "garment-thickness.js": "8a33ca0e8587f35e6e1ad2f48509fb649829581771531cb6e13a2d9b311892d2",
-        "model.js": "1ff395eebbfcddb3c24fe9f387f40b77c73835fb834c6b03da28833da00616b5",
+        "model.js": "24a758257cf3b0fa86ae7a30db85c8b2d0716553c3705ff4fc2d1774a947b811",
         "surface-fitting.js": "e68ccfff885b0e39285784cad3bcac54527008ef408c43e63f7617b070c34828",
         "waist-band.js": "b91d56d6ffba130ef8441883f96b6db3cbf63acb811e45eb25a4dd412f55f87a"
       },
-      "version": "8ad58b583b9f5638"
+      "version": "ddec0ffd3f579acc"
     },
     "lighting": {
       "recipe": {
@@ -8950,11 +8983,13 @@
         }
       },
       "dependencies": {
+        "animations/dialogue-library.json": "035f1feb66b9a7c4402302c64ea4ceb723b80d996bee33ada669e7b0b9104a64",
+        "dialogue-animation.js": "a19bf37aa84e169652710aabea5874354c8b07d51a5f3c3dc417b3caa87905a5",
         "idle-pose.js": "f139df579e70e879855cebd7cfc0eaa7494105290be7af122f6634d53f1a4b24",
-        "model.js": "1ff395eebbfcddb3c24fe9f387f40b77c73835fb834c6b03da28833da00616b5"
+        "model.js": "24a758257cf3b0fa86ae7a30db85c8b2d0716553c3705ff4fc2d1774a947b811"
       },
       "recipeHash": "b4f578c7cfa9ca1e9fe00f3ae19697bd1875bec5182bd79531a6b9c87fb2b799",
-      "version": "4087df5b635a7103"
+      "version": "19def2e7319ea48e"
     },
     "export": {
       "recipe": {
@@ -8982,16 +9017,16 @@
       "dependencies": {
         "../../model3d/AutomotiveMaterials.js": "d03cafd8e1b38b7aba7c3eccd919e0b1ee7a0ae6014104c778f2aabefc3ba18d",
         "../../model3d/ModelDocument.js": "b83a4f2413da4c8fc661c8fc91d8cd821d54232ae4385c1133f3146e324d15c8",
-        "../../model3d/ModelGLTF.js": "15db78d104a61cca632d12d93985b4e2920be4844146523f4e5582104967d314",
+        "../../model3d/ModelGLTF.js": "b3e4a5d5890f339c0317c12b0c70d075bfd0883dc638f86a8f33297144e49e6f",
         "../../model3d/ModelRender.js": "9c4b4167203cc3ddecd80b65e06f7e52e08c07ab0f7da29dcfdedd45687862d7",
-        "engine-export.js": "65336f3ee6176f87fb75fa32c2d1bf40fd3b68ce75d91d03fc991f02c5a20a34",
+        "engine-export.js": "32a90d38a4a110f254ee456d5af4a05856011e20af3d863cb4df0ac5d7186cde",
         "glb-compact.js": "02b6e986456cd1bac9246df311164cb23424bd4c18ed3d68f6a3a8aa253fb95d",
         "gltf-skeleton-root.js": "555580cd96f934d768f5ae6955ddc0461f6d7d1853567ecec09f1f5386a84ebd",
         "material-export.js": "c41c69b05770b1f929f261aca0f8b4bce73b9d42c018a1a0416fa7026cd55242",
         "vertex-color-export.js": "ac21d1a98ffac6da5abd65f5f06d2e4da3e0f66cef3687eb320fe5d3092d8d20"
       },
       "recipeHash": "da4a8fdf6cd9baefa5317a6f4a3b2de97c76cf4e9ec94ba74e1d03d014e67335",
-      "version": "fa69b72a39e1772a"
+      "version": "48da9aab0d6755db"
     },
     "inspection": {
       "recipe": {
@@ -10097,6 +10132,6 @@
   "workingTreeModified": true,
   "sourceMeshSHA256": "6d75a31bd37f271e506807ba4818c356ff90e9818d67616d45e48353591e1d18",
   "export": "benchmark/cait-benchmark-chainsaw.glb",
-  "exportSHA256": "e7dbc0f9e11505b5773833619be3eb7b8014e67baa81886e0741a973e11a1bc3",
+  "exportSHA256": "502a8daa089034dd1cb1a06a6f99dfd80f442d0a5c36b9b754705f81e18322e5",
   "meshHashScope": "The export hash covers the complete compiled model. Individual raw-part hashes are not recorded here."
 }
