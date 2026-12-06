@@ -1,16 +1,18 @@
 import * as T from './vendor/three.module.js';
 import {refineLegSurface} from './leg-tessellation.js';
-import {fairGarmentGeometry,weldGarmentNormals} from './garment-surface-cleanup.js';
+import {fairGarmentGeometry} from './garment-surface-cleanup.js';
 import {normalPixels} from './surface-maps.js';
 
-// Keep wardrobe repairs local: never touch the approved face or classic clothes.
+// Share skin refinement across wardrobes; keep the approved face and clothes intact.
 export function prepareCasualSurface(g,name){
- if(name==='Casual_body'){
+ if(name==='Casual_body'||name==='Classic_body'){
   const original=g.attributes.normal.array.slice();
-  weldGarmentNormals(g);
+  // Subdividing alone retains the coarse cage's flat planes. Fair the cage
+  // first, bounded to 2 mm, then interpolate curved edge samples.
+  fairGarmentGeometry(g,{iterations:12,strength:.3,maxTravel:.002,minY:.9,maxY:1.47});
   const n=g.attributes.normal,p=g.attributes.position;
-  for(let i=0;i<p.count;i++)if(p.getY(i)<.9||p.getY(i)>1.42)n.setXYZ(i,...original.slice(i*3,i*3+3));
-  for(let pass=0;pass<2;pass++)refineLegSurface(g,{minY:.90,maxY:1.44,maxEdge:.018,rounding:.001,preserveNormals:true});
+  for(let i=0;i<p.count;i++)if(p.getY(i)<.9||p.getY(i)>=1.47)n.setXYZ(i,...original.slice(i*3,i*3+3));
+  for(let pass=0;pass<2;pass++)refineLegSurface(g,{minY:.90,maxY:1.47,maxEdge:.012,rounding:.001,preserveNormals:true});
  }
  if(name==='Casual_shirt'||name==='Casual_tank_top'){
   // Dense fitted vertices inherit planar body triangles. Fair those transitions,

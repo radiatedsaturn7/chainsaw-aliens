@@ -109,13 +109,15 @@ function readStoredMetadata(directory) {
 
 function listStorageIndex(folder = null) {
   const folders = folder && isValidStorageFolder(folder) ? [folder] : storageFolders;
+  let characters = [];
+  try { characters = JSON.parse(fs.readFileSync(path.join(storageRoot, 'manifest.json'), 'utf8')).characterModels || []; } catch {}
   const index = Object.fromEntries(storageFolders.map((id) => [id, {}]));
   for (const folderId of folders) {
     const folderPath = path.join(storageRoot, folderId);
     if (fs.existsSync(folderPath)) {
       for (const name of fs.readdirSync(folderPath)) {
         const metadata = readStoredMetadata(path.join(folderPath, name));
-        if (metadata) index[folderId][name] = metadata;
+        if (metadata) index[folderId][name] = {...metadata, ...(folderId === 'models' ? {editableCharacter: characters.includes(name)} : {})};
       }
     }
   }
@@ -123,7 +125,8 @@ function listStorageIndex(folder = null) {
     if (!folders.includes(file.folder)) continue;
     index[file.folder][file.name] = {
       updatedAt: Number(file.savedAt || 0),
-      size: JSON.stringify(file).length
+      size: JSON.stringify(file).length,
+      editableCharacter: Boolean(file.data?.characterPreset)
     };
   }
   return index;

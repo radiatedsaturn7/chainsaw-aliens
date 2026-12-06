@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "cait-benchmark",
-  "name": "Cait \u2014 approved face baseline",
+  "name": "Cait",
   "modelURL": "./assets/character.json",
   "profile": {
     "height": 1.68,

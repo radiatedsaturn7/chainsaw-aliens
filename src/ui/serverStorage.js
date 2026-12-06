@@ -4,6 +4,7 @@ const PROJECT_FILE_PREFIX = 'server-project-file:';
 const DEFAULT_FOLDERS = ['levels', 'art', 'music', 'actors', 'sfx', 'cutscenes', 'races', 'cars', 'tires', 'models', 'menus', 'doodads', 'items', 'fonts', 'settings'];
 const STATIC_STORAGE_ROOT = projectStorageUrl('data/server-storage/files');
 let staticManifestPromise = null;
+let staticCharacterModels = new Set();
 let staticLegacyPresetMetadataPromise = null;
 let previewReleaseTask = null;
 let staticDocumentRoot = STATIC_STORAGE_ROOT;
@@ -178,7 +179,8 @@ function updateCachedPayload(payload, source = 'server') {
   if (!serverIndex[payload.folder]) serverIndex[payload.folder] = {};
   serverIndex[payload.folder][payload.name] = {
     updatedAt: Number(payload.savedAt || Date.now()),
-    size: raw.length
+    size: raw.length,
+    editableCharacter: Boolean(payload.data?.characterPreset)
   };
   return true;
 }
@@ -353,6 +355,7 @@ async function loadStaticManifest() {
         if (remote != null && !/^https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/[a-f0-9]{40}\/data\/server-storage\/files$/.test(remote)) {
           throw new Error('Invalid remote project document root');
         }
+        staticCharacterModels = new Set(manifest.characterModels || []);
         staticDocumentRoot = remote || STATIC_STORAGE_ROOT;
         return manifest.folders;
       }).catch(error => { staticManifestPromise = null; throw error; });
@@ -477,7 +480,7 @@ async function hydrateStaticStorageFiles() {
   for (const folder of DEFAULT_FOLDERS) {
     for (const name of Object.keys(folders[folder] || {})) {
       if (!serverIndex[folder]) serverIndex[folder] = {};
-      serverIndex[folder][name] ||= {updatedAt: 0, size: 0};
+      serverIndex[folder][name] ||= {updatedAt: 0, size: 0, editableCharacter: folder === 'models' && staticCharacterModels.has(name)};
     }
   }
   // Only three known legacy project template names need cold classification.
@@ -598,7 +601,8 @@ export function upsertCachedProjectFile(folder, name, raw, metadata = null) {
     serverIndex[folder][name] = {
       ...existing,
       updatedAt: Number(existing?.updatedAt || payload?.savedAt || Date.now()),
-      size: raw.length
+      size: raw.length,
+      editableCharacter: Boolean(payload.data?.characterPreset)
     };
   } catch (error) {
     serverIndex[folder][name] = {
@@ -701,6 +705,7 @@ export function clearCachedProjectFilesForTests() {
   volatileFileRevisions.clear();
   volatileFileSources.clear();
   staticManifestPromise = null;
+  staticCharacterModels = new Set();
   staticLegacyPresetMetadataPromise = null;
   staticDocumentRoot = STATIC_STORAGE_ROOT;
   previewReleaseTask = null;

@@ -23,3 +23,14 @@ test('casual torso refinement preserves head vertices and normalized skeletal we
  assert.deepEqual([g.attributes.position.getX(0),g.attributes.position.getY(0),g.attributes.position.getZ(0)],head);
  const w=g.attributes.skinWeight;for(let i=0;i<w.count;i++)assert.ok(Math.abs(w.getX(i)+w.getY(i)+w.getZ(i)+w.getW(i)-1)<1e-6);
 });
+test('classic and casual bodies receive identical bounded shoulder refinement',()=>{
+ const classic=surface(),casual=surface();
+ for(const g of [classic,casual]){g.attributes.position.setZ(40,.11);g.attributes.position.setY(0,1.55);}
+ const original=classic.attributes.position.array.slice();
+ prepareCasualSurface(classic,'Classic_body');prepareCasualSurface(casual,'Casual_body');
+ assert.deepEqual(classic.attributes.position.array,casual.attributes.position.array);
+ assert.deepEqual(classic.attributes.normal.array,casual.attributes.normal.array);
+ for(let i=0;i<original.length/3;i++)assert.ok(Math.hypot(...[0,1,2].map(k=>classic.attributes.position.array[i*3+k]-original[i*3+k]))<=.002001);
+ assert.deepEqual(Array.from(classic.attributes.position.array.slice(0,3)),Array.from(original.slice(0,3)));
+ assert.ok(classic.attributes.position.count>original.length/3);
+});

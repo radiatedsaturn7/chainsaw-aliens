@@ -1,4 +1,4 @@
-import {CAIT_MODEL_NAME,loadBundledCharacter} from '../model3d/CharacterAssets.js';
+import {BUNDLED_CHARACTER_MODELS,findBundledCharacter,loadBundledCharacter} from '../model3d/CharacterAssets.js';
 import {CAR_VERSIONS_FILE} from '../racing/CarVersions.js';
 import {invalidateProjectCarThumbnail} from './shared/carPreviewThumbnails.js';
 import { isSystemCarDocument, LEGACY_PROJECT_CAR_PRESET_NAMES } from '../racing/CarPresets.js';
@@ -54,6 +54,7 @@ function getCachedPayloadMeta(raw, key) {
       const parsed = parsedPayloadCache.get(key);
       const payload = parsed?.raw === raw ? parsed.payload : JSON.parse(raw);
       meta.updatedAt = Number(payload?.savedAt || meta.updatedAt);
+      meta.editableCharacter = Boolean(payload?.data?.characterPreset);
     } catch {}
   }
   // Keep only the latest raw value for each file; listing must not repeatedly
@@ -76,7 +77,7 @@ export function ensureProjectFileIndex(onlyFolder = null) {
     const cachedMeta = getCachedPayloadMeta(raw, `${folder}:${name}`);
     const serverMeta = index[folder][name];
     index[folder][name] = serverMeta
-      ? { ...serverMeta, size: Math.max(Number(serverMeta.size || 0), cachedMeta.size) }
+      ? { ...serverMeta, editableCharacter: cachedMeta.editableCharacter, size: Math.max(Number(serverMeta.size || 0), cachedMeta.size) }
       : cachedMeta;
   });
   return index;
@@ -134,6 +135,7 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
       updatedAt: Number(meta?.updatedAt || 0),
       size: Number(meta?.size || 0),
       deleted: Boolean(meta?.deleted),
+      editableCharacter: meta?.editableCharacter === true,
       versionCount: Number(meta?.versionCount || 0)
     }));
   listCachedProjectFiles(folder).forEach(({ name, raw }) => {
@@ -145,7 +147,7 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
       listed.push({ name, updatedAt: cachedMeta.updatedAt, size: cachedMeta.size });
     }
   });
-  if(folder==='models'&&!listed.some(e=>e.name===CAIT_MODEL_NAME))listed.push({name:CAIT_MODEL_NAME,updatedAt:0,size:46220472,bundled:true});
+  if(folder==='models')for(const asset of BUNDLED_CHARACTER_MODELS)if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:asset.size,bundled:true,editableCharacter:true});
   listed.sort((a, b) => b.updatedAt - a.updatedAt || a.name.localeCompare(b.name));
   return listed.filter((entry) => {
     if (folder==='cars'&&entry.name===CAR_VERSIONS_FILE)return false;
@@ -203,7 +205,7 @@ export async function hydrateProjectFilePayload(folder, name, options = {}) {
     const cached = loadProjectFile(folder, clean, {allowSyncFetch:false});
     if (cached) return cached;
   }
-  if(folder==='models'&&clean===CAIT_MODEL_NAME)return {folder,name:clean,data:await loadBundledCharacter()};
+  if(folder==='models'&&findBundledCharacter(clean))return {folder,name:clean,data:await loadBundledCharacter(clean)};
   const payload = await hydrateProjectFile(folder, clean, options);
   if (!payload) return null;
   const raw = readCachedProjectFile(folder, clean, {allowSyncFetch:false}) || JSON.stringify(payload);

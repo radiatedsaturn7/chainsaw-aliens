@@ -7,6 +7,7 @@ test('Character Designer opens from Graphics with mobile controls and preserved 
  await page.evaluate(()=>window.__game.enterCharacterStudio());const f=page.frameLocator('#character-studio-frame');
  await expect(f.locator('#host-actions')).toBeVisible();
  await expect.poll(()=>page.evaluate(()=>document.querySelector('#character-studio-frame')?.contentWindow.designer?.ready),{timeout:180000}).toBe(true);
+ await page.evaluate(()=>document.querySelector('#character-studio-frame').contentWindow.designer.select('cait'));
  for(const name of ['Menu','Undo','Redo','Play'])await expect(f.locator('#host-actions').getByRole('button',{name,exact:true})).toBeVisible();
  await f.locator('#host-hotbar').getByRole('button',{name:'Clothes'}).click();await expect(f.locator('#outfit')).toBeVisible();
  await f.locator('#outfit').selectOption('casual');await f.locator('#motion').selectOption('walk');

@@ -5,14 +5,14 @@ import {projectStorageUrl} from '../../src/ui/projectStorageUrls.js';
 import {hydrateProjectFile,hydrateServerStorage,clearCachedProjectFilesForTests,
  listServerIndexedFiles,readCachedProjectFile,saveServerFile,deleteServerFile,renameServerFile,
  isProjectStorageReadOnly} from '../../src/ui/serverStorage.js';
-import {PROJECT_FOLDERS,loadProjectFile,deleteProjectFile,renameProjectFile} from '../../src/ui/projectFiles.js';
+import {PROJECT_FOLDERS,loadProjectFile,listProjectFiles,deleteProjectFile,renameProjectFile} from '../../src/ui/projectFiles.js';
 import {loadServerPreferenceAsync,saveServerPreference} from '../../src/ui/serverPreferences.js';
 
 const json = (value,status=200) => new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}});
 const root='/data/server-storage/files/';
 async function fixture(run,{documentRoot, failure=()=>new Response('<html>Missing API</html>',{status:404})}={}) {
  const prior=globalThis.fetch;clearCachedProjectFilesForTests();const calls=[];
- const docs=new Map(),meta=new Map(),assets=new Map();const folders={};
+ const docs=new Map(),meta=new Map(),assets=new Map();const folders={};const characterModels=[];
  const bodyRoot=documentRoot ? documentRoot+'/' : root;
  const add=(folder,name,data,metadata={})=>{
   const path=`${folder}/${name}/document.json`;
@@ -23,13 +23,13 @@ async function fixture(run,{documentRoot, failure=()=>new Response('<html>Missin
  globalThis.fetch=async(url,options={})=>{
   const key=String(url);calls.push([key,options.method||'GET']);
   if(key.startsWith('/__storage/'))return failure(key,options);
-  if(key===root+'manifest.json')return json({folders,...(documentRoot ? {documentRoot} : {})});
+  if(key===root+'manifest.json')return json({folders,characterModels,...(documentRoot ? {documentRoot} : {})});
   if(docs.has(key))return json(docs.get(key));
   if(meta.has(key))return json(meta.get(key));
   if(assets.has(key))return new Response(assets.get(key));
   return json({error:'missing'},404);
  };
- try {await run({add,calls,docs,meta,assets});}finally{globalThis.fetch=prior;clearCachedProjectFilesForTests();}
+ try {await run({add,calls,docs,meta,assets,characterModels});}finally{globalThis.fetch=prior;clearCachedProjectFilesForTests();}
 }
 test('storage URLs retain project subdirectory in pages and workers',()=>{
  for(const module of ['https://example.github.io/game/src/ui/projectStorageUrls.js','https://example.github.io/game/src/ui/projectStorageUrls.js?v=2']) {
@@ -158,4 +158,15 @@ test('an optional smoke reference cannot hide a required use of the same artwork
  add('races','Track',{race:{tireFx:{snowDust:{artRef:'Missing'},asphaltSkid:{artRef:'Missing'}}}});
  await assert.rejects(hydrateProjectFile('cars','Driver'),/Could not load published file/);
  await assert.rejects(hydrateProjectFile('races','Track'),/Could not load published file/);
+}));
+
+test('published character list uses the index without fetching model bodies',async()=>fixture(async({add,calls,characterModels})=>{
+ add('models','Saved character',{kind:'rtg-model-archive',characterPreset:{name:'Cait'}});
+ add('models','Car wheel',{kind:'rtg-model'});
+ characterModels.push('Saved character');
+ await hydrateServerStorage({folder:'models'});
+ const names=listProjectFiles('models',{allowSyncFetch:false}).filter(e=>e.editableCharacter).map(e=>e.name);
+ assert.ok(names.includes('Saved character'));
+ assert.ok(!names.includes('Car wheel'));
+ assert.equal(calls.some(([url])=>url.endsWith('/document.json')),false);
 }));

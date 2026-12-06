@@ -106,13 +106,17 @@ export function convertGLTFScene(gltf,name='Imported model'){
     }
   }
   const rest=nodes.map(node=>({node,position:node.position.clone(),rotation:node.quaternion.clone(),scale:node.scale.clone()}));
-  for(const animation of gltf.animations||[]){
+  const animationSettings={};scene.traverse(node=>Object.assign(animationSettings,node.userData?.animationSettings||{}));
+  for(const [animationIndex,animation] of (gltf.animations||[]).entries()){
     if(animation.tracks.some(t=>t.name.endsWith('.morphTargetInfluences')))throw Error('Import bone animation instead of morph targets');
     const id=addAnimation(model,animation.name||'Animation',animation.duration||1),mixer=new THREE.AnimationMixer(scene),action=mixer.clipAction(animation);
+    const settings={...animationSettings[animation.name],...gltf.parser?.json?.animations?.[animationIndex]?.extras};
+    const clip=model.animations.find(c=>c.id===id);if(typeof settings.loop==='boolean')clip.loop=settings.loop;
+    const animatedNodes=settings.independentChannels?new Set(animation.tracks.map(track=>THREE.PropertyBinding.findNode(scene,THREE.PropertyBinding.parseTrackName(track.name).nodeName))):null;
     action.setLoop(THREE.LoopOnce,1);action.clampWhenFinished=true;action.play();
     const times=new Set([0,animation.duration]);for(const track of animation.tracks)for(const time of track.times)times.add(time);
     for(let frame=0;frame<=Math.ceil(animation.duration*30);frame++)times.add(Math.min(animation.duration,frame/30));
-    for(const time of [...times].sort((a,b)=>a-b)){mixer.setTime(time);for(const node of nodes)setKeyframe(model,id,nodeIds.get(node.uuid),time,{position:node.position.toArray(),rotation:node.quaternion.toArray(),scale:node.scale.toArray()});}
+    for(const time of [...times].sort((a,b)=>a-b)){mixer.setTime(time);for(const node of nodes.filter(node=>!animatedNodes||animatedNodes.has(node)))setKeyframe(model,id,nodeIds.get(node.uuid),time,{position:node.position.toArray(),rotation:node.quaternion.toArray(),scale:node.scale.toArray()});}
     mixer.stopAllAction();mixer.uncacheRoot(scene);for(const value of rest){value.node.position.copy(value.position);value.node.quaternion.copy(value.rotation);value.node.scale.copy(value.scale);}
   }
   if(!model.faces.length)throw Error('The model contains no triangle meshes');return validateModelDocument(model);
