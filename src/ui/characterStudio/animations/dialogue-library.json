@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 1,
+  "rig": "chainsaw-humanoid-163",
+  "units": "meters/radians",
+  "breathing": {
+    "bone": "spine02",
+    "amount": [
+      0.006,
+      0,
+      0
+    ],
+    "cycles": 2
+  },
+  "clips": [
+    {
+      "name": "dialogue_idle_relaxed",
+      "label": "Relaxed conversation idle",
+      "duration": 10,
+      "loop": true,
+      "phases": {
+        "entry": 0,
+        "hold": 10,
+        "exit": 0
+      },
+      "arms": {},
+      "rotations": [],
+      "facial": []
+    },
+    {
+      "name": "dialogue_explain_casual",
+      "label": "Casual explanation",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      },
+      "arms": {
+        "R": {
+          "upper": [
+            -0.32,
+            -0.9,
+            0.25
+          ],
+          "lower": [
+            -0.28,
+            0.12,
+            0.95
+          ],
+          "palmUp": 1,
+          "open": 0.7,
+          "beat": [
+            0,
+            0.12,
+            0
+          ]
+        }
+      },
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            -0.045,
+            0.04,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "spine03",
+          "amount": [
+            0,
+            -0.055,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        }
+      ],
+      "facial": []
+    },
+    {
+      "name": "dialogue_explain_detailed",
+      "label": "Detailed explanation",
+      "duration": 5,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 3.4,
+        "exit": 0.8
+      },
+      "arms": {
+        "R": {
+          "upper": [
+            -0.38,
+            -0.9,
+            0.23
+          ],
+          "lower": [
+            -0.35,
+            0.2,
+            0.85
+          ],
+          "palmUp": 1,
+          "open": 0.7,
+          "beat": [
+            0,
+            0.13,
+            0
+          ]
+        },
+        "L": {
+          "upper": [
+            0.33,
+            -0.9,
+            0.22
+          ],
+          "lower": [
+            0.3,
+            0.12,
+            0.9
+          ],
+          "palmUp": 1,
+          "open": 0.7,
+          "beat": [
+            0,
+            -0.1,
+            0
+          ]
+        }
+      },
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            -0.035,
+            0,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "head",
+          "amount": [
+            0.018,
+            0.045,
+            0
+          ],
+          "cycles": 2,
+          "phase": 0
+        }
+      ],
+      "facial": []
+    },
+    {
+      "name": "dialogue_skeptical",
+      "label": "Skeptical response",
+      "duration": 3,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 1.4,
+        "exit": 0.8
+      },
+      "arms": {},
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            -0.045,
+            -0.09,
+            0.12
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "spine02",
+          "amount": [
+            -0.035,
+            0,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        }
+      ],
+      "facial": [
+        {
+          "bone": "oculi01_L",
+          "position": [
+            0,
+            0.0018,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dialogue_sarcastic",
+      "label": "Sarcastic response",
+      "duration": 3.5,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 1.9,
+        "exit": 0.8
+      },
+      "arms": {
+        "R": {
+          "upper": [
+            -0.42,
+            -0.9,
+            0.15
+          ],
+          "lower": [
+            -0.65,
+            0.15,
+            0.7
+          ],
+          "palmUp": 0.2,
+          "open": 0.7,
+          "beat": [
+            -0.12,
+            0.1,
+            0
+          ]
+        }
+      },
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            0,
+            0.2,
+            -0.065
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "spine01",
+          "amount": [
+            0,
+            0.05,
+            0.03
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "clavicle_R",
+          "amount": [
+            0,
+            0,
+            -0.04
+          ],
+          "cycles": 0,
+          "phase": 0
+        }
+      ],
+      "facial": [
+        {
+          "bone": "eye_L",
+          "rotation": [
+            0,
+            0.06,
+            0
+          ]
+        },
+        {
+          "bone": "eye_R",
+          "rotation": [
+            0,
+            0.06,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "name": "dialogue_frustrated",
+      "label": "Frustration",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      },
+      "arms": {
+        "R": {
+          "upper": [
+            -0.4,
+            -0.85,
+            0.2
+          ],
+          "lower": [
+            -0.45,
+            0.45,
+            0.8
+          ],
+          "palmUp": 1,
+          "open": 0.7
+        },
+        "L": {
+          "upper": [
+            0.4,
+            -0.85,
+            0.2
+          ],
+          "lower": [
+            0.45,
+            0.38,
+            0.8
+          ],
+          "palmUp": 1,
+          "open": 0.7
+        }
+      },
+      "rotations": [
+        {
+          "bone": "clavicle_L",
+          "amount": [
+            0,
+            0,
+            0.055
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "clavicle_R",
+          "amount": [
+            0,
+            0,
+            -0.055
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "head",
+          "amount": [
+            -0.09,
+            0,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "head",
+          "amount": [
+            0,
+            0.045,
+            0
+          ],
+          "cycles": 2,
+          "phase": 0
+        },
+        {
+          "bone": "spine02",
+          "amount": [
+            -0.025,
+            0,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        }
+      ],
+      "facial": []
+    },
+    {
+      "name": "dialogue_arms_crossed",
+      "label": "Arms crossed",
+      "duration": 7,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 5.4,
+        "exit": 0.8
+      },
+      "arms": {
+        "R": {
+          "upper": [
+            0.05,
+            -0.8,
+            0.5
+          ],
+          "lower": [
+            0.96,
+            0.22,
+            -0.08
+          ],
+          "palmUp": 0,
+          "open": 0.1
+        },
+        "L": {
+          "upper": [
+            -0.08,
+            -0.85,
+            0.5
+          ],
+          "lower": [
+            -0.96,
+            0.38,
+            0
+          ],
+          "palmUp": 0,
+          "open": 0.1
+        }
+      },
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            0.015,
+            -0.045,
+            0.02
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "spine03",
+          "amount": [
+            0,
+            0.025,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        }
+      ],
+      "facial": []
+    },
+    {
+      "name": "dialogue_amused",
+      "label": "Amused reaction",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      },
+      "arms": {
+        "R": {
+          "upper": [
+            -0.22,
+            -0.95,
+            0.1
+          ],
+          "lower": [
+            -0.12,
+            -0.8,
+            0.35
+          ],
+          "palmUp": 0,
+          "open": 0.1
+        }
+      },
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            0.04,
+            -0.06,
+            -0.04
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "spine02",
+          "amount": [
+            0.012,
+            0,
+            0
+          ],
+          "cycles": 3,
+          "phase": 0
+        },
+        {
+          "bone": "clavicle_L",
+          "amount": [
+            0,
+            0,
+            0.014
+          ],
+          "cycles": 3,
+          "phase": 0
+        },
+        {
+          "bone": "clavicle_R",
+          "amount": [
+            0,
+            0,
+            -0.014
+          ],
+          "cycles": 3,
+          "phase": 0
+        }
+      ],
+      "facial": []
+    },
+    {
+      "name": "dialogue_vulnerable",
+      "label": "Vulnerable response",
+      "duration": 6,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 4.4,
+        "exit": 0.8
+      },
+      "arms": {
+        "R": {
+          "upper": [
+            -0.15,
+            -0.95,
+            0.2
+          ],
+          "lower": [
+            0.25,
+            -0.5,
+            0.7
+          ],
+          "palmUp": 0,
+          "open": 0.1
+        },
+        "L": {
+          "upper": [
+            0.18,
+            -0.95,
+            0.14
+          ],
+          "lower": [
+            -0.2,
+            -0.6,
+            0.65
+          ],
+          "palmUp": 0,
+          "open": 0.1
+        }
+      },
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            0.1,
+            -0.045,
+            0.045
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "spine02",
+          "amount": [
+            0.035,
+            0,
+            0
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "clavicle_L",
+          "amount": [
+            0,
+            0.025,
+            -0.02
+          ],
+          "cycles": 0,
+          "phase": 0
+        },
+        {
+          "bone": "clavicle_R",
+          "amount": [
+            0,
+            -0.025,
+            0.02
+          ],
+          "cycles": 0,
+          "phase": 0
+        }
+      ],
+      "facial": []
+    },
+    {
+      "name": "dialogue_listening",
+      "label": "Attentive listening",
+      "duration": 8,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 6.4,
+        "exit": 0.8
+      },
+      "arms": {},
+      "rotations": [
+        {
+          "bone": "head",
+          "amount": [
+            0.06,
+            0,
+            0
+          ],
+          "cycles": 2,
+          "phase": 0
+        },
+        {
+          "bone": "head",
+          "amount": [
+            0,
+            -0.035,
+            0.035
+          ],
+          "cycles": 0,
+          "phase": 0
+        }
+      ],
+      "facial": []
+    }
+  ]
+}

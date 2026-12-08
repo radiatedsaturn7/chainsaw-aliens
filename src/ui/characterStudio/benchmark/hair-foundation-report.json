@@ -1,0 +1,84 @@
+{
+  "status": "Foundation-sidedness correction accepted and export-verified. Crown flow and facial likeness remain unresolved.",
+  "experiments": [
+    {
+      "name": "angular-sweep",
+      "decision": "rejected",
+      "reason": "Still converges to a central wheel; sampled coverage declined from 1452/1454 to 1451/1454.",
+      "coverage": {
+        "samples": 1454,
+        "covered": 1447,
+        "combinedCovered": 1451,
+        "combinedCoverage": 0.9979367262723521
+      },
+      "source": "candidate/hair-coverage-ribbons.js"
+    },
+    {
+      "name": "part-line",
+      "decision": "rejected",
+      "hypothesis": "A short line singularity may provide two-sided combing rather than a point-centered radial fan.",
+      "scope": "Reparameterize existing scalp envelope, keeping macro silhouette and original preset.",
+      "reason": "Short two-sided part remains a conspicuous symmetric comb shape; negligible dialogue-view improvement.",
+      "coverage": 0.9986244841815681
+    },
+    {
+      "name": "long-part",
+      "decision": "rejected",
+      "reason": "Visible exposed patches and abrupt cross-flow at crown; source reverted."
+    },
+    {
+      "name": "outer-depth",
+      "decision": "rejected",
+      "change": "Existing outerLayer.volume .0007 to .004 m; unchanged coverage geometry and maps.",
+      "reason": "Higher offset separates strips but does not improve coherent hairstyle mass; visible sharp overhangs at crown."
+    },
+    {
+      "name": "full-outer",
+      "decision": "rejected",
+      "change": "Existing outer-layer controls: width .026 m, density 20, volume .0015 m, length .018 m. Density also increases existing scalp coverage ribbon count.",
+      "reason": "More narrow ribbons in crown view, but no sufficient front-view improvement; added geometry not justified.",
+      "coverage": 0.9986244841815681
+    },
+    {
+      "name": "front-side",
+      "decision": "rejected",
+      "change": "Expanded outer-lock angular sector from 1.25 to .95 radians",
+      "reason": "Does not remove opaque inner foundation panels; source restored."
+    },
+    {
+      "name": "foundation-only",
+      "decision": "accepted",
+      "change": "Use outward-facing material on fitted foundation shell; legacy volume patches remain double-sided.",
+      "reason": "Reveals existing strand cards through open lower hair interior. No added geometry, textures or controls. Side and rear envelope retained."
+    }
+  ],
+  "layerDepthEvidence": "layer-depth.json",
+  "preserved": [
+    "Canonical preset unchanged",
+    "Coverage generator and outer-lock generator restored byte-for-byte",
+    "Only fitted foundation material sidedness changed",
+    "Body, clothing, facial geometry, materials and rig unchanged"
+  ],
+  "diagnosis": "Double-sided foundation hides the back-facing strand cards from front camera, creating flat opaque panels. Layer colors and isolated sidedness trial demonstrate this separately from atlas/geometry density.",
+  "remaining": [
+    "Radial crown/petal flow",
+    "Regular rear hem",
+    "Some thin hanging tips",
+    "Facial likeness remains incomplete"
+  ],
+  "validation": {
+    "testsPassed": 72,
+    "exportDifferences": "final/export-differences.json",
+    "allAttributeAccessorsUnchanged": true,
+    "rigBones": 163,
+    "animationsAndSkinningUnchanged": true,
+    "newGeometry": 0,
+    "newTextures": 0,
+    "reviewedReimportViews": [
+      "front",
+      "profile",
+      "speaking"
+    ],
+    "caveat": "Not a fresh exhaustive wardrobe/intersection audit; unchanged attribute and animation buffers preserve previous data."
+  }
+}

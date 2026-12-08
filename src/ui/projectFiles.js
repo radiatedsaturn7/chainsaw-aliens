@@ -1,3 +1,5 @@
+import {BUNDLED_CHARACTER_MODELS,findBundledCharacter,loadBundledCharacter} from '../model3d/CharacterAssets.js';
+import {CAR_VERSIONS_FILE} from '../racing/CarVersions.js';
 import {invalidateProjectCarThumbnail} from './shared/carPreviewThumbnails.js';
 import { isSystemCarDocument, LEGACY_PROJECT_CAR_PRESET_NAMES } from '../racing/CarPresets.js';
 /**
@@ -52,6 +54,7 @@ function getCachedPayloadMeta(raw, key) {
       const parsed = parsedPayloadCache.get(key);
       const payload = parsed?.raw === raw ? parsed.payload : JSON.parse(raw);
       meta.updatedAt = Number(payload?.savedAt || meta.updatedAt);
+      meta.editableCharacter = Boolean(payload?.data?.characterPreset);
     } catch {}
   }
   // Keep only the latest raw value for each file; listing must not repeatedly
@@ -74,7 +77,7 @@ export function ensureProjectFileIndex(onlyFolder = null) {
     const cachedMeta = getCachedPayloadMeta(raw, `${folder}:${name}`);
     const serverMeta = index[folder][name];
     index[folder][name] = serverMeta
-      ? { ...serverMeta, size: Math.max(Number(serverMeta.size || 0), cachedMeta.size) }
+      ? { ...serverMeta, editableCharacter: cachedMeta.editableCharacter, size: Math.max(Number(serverMeta.size || 0), cachedMeta.size) }
       : cachedMeta;
   });
   return index;
@@ -132,6 +135,7 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
       updatedAt: Number(meta?.updatedAt || 0),
       size: Number(meta?.size || 0),
       deleted: Boolean(meta?.deleted),
+      editableCharacter: meta?.editableCharacter === true,
       versionCount: Number(meta?.versionCount || 0)
     }));
   listCachedProjectFiles(folder).forEach(({ name, raw }) => {
@@ -143,8 +147,10 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
       listed.push({ name, updatedAt: cachedMeta.updatedAt, size: cachedMeta.size });
     }
   });
+  if(folder==='models')for(const asset of BUNDLED_CHARACTER_MODELS)if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:asset.size,bundled:true,editableCharacter:true});
   listed.sort((a, b) => b.updatedAt - a.updatedAt || a.name.localeCompare(b.name));
   return listed.filter((entry) => {
+    if (folder==='cars'&&entry.name===CAR_VERSIONS_FILE)return false;
     if (entry.deleted && !includeDeleted) return false;
     // Async preload callers filter system documents after hydration, avoiding
     // synchronous network reads just to enumerate the manifest.
@@ -168,6 +174,9 @@ export function projectFileExists(folder, name) {
   const index = ensureProjectFileIndex();
   return Boolean(index?.[folder]?.[clean] && !index[folder][clean].deleted);
 }
+
+// Stable cache token lets heavy model consumers avoid reparsing documents evicted by another large asset.
+export function projectFileCacheToken(folder,name){return readCachedProjectFile(folder,sanitizeProjectFileName(name),{allowSyncFetch:false});}
 
 export function loadProjectFile(folder, name, options = {}) {
   assertFolder(folder);
@@ -196,6 +205,7 @@ export async function hydrateProjectFilePayload(folder, name, options = {}) {
     const cached = loadProjectFile(folder, clean, {allowSyncFetch:false});
     if (cached) return cached;
   }
+  if(folder==='models'&&findBundledCharacter(clean))return {folder,name:clean,data:await loadBundledCharacter(clean)};
   const payload = await hydrateProjectFile(folder, clean, options);
   if (!payload) return null;
   const raw = readCachedProjectFile(folder, clean, {allowSyncFetch:false}) || JSON.stringify(payload);
@@ -218,7 +228,7 @@ export function saveProjectFile(folder, name, dataObj, options = {}) {
   };
   const raw = JSON.stringify(payload);
   cacheParsedPayload(`${folder}:${clean}`, raw, payload);
-  upsertCachedProjectFile(folder, clean, raw);
+  upsertCachedProjectFile(folder, clean, raw, {savedAt});
   const index = ensureProjectFileIndex();
   index[folder][clean] = { updatedAt: savedAt, size: raw.length };
   saveIndex(index);
@@ -226,6 +236,7 @@ export function saveProjectFile(folder, name, dataObj, options = {}) {
     savedAt,
     version: 1,
     createVersion: options.createVersion !== false,
+    serializedPayload: options.createVersion===false?raw.slice(0,-1)+',"createVersion":false}':raw,
     timeoutMs: getProjectFileSaveTimeoutMs(raw.length, options)
   });
   return { ...payload, syncPromise };

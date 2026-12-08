@@ -1,3 +1,4 @@
+import {modelAssets} from '../model3d/ModelAssets.js';
 import {resolveMenuBackground} from './MenuDocument.js';
 import {menuElementVisible} from './MenuLayout.js';
 import {drawMenuScreen} from './MenuRenderer.js';
@@ -20,6 +21,7 @@ export function prepareMenuScreen(resources,document,screen,parameters,{bounds={
     }
     const art=ref=>resources.request(`art:${ref}`,()=>resources.prepareArt(ref));
     const visualLoads=[...refs].filter(Boolean).map(art);
+    for(const e of elements)if(e.type==='model'&&e.model?.ref)visualLoads.push(modelAssets.prepare(e.model.ref));
     const carRefs=new Set(),liveCarRefs=new Set(),fullArtRefs=new Set();
     const screenCar=ref=>liveCarRefs.has(ref)
       ?resources.car(ref,{prepareExterior:fullArtRefs.has(ref)})

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import performance_capture_store as performance_store
-from project_manifest import build_manifest
+from project_manifest import build_manifest, is_character_model
 from media_ranges import MediaRangeMixin
 import argparse
 from race_track_import import handle_request as import_real_track
@@ -560,6 +560,10 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
 
     def _list_exported_files(self, folder_filter: str | None = None) -> dict:
         index = self._empty_index()
+        try:
+            characters = set(json.loads((EXPORT_ROOT / "manifest.json").read_text()).get("characterModels", []))
+        except (OSError, ValueError):
+            characters = set()
         if not EXPORT_ROOT.exists():
             return index
         for folder_dir in EXPORT_ROOT.iterdir():
@@ -599,6 +603,7 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
                     "size": (document_path.stat().st_size if document_path.exists() else 0)
                         + self._directory_size(doc_dir / "assets"),
                     "deleted": not document_path.exists(),
+                    **({"editableCharacter": name in characters} if folder == "models" else {}),
                 }
         return index
 
@@ -629,6 +634,12 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
             entries.pop(name, None)
         else:
             entries[name] = f"{folder}/{quote(name, safe='-_.() ')}/document.json"
+        if folder == "models":
+            characters = set(manifest.get("characterModels", []))
+            characters.discard(name)
+            if not deleted and is_character_model(self._safe_doc_dir(folder, name) / "document.json"):
+                characters.add(name)
+            manifest["characterModels"] = sorted(characters)
         EXPORT_ROOT.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 

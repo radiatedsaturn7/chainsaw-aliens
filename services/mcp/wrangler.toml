@@ -1,0 +1,7 @@
+name = "rtg-companion-staging"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Replace with the actual HTTPS staging asset deployment (repository root).
+ASSET_BASE = "https://radiatedsaturn7.github.io/chainsaw-aliens"

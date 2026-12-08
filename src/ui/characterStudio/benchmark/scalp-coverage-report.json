@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "ribbons": 24,
+    "samples": 1454,
+    "combinedCovered": 1452
+  },
+  "trials": [
+    {
+      "change": "density 12 to 16 (32 coverage ribbons)",
+      "decision": "rejected",
+      "reason": "same two sampled gaps; more geometry without improved coverage"
+    },
+    {
+      "change": "ribbon overlap 1.65 to 2.1",
+      "decision": "rejected",
+      "reason": "same two sampled gaps; ribbon-only coverage slightly declined"
+    },
+    {
+      "change": "coverage clearance 0.35 to 0.65 mm",
+      "decision": "accepted as limited fitting improvement",
+      "denseBefore": {
+        "samples": 5858,
+        "ribbonOnlyCovered": 5834,
+        "combinedCovered": 5851
+      },
+      "denseAfter": {
+        "samples": 5858,
+        "ribbonOnlyCovered": 5844,
+        "combinedCovered": 5853
+      },
+      "trianglesAdded": 0,
+      "limitations": [
+        "Five sampled ribbon gaps remain; foundation covers them.",
+        "Radial crown flow unresolved.",
+        "No claim of complete likeness or continuous coverage."
+      ]
+    }
+  ]
+}

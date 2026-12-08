@@ -16,6 +16,7 @@ const COMPACT_STORAGE_ENCODING = 'json-gzip-base64';
 const contentTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
   '.png': 'image/png',
@@ -108,13 +109,15 @@ function readStoredMetadata(directory) {
 
 function listStorageIndex(folder = null) {
   const folders = folder && isValidStorageFolder(folder) ? [folder] : storageFolders;
+  let characters = [];
+  try { characters = JSON.parse(fs.readFileSync(path.join(storageRoot, 'manifest.json'), 'utf8')).characterModels || []; } catch {}
   const index = Object.fromEntries(storageFolders.map((id) => [id, {}]));
   for (const folderId of folders) {
     const folderPath = path.join(storageRoot, folderId);
     if (fs.existsSync(folderPath)) {
       for (const name of fs.readdirSync(folderPath)) {
         const metadata = readStoredMetadata(path.join(folderPath, name));
-        if (metadata) index[folderId][name] = metadata;
+        if (metadata) index[folderId][name] = {...metadata, ...(folderId === 'models' ? {editableCharacter: characters.includes(name)} : {})};
       }
     }
   }
@@ -122,7 +125,8 @@ function listStorageIndex(folder = null) {
     if (!folders.includes(file.folder)) continue;
     index[file.folder][file.name] = {
       updatedAt: Number(file.savedAt || 0),
-      size: JSON.stringify(file).length
+      size: JSON.stringify(file).length,
+      editableCharacter: Boolean(file.data?.characterPreset)
     };
   }
   return index;
@@ -295,10 +299,12 @@ const server = http.createServer((req, res) => {
     });
     return;
   }
-  const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+  let pathname;
+  try { pathname = url.pathname === '/' ? '/index.html' : decodeURIComponent(url.pathname); }
+  catch { res.writeHead(400); res.end('Invalid URL encoding'); return; }
   const safePath = path.normalize(path.join(rootDir, pathname));
 
-  if (!safePath.startsWith(rootDir)) {
+  if (!safePath.startsWith(rootDir + path.sep)) {
     res.writeHead(403);
     res.end('Forbidden');
     return;
@@ -325,4 +331,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { decodeStoredDocument, readStoredMetadata };
+module.exports = { decodeStoredDocument, readStoredMetadata, server };
