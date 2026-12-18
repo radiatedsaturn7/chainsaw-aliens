@@ -1,3 +1,43 @@
+import {spawnEnemyImpact} from '../combat/EnemyImpactFX.js';
+import {tickCreatureHeavyImpact} from '../creatures/CreatureHeavyImpact.js';
+import {resolveFlamethrowerAim} from '../creatures/FlamethrowerAim.js';
+import {followMechanicalSawBinding} from '../creatures/MechanicalSawBinding.js';
+import {creatureLevelConfig} from '../creatures/CreatureLevelConfig.js';
+import {placeCreatureAnchor} from '../creatures/CreatureAnchorPlacement.js';
+import {alertNearbyCreatures} from '../creatures/CreatureAlert.js';
+import {bindConduitDuct} from '../creatures/ConduitDuct.js';
+import {unfinishedPriorObservations} from '../creatures/UnfinishedHistory.js';
+import {maintainCreatureWreckSupport} from '../creatures/CreatureWreckCollision.js';
+import {creatureFinisherHealth} from '../creatures/CreatureFinisherImpact.js';
+import {creaturePositionClear,validateRestoredCreaturePlacement} from '../creatures/CreaturePlacement.js';
+import {creatureBodiesClear} from '../creatures/CreatureSeparation.js';
+import {findCreatureRepairTarget,performCreatureRepair} from '../creatures/CreatureRepair.js';
+import {spawnCreatureTerrainDebris} from '../creatures/CreatureTerrainDebris.js';
+import {tagCreatureCargo,moveLoaderCargo,loaderTurnClear} from '../creatures/CreatureCargo.js';
+import {tickMechanicalCut,mechanicalCutActive,commitMechanicalThrust,mechanicalCutTarget} from '../creatures/MechanicalCut.js';
+import {getBuiltInActorMechanicalSawSegment} from '../entities/BuiltInActorVisuals.js';
+import {suppressWithSpray,extinguisherFireTarget} from '../creatures/CreatureSpray.js';
+import {tickCreatureReaction} from '../characters/CreatureReactions.js';
+import {clipCreatureBeam} from '../creatures/CreatureBeam.js';
+import {archiveCreatureProgress,enterCreatureProgress} from '../creatures/CreatureProgress.js';
+import {creatureMachineTarget,interfereCreatureMachine,tickCreatureMachinery,isCreatureMachineInterrupted,resetCreatureMachinery} from '../creatures/CreatureMachinery.js';
+import {tickPlayerSensory,drawPlayerSensory} from '../creatures/CreatureSensory.js';
+import {stepCreatureScrap} from '../creatures/CreatureRanged.js';
+import {creaturePlayerHurtbox} from '../creatures/CreatureContacts.js';
+import {strikeCreatureStructures,excavatorDigTarget} from '../creatures/CreatureEnvironment.js';
+import {tickCreatureRestraint} from '../creatures/CreatureRestraint.js';
+import {creatureDefinition} from '../creatures/CreatureCatalog.js';
+import {GAMEPLAY_WEAPONS,restoreGameplayWeapon} from '../combat/GameplayWeapons.js';
+import CreatureEntity,{CreatureAnchor} from '../creatures/CreatureEntity.js';
+import HangingCable from '../entities/HangingCable.js';
+import {tickZombieVoice,finisherSawIntensity} from '../combat/CombatAudio.js';
+import {beginModelDeath,tickModelDeath,tryFinisher,tickFinisher,cancelFinisher} from '../combat/CombatRuntime.js';
+import {tickCombatTestArena} from '../combat/CombatTestArena.js';
+import {visibleFireLevel} from '../audio/FireCrackle.js';
+import {getBuiltInActorWeaponMuzzle} from '../entities/BuiltInActorVisuals.js';
+import {prepareNativeCharacter} from '../characters/NativeGameplayCharacters.js';
+import {LevelScene3D,normalizeLevelScene3D,creaturePlacementInView,projectLevelSceneRect} from '../model3d/LevelScene3D.js';
+import {getBuiltInActorModelVisual} from '../entities/BuiltInActorVisuals.js';
 import {prepareCutsceneModels} from '../model3d/ModelPreparation.js';
 import CharacterStudioState from './state/states/CharacterStudioState.js';
 import {filterPlayableCarVersions,canonicalCarVersionRef,activeCarVersionRef} from '../racing/CarVersions.js';
@@ -68,11 +108,10 @@ import ScriptedActor, { loadActorDefinitionById, preloadActorDefinitionAssets } 
 import Projectile from '../entities/Projectile.js';
 import Beam from '../entities/Beam.js';
 import HomingMissile from '../entities/HomingMissile.js';
-import { DebrisPiece, Shard } from '../entities/Debris.js';
 import LootDrop from '../entities/LootDrop.js';
 import HealthDrop from '../entities/HealthDrop.js';
 import PracticeDrone from '../entities/PracticeDrone.js';
-import Effect from '../entities/Effect.js';
+import Effect, {updatePlayerFlameStream} from '../entities/Effect.js';
 import Title from '../ui/Title.js';
 import Dialog from '../ui/Dialog.js';
 import SystemPrompt from '../ui/SystemPrompt.js';
@@ -291,6 +330,7 @@ export default class Game {
     this.promptReturnState = 'playing';
     this.triggerState = { byId: new Map(), startupPending: new Set(), pending: [], pendingIds: new Set() };
     this.activeTriggerText = null;
+    cancelFinisher(this);
     this.enemies = [];
     this.projectiles = [];
     this.beams = [];
@@ -308,19 +348,14 @@ export default class Game {
     this.worldTime = 0;
     this.abilities = {
       anchor: false,
-      flame: false,
+      flame: true,
       magboots: false,
       resonance: false,
-      ignitir: false,
-      flamethrower: false
+      ignitir: true,
+      flamethrower: true
     };
-    this.weaponSlots = [
-      { id: 'ignitir', label: 'Ignitir', key: '1', ability: 'ignitir' },
-      { id: 'chainsaw', label: 'Chainsaw Rig', key: '2', ability: null },
-      { id: 'flamethrower', label: 'Flamethrower', key: '3', ability: 'flamethrower' },
-      { id: null, label: 'Empty', key: '4', ability: null }
-    ];
-    this.activeWeaponIndex = 1;
+    this.weaponSlots = GAMEPLAY_WEAPONS.map(slot=>({...slot}));
+    this.activeWeaponIndex = 0;
     this.ignitirCharge = 0;
     this.ignitirReady = false;
     this.ignitirFlashTimer = 0;
@@ -345,6 +380,7 @@ export default class Game {
     this.roomExitTimes = new Map();
     this.roomRespawnTimers = new Map();
     this.permanentlyDeadRoomEnemyKeys = new Set();
+    this.creatureEncounterStates = new Map();
     this.cameraBounds = null;
     this.pixelFrameCanvasCache = new Map();
     this.particleArtFrameCache = new Map();
@@ -988,6 +1024,7 @@ export default class Game {
       }
       await this.menuPlayer.settings.load();
       await this.world.load();
+      void Promise.allSettled(['Rob Lab Coat','Cait Classic'].map(prepareNativeCharacter));
       await getItemSystem(this).load();
       await this.autoRepair.load();
       this.autoRepair.applyPersistentPatches();
@@ -1065,7 +1102,8 @@ export default class Game {
     this.roomExitTimes.clear();
     this.roomRespawnTimers.clear();
     this.permanentlyDeadRoomEnemyKeys.clear();
-    this.permanentlyDeadRoomEnemyKeys.clear();
+    this.creatureEncounterStates?.clear();
+    resetCreatureMachinery(this.world);
     this.cameraBounds = null;
     this.ambientParticles = [];
     this.activeRoomAmbient = [];
@@ -1508,6 +1546,7 @@ export default class Game {
       }));
       const platform = {
         id: `elevator-${index}`,
+        authoredTileX:anchor.x,authoredTileY:anchor.y,
         x: (anchor.x + 0.5) * tileSize,
         y: (anchor.y + 0.5) * tileSize,
         tileX: anchor.x,
@@ -1528,6 +1567,10 @@ export default class Game {
 
   buildWorldData() {
     return {
+      combatTest: this.world.data?.combatTest,
+      creatureLab: this.world.data?.creatureLab,
+      creatureEncounters: this.world.data?.creatureEncounters,
+      creatureProgressScope:this.world.data?.creatureProgressScope,
       itemScope: this.world.itemScope,
       schemaVersion: 1,
       tileSize: this.world.tileSize,
@@ -1545,11 +1588,13 @@ export default class Game {
       musicZones: this.world.musicZones,
       midiTracks: this.world.midiTracks,
       triggers: this.world.triggers || [],
+      scene3d: normalizeLevelScene3D(this.world.scene3d),
       decals: this.world.decals || []
     };
   }
 
   applyWorldData(data) {
+    archiveCreatureProgress(this);
     const embeddedPixelArt = data.pixelArt && typeof data.pixelArt === 'object'
       ? data.pixelArt
       : null;
@@ -1558,6 +1603,10 @@ export default class Game {
       ? loadProjectFile('art', legacyPixelArtRef)?.data
       : null;
     const migrated = {
+      combatTest: data.combatTest,
+      creatureLab: data.creatureLab,
+      creatureEncounters: data.creatureEncounters,
+      creatureProgressScope:data.creatureProgressScope,
       itemScope: data.itemScope,
       schemaVersion: data.schemaVersion ?? 1,
       tileSize: data.tileSize,
@@ -1575,12 +1624,14 @@ export default class Game {
       musicZones: data.musicZones || [],
       midiTracks: data.midiTracks || [],
       triggers: data.triggers || [],
+      scene3d: normalizeLevelScene3D(data.scene3d),
       decals: data.decals || []
     };
     this.world.applyData(migrated);
     this.syncSpawnPoint();
     this.lastSave = { x: this.spawnPoint.x, y: this.spawnPoint.y };
     this.refreshWorldCaches();
+    enterCreatureProgress(this);
     this.resetTriggerState();
     this.doorVisualStates = new Map();
   }
@@ -1722,6 +1773,7 @@ export default class Game {
         flameMode: player.flameMode === true
       },
       abilities: { ...(this.abilities || {}) },
+      activeWeaponId: this.getActiveWeapon()?.id || 'chainsaw',
       activeWeaponIndex: Math.max(0, Math.floor(Number(this.activeWeaponIndex || 0)))
     };
   }
@@ -1748,7 +1800,7 @@ export default class Game {
     this.player.flameMode = state.flameMode === true;
     this.player.applyUpgrades(this.player.equippedUpgrades);
     this.abilities = { ...(snapshot.abilities || {}) };
-    this.activeWeaponIndex = Math.max(0, Math.floor(Number(snapshot.activeWeaponIndex || 0)));
+    this.activeWeaponIndex = restoreGameplayWeapon(snapshot);
     this.items?.restoreAfterTravel(snapshot);
     this.ensureActiveWeaponAvailable?.();
     if (restorePosition && snapshot.position) {
@@ -2393,6 +2445,7 @@ export default class Game {
   }
 
   exitModelEditor() {
+    if(this.modelEditorReturn){const done=this.modelEditorReturn;this.modelEditorReturn=null;this.modelEditor.playing=false;this.modelEditor.modelRenderer.dispose();done();return;}
     this.transitionTo('title', {forceCleanup:true});
   }
 
@@ -2946,7 +2999,10 @@ export default class Game {
   resetRun({ playtest = false, startWithEverything = true } = {}) {
     this.mixTapePickupState = {};
     this.world.reset();
+    enterCreatureProgress(this);
     this.player = new Player(this.spawnPoint.x, this.spawnPoint.y);
+    // Labs test real combat; persistent campaign cheats must not silently veto hits.
+    this.player.ignoreSavedDamageCheat = !!(this.world.data?.creatureLab?.enabled || this.world.data?.combatTest?.enabled);
     this.items?.beginRun();
     this.friendlyCompanion = null;
     const startLoaded = this.gameMode === 'endless' || startWithEverything === true;
@@ -2969,17 +3025,18 @@ export default class Game {
       }
       : {
         anchor: false,
-        flame: false,
+        flame: true,
         magboots: false,
         resonance: false,
-        ignitir: false,
-        flamethrower: false
+        ignitir: true,
+        flamethrower: true
       };
     this.objective = this.gameMode === 'endless'
       ? 'Survive the endless horde.'
       : 'Reach the Hub Pylon.';
     this.lastSave = { x: this.player.x, y: this.player.y };
     this.victory = false;
+    cancelFinisher(this);
     this.enemies = [];
     this.projectiles = [];
     this.beams = [];
@@ -3361,6 +3418,23 @@ export default class Game {
   }
 
   spawnEnemyByType(type, worldX, worldY, options = {}) {
+    if(String(type).startsWith('creature-prototype:')||String(type).startsWith('creature:')){
+      const legacy=String(type).startsWith('creature-prototype:');
+      if(legacy&&!this.world?.data?.creatureLab?.enabled)return null;
+      const id=String(type).slice(legacy?'creature-prototype:'.length:'creature:'.length);
+      const encounterConfig=creatureLevelConfig(this.world?.data);
+      if(!creatureDefinition(id))return null;
+      this.creatureEncounterStates ||= new Map();
+      const key=options.encounterKey||`${type}:${worldX},${worldY}`;
+      const existing=this.enemies.find(e=>e.creatureEncounterKey===key);if(existing)return existing;
+      const enemy=new CreatureEntity(id,worldX,worldY,{harmless:options.harmless===true||encounterConfig.encounters?.some(e=>e.creature===id&&e.harmless===true&&(e.x+.5)*this.world.tileSize===worldX&&(e.y+.5)*this.world.tileSize===worldY),ceilingPath:encounterConfig.ceilingPaths?.find(p=>worldX>=p.minX&&worldX<=p.maxX),saved:this.creatureEncounterStates.get(key),onStateChange:state=>this.creatureEncounterStates.set(key,state)});
+      if(id==='unfinished')enemy.priorObservations=unfinishedPriorObservations(this,key);
+      if(id==='conduit')bindConduitDuct(enemy,encounterConfig.ductPaths?.find(p=>Math.abs(p.startX-worldX)<16));
+      validateRestoredCreaturePlacement(this.world,this.abilities,enemy,worldX,worldY);
+      enemy.type=String(type);enemy.creatureEncounterKey=key;enemy.creatureProgressScope=typeof this.world.data.creatureProgressScope==='string'?this.world.data.creatureProgressScope.trim().slice(0,128):'';this.enemies.push(enemy);if(enemy.creatureState.harmless)enemy.persist();
+      if(id==='residual'){const anchor=new CreatureAnchor(enemy);placeCreatureAnchor(this.world,this.abilities,anchor);this.enemies.push(anchor);}
+      return enemy;
+    }
     if (type === FRIENDLY_COMPANION_TYPE) {
       return this.spawnFriendlyCompanion(worldX, worldY, options);
     }
@@ -3406,6 +3480,9 @@ export default class Game {
         break;
       case 'skitter':
         this.enemies.push(new Skitter(worldX, worldY));
+        break;
+      case 'hanging-cable':
+        this.enemies.push(new HangingCable(worldX, worldY));
         break;
       case 'spitter':
         this.enemies.push(new Spitter(worldX, worldY));
@@ -3482,12 +3559,14 @@ export default class Game {
       this.friendlyCompanion.y = worldY;
       this.friendlyCompanion.vx = 0;
       this.friendlyCompanion.vy = 0;
+      if (Object.hasOwn(options, 'modelRef')) this.friendlyCompanion.gameplayModelRef = options.modelRef || null;
       if (typeof options.assistEnabled === 'boolean') {
         this.friendlyCompanion.assistEnabled = options.assistEnabled;
       }
       return this.friendlyCompanion;
     }
     this.friendlyCompanion = new FriendlyCompanion(worldX, worldY);
+    this.friendlyCompanion.gameplayModelRef = options.modelRef || null;
     if (typeof options.assistEnabled === 'boolean') {
       this.friendlyCompanion.assistEnabled = options.assistEnabled;
     }
@@ -3523,9 +3602,10 @@ export default class Game {
       const companionSpawn = this.world.enemies.find((spawn) => spawn?.type === FRIENDLY_COMPANION_TYPE);
       if (companionSpawn) {
         const tileSize = this.world.tileSize;
-        this.spawnFriendlyCompanion((companionSpawn.x + 0.5) * tileSize, (companionSpawn.y + 0.5) * tileSize);
+        this.spawnFriendlyCompanion((companionSpawn.x + 0.5) * tileSize, (companionSpawn.y + 0.5) * tileSize, {modelRef: companionSpawn.modelRef});
       }
-      this.enemies = [];
+      cancelFinisher(this);
+    this.enemies = [];
       this.boss = null;
       this.bossActive = false;
       const tileSize = this.world.tileSize;
@@ -3555,7 +3635,8 @@ export default class Game {
     }
 
     if (this.gameMode === 'endless' || !allowStoryFallback) {
-      this.enemies = [];
+      cancelFinisher(this);
+    this.enemies = [];
       this.boss = null;
       this.bossActive = false;
       return;
@@ -3647,6 +3728,9 @@ export default class Game {
     }
     this.clock += dt;
     this.worldTime += dt;
+    // Contacts and rendering must sample the same current simulation pose.
+    if (this.player) this.player.visualTime = this.worldTime;
+    if (this.friendlyCompanion) this.friendlyCompanion.visualTime = this.worldTime;
     this.menuFlashTimer = Math.max(0, this.menuFlashTimer - dt);
     this.updateSystemPrompts(dt);
     this.playtestPauseLock = Math.max(0, this.playtestPauseLock - dt);
@@ -4169,6 +4253,8 @@ export default class Game {
       this.input.flush();
       return;
     }
+    tickFinisher(this,dt*timeScale);
+    tickCombatTestArena(this,dt*timeScale);
     this.updateSpawnCooldowns(dt * timeScale);
     this.updateEndlessMode(dt * timeScale);
     this.attackTapTimer = Math.max(0, this.attackTapTimer - dt * timeScale);
@@ -4176,6 +4262,7 @@ export default class Game {
     this.ensureActiveWeaponAvailable();
     const usingIgnitir = this.getActiveWeapon()?.id === 'ignitir';
     const usingFlamethrower = this.getActiveWeapon()?.id === 'flamethrower';
+    tickMechanicalCut(this.player,this.enemies,{jump:this.input.isDown('jump'),chainsawEquipped:this.getActiveWeapon()?.id==='chainsaw',moveX:(this.input.isDown('right')?1:0)-(this.input.isDown('left')?1:0),active:this.getActiveWeapon()?.id==='chainsaw'&&this.input.isDown('attack'),down:this.input.isDown('down'),up:this.input.isDown('up'),heldSeconds:this.attackHoldTimer,dt:dt*timeScale});
     this.updateIgnitirCharge(dt * timeScale);
     this.updateIgnitirSequence(dt * timeScale);
     if (this.input.wasPressed('attack')) {
@@ -4202,6 +4289,7 @@ export default class Game {
       this.player.flameMode = false;
     } else if (this.input.wasPressed('flame')) {
       this.player.flameMode = !this.player.flameMode;
+      this.audio.weaponSwitch?.(this.player.flameMode?'flamethrower':'chainsaw');
     }
     if (!usingIgnitir && this.input.wasPressed('throw')) {
       this.handleThrow();
@@ -4210,12 +4298,15 @@ export default class Game {
     if (this.ignitirSequence) {
       this.applyIgnitirPlayerImpulse();
     }
+    tickCreatureReaction(this.player,dt*timeScale);
+    tickPlayerSensory(this.player,dt*timeScale);
+    tickCreatureRestraint(this.player,dt*timeScale,this.input,{ownerPresent:!this.player.creatureRestraint||this.enemies.includes(this.player.creatureRestraint.owner),playerPositionClear:(x,y)=>!this.isPlayerBlockedAt(x,y,{ignoreOneWay:true})});
     const prevPlayer = { x: this.player.x, y: this.player.y };
     this.previousPlayerPosition = prevPlayer;
     const prevCompanion = this.friendlyCompanion ? { x: this.friendlyCompanion.x, y: this.friendlyCompanion.y } : null;
     this.items?.runtime.update(dt);
     if(this.input.wasPressedCode?.('KeyU'))void this.items?.use();
-    this.player.update(dt * timeScale * (this.player.itemSpeedMultiplier||1), this.input, this.world, this.abilities);
+    if(!this.combatFinisher)this.player.update(dt * timeScale * (this.player.itemSpeedMultiplier||1), this.input, this.world, this.abilities);
     updateLevelMixTapes(this);
     updateLevelItems(this);
     if (this.friendlyCompanion) {
@@ -4224,9 +4315,9 @@ export default class Game {
         enemies: this.enemies,
         boss: this.boss,
         onAssistHit: (enemy) => {
+          if(enemy.creatureState?.physical===false)return;
           this.audio.hit();
-          this.spawnEffect('hit', enemy.x, enemy.y);
-          this.spawnEffect('oil', enemy.x, enemy.y + 6);
+          spawnEnemyImpact(this,enemy);
         },
         onAssistKill: (enemy) => {
           if (!enemy.training) {
@@ -4260,6 +4351,7 @@ export default class Game {
     this.handleMovementFeedback();
 
     if (this.player.dead) {
+      this.player.updateDeath?.(dt, this.world, this.abilities);
       if (this.deathTimer <= 0) {
         this.startDeathSequence();
       }
@@ -4292,11 +4384,12 @@ export default class Game {
       } else if (usingFlamethrower) {
         // Flamethrower pours while held; no tap action on release.
       } else if (heldDuration >= 0 && heldDuration <= this.attackHoldThreshold) {
+        // A valid close-range execution takes priority over the optional anchor shot.
         const allowAnchorShot = !this.gamepadConnected || !this.lastAttackFromGamepad;
         if (this.sawAnchor.active) {
           this.startAnchorRetract(0.2);
-        } else if (!this.tryObstacleInteraction('attack')) {
-          if (this.abilities.anchor && allowAnchorShot) {
+        } else if (!this.tryNearbyFinisher() && !this.tryObstacleInteraction('attack')) {
+          if (this.abilities.anchor && allowAnchorShot && !mechanicalCutTarget(this.player,this.enemies)) {
             this.handleAnchorShot();
           } else {
             this.handleAttack();
@@ -4311,7 +4404,9 @@ export default class Game {
     if (this.sawAnchor.embedded && this.input.wasPressed('jump')) {
       this.startAnchorRetract(0.2);
     }
-    if (!usingIgnitir && !usingFlamethrower) {
+    if(this.combatFinisher){
+      this.setRevAudio(true);
+    } else if (!usingIgnitir && !usingFlamethrower) {
       const revHeld = this.isRevHeld(this.input);
       const anchorRevActive = this.sawAnchor.active && this.sawAnchor.embedded && revHeld;
       if (revHeld || anchorRevActive) {
@@ -4336,7 +4431,7 @@ export default class Game {
       this.setRevAudio(false);
     }
 
-    this.updateFlamethrower(dt * timeScale, usingFlamethrower);
+    this.updateFlamethrower(dt * timeScale, usingFlamethrower && !this.combatFinisher);
 
     let interacted = false;
     if (this.input.wasPressed('interact')) {
@@ -4348,6 +4443,8 @@ export default class Game {
 
     this.updateAmbientSystems(dt * timeScale);
     this.updateEnemies(dt * timeScale);
+    tickCreatureHeavyImpact(this.player,dt*timeScale,this.input,{playerPositionClear:(x,y)=>this.isPlayerPositionClear(x,y)});
+    followMechanicalSawBinding(this.player,dt*timeScale,{sawSegment:()=>getBuiltInActorMechanicalSawSegment(this.player),playerPositionClear:(x,y)=>this.isPlayerPositionClear(x,y)});
     this.applyIgnitirEnemyPull(dt * timeScale);
     this.updateProjectiles(dt * timeScale);
     this.updateBeams(dt * timeScale);
@@ -4404,6 +4501,7 @@ export default class Game {
 
   respawn() {
     this.player.dead = false;
+    this.player.deathElapsed = 0;
     this.player.health = this.player.maxHealth;
     this.player.x = this.lastSave.x;
     this.player.y = this.lastSave.y;
@@ -4423,10 +4521,7 @@ export default class Game {
   startDeathSequence() {
     this.deathTimer = 1.1;
     this.gameOverTimer = 1.1;
-    this.spawnEffect('explosion', this.player.x, this.player.y - 4);
-    this.spawnEffect('explosion', this.player.x + 16, this.player.y + 6);
-    this.spawnEffect('explosion', this.player.x - 14, this.player.y + 10);
-    this.audio.explosion();
+    this.audio.hit();
     this.shakeTimer = Math.max(this.shakeTimer, 0.6);
     this.shakeMagnitude = Math.max(this.shakeMagnitude, 16);
   }
@@ -4531,7 +4626,8 @@ export default class Game {
       const ty = Math.floor(enemy.y / tileSize);
       return `${tx},${ty}`;
     }));
-    return spawns.some((spawn) => !this.permanentlyDeadRoomEnemyKeys.has(this.getRoomEnemySpawnKey(roomIndex, spawn)) && !activeKeys.has(`${spawn.x},${spawn.y}`));
+    const activeSpawnKeys=new Set(this.enemies.filter(enemy=>!enemy.dead||enemy.destroyAfterDeath===false).map(enemy=>enemy.roomSpawnKey).filter(Boolean));
+    return spawns.some((spawn) => !this.permanentlyDeadRoomEnemyKeys.has(this.getRoomEnemySpawnKey(roomIndex, spawn)) && !activeSpawnKeys.has(this.getRoomEnemySpawnKey(roomIndex,spawn)) && !activeKeys.has(`${spawn.x},${spawn.y}`));
   }
 
   getRoomEnemySpawnKey(roomIndex, spawn) {
@@ -4586,6 +4682,7 @@ export default class Game {
     }));
     spawns.forEach((spawn) => {
       if (this.permanentlyDeadRoomEnemyKeys.has(this.getRoomEnemySpawnKey(roomIndex, spawn))) return;
+      if(this.enemies.some(enemy=>enemy.roomSpawnKey===this.getRoomEnemySpawnKey(roomIndex,spawn)&&(!enemy.dead||enemy.destroyAfterDeath===false)))return;
       const key = `${spawn.x},${spawn.y}`;
       if (activeKeys.has(key)) return;
       const worldX = (spawn.x + 0.5) * tileSize;
@@ -4749,11 +4846,14 @@ export default class Game {
   }
 
   spawnBoxes() {
-    this.boxes = this.world.boxes.map((box) => ({ x: box.x, y: box.y, hp: 1 }));
+    tagCreatureCargo(this.world,this.world.boxes);
+    this.boxes = this.world.boxes.map((box) => ({ x: box.x, y: box.y, hp: box.creatureCargoHealth??1,...(box.creatureCargoId?{creatureCargoId:box.creatureCargoId}:{}) }));
+    this.creatureCargoWorld=this.world.data;
   }
 
   setRevAudio(active) {
-    const intensity = 0.3 + this.revCharge * 0.7;
+    if(this.combatFinisher?.id==='rock-paper-scissors'&&this.combatFinisher.time>=.72&&this.combatFinisher.time<4.05)active=false;
+    const intensity = finisherSawIntensity(this.combatFinisher) ?? (0.3 + this.revCharge * 0.7);
     if (active) {
       this.audio.setRev(true, intensity);
       this.revActive = true;
@@ -4785,7 +4885,7 @@ export default class Game {
   }
 
   getActiveWeapon() {
-    return this.weaponSlots[this.activeWeaponIndex] || null;
+    return this.weaponSlots?.[this.activeWeaponIndex] || null;
   }
 
   ensureActiveWeaponAvailable() {
@@ -4797,7 +4897,9 @@ export default class Game {
   selectWeapon(index) {
     if (!this.weaponSlots[index]) return;
     if (!this.isWeaponAvailable(this.weaponSlots[index])) return;
+    if(this.activeWeaponIndex===index)return;
     this.activeWeaponIndex = index;
+    this.audio.weaponSwitch?.(this.weaponSlots[index].id);
   }
 
   selectNextAvailableWeapon() {
@@ -4807,7 +4909,6 @@ export default class Game {
       const index = (this.activeWeaponIndex + step) % total;
       if (this.isWeaponAvailable(this.weaponSlots[index])) {
         this.selectWeapon(index);
-        this.audio.ui();
         this.recordFeedback('weapon select', 'audio');
         this.recordFeedback('weapon select', 'visual');
         return;
@@ -4819,13 +4920,7 @@ export default class Game {
     let nextIndex = null;
     if (input.wasPressedCode('Digit1')) nextIndex = 0;
     if (input.wasPressedCode('Digit2')) nextIndex = 1;
-    if (input.wasPressedCode('Digit3')) nextIndex = 2;
-    if (input.wasPressedCode('Digit4')) nextIndex = 3;
-    if (input.wasGamepadPressed('dpadLeft')) nextIndex = this.activeWeaponIndex - 1;
-    if (input.wasGamepadPressed('dpadRight')) nextIndex = this.activeWeaponIndex + 1;
-    if (input.wasGamepadPressed('aimUp')) nextIndex = this.activeWeaponIndex - 1;
-    if (input.wasGamepadPressed('aimDown')) nextIndex = this.activeWeaponIndex + 1;
-    if (input.wasPressed('nextWeapon')) {
+    if (input.wasPressed('nextWeapon') || input.wasGamepadPressed?.('gamepadSelect')) {
       this.selectNextAvailableWeapon();
       return;
     }
@@ -4902,8 +4997,9 @@ export default class Game {
     const dirX = aimVector.x;
     const dirY = aimVector.y;
     const muzzleOffset = this.player.width * 0.9;
-    const originX = this.player.x + dirX * muzzleOffset;
-    const originY = this.player.y - 4 + dirY * muzzleOffset;
+    const muzzle=getBuiltInActorWeaponMuzzle(this.player,'ignitir',{x:dirX,y:dirY});
+    const originX = muzzle?.x ?? this.player.x + dirX * muzzleOffset;
+    const originY = muzzle?.y ?? this.player.y - 4 + dirY * muzzleOffset;
     const maxRange = tileSize * 12;
     const step = 8;
     let targetX = originX + dirX * maxRange;
@@ -5126,6 +5222,7 @@ export default class Game {
   }
 
   updateFlamethrower(dt, usingFlamethrower) {
+    if(this.player)this.player.flameRetreating=false;
     const tileSize = this.world.tileSize;
     const maxHeat = 5;
     const heatGainRate = 1.8;
@@ -5162,7 +5259,8 @@ export default class Game {
         const heatProgress = Math.min(1, field.heat / maxHeat);
         const radius = minBurnRadius + (maxBurnRadius - minBurnRadius) * heatProgress;
         if (Math.hypot(entity.x - field.x, entity.y - field.y) <= radius) {
-          entity.damage?.(1);
+          if(entity.canReceiveFlame&&!entity.canReceiveFlame([{x:field.x,y:field.y},{x:field.x,y:field.y}],radius,this.player))continue;
+          entity.damage?.(1, 'fire');
           this.spawnEffect('flamethrower-impact', entity.x, entity.y, {
             life: 0.25,
             size: 12 + heatProgress * 12
@@ -5201,28 +5299,23 @@ export default class Game {
     this.flamethrowerEmitTimer -= dt;
     this.flamethrowerSoundTimer -= dt;
 
-    const rawAimX = this.player.aimX ?? (this.player.facing || 1);
-    const rawAimY = this.player.aimY ?? 0;
-    if (!this.flamethrowerAim) {
-      this.flamethrowerAim = { x: rawAimX, y: rawAimY };
-    }
     const axes = this.input.getGamepadAxes?.() || { leftX: 0 };
     const stickDir = Math.abs(axes.leftX) > 0.25 ? Math.sign(axes.leftX) : 0;
-    const moveDir = (this.input.isDown('right') ? 1 : 0) - (this.input.isDown('left') ? 1 : 0) || stickDir;
-    let aimX = rawAimX;
-    let aimY = rawAimY;
-    if (moveDir !== 0 && this.flamethrowerAim.x !== 0 && Math.sign(moveDir) === -Math.sign(this.flamethrowerAim.x)) {
-      aimX = this.flamethrowerAim.x;
-      aimY = this.flamethrowerAim.y;
-    } else {
-      this.flamethrowerAim = { x: rawAimX, y: rawAimY };
-    }
+    const directionalAim=!!this.input.isGamepadDown?.('aimMode');
+    const moveDir = directionalAim?0:(this.input.isDown('right') ? 1 : 0) - (this.input.isDown('left') ? 1 : 0) || stickDir;
+    const vertical=(this.input.isDown('down')?1:0)-(this.input.isDown('up')?1:0);
+    this.flamethrowerAim=resolveFlamethrowerAim({previous:this.flamethrowerAim,x:this.player.aimX,y:this.player.aimY,facing:this.player.facing,moveX:moveDir,vertical,directionalAim});
+    const {x:aimX,y:aimY,facing,retreating}=this.flamethrowerAim;
+    this.player.facing=facing;this.player.aimX=aimX;this.player.aimY=aimY;
+    this.player.aimAngle=Math.atan2(aimY,aimX);this.player.aimingUp=aimY<0;this.player.aimingDown=aimY>0;this.player.aimingDiagonal=aimX!==0&&aimY!==0;
+    this.player.flameRetreating=retreating;
     const aimLength = Math.hypot(aimX, aimY) || 1;
     const dirX = aimX / aimLength;
     const dirY = aimY / aimLength;
     const duckOffset = this.player.ducking ? 6 : 0;
-    const originX = this.player.x + dirX * 18;
-    const originY = this.player.y - 6 + duckOffset + dirY * 8;
+    const muzzle=getBuiltInActorWeaponMuzzle(this.player,'flamethrower',{x:dirX,y:dirY});
+    const originX = muzzle?.x ?? this.player.x + dirX * 18;
+    const originY = muzzle?.y ?? this.player.y - 6 + duckOffset + dirY * 8;
     const maxRange = tileSize * Math.max(this.world.width, this.world.height);
     const tileX = Math.floor(this.player.x / tileSize);
     const tileY = Math.floor(this.player.y / tileSize);
@@ -5293,14 +5386,10 @@ export default class Game {
       };
     };
 
+    updatePlayerFlameStream(this.effects,originX,originY,relativeStreamPoints,dt);
     const emitInterval = 0.05;
     if (this.flamethrowerEmitTimer <= 0) {
       this.flamethrowerEmitTimer += emitInterval;
-      this.spawnEffect('flamethrower-stream', originX, originY, {
-        path: relativeStreamPoints,
-        width: 16,
-        coreWidth: 7
-      });
       for (let i = 0; i < 7; i += 1) {
         const t = 0.1 + Math.random() * 0.8;
         const sample = getStreamSample(t);
@@ -5387,8 +5476,9 @@ export default class Game {
         }
       }
       if (closest > streamRadius + hitboxRadius) return;
+      if (entity.canReceiveFlame&&!entity.canReceiveFlame(streamPoints,streamRadius,this.player)) return;
       if (this.flamethrowerDamageCooldowns.has(entity)) return;
-      entity.damage?.(1);
+      entity.damage?.(1, 'fire');
       this.spawnEffect('flamethrower-impact', entity.x, entity.y, {
         life: 0.3,
         size: 16 + Math.random() * 10
@@ -5522,11 +5612,17 @@ export default class Game {
   updateEffects(dt) {
     this.effects.forEach((effect) => effect.update(dt));
     this.effects = this.effects.filter((effect) => effect.alive);
+    this.fireCrackleTimer=Math.max(0,(this.fireCrackleTimer||0)-dt);
+    if(this.fireCrackleTimer===0&&['playing','dialog'].includes(this.state)){
+      const level=visibleFireLevel(this.effects,{...this.camera,width:this.camera?.width||this.canvas?.width,height:this.camera?.height||this.canvas?.height});
+      if(level>0){this.audio.fireCrackle?.(level);this.fireCrackleTimer=.20;}
+    }
     this.updateChainsawAttackDebugBoxes(dt);
     this.updateWeaponDamageDebugShapes(dt);
   }
 
   checkPlayerDamage() {
+    if(this.combatFinisher)return;
     if (this.player.health < this.prevHealth) {
       this.audio.damage();
       this.spawnEffect('damage', this.player.x, this.player.y - 8);
@@ -5799,6 +5895,11 @@ export default class Game {
   }
 
   resolvePlayerEnemyOverlap(enemy, { pushEnemy = false } = {}) {
+    if(enemy?.creatureState?.physical===false||enemy?.preventGenericExecution)return false;
+    if(this.combatFinisher)return false;
+    // Death can happen during this update (including direct executions). Only
+    // explicitly authored corpse collisions survive, never the live solid flag.
+    if (enemy.dead && !enemy.isDeadCollidable?.()) return false;
     const playerRect = this.player.rect;
     const enemyRect = enemy.rect;
     const overlapX = Math.min(
@@ -5822,7 +5923,8 @@ export default class Game {
       }
     }
     if (overlapX < overlapY) {
-      const dir = playerRect.x < enemyRect.x ? -1 : 1;
+      // Compare centers: a smaller body can overlap entirely inside a wider enemy.
+      const dir = playerRect.x + playerRect.w / 2 < enemyRect.x + enemyRect.w / 2 ? -1 : 1;
       const targetX = this.player.x + overlapX * dir;
       if (this.isPlayerPositionClear(targetX, this.player.y)) {
         this.player.x = targetX;
@@ -5834,7 +5936,7 @@ export default class Game {
         }
       }
     } else {
-      const dir = playerRect.y < enemyRect.y ? -1 : 1;
+      const dir = playerRect.y + playerRect.h / 2 < enemyRect.y + enemyRect.h / 2 ? -1 : 1;
       const targetY = this.player.y + overlapY * dir;
       if (this.isPlayerPositionClear(this.player.x, targetY)) {
         this.player.y = targetY;
@@ -6051,9 +6153,17 @@ export default class Game {
     this.recordWeaponDamageDebugShape({ type: 'rect', x: centerX - rangeX, y: originY - rangeY, w: rangeX * 2, h: rangeY * 2 });
   }
 
+  tryNearbyFinisher() {
+    if(this.combatFinisher)return false;
+    const nearby=this.enemies.filter(e=>!e.dead&&(e.creatureState?creatureFinisherHealth(e):e.health)<=1).sort((a,b)=>Math.abs(a.x-this.player.x)-Math.abs(b.x-this.player.x));
+    return nearby.some(e=>tryFinisher(this,e));
+  }
+
   handleAttack({ allowDash = true } = {}) {
+    if(this.combatFinisher||this.tryNearbyFinisher())return;
     if (this.sawAnchor.active) return;
     if (this.tryObstacleInteraction('attack')) return;
+    if(this.getActiveWeapon()?.id==='chainsaw')commitMechanicalThrust(this.player,this.enemies);
     const attackRange = this.world.tileSize * 2.5;
     if (!this.player.onGround && this.player.aimingDown) {
       this.player.attackTimer = Math.max(this.player.attackTimer, 0.3);
@@ -6076,15 +6186,15 @@ export default class Game {
       this.enemies.forEach((enemy) => {
         if (enemy.dead) return;
         if (this.doesEntityOverlapRect(enemy, downAttackRect)) {
-          if (!this.canPlayerDamageEnemyByZones(enemy, downAttackRect)) return;
+          if (!this.canPlayerDamageEnemyByZones(enemy, downAttackRect, {handheldSaw:true})) return;
           if (enemy.type === 'bulwark' && !enemy.isOpen() && !this.player.equippedUpgrades.some((u) => u.tags?.includes('pierce'))) {
             return;
           }
-          enemy.damage(1);
+          const hitResult=enemy.damage(1);
+          if(enemy.creatureState?.physical===false||hitResult?.damage===0)return;
           this.applyChainsawSlow(enemy);
           this.audio.hit();
-          this.spawnEffect('hit', enemy.x, enemy.y);
-          this.spawnEffect('oil', enemy.x, enemy.y + 6);
+          spawnEnemyImpact(this,enemy);
           this.recordFeedback('hit', 'audio');
           this.recordFeedback('hit', 'visual');
           this.testHarness.recordHit();
@@ -6104,8 +6214,7 @@ export default class Game {
           this.boss.damage(1);
           this.applyChainsawSlow(this.boss);
           this.audio.hit();
-          this.spawnEffect('hit', this.boss.x, this.boss.y);
-          this.spawnEffect('oil', this.boss.x, this.boss.y + 10);
+          spawnEnemyImpact(this,this.boss);
           this.recordFeedback('hit', 'audio');
           this.recordFeedback('hit', 'visual');
           this.playability.recordEnemyHit(this.clock);
@@ -6137,7 +6246,7 @@ export default class Game {
         lungeTarget = this.boss;
       }
     }
-    if (allowDash && this.player.dashTimer <= 0) {
+    if (allowDash && !mechanicalCutActive(this.player) && this.player.dashTimer <= 0) {
       const targetX = lungeTarget ? lungeTarget.x : this.player.x + this.player.facing * 60;
       const lungeDistance = this.world.tileSize * 5;
       const lungeDuration = lungeDistance / MOVEMENT_MODEL.dashSpeed;
@@ -6164,15 +6273,15 @@ export default class Game {
     this.enemies.forEach((enemy) => {
       if (enemy.dead) return;
       if (this.doesEntityOverlapRect(enemy, forwardAttackRect)) {
-        if (!this.canPlayerDamageEnemyByZones(enemy, forwardAttackRect)) return;
+        if (!this.canPlayerDamageEnemyByZones(enemy, forwardAttackRect, {handheldSaw:true})) return;
         if (enemy.type === 'bulwark' && !enemy.isOpen() && !this.player.equippedUpgrades.some((u) => u.tags?.includes('pierce'))) {
           return;
         }
-        enemy.damage(1);
+        const hitResult=enemy.damage(1);
+        if(enemy.creatureState?.physical===false||hitResult?.damage===0)return;
         this.applyChainsawSlow(enemy);
         this.audio.hit();
-        this.spawnEffect('hit', enemy.x, enemy.y);
-        this.spawnEffect('oil', enemy.x, enemy.y + 6);
+        spawnEnemyImpact(this,enemy);
         this.recordFeedback('hit', 'audio');
         this.recordFeedback('hit', 'visual');
         this.testHarness.recordHit();
@@ -6193,8 +6302,7 @@ export default class Game {
         this.boss.damage(1);
         this.applyChainsawSlow(this.boss);
         this.audio.hit();
-        this.spawnEffect('hit', this.boss.x, this.boss.y);
-        this.spawnEffect('oil', this.boss.x, this.boss.y + 10);
+        spawnEnemyImpact(this,this.boss);
         this.recordFeedback('hit', 'audio');
         this.recordFeedback('hit', 'visual');
         this.playability.recordEnemyHit(this.clock);
@@ -6204,6 +6312,7 @@ export default class Game {
   }
 
   handleRev() {
+    if(this.combatFinisher)return;
     const range = this.world.tileSize * 1.5;
     const verticalRange = this.world.tileSize * 1.2;
     const candidates = this.enemies.filter((enemy) => {
@@ -6238,6 +6347,10 @@ export default class Game {
   }
 
   executeEnemy(enemy, variant) {
+    // Component creatures cannot bypass their defeat conditions through the
+    // legacy one-hit execution fallback. Their damage adapter owns neutralization.
+    if(enemy?.creatureState||enemy?.preventGenericExecution)return;
+    if(this.combatFinisher||tryFinisher(this,enemy))return;
     this.testHarness.recordExecution(variant);
     if (!enemy.training) {
       if (this.enemyUsesCustomDeathState(enemy)) {
@@ -6274,7 +6387,7 @@ export default class Game {
 
   enemyUsesCustomDeathState(enemy) {
     if (!enemy) return false;
-    if (enemy.deathStarted) return true;
+    if (enemy.creatureState || enemy.preventGenericExecution || enemy.deathStarted) return true;
     const deathStateId = typeof enemy.deathStateId === 'string' ? enemy.deathStateId : '';
     if (!deathStateId) return false;
     return Array.isArray(enemy.definition?.states)
@@ -6283,51 +6396,17 @@ export default class Game {
 
   spawnExecutionDebris(enemy, variant) {
     if (this.enemyUsesCustomDeathState(enemy)) return;
-    const base = this.getEnemyPolygon(enemy);
-    let normal = [1, 0];
-    if (variant === 'front') normal = [0, 1];
-    if (variant === 'back') normal = [1, 1];
-    if (variant === 'air') normal = [1, 0];
-    if (variant === 'wall') normal = [0.5, -1];
-    const halves = this.splitPolygon(base, normal);
-    halves.forEach((points, index) => {
-      const offset = index === 0 ? -1 : 1;
-      const debris = new DebrisPiece(points, enemy.x, enemy.y, offset * 120 + Math.random() * 80, -160 + Math.random() * 80);
-      this.debris.push(debris);
-    });
-    for (let i = 0; i < 30; i += 1) {
-      this.shards.push(new Shard(enemy.x, enemy.y));
-    }
+    this.spawnDeathDebris(enemy);
   }
 
   spawnDeathDebris(enemy) {
-    if (this.enemyUsesCustomDeathState(enemy)) return;
+    if(enemy?.dead&&!enemy.creatureState)spawnEnemyImpact(this,enemy,{death:true});
+    if(enemy?.creatureState||enemy?.preventGenericExecution)return;
+    if(enemy?.combatDeath || this.enemyUsesCustomDeathState(enemy))return;
+    if(beginModelDeath(enemy,enemy.lastDamageKind==='fire'?'burn':'ragdoll'))return;
     this.spawnEffect('splat', enemy.x, enemy.y);
     this.spawnEffect('splat', enemy.x + (Math.random() - 0.5) * 30, enemy.y + (Math.random() - 0.5) * 20);
     this.spawnEffect('splat', enemy.x + (Math.random() - 0.5) * 20, enemy.y + (Math.random() - 0.5) * 30);
-  }
-
-  getEnemyPolygon(enemy) {
-    const size = enemy.width || 24;
-    return [
-      [-size, -size],
-      [size, -size],
-      [size, size],
-      [-size, size]
-    ];
-  }
-
-  splitPolygon(points, normal) {
-    const dot = (p) => p[0] * normal[0] + p[1] * normal[1];
-    const a = [];
-    const b = [];
-    points.forEach((p) => {
-      if (dot(p) >= 0) a.push(p);
-      else b.push(p);
-    });
-    if (a.length < 3) a.push(...points.slice(0, 3));
-    if (b.length < 3) b.push(...points.slice(0, 3));
-    return [a, b];
   }
 
   updateEnemies(dt) {
@@ -6339,6 +6418,8 @@ export default class Game {
       h: this.player.height
     });
     const resolveEnemyPlayerZoneCollision = (enemy) => {
+      if(this.combatFinisher)return false;
+      if (enemy?.dead && !enemy.isDeadCollidable?.()) return false;
       if (!enemy?.getCollisionZoneRects) return false;
       const zones = enemy.getCollisionZoneRects(['solid', 'solid-damage-player', 'solid-hurtbox'])
         .map((zone) => {
@@ -6449,6 +6530,7 @@ export default class Game {
       if (!enemy?.getCollisionZoneRects) return false;
       const pRect = playerRect();
       const zones = enemy.getCollisionZoneRects(['solid-damage-player', 'damage-player']);
+      const melee=enemy.getMeleeAttackRect?.();if(melee)zones.push(melee);
       return zones.some((zone) => rectsOverlap(pRect, zone));
     };
     const playerCanDamageEnemyInZones = (enemy) => {
@@ -6459,6 +6541,27 @@ export default class Game {
       return zones.some((zone) => rectsOverlap(pRect, zone));
     };
     const context = {
+      clipCreatureBeam:(start,target)=>clipCreatureBeam(this.world,this.abilities,start,target),
+      creatureMachineTarget:source=>creatureMachineTarget(this.world,source,this.elevatorPlatforms),
+      interfereCreatureMachine:(source,id)=>{if(interfereCreatureMachine(this.world,source,id,this.elevatorPlatforms))this.audio.creatureCue?.(source.creatureId,'machine-interference',{gain:.35});},
+      playerCreatureHurtbox:()=>creaturePlayerHurtbox(this.player,getBuiltInActorModelVisual(this.player)),
+      playerPositionClear:(x,y)=>!this.isPlayerBlockedAt(x,y,{ignoreOneWay:true}),
+      chainsawNoiseActive:()=>!this.player.dead&&this.getActiveWeapon()?.id==='chainsaw'&&this.isRevHeld(this.input),
+      creatureDigTarget:(source,stimulus)=>excavatorDigTarget(this.world,source,stimulus),
+      strikeCreatureStructures:(source,boxes,window)=>strikeCreatureStructures(this.world,source,boxes,window,{onDestroyed:(_target,tiles)=>spawnCreatureTerrainDebris(this,source,tiles)}),
+      hasCeilingAt:(x,y)=>this.world.isEnemySolid(Math.floor(x/this.world.tileSize),Math.floor((y-1)/this.world.tileSize),this.abilities),
+      creatureTurnClear:(enemy,angle)=>loaderTurnClear(enemy,angle,{boxes:this.boxes,boxRect:box=>this.getBoxRect(box),player:this.player}),
+      moveCreatureCargo:(enemy,dx)=>moveLoaderCargo(enemy,dx,{boxes:this.boxes,boxRect:box=>this.getBoxRect(box),boxPositionClear:(box,x,y)=>!this.isBoxBlockedAt(x,y,box),player:this.player,playerPositionClear:(x,y)=>!this.isPlayerBlockedAt(x,y,{ignoreOneWay:true}),creatureCue:(kind,cue)=>this.audio.creatureCue?.(kind,cue,{gain:.45}),commitBoxPosition:(box,oldX)=>{const original=this.world.boxes.find(b=>box.creatureCargoId?b.creatureCargoId===box.creatureCargoId:b.x===oldX&&b.y===box.y);if(original)original.x=box.x;}}),
+      creaturePositionClear:(enemy,x,y)=>creaturePositionClear(this.world,this.abilities,enemy,x,y)&&creatureBodiesClear(enemy,x,y,this.enemies),
+      creatureRepairTarget:source=>findCreatureRepairTarget(source,this.enemies,{creaturePositionClear:(enemy,x,y)=>creaturePositionClear(this.world,this.abilities,enemy,x,y)&&creatureBodiesClear(enemy,x,y,this.enemies),clipCreatureBeam:(start,target)=>clipCreatureBeam(this.world,this.abilities,start,target)}),
+      creatureRepairContact:source=>findCreatureRepairTarget(source,this.enemies,{clipCreatureBeam:(start,target)=>clipCreatureBeam(this.world,this.abilities,start,target)},true),
+      repairCreature:(source,id)=>performCreatureRepair(source,this.enemies,id,{clipCreatureBeam:(start,target)=>clipCreatureBeam(this.world,this.abilities,start,target)}),
+      creatureFireTarget:source=>extinguisherFireTarget(source,this.player,this.flamethrowerImpactHeat,this.enemies,{playerFlameActive:()=>this.getActiveWeapon()?.id==='flamethrower'&&this.input.isDown('attack'),playerCreatureHurtbox:()=>creaturePlayerHurtbox(this.player,getBuiltInActorModelVisual(this.player)),clipCreatureBeam:(start,target)=>clipCreatureBeam(this.world,this.abilities,start,target)}),
+      suppressCreatureFire:(source,spray)=>suppressWithSpray(source,spray,this.flamethrowerImpactHeat,this.enemies,{clipCreatureBeam:(start,target)=>clipCreatureBeam(this.world,this.abilities,start,target)}),
+      alertCreatures:(source,range)=>alertNearbyCreatures(source,this.enemies,range,{clipCreatureBeam:(start,target)=>clipCreatureBeam(this.world,this.abilities,start,target)}),
+      creatureDefeatEffect:enemy=>spawnEnemyImpact(this,enemy,{death:true}),
+      stopCreatureAttackCues:owner=>this.audio.stopCreatureAttackCues?.(owner),
+      creatureCue:(kind,cue,x,owner)=>this.audio.creatureCue?.(kind,cue,{owner,pan:Math.max(-1,Math.min(1,(x-this.player.x)/450)),gain:.45*Math.max(0,1-Math.abs(x-this.player.x)/700)}),
       spawnProjectile: this.spawnProjectile.bind(this),
       spawnBeam: this.spawnBeam.bind(this),
       spawnHomingMissile: this.spawnHomingMissile.bind(this),
@@ -6498,21 +6601,25 @@ export default class Game {
       notifyDamagedPlayer: (enemy) => enemy?.onDamagedPlayer?.(),
       actorTimerDt: dt
     };
-    const revHeld = this.isRevHeld(this.input) && this.player.canRev();
+    const revHeld = this.getActiveWeapon()?.id==='chainsaw' && this.isRevHeld(this.input) && this.player.canRev();
     const revRange = this.world.tileSize * 2.5;
     const revVerticalRange = this.world.tileSize * 2.2;
     this.enemies.forEach((enemy) => {
+      tickZombieVoice(this,enemy,dt);
       if (enemy.ignitirDissolveTimer > 0) {
         enemy.ignitirDissolveTimer = Math.max(0, enemy.ignitirDissolveTimer - dt);
       }
       if (enemy.dead) {
+        if(!enemy.combatDeath&&!this.enemyUsesCustomDeathState(enemy))beginModelDeath(enemy,enemy.lastDamageKind==='fire'?'burn':'ragdoll');
+        if(tickModelDeath(enemy,dt,this)){this.recordPermanentEnemyDeath(enemy);return;}
         this.recordPermanentEnemyDeath(enemy);
         if (this.shouldKeepDeadEnemyVisible(enemy) && enemy.updateDeath) {
           enemy.updateDeath(dt, this.player, context);
         }
-        if (enemy.solid || enemy.isDeadCollidable?.()) {
+        if (enemy.isDeadCollidable?.()) {
           const hasSolidZones = enemyHasSolidZones(enemy);
           const zoneBlocked = resolveEnemyPlayerZoneCollision(enemy);
+          maintainCreatureWreckSupport(enemy,this.player);
           if (!hasSolidZones && !zoneBlocked) this.resolvePlayerEnemyOverlap(enemy, { pushEnemy: false });
           if (this.isPlayerBlockedAt(this.player.x, this.player.y, { ignoreOneWay: true })) {
             this.resolvePlayerTileOverlap({ ignoreOneWay: true });
@@ -6520,6 +6627,7 @@ export default class Game {
         }
         return;
       }
+      if(enemy.finisherLocked)return;
       if (enemy.slowTimer > 0) {
         enemy.slowTimer = Math.max(0, enemy.slowTimer - dt);
       }
@@ -6538,6 +6646,7 @@ export default class Game {
       const slowScale = enemy.slowTimer > 0 ? enemy.slowFactor : 1;
       const scaledDt = dt * slowScale * (enemy.itemSpeedMultiplier||1);
       enemy.update(scaledDt, this.player, context);
+      if(enemy.dead)tickZombieVoice(this,enemy,0);
       this.applyEnemyGravity(enemy, scaledDt);
       if (enemy.solid) {
         this.resolveEnemyCollision(enemy);
@@ -6562,7 +6671,7 @@ export default class Game {
           }
         }
       }
-      if (revHeld && this.player.revDamageTimer <= 0) {
+      if (!enemy.creatureState && revHeld && this.player.revDamageTimer <= 0) {
         if (Math.abs(dx) < revRange && Math.abs(dy) < revVerticalRange) {
           if (!playerCanDamageEnemyInZones(enemy)) {
             resolveEnemyPlayerZoneCollision(enemy);
@@ -6575,8 +6684,7 @@ export default class Game {
             this.player.revDamageTimer = 0.2;
             enemy.hitPause = 0.08;
             this.audio.hit();
-            this.spawnEffect('hit', enemy.x, enemy.y);
-            this.spawnEffect('oil', enemy.x, enemy.y + 6);
+            spawnEnemyImpact(this,enemy);
             this.recordFeedback('hit', 'audio');
             this.recordFeedback('hit', 'visual');
             this.playability.recordEnemyHit(this.clock);
@@ -6589,7 +6697,7 @@ export default class Game {
           }
         }
       }
-      const canPushEnemy = revHeld && Math.abs(dx) < revRange && Math.abs(dy) < revVerticalRange;
+      const canPushEnemy = !enemy.creatureState && revHeld && Math.abs(dx) < revRange && Math.abs(dy) < revVerticalRange;
       const zoneBlocked = resolveEnemyPlayerZoneCollision(enemy);
       const solidByZones = enemyHasSolidZones(enemy);
       if (!zoneBlocked && !solidByZones) {
@@ -6633,7 +6741,17 @@ export default class Game {
     }
   }
 
-  canPlayerDamageEnemyByZones(enemy, hitRect = null) {
+  canPlayerDamageEnemyByZones(enemy, hitRect = null, {handheldSaw=false} = {}) {
+    if (handheldSaw && enemy?.canReceiveSawSegment && enemy.creatureState?.physical !== false) {
+      // A restrained or airborne swing still needs blade contact. Remote saw
+      // impacts use their own rectangle, never the weapon remaining in Rob's hand.
+      this.player.creatureSawContactPose = true;
+      const segment = getBuiltInActorMechanicalSawSegment(this.player);
+      if (!segment) return false;
+      segment.end = clipCreatureBeam(this.world, this.abilities, segment.start, segment.end);
+      return enemy.canReceiveSawSegment(segment, this.player);
+    }
+    if(enemy?.canReceiveContact)return enemy.canReceiveContact(hitRect,this.player);
     if (!enemy?.getCollisionZoneRects) return true;
     const zones = enemy.getCollisionZoneRects(['solid-hurtbox', 'hurtbox']);
     if (!zones.length) return true;
@@ -6673,7 +6791,9 @@ export default class Game {
   }
 
   updateProjectiles(dt) {
+    const creatureHurtbox=this.projectiles.some(p=>p.creatureScrap)?creaturePlayerHurtbox(this.player,getBuiltInActorModelVisual(this.player)):null;
     this.projectiles.forEach((projectile) => {
+      if(projectile.creatureScrap){stepCreatureScrap(projectile,dt,this.world,this.abilities,this.player,creatureHurtbox);return;}
       projectile.update(dt);
       if (projectile.dead) return;
       const tileX = Math.floor(projectile.x / this.world.tileSize);
@@ -6684,6 +6804,7 @@ export default class Game {
     });
     this.projectiles = this.projectiles.filter((projectile) => !projectile.dead);
     this.projectiles.forEach((projectile) => {
+      if(projectile.creatureScrap)return;
       const dx = projectile.x - this.player.x;
       const dy = projectile.y - this.player.y;
       if (Math.hypot(dx, dy) < 20) {
@@ -8016,8 +8137,9 @@ export default class Game {
     const dirX = aimVector.x;
     const dirY = aimVector.y;
     const muzzleOffset = this.player.width * 0.9;
-    const originX = this.player.x + dirX * muzzleOffset;
-    const originY = this.player.y - 4 + dirY * muzzleOffset;
+    const muzzle=getBuiltInActorWeaponMuzzle(this.player,'ignitir',{x:dirX,y:dirY});
+    const originX = muzzle?.x ?? this.player.x + dirX * muzzleOffset;
+    const originY = muzzle?.y ?? this.player.y - 4 + dirY * muzzleOffset;
     this.spawnEffect('ignitir-spark', originX, originY, {
       dirX,
       dirY
@@ -8405,10 +8527,10 @@ export default class Game {
         if (enemy.type === 'bulwark' && !enemy.isOpen() && !this.player.equippedUpgrades.some((u) => u.tags?.includes('pierce'))) {
           return;
         }
-        enemy.damage(1);
+        const hitResult=enemy.damage(1);
+        if(enemy.creatureState?.physical===false||hitResult?.damage===0)return;
         this.applyChainsawSlow(enemy);
-        this.spawnEffect('hit', enemy.x, enemy.y);
-        this.spawnEffect('oil', enemy.x, enemy.y + 6);
+        spawnEnemyImpact(this,enemy);
         hit = true;
         if (enemy.dead && !enemy.training) {
           this.spawnDeathDebris(enemy);
@@ -8422,8 +8544,7 @@ export default class Game {
       if (dx < range + 10 && dy < range + 10) {
         this.boss.damage(1);
         this.applyChainsawSlow(this.boss);
-        this.spawnEffect('hit', this.boss.x, this.boss.y);
-        this.spawnEffect('oil', this.boss.x, this.boss.y + 10);
+        spawnEnemyImpact(this,this.boss);
         hit = true;
       }
     }
@@ -8445,11 +8566,12 @@ export default class Game {
     if (!isBoss && target.type === 'bulwark' && !target.isOpen() && !this.player.equippedUpgrades.some((u) => u.tags?.includes('pierce'))) {
       return;
     }
-    target.damage(1);
+    const hitResult=target.damage(1);
+    if(target.creatureState?.physical===false)return;
+    if(hitResult?.damage===0){if(this.sawAnchor)this.sawAnchor.damageTimer=.12;return;}
     this.applyChainsawSlow(target);
     this.audio.hit();
-    this.spawnEffect('hit', target.x, target.y);
-    this.spawnEffect('oil', target.x, target.y + (isBoss ? 10 : 6));
+    spawnEnemyImpact(this,target);
     this.recordFeedback('hit', 'audio');
     this.recordFeedback('hit', 'visual');
     this.playability.recordEnemyHit(this.clock);
@@ -8461,7 +8583,7 @@ export default class Game {
   }
 
   applyChainsawSlow(target) {
-    if (!target) return;
+    if (!target||target.creatureState?.physical===false) return;
     target.slowTimer = Math.max(target.slowTimer || 0, 0.4);
     target.vx *= 0.5;
     target.vy *= 0.5;
@@ -8513,7 +8635,7 @@ export default class Game {
     if (index >= 0) {
       this.boxes.splice(index, 1);
     }
-    const worldIndex = this.world.boxes.findIndex((entry) => entry.x === box.x && entry.y === box.y);
+    const worldIndex = this.world.boxes.findIndex((entry) => box.creatureCargoId?entry.creatureCargoId===box.creatureCargoId:entry.x === box.x && entry.y === box.y);
     if (worldIndex >= 0) {
       this.world.boxes.splice(worldIndex, 1);
     }
@@ -8690,6 +8812,7 @@ export default class Game {
   }
 
   updateElevators(dt, prevPlayer, prevCompanion = null) {
+    tickCreatureMachinery(this.world,dt);
     if (!this.elevatorPlatforms.length) return;
     const applyElevatorToActor = (actor, previousPosition, prevElevatorRects, nextElevatorRects, deltaX, deltaY) => {
       if (!actor || !previousPosition) return;
@@ -8727,7 +8850,7 @@ export default class Game {
         prevX + tile.dx * tileSize,
         prevY + tile.dy * tileSize
       ));
-      this.advanceElevator(platform, dt);
+      if(!isCreatureMachineInterrupted(this.world,platform))this.advanceElevator(platform, dt);
       const nextElevatorRects = tileOffsets.map((tile) => this.getElevatorRectAt(
         platform.x + tile.dx * tileSize,
         platform.y + tile.dy * tileSize
@@ -9202,6 +9325,8 @@ export default class Game {
         ctx.strokeRect(playerTileX * tileSize + 2, playerTileY * tileSize + 2, tileSize - 4, tileSize - 4);
         ctx.restore();
       }
+    } else {
+      this.player.draw(ctx);
     }
     this.drawDoorForegroundOverlays(ctx);
     if (this.debugMode || (this.testHarness.active && this.testHarness.showCollision)) {
@@ -9211,6 +9336,7 @@ export default class Game {
     this.drawBloom(ctx);
     ctx.restore();
 
+    drawPlayerSensory(ctx,this.player,renderWidth,renderHeight);
     if (this.doorTransition) {
       const t = Math.min(1, this.doorTransition.progress / this.doorTransition.duration);
       const fadeOutEnd = 0.3;
@@ -9250,6 +9376,7 @@ export default class Game {
     const sawUsing = this.player.attackTimer > 0 || this.sawAnchor.active;
     const sawBuzzing = this.revActive;
     this.hud.draw(ctx, this.player, this.objective, {
+      viewportWidth: renderWidth,
       shake: this.pauseMenu.shake,
       sawEmbedded: this.sawAnchor.embedded,
       sawUsing,
@@ -9500,7 +9627,7 @@ export default class Game {
     if (this.friendlyCompanion) {
       this.friendlyCompanion.draw(ctx);
     }
-    this.player.draw(ctx);
+    if (!this.player.dead) this.player.draw(ctx);
     ctx.restore();
   }
 
@@ -9545,9 +9672,10 @@ export default class Game {
         const orbY = rect.y + rect.h / 2;
         const orbRadius = Math.min(rect.w, rect.h) * 0.22;
         const orbGradient = ctx.createRadialGradient(orbX, orbY, orbRadius * 0.2, orbX, orbY, orbRadius);
-        orbGradient.addColorStop(0, '#c5f0ff');
-        orbGradient.addColorStop(0.6, '#55b8ff');
-        orbGradient.addColorStop(1, '#1f5aa8');
+        const interrupted=isCreatureMachineInterrupted(this.world,platform);
+        orbGradient.addColorStop(0, interrupted?'#e6cc9c':'#c5f0ff');
+        orbGradient.addColorStop(0.6, interrupted?'#a87940':'#55b8ff');
+        orbGradient.addColorStop(1, interrupted?'#473322':'#1f5aa8');
         ctx.fillStyle = orbGradient;
         ctx.beginPath();
         ctx.arc(orbX, orbY, orbRadius, 0, Math.PI * 2);
@@ -9775,9 +9903,37 @@ export default class Game {
     const maxTileX = Math.min(this.world.width - 1, Math.ceil((cameraX + cameraWidth) / tileSize) + viewMarginTiles);
     const minTileY = Math.max(0, Math.floor(cameraY / tileSize) - viewMarginTiles);
     const maxTileY = Math.min(this.world.height - 1, Math.ceil((cameraY + cameraHeight) / tileSize) + viewMarginTiles);
+    if(this.player){
+      this.player.gameplayWeaponMode=this.getActiveWeapon?.()?.id||'chainsaw';
+      this.player.flamethrowerFiring=this.player.gameplayWeaponMode==='flamethrower'&&Boolean(this.abilities?.flamethrower&&this.input?.isDown?.('attack'));
+      this.player.ignitirFiring=Boolean(this.ignitirSequence);
+      this.player.visualTime=time;
+    }
+    if(this.friendlyCompanion)this.friendlyCompanion.visualTime=time;
+    const scene3d=normalizeLevelScene3D(this.world.scene3d);
+    let sceneDrawn=new Set();ctx.levelSceneActors=new Set();
+    if(scene3d.enabled){
+      this.levelScene3D ||= new LevelScene3D();
+      const placements=(this.world.decals||[]).filter(d=>d.model?.ref && (this.state==='editor'||((!isItemPickup(d)||!this.items?.isCollected(itemPlacementId(d)))&&(!isMixTape(d)||!this.mixTapePickupState?.mixTapeCollected?.has(d.id))))).map(d=>({...d,key:d,alpha:(d.alpha??1)*decalAlphaMultiplier}));
+      if(this.state!=='editor'){
+        for(const entity of this.enemies||[])if(this.shouldKeepDeadEnemyVisible(entity)){
+          let p=entity.getModelSceneVisual?.();
+          const view={x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight};
+          if(p&&entity.getRenderModelSceneVisual&&creaturePlacementInView(p,view,scene3d.perspective)){
+            const projected=projectLevelSceneRect(p,view,scene3d.perspective);
+            p=entity.getRenderModelSceneVisual(projected.h/Math.max(1,p.h));
+          }
+          if(p)placements.push(p);
+        }
+        for(const [entity,id] of [[this.player,'player'],[this.friendlyCompanion,'companion']]){const p=getBuiltInActorModelVisual(entity,id);if(p)placements.push(p);}
+        if(this.boss&&!this.boss.dead){const p=this.boss.getModelSceneVisual?.();if(p)placements.push(p);}
+      }
+      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight},{...scene3d,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
+      ctx.levelSceneActors=sceneDrawn;
+    }else if(this.levelScene3D){this.levelScene3D.dispose();this.levelScene3D=null;}
     const hasModelGraphics=(this.world.decals||[]).some(d=>d.model?.ref)
       || Object.values(this.world.pixelArt?.tileProperties||{}).some(t=>t.model?.ref);
-    if (activeCamera?.fastEditorRender && !hasModelGraphics) {
+    if (activeCamera?.fastEditorRender && !hasModelGraphics && !scene3d.enabled) {
       this.drawWorldFastForEditor(ctx, {
         showDoors,
         tileSize,
@@ -10240,6 +10396,7 @@ export default class Game {
     const renderedDoorClusters = new Set();
     for (let y = minTileY; y <= maxTileY; y += 1) {
       for (let x = minTileX; x <= maxTileX; x += 1) {
+        if(scene3d.enabled&&!scene3d.showTiles&&this.levelScene3D?.renderer)continue;
         const tile = this.world.getTile(x, y);
         if (drawPixelTile(x, y, tile)) {
           continue;
@@ -10533,6 +10690,7 @@ export default class Game {
     const viewRight = cameraX + cameraWidth + tileSize * 2;
     const viewBottom = cameraY + cameraHeight + tileSize * 2;
     decals.forEach((decal) => {
+      if(sceneDrawn.has(decal))return;
       if (this.state !== 'editor' && isItemPickup(decal) && this.items?.isCollected(itemPlacementId(decal))) return;
       if (this.state !== 'editor' && isMixTape(decal) && this.mixTapePickupState?.mixTapeCollected?.has(decal.id)) return;
       if (!decal?.imageDataUrl && !decal?.model?.ref) return;
@@ -11107,6 +11265,7 @@ export default class Game {
     this.player.x = this.world.spawnPoint.x;
     this.player.y = this.world.spawnPoint.y;
     this.lastSave = { x: this.player.x, y: this.player.y };
+    cancelFinisher(this);
     this.enemies = [];
     this.spawnBoxes();
     this.boss = null;
@@ -11366,7 +11525,6 @@ export default class Game {
       const weaponIndex = hitPayload ? this.hud.getWeaponButtonAt(hitPayload.x, hitPayload.y) : null;
       if (weaponIndex !== null && weaponIndex !== undefined) {
         this.selectWeapon(weaponIndex);
-        this.audio.ui();
         this.recordFeedback('weapon select', 'audio');
         this.recordFeedback('weapon select', 'visual');
         return;

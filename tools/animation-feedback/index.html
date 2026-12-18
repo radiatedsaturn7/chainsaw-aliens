@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Character Animation Feedback</title>
+<style>
+:root{color-scheme:dark;--bg:#101820;--panel:#1b2935;--line:#344858;--text:#eef4f8;--muted:#a8bac7;--accent:#7ed4b0}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}button,select,textarea,input{font:inherit;color:inherit}button,select{min-height:42px;padding:8px 12px;background:#263746;border:1px solid var(--line);border-radius:8px;cursor:pointer}button:hover,button:focus-visible,select:focus-visible{border-color:var(--accent)}header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}header h1{font-size:20px;margin:0}header p{margin:3px 0 0;color:var(--muted)}.layout{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 72px)}aside{padding:14px;border-right:1px solid var(--line);overflow:auto}.group{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:12px 5px 6px}.clip{width:100%;display:block;text-align:left;margin:4px 0;background:transparent;border-color:transparent}.clip.active{background:#263746;border-color:var(--accent)}main{padding:18px;max-width:1180px;width:100%;margin:0 auto}.stage{background:#172333;border:1px solid var(--line);border-radius:12px;overflow:hidden;position:relative}.stage canvas{display:block;width:100%;height:auto;aspect-ratio:960/648}.stage-label{position:absolute;top:12px;left:14px;padding:5px 9px;border-radius:7px;background:#101820d9;color:#d9e6ed}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0}.toolbar .spacer{flex:1}.timeline{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;gap:10px;align-items:center;color:var(--muted)}input[type=range]{width:100%;accent-color:var(--accent)}.feedback{display:grid;grid-template-columns:220px 1fr;gap:14px;margin-top:20px}.rating{display:flex;flex-direction:column;gap:8px}.rating button.selected{border-color:var(--accent);background:#214336}textarea{min-height:116px;resize:vertical;background:#182630;border:1px solid var(--line);border-radius:8px;padding:10px}.feedback label{display:block;color:var(--muted);margin:0 0 6px}.hint,.status{color:var(--muted);font-size:13px}.status{min-height:20px;margin-top:7px}.section-title{margin:18px 0 4px}.hidden{display:none}@media(max-width:760px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);max-height:210px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:3px}.group{width:100%;margin:5px}.clip{width:auto;display:inline-block;padding:6px 9px;min-height:36px}main{padding:12px}.feedback{grid-template-columns:1fr}.rating{flex-direction:row;flex-wrap:wrap}header{align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><div><h1>Character Animation Feedback</h1><p>Review moves one at a time. Your notes stay in this browser until you export them.</p></div><a href="/tools/creature-lab/index.html" style="color:var(--accent)">Creature rules lab</a><a href="/tools/creature-lab/play.html?animationLab=1" style="color:var(--accent)">Play Rob + all enemies</a><button id="export">Download feedback</button></header>
+<div class="layout"><aside id="clipList" aria-label="Animations"></aside><main>
+<div class="stage"><canvas id="scene" width="960" height="648" aria-label="Animated character preview"></canvas><div class="stage-label" id="stageLabel">Loading characters…</div></div>
+<div class="toolbar"><button id="prev" aria-label="Previous animation">◀ Previous</button><button id="play">❚❚ Pause</button><button id="next">Next ▶</button><span class="spacer"></span><label for="speed">Speed</label><select id="speed"><option value="0.6">0.6×</option><option value="1" selected>1×</option><option value="1.4">1.4×</option></select></div>
+<div class="timeline"><span id="timeLabel">0.00 / 0.00</span><input id="time" type="range" min="0" max="1" step="0.01" value="0" aria-label="Animation time"><span id="frameLabel"></span></div>
+<h2 class="section-title" id="clipTitle">Loading</h2><div class="hint" id="clipHint">Use the list or Previous / Next. Finishers show Rob and a zombie together.</div>
+<div class="feedback"><div><label>Feedback</label><div class="rating"><button data-rating="good">Looks good</button><button data-rating="adjust">Needs adjustment</button><button data-rating="skip">Skip for now</button></div><div class="status" id="saveStatus" aria-live="polite"></div></div><div><label for="note">Notes for this animation</label><textarea id="note" placeholder="What should change? Mention the moment in the move if useful."></textarea></div></div>
+</main></div>
+<script type="module">
+import {FINISHERS,sampleFinisher} from '/src/combat/CombatChoreography.js';
+import {combatEnemyVisual} from '/src/combat/CombatRuntime.js';
+import {prepareNativeCharacter} from '/src/characters/NativeGameplayCharacters.js';
+import {LevelScene3D} from '/src/model3d/LevelScene3D.js';
+import {modelAssets} from '/src/model3d/ModelAssets.js';
+import {itemLibrary} from '/src/items/ItemLibrary.js';
+const locomotion=[
+ {id:'idle',name:'Idle',group:'Movement',duration:2,state:'idle',locomotion:'idle'},
+ {id:'walk',name:'Walk',group:'Movement',duration:1.6,state:'walk',locomotion:'walk'},
+ {id:'run',name:'Run',group:'Movement',duration:.72,state:'run',locomotion:'run'},
+ {id:'dragRun',name:'Heavy sword drag run',group:'Movement',duration:2*.36/.7,state:'dragRun',locomotion:'dragRun',velocityX:220},
+ {id:'dash',name:'Dash',group:'Movement',duration:.58,state:'dash',locomotion:'dash'},
+ {id:'jump-run',name:'Jump run',group:'Movement',duration:.68,state:'jump',locomotion:'jump',velocityX:260,velocityY:-80},
+ {id:'jump',name:'Jump',group:'Movement',duration:.7,state:'jump',locomotion:'jump',velocityX:0,velocityY:-220},
+ {id:'somersault',name:'Jump — forward somersault',group:'Movement',duration:.6,state:'somersault',locomotion:'somersault',velocityX:180},
+ {id:'fall',name:'Fall',group:'Movement',duration:.9,state:'fall',locomotion:'fall',velocityX:0,velocityY:120},
+ {id:'land',name:'Landing brace',group:'Movement',duration:.56,state:'landBrace',locomotion:'landBrace'},
+ {id:'landRun',name:'Running landing',group:'Movement',duration:.42,state:'landRun',locomotion:'landRun'},
+ {id:'crouchWalk',name:'Crouch walk',group:'Movement',duration:.9,state:'crouch',locomotion:'crouchWalk'},
+ {id:'brake',name:'Brake',group:'Movement',duration:.5,state:'brake',locomotion:'run'},
+ {id:'chainsaw',name:'Chainsaw cut / rev',group:'Attacks',duration:.8,state:'chainsaw',locomotion:'idle'},
+ {id:'chainsaw-run-attack',name:'Running chainsaw attack',group:'Attacks',duration:.56,state:'attack',locomotion:'dash'},
+ {id:'chainsaw-down-attack',name:'Airborne downward chainsaw attack',group:'Attacks',duration:.65,state:'chainsaw',locomotion:'fall',velocityY:260,aimY:1},
+ {id:'flamethrower',name:'Flamethrower attack',group:'Attacks',duration:1,state:'flamethrower',locomotion:'idle',weaponMode:'flamethrower'},
+ {id:'ignitir',name:'Ignitir attack',group:'Attacks',duration:.9,state:'ignitir',locomotion:'idle',weaponMode:'ignitir'},
+ {id:'creature-saw-recoil',name:'Chainsaw resistant-surface recoil',group:'Actions',duration:.28,state:'chainsaw',locomotion:'idle',reaction:'saw-recoil'},
+ {id:'mechanical-sustained-cut',name:'Sustained mechanical cutting',group:'Actions',duration:1.4,state:'chainsaw',locomotion:'idle',sustainedCut:1},
+ {id:'mechanical-overhead-cut',name:'Upward mechanical cutting',group:'Actions',duration:1.4,state:'chainsaw',locomotion:'idle',overheadCut:1},
+ {id:'creature-startled',name:'Startled by a manifestation',group:'Actions',duration:.32,state:'idle',locomotion:'idle',reaction:'startled'},
+ {id:'creature-intangible-miss',name:'Chainsaw follow-through — intangible target',group:'Actions',duration:.36,state:'chainsaw',locomotion:'idle',reaction:'intangible-miss'},
+ {id:'creature-dragged',name:'Dragged by a creature',group:'Actions',duration:2.2,state:'idle',locomotion:'dragged',velocityX:-18,restraint:true},
+ {id:'creature-restraint-struggle',name:'Restrained struggle and release',group:'Actions',duration:2.38,state:'idle',locomotion:'idle',restraint:true},
+ {id:'mechanical-low-cut',name:'Low mechanical cutting',group:'Actions',duration:1.4,state:'chainsaw',locomotion:'crouch',lowCut:1},
+ {id:'creature-lifted',name:'Mechanical lift reaction',group:'Actions',duration:.55,state:'jump',locomotion:'jump',velocityY:-160,reaction:'lifted'},
+ {id:'creature-impact',name:'Heavy mechanical impact',group:'Actions',duration:.42,state:'hurt',locomotion:'idle',reaction:'impact'},
+ {id:'hurt',name:'Hurt reaction',group:'Actions',duration:.48,state:'hurt',locomotion:'idle'},
+ {id:'dead',name:'Dead',group:'Actions',duration:1,state:'dead',locomotion:'dead'}
+];
+const finishers=FINISHERS.map(f=>({id:'finisher:'+f.id,name:f.name,group:'Finishers',duration:f.duration,finisher:f}));
+const caitMovement=locomotion.filter(c=>['idle','walk','run','dash','jump','fall','land','crouchWalk'].includes(c.id)).map(c=>({...c,id:'cait-'+c.id,name:'Cait — '+c.name,group:'Cait movement',character:'Cait Winter',weaponMode:'unarmed'}));
+const clips=[...locomotion,...caitMovement,...finishers],canvas=document.querySelector('#scene'),ctx=canvas.getContext('2d'),scene=new LevelScene3D();
+const list=document.querySelector('#clipList'),note=document.querySelector('#note'),time=document.querySelector('#time'),playButton=document.querySelector('#play');let selected=0,playing=true,last=performance.now(),elapsed=0,ready=false,loadError='';
+const feedbackKey='rtg-animation-feedback-v1',readFeedback=()=>{try{return JSON.parse(localStorage.getItem(feedbackKey)||'{}')}catch{return {}}},feedback=readFeedback();
+for(const group of ['Movement','Cait movement','Attacks','Actions','Finishers']){const title=document.createElement('div');title.className='group';title.textContent=group;list.append(title);clips.filter(c=>c.group===group).forEach(c=>{const b=document.createElement('button');b.className='clip';b.textContent=c.name;b.dataset.id=c.id;b.onclick=()=>select(clips.indexOf(c));list.append(b);});}
+const current=()=>clips[selected],noteFor=c=>feedback[c.id]||(feedback[c.id]={rating:'',note:''});
+function save(){const f=noteFor(current());f.note=note.value;localStorage.setItem(feedbackKey,JSON.stringify(feedback));document.querySelector('#saveStatus').textContent='Saved in this browser';}
+function select(index){save();selected=(index+clips.length)%clips.length;elapsed=0;const c=current();document.querySelectorAll('.clip').forEach(b=>b.classList.toggle('active',b.dataset.id===c.id));document.querySelector('#clipTitle').textContent=c.name;document.querySelector('#clipHint').textContent=c.finisher?'Paired finisher preview. Scrub to inspect the windup, contact, and follow-through.':'Gameplay pose preview. Attack entries use the same weapon and aerial poses as gameplay.';note.value=noteFor(c).note||'';document.querySelectorAll('[data-rating]').forEach(b=>b.classList.toggle('selected',b.dataset.rating===noteFor(c).rating));time.max=c.duration;time.value=0;}
+function render(t){const c=current(),d=c.duration,local=Math.max(0,Math.min(d,t)),combat=c.finisher;ctx.clearRect(0,0,canvas.width,canvas.height);const placements=[];let wallBurst=null;
+ const p={restraintWeight:c.restraint?Math.min(1,local/.15)*Math.max(0,Math.min(1,(2.38-local)/.18)):0,mechanicalCutWeight:c.lowCut||0,mechanicalOverheadWeight:c.overheadCut||0,mechanicalSustainedWeight:c.sustainedCut||0,creatureReaction:c.reaction?{id:c.reaction,time:local}:null,key:'feedback-rob',actor:true,preview:true,model:{ref:c.character||'Rob Lab Coat',clip:'idle'},...(c.character?{equipment:[]}:{}),animationState:c.state||'idle',locomotion:c.locomotion||c.state||'idle',weaponMode:c.weaponMode||'chainsaw',velocityX:c.velocityX||0,velocityY:c.velocityY||0,time:local,gaitTime:local,facing:1,aimX:1,aimY:c.aimY||0,held:true,x:384,y:252,w:192,h:240};
+ if(combat){const pose=sampleFinisher(combat.id,local);p.combatAnimation={id:combat.id,time:local};p.x=(combat.companion?470:270)+pose.travel*240;p.y=252-(combat.id==='ddt'||combat.zombieOnly?0:pose.hip*180);p.w=192;p.h=240;
+  const launchDelay=combat.death==='launch'?.18:0;
+  const enemy={key:'feedback-enemy',actor:true,model:{ref:'rtg-enemy-husk',clip:'combat-react'},time:local,facing:pose.blind?1:-1,x:p.x+pose.enemy[0]*240,y:252-pose.enemy[1]*228,w:192,h:240,rotation:pose.enemy[2]*-1};
+  const previewReaction={combatReaction:{id:combat.id,time:local,flail:false,partner:p.key},facing:enemy.facing};Object.assign(enemy,combatEnemyVisual(previewReaction,enemy));
+  if(local>=combat.impact+launchDelay){
+   if(combat.death==='ragdoll'){enemy.model={ref:'rtg-enemy-husk',clip:'combat-ragdoll'};enemy.time=.32+local-combat.impact-launchDelay;enemy.rotation=combat.id==='shoulder-throw'?-90-105*Math.max(0,local-combat.impact):pose.enemy[2]*-1+70*Math.max(0,local-combat.impact-launchDelay);}
+   else{enemy.model={ref:'rtg-enemy-husk-death-'+(combat.death==='launch'?'collapse':combat.death),clip:'combat-death'};enemy.time=local-combat.impact-launchDelay;enemy.rotation=0;}
+  }
+  if(combat.id==='throw-kick-retrieve'&&local>=combat.impact){enemy.model={ref:'rtg-enemy-husk',clip:'combat-throw-kick'};enemy.time=local;enemy.rotation=0;enemy.thrownSaw={partner:p.key,time:local};}
+  if(combat.id==='ddt'&&local>=combat.impact){enemy.time=local;enemy.pairedHead={partner:p.key,time:local,release:Math.max(0,1-(local-combat.impact)/.2)};}
+  if(combat.zombieOnly&&local>=combat.impact&&(combat.caitStylized||['own-arm','impale-snap-boot','sweep-impale','cait-handoff-snap'].includes(combat.id))){enemy.model={ref:'rtg-enemy-husk',clip:'combat-'+combat.id};enemy.time=local;enemy.rotation=0;}
+  if(combat.companion){const cp=sampleFinisher(combat.id,local,'companion');const c={...p,key:'feedback-cait',model:{ref:'Cait Winter',clip:'idle'},equipment:[],combatAnimation:{id:combat.id,time:local,role:'companion'},x:470+cp.enemy[0]*240,y:252-cp.enemy[1]*240};placements.push(c);if(enemy.extendedContact)enemy.extendedContact.companion=c.key;}
+  if(combat.id==='cait-wall-kick'&&local>=combat.impact){const flight=local-combat.impact,wall=canvas.width-65;enemy.x=Math.min(wall-enemy.w,enemy.x+flight*720);if(enemy.x>=wall-enemy.w){enemy.alpha=0;wallBurst={x:wall,y:350,time:flight-(wall-enemy.w-(p.x+pose.enemy[0]*240))/720};}}
+  if(combat.id==='cait-head-toss'&&local>=combat.tossAt&&enemy.extendedContact){const flight=local-combat.tossAt;enemy.extendedContact.projectile={dx:-120-flight*550,dy:170+flight*150-flight*flight*200,done:flight>.3};if(flight>.3)wallBurst={x:65,y:300,time:flight-.3};}
+  placements.push(enemy);
+ }
+ placements.push(p);scene.draw(ctx,{x:0,y:0,width:canvas.width,height:canvas.height},{perspective:false,light:1,background:'#172333'},placements,local);
+ if(combat?.id==='cait-wall-kick'||combat?.id==='cait-head-toss'){const x=combat.id==='cait-wall-kick'?canvas.width-65:45;ctx.fillStyle='#52616c';ctx.fillRect(x,180,20,320);ctx.fillStyle='#b9d1df';ctx.fillText('Preview wall',Math.max(4,x-50),165);if(wallBurst&&wallBurst.time<.45){ctx.fillStyle='#7ebd56';for(let i=0;i<14;i++){const a=i*2.399,r=12+wallBurst.time*(45+i*5);ctx.globalAlpha=Math.max(0,1-wallBurst.time/.45);ctx.beginPath();ctx.arc(wallBurst.x+Math.cos(a)*r,wallBurst.y+Math.sin(a)*r,3,0,Math.PI*2);ctx.fill();}ctx.globalAlpha=1;}}
+ document.querySelector('#stageLabel').textContent=loadError||(combat?.id==='rock-paper-scissors'&&local>=2.9&&local<3.5?'Rob: paper. Zombie: rock. Rob wins!':c.name);document.querySelector('#timeLabel').textContent=local.toFixed(2)+' / '+d.toFixed(2)+' sec';document.querySelector('#frameLabel').textContent=Math.round(local*30)+' frames';time.value=local;
+}
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing&&ready){elapsed+=dt*Number(document.querySelector('#speed').value);if(elapsed>current().duration)elapsed%=current().duration;}if(ready)render(elapsed);requestAnimationFrame(loop);}
+note.addEventListener('input',save);document.querySelectorAll('[data-rating]').forEach(b=>b.onclick=()=>{noteFor(current()).rating=b.dataset.rating;document.querySelectorAll('[data-rating]').forEach(x=>x.classList.toggle('selected',x===b));save();});
+document.querySelector('#prev').onclick=()=>select(selected-1);document.querySelector('#next').onclick=()=>select(selected+1);playButton.onclick=()=>{playing=!playing;playButton.textContent=playing?'❚❚ Pause':'▶ Play';};time.oninput=()=>{elapsed=Number(time.value);render(elapsed);};document.querySelector('#speed').onchange=()=>{last=performance.now();};
+document.querySelector('#export').onclick=()=>{save();const blob=new Blob([JSON.stringify({exportedAt:new Date().toISOString(),feedback},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='character-animation-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+window.animationReview={select:id=>{const i=clips.findIndex(c=>c.id===id||c.id==='finisher:'+id);if(i>=0)select(i);playing=false;},render,scene,get ready(){return ready;}};
+select(3);requestAnimationFrame(loop);
+try{await prepareNativeCharacter('Rob Lab Coat');await prepareNativeCharacter('Cait Winter');await itemLibrary.load('Flame Saw');await modelAssets.prepare('rtg-enemy-husk');for(const c of finishers){const mode=c.finisher.death==='launch'?'collapse':c.finisher.death;if(mode!=='ragdoll')await modelAssets.prepare('rtg-enemy-husk-death-'+mode);}ready=true;document.querySelector('#stageLabel').textContent=current().name;}catch(error){loadError='Preview load failed: '+error.message;document.querySelector('#stageLabel').textContent=loadError;}
+</script>
+</body>
+</html>

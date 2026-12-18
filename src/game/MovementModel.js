@@ -1,6 +1,7 @@
 export const MOVEMENT_MODEL = {
   gravity: 1500,
   baseSpeed: 240,
+  crouchSpeedScale: 0.4,
   baseJumpPower: 640,
   dashSpeed: 620,
   dashDuration: 0.206,

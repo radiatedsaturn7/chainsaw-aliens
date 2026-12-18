@@ -1,3 +1,4 @@
+import {DEFAULT_ACTOR_EQUIPMENT} from '../characters/ActorEquipment.js';
 import { createDefaultActor, createDefaultState, ensureActorDefinition } from './actorEditorData.js';
 
 export const BUILTIN_ACTOR_FOLDER = 'actors';
@@ -8,7 +9,7 @@ export const BUILTIN_ACTOR_NAMES = {
 
 export const BUILTIN_ACTOR_IDS = Object.keys(BUILTIN_ACTOR_NAMES);
 
-const BASE_STATE_IDS = ['idle', 'walk', 'run', 'jump', 'fall', 'duck', 'crouch', 'dash', 'attack', 'hurt', 'dead'];
+const BASE_STATE_IDS = ['idle', 'walk', 'run', 'jump', 'fall', 'duck', 'crouch', 'dash', 'attack', 'hurt', 'dead', 'land', 'chainsaw', 'flamethrower', 'ignitir'];
 
 function makeState(id) {
   const state = createDefaultState(id);
@@ -45,12 +46,15 @@ export function createBuiltInActorDefinition(id = 'player') {
   actor.health = actorId === 'player' ? 5 : 3;
   actor.size = actorId === 'player' ? { width: 22, height: 34 } : { width: 22, height: 34 };
   actor.states = BASE_STATE_IDS.map(makeState);
+  actor.equipment=actorId==='companion'?[]:structuredClone(DEFAULT_ACTOR_EQUIPMENT);
+  for(const state of actor.states)state.animation.model={ref:actorId==='player'?'Rob Lab Coat':'Cait Classic',clip:({duck:'crouch',attack:'chainsaw'})[state.id]||state.id,speed:1};
   actor.initialStateId = 'idle';
   actor.deathStateId = 'dead';
   actor.destroyAfterDeath = false;
   actor.respawnOnRoomEntry = false;
   actor.advanced = {
     ...actor.advanced,
+    visualScale: 2.5,
     builtInActor: actorId,
     reserved: true,
     notes: 'Visual override for hardcoded gameplay actor. Movement, combat, and AI remain hardcoded.'
@@ -66,12 +70,17 @@ export function mergeBuiltInActorOverride(name, overrideData = null) {
   const mergedStates = new Map(base.states.map((state) => [state.id, state]));
   if (Array.isArray(override.states)) {
     override.states.forEach((state) => {
-      if (state?.id) mergedStates.set(state.id, state);
+      if (state?.id) {
+        const original=mergedStates.get(state.id),animation=state.animation||{};
+        const hasVisual=animation.model?.ref||animation.artRef||animation.imageDataUrl||animation.frames?.length||animation.use2D===true;
+        mergedStates.set(state.id,hasVisual?state:{...state,animation:{...animation,model:original?.animation?.model}});
+      }
     });
   }
   return ensureActorDefinition({
     ...base,
     ...override,
+    equipment:actorId==='companion'?[]:(override.equipment??base.equipment),
     id: actorId,
     name: BUILTIN_ACTOR_NAMES[actorId],
     isRoot: false,

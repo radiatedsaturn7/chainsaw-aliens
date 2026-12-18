@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {GAMEPLAY_WEAPONS} from '../../src/combat/GameplayWeapons.js';
 
 globalThis.window = globalThis.window || { location: { search: '' } };
 const { default: Game } = await import('../../src/game/GameCore.js');
@@ -41,7 +42,8 @@ test('race travel player snapshots preserve durable state and restore an exact n
   const game = Object.create(Game.prototype);game.showSystemToast=()=>{};
   game.player = makePlayer();
   game.abilities = { anchor: true, flame: true, magboots: false };
-  game.activeWeaponIndex = 2;
+  game.weaponSlots = GAMEPLAY_WEAPONS;
+  game.activeWeaponIndex = 1;
   game.ensureActiveWeaponAvailable = () => {};
 
   const snapshot = game.captureRaceTravelPlayerState();
@@ -62,7 +64,8 @@ test('race travel player snapshots preserve durable state and restore an exact n
   assert.equal(game.player.credits, 41);
   assert.deepEqual(game.player.equippedUpgrades.map((entry) => entry.id), ['drive-torque']);
   assert.deepEqual(game.abilities, { anchor: true, flame: true, magboots: false });
-  assert.equal(game.activeWeaponIndex, 2);
+  assert.equal(snapshot.activeWeaponId, 'flamethrower');
+  assert.equal(game.activeWeaponIndex, 1);
   assert.equal(game.player.vx, 0);
   assert.equal(game.player.vy, 0);
   assert.equal(game.player.state, 'idle');

@@ -1,0 +1,123 @@
+import {hideCaitVisuals,disposeCaitVisuals} from '../combat/CaitFinisherVisuals.js';
+import {alignExtendedContact} from '../combat/ExtendedFinisherContacts.js';
+import {ModelTexturePool} from './ModelTexturePool.js';
+import {applyResidualAnchorVisual} from '../creatures/ResidualAnchorVisual.js';
+import {applyCreatureDamageVisuals} from '../creatures/CreatureDamageVisuals.js';
+import {alignDDTHead,alignThrownSaw,alignThrowKickLanding,alignLiftChest} from '../combat/PairedFinisherPose.js';
+import {getNativeCharacter,NativeGameplayCharacter} from '../characters/NativeGameplayCharacters.js';
+import * as T from '../vendorBridge/three.js';
+import {modelAssets} from './ModelAssets.js';
+import {normalizeModelBinding} from './ModelBinding.js';
+import {buildModelObject,disposeModelObject,updateModelPose} from './ModelRender.js';
+
+const finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
+export function normalizeLevelScene3D(value={}){
+ return {enabled:value?.enabled===true,showTiles:value?.showTiles!==false,
+  perspective:value?.perspective!==false,light:Math.max(.1,Math.min(4,finite(value?.light,1))),
+  background:/^#[0-9a-f]{6}$/i.test(value?.background||'')?value.background:'#172333'};
+}
+export function levelSceneCamera(view,perspective=true){
+ const width=Math.max(1,finite(view.width,1)),height=Math.max(1,finite(view.height,1));
+ const x=finite(view.x,0)+width/2,y=finite(view.y,0)+height/2;
+ const distance=height/(2*Math.tan(35*Math.PI/360));
+ return {x,y,width,height,distance,perspective};
+}
+// Authoring coordinates remain level pixels. Negative depth is behind gameplay.
+export function projectLevelSceneRect(rect,view,perspective=true){
+ const c=levelSceneCamera(view,perspective),depth=Math.min(c.distance*.8,finite(rect.depth,0));
+ const scale=perspective?c.distance/(c.distance-depth):1;
+ return {x:c.x+(rect.x-c.x)*scale,y:c.y+(rect.y-c.y)*scale,w:rect.w*scale,h:rect.h*scale};
+}
+// Laboratory bays are far apart. Do not build/update rigs for unseen prototypes.
+// Keep a body-sized margin for moving appendages and preserve paired choreography.
+export function creaturePlacementInView(p,view,perspective=false){
+ if(!p.model?.ref?.startsWith('studio-session-creature-')||p.pairedHead||p.thrownSaw||p.liftSaw)return true;
+ const r=projectLevelSceneRect(p,view,perspective),margin=Math.max(160,r.w,r.h);
+ return r.x+r.w+margin>=view.x&&r.x-margin<=view.x+view.width&&r.y+r.h+margin>=view.y&&r.y-margin<=view.y+view.height;
+}
+export class LevelScene3D {
+ constructor({library=modelAssets}={}){this.library=library;this.entries=new Map();this.creatureVariants=new Map();this.creatureTexturePool=new ModelTexturePool();this.renderer=null;this.failed=false;}
+ init(){
+  if(this.renderer||this.failed)return Boolean(this.renderer);
+  try{
+   this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(1);
+   this.renderer.outputColorSpace=T.SRGBColorSpace;
+   this.scene=new T.Scene();this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
+  }catch(error){this.failed=true;console.warn('3D level rendering unavailable; using artwork fallback',error);}
+  return Boolean(this.renderer);
+ }
+ draw(ctx,view,settings,placements,time=0){
+  const drawn=new Set();if(!this.init())return drawn;
+  const c=levelSceneCamera(view,settings.perspective),active=new Set();
+  this.renderer.setSize(Math.min(1920,Math.ceil(c.width)),Math.min(1080,Math.ceil(c.height)),false);
+  const camera=settings.perspective?new T.PerspectiveCamera(35,c.width/c.height,.1,c.distance+100000):new T.OrthographicCamera(-c.width/2,c.width/2,c.height/2,-c.height/2,.1,c.distance+100000);
+  camera.position.set(c.x,-c.y,c.distance);camera.lookAt(c.x,-c.y,0);camera.updateMatrixWorld();
+  this.ambient.intensity=2*settings.light;this.key.intensity=2.5*settings.light;this.key.position.set(c.x-300,-c.y+700,500);
+  this.scene.background=new T.Color(settings.background);
+  for(const p of placements){
+   if(!creaturePlacementInView(p,view,settings.perspective)){drawn.add(p.key??p);continue;}
+   const binding=normalizeModelBinding(p.model);if(!binding)continue;
+   const model=this.library.get(binding.ref);if(!model)continue;
+   if(model.kind==='rtg-native-character'){
+    const asset=getNativeCharacter(binding.ref);if(!asset)continue;
+    const key=p.key??p;active.add(key);let e=this.entries.get(key);
+    if(e?.asset!==asset){if(e)this.release(key);const native=new NativeGameplayCharacter(asset);e={native,asset,group:native.object};this.entries.set(key,e);this.scene.add(e.group);}
+    const height=asset.bounds.max.y-asset.bounds.min.y,scale=p.h/Math.max(.01,height);
+    // Anchor to the gameplay feet, keeping jumping/crouching pose changes from resizing the mesh.
+    e.group.scale.setScalar(scale);e.group.rotation.y=p.facing<0?-Math.PI/2:Math.PI/2;
+    e.group.position.set(p.x+p.w/2,-p.y-p.h-asset.bounds.min.y*scale,Number(p.depth)||0);
+    e.native.update(p,ref=>this.library.get(ref));drawn.add(key);continue;
+   }
+   const key=p.key??p;active.add(key);let entry=this.entries.get(key);
+   if(entry?.model!==model){
+    const sameCreature=entry?.ref?.startsWith('studio-session-creature-')&&entry.ref.replace(/-lod[12]$/,'')===binding.ref.replace(/-lod[12]$/,'');
+    if(entry){if(sameCreature)this.parkCreatureVariant(key);else this.release(key);}
+    entry=this.takeCreatureVariant(key,model);
+    if(!entry){const root=buildModelObject(model,{texturePool:binding.ref.startsWith('studio-session-creature-')?this.creatureTexturePool:null,gpuSkinning:binding.ref.startsWith('rtg-enemy-')||binding.ref.startsWith('studio-session-creature-')}),center=new T.Group(),turn=new T.Group(),group=new T.Group();center.add(root);turn.add(center);group.add(turn);this.scene.add(group);
+    const box=p.modelBounds?new T.Box3(new T.Vector3().fromArray(p.modelBounds.min),new T.Vector3().fromArray(p.modelBounds.max)):new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),origin=box.getCenter(new T.Vector3());root.position.copy(origin).negate();
+    entry={root,center,turn,group,model,size,ref:binding.ref};this.entries.set(key,entry);
+    }
+   }
+   const {root,center,turn,group,size}=entry;
+   const yaw=p.actor?(p.facing<0?-Math.PI/2:Math.PI/2):0;
+   const modelWidth=p.actor?size.z:size.x;
+   const scale=Math.min(Math.max(1,p.w)/Math.max(.001,modelWidth),Math.max(1,p.h)/Math.max(.001,size.y));
+   group.position.set(p.x+p.w/2,-p.y-p.h/2,Math.min(c.distance*.8,finite(p.depth,0)));group.rotation.z=-finite(p.rotation,0)*Math.PI/180;group.scale.setScalar(scale);
+   turn.rotation.set(binding.rotation[0],binding.rotation[1]+yaw,binding.rotation[2]);turn.scale.fromArray(binding.scale);center.position.fromArray(binding.position);
+   const clip=model.animations.find(a=>a.id===binding.clip||a.name===binding.clip);
+   entry.poseTime=finite(p.time,time)*binding.speed;
+   if(p.pose)updateModelPose(root,model,{pose:p.pose});
+   else if(clip)updateModelPose(root,model,{clip:clip.id,time:entry.poseTime});
+   else if(entry.clip)updateModelPose(root,model);
+   entry.clip=clip;
+   if(p.componentDamage)applyCreatureDamageVisuals(root,model,p.componentDamage);
+   const alpha=Math.max(0,Math.min(1,finite(p.alpha,1)));
+   for(const material of root.userData.materials||[]){if(material.userData.levelAlpha===undefined){material.userData.levelAlpha=material.opacity;material.userData.levelTransparent=material.transparent;}if(!material.userData.levelColor)material.userData.levelColor=material.color.clone();material.color.copy(material.userData.levelColor);if(p.tint?.amount)material.color.lerp(new T.Color(p.tint.color),Math.max(0,Math.min(1,p.tint.amount)));if(p.flash)material.color.lerp(new T.Color('#ffffff'),.5);material.opacity=material.userData.levelAlpha*alpha;material.transparent=material.userData.levelTransparent||alpha<1;}
+   applyResidualAnchorVisual(root,model,p.anchorState);
+   drawn.add(key);
+  }
+  for(const entry of this.entries.values())hideCaitVisuals(entry);
+  for(const p of placements){if(p.extendedContact){const c=p.extendedContact;alignExtendedContact(this.entries.get(p.key??p),this.entries.get(c.partner),this.entries.get(c.companion),c);}}
+  for(const p of placements){if(p.pairedHead)alignDDTHead(this.entries.get(p.key??p),this.entries.get(p.pairedHead.partner),p.pairedHead,p.time);}
+  for(const p of placements){if(p.thrownSaw){const victim=this.entries.get(p.key??p),attacker=this.entries.get(p.thrownSaw.partner);alignThrowKickLanding(victim,attacker,p.thrownSaw,p.time);alignThrownSaw(victim,attacker,p.thrownSaw,p.time);}}
+  for(const p of placements){if(p.liftSaw)alignLiftChest(this.entries.get(p.key??p),this.entries.get(p.liftSaw.partner),p.liftSaw,p.time);}
+  for(const key of this.entries.keys())if(!active.has(key))this.release(key);
+  this.renderer.render(this.scene,camera);ctx.drawImage(this.renderer.domElement,view.x,view.y,c.width,c.height);return drawn;
+ }
+ // Bound inactive GPU variants globally, not per actor. Keep only recently
+ // switched visible creatures; leaving the view releases every variant.
+ parkCreatureVariant(key){
+  const entry=this.entries.get(key);if(!entry)return;
+  this.scene.remove(entry.group);this.entries.delete(key);this.creatureVariants.set(entry,key);
+  while(this.creatureVariants.size>4){const oldest=this.creatureVariants.keys().next().value;this.creatureVariants.delete(oldest);disposeModelObject(oldest.root);}
+ }
+ takeCreatureVariant(key,model){
+  for(const [entry,owner]of this.creatureVariants)if(owner===key&&entry.model===model){this.creatureVariants.delete(entry);this.entries.set(key,entry);this.scene.add(entry.group);return entry;}
+  return null;
+ }
+ release(key){
+  const e=this.entries.get(key);if(e){disposeCaitVisuals(e);this.scene.remove(e.group);if(e.native)e.native.dispose();else disposeModelObject(e.root);this.entries.delete(key);}
+  for(const [entry,owner]of this.creatureVariants)if(owner===key){this.creatureVariants.delete(entry);disposeModelObject(entry.root);}
+ }
+ dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.renderer?.dispose();this.renderer=null;}
+}

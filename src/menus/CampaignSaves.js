@@ -1,3 +1,4 @@
+import {captureCreatureProgress,restoreCreatureProgress} from '../creatures/CreatureProgress.js';
 import {CAMPAIGN_PROGRESS_VERSION,migrateCampaignProgress} from './CampaignProgression.js';
 import {HAPTIC_DEFAULTS} from '../racing/RaceHaptics.js';
 import {normalizeCarCondition,repairRows,repairConditionSummary} from '../garage/GarageRepairs.js';
@@ -64,7 +65,7 @@ export class CampaignSaves {
     const stats={...freshStats(),...items?.savedStats};
     for(const key of Object.keys(stats))if(Number.isFinite(this.game.player?.[key]))stats[key]=this.game.player[key];
     const params=this.game.menuPlayer?.flow?.parameters||{};
-    return {savedAt:this.now(),playTimeSeconds:this.playSeconds(this.activeSlot),progress:copy(this.game.menuProgress||{}),
+    return {creatures:captureCreatureProgress(this.game),savedAt:this.now(),playTimeSeconds:this.playSeconds(this.activeSlot),progress:copy(this.game.menuProgress||{}),
       settings:copy(this.game.menuPlayer?.settings?.parameters?.()||{}),
       haptics:copy(this.game.raceHaptics?.settings||HAPTIC_DEFAULTS),
       items:{...copy(items?.progress||normalizeItemProgress()),stats},
@@ -116,6 +117,7 @@ export class CampaignSaves {
     this.activeSlot=index;this.restore(snapshot);return copy(snapshot);
   }
   restore(snapshot){
+    restoreCreatureProgress(this.game,snapshot.creatures);
     const game=this.game,items=game.items;
     game.menuProgress=migrateCampaignProgress(normalizeMenuVariables(snapshot.progress));game.menuProgressLoading=Promise.resolve(game.menuProgress);
     game.menuPlayer?.settings?.restore(snapshot.settings||{});

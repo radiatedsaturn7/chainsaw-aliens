@@ -1,0 +1,16 @@
+{
+  "size": 256,
+  "samples": 16,
+  "radius": 0.400234254778036,
+  "padding": 1,
+  "covered": 39747,
+  "filter": "3x3 same-island normal/contrast-preserving AO filter",
+  "triangles": 17940,
+  "ao": "cosine-weighted hemisphere visibility; white=open",
+  "curvature": "normal variation; mid-gray=flat, white=convex, black=concave",
+  "stage": "development geometry bake; not high-poly sculpt detail",
+  "meshHashAlgorithm": "geometry-uv-v2-1e-8",
+  "meshHash": "83759a14c59ed7741eee438763169b76cd3853be97399d49d3e175885ff7fa99",
+  "model": "matching paint-kit mesh.json; NOT tiled runtime mesh",
+  "ready": false
+}

@@ -1,0 +1,466 @@
+import {GROUND_RECOVERY_DURATION,sampleGroundRecovery} from './GroundRecovery.js';
+import {sampleCreatureReaction} from './CreatureReactions.js';
+import {sampleFinisher} from '../combat/CombatChoreography.js';
+import * as T from '../vendorBridge/three.js';
+import {legClearance,legRadii,separateLegs} from '../model3d/LegCollision.js';
+const WALK_CYCLE_SECONDS=1.6,DASH_CYCLE_SECONDS=.58,SPRINT_ANIMATION_RATE=.7;
+export function gameplaySprintTime(gaitTime){return gaitTime*SPRINT_ANIMATION_RATE;}
+export function gameplayWalkCycleTime(gaitTime){const cycle=((gaitTime%WALK_CYCLE_SECONDS)+WALK_CYCLE_SECONDS)%WALK_CYCLE_SECONDS;return (WALK_CYCLE_SECONDS-cycle)%WALK_CYCLE_SECONDS;}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+export function createGameplayRig(root,clips=[]){
+ const bones=new Map();root.traverse(o=>{if(o.isBone)bones.set(o.name,o);});
+ root.updateWorldMatrix(true,true);
+ const points=side=>['upperleg01_','lowerleg01_','foot_'].map(n=>bones.get(n+side)).filter(Boolean).map(b=>root.worldToLocal(b.getWorldPosition(new T.Vector3())));
+ const left=points('L'),right=points('R');
+ return {root,bones,legRadii:left.length===3&&right.length===3?legRadii(left,right):null,rest:new Map([...bones].map(([n,b])=>[n,{position:b.position.clone(),quaternion:b.quaternion.clone(),scale:b.scale.clone()}])),mixer:new T.AnimationMixer(root),walk:clips.find(c=>c.name==='walk')};
+}
+export function gameplayJointRotationLimits(name=''){
+  const n=String(name).toLowerCase(),d=Math.PI/180;
+  let degrees=[[-160,160],[-160,160],[-160,160]];
+  if(/finger|thumb|toe/.test(n))degrees=[[-85,85],[-65,65],[-65,65]];
+  else if(/knee|shin|calf|lower.?leg/.test(n))degrees=[[-12,150],[-65,65],[-55,55]];
+  else if(/ankle|foot/.test(n))degrees=[[-75,75],[-60,60],[-60,60]];
+  else if(/elbow|forearm|lower.?arm/.test(n))degrees=[[-179,179],[-179,179],[-179,179]];
+  else if(/upper.?leg|thigh|hip/.test(n))degrees=[[-150,150],[-90,90],[-90,90]];
+  else if(/upper.?arm|shoulder|arm/.test(n))degrees=[[-179,179],[-179,179],[-179,179]];
+  else if(/wrist/.test(n))degrees=[[-179,179],[-179,179],[-179,179]];
+  else if(/spine|chest|neck|head|pelvis|root/.test(n))degrees=[[-179,179],[-179,179],[-179,179]];
+  return {min:degrees.map(a=>a[0]*d),max:degrees.map(a=>a[1]*d)};
+}
+function constrainGameplayJointRotations(rig,{forwardKnees=false}={}){
+ for(const [name,bone] of rig.bones){
+  clampGameplayBone(rig,name,bone,forwardKnees);
+ }
+ rig.root.updateWorldMatrix(true,true);
+ constrainGameplayLegClearance(rig);
+}
+function clampGameplayBone(rig,name,bone,forwardKnees=false){
+  const rest=rig.rest.get(name);if(!rest)return;
+  const delta=rest.quaternion.clone().invert().multiply(bone.quaternion).normalize();
+  const limits=gameplayJointRotationLimits(name);
+   if(forwardKnees&&/knee|shin|calf|lower.?leg/i.test(name))limits.min[0]=0;
+  const euler=new T.Euler().setFromQuaternion(delta,'XYZ');
+  euler.x=clamp(euler.x,limits.min[0],limits.max[0]);
+  euler.y=clamp(euler.y,limits.min[1],limits.max[1]);
+  euler.z=clamp(euler.z,limits.min[2],limits.max[2]);
+  bone.quaternion.copy(rest.quaternion).multiply(new T.Quaternion().setFromEuler(euler)).normalize();
+}
+export function constrainGameplayLegClearance(rig){
+ if(!rig.legRadii)return;
+ const names=['upperleg01_L','lowerleg01_L','upperleg01_R','lowerleg01_R'];
+ const targets=names.map(n=>rig.bones.get(n).quaternion.clone());
+ const points=side=>['upperleg01_','lowerleg01_','foot_'].map(n=>rig.root.worldToLocal(rig.bones.get(n+side).getWorldPosition(new T.Vector3())));
+ return separateLegs(t=>{
+  names.forEach((n,i)=>rig.bones.get(n).quaternion.copy(rig.rest.get(n).quaternion).slerp(targets[i],t));
+  rig.root.updateWorldMatrix(true,true);
+ },()=>legClearance(points('L'),points('R'),rig.legRadii));
+}
+function limb(rig,startName,middleName,endName,goal,pole){
+ const {root,bones}=rig,start=bones.get(startName),middle=bones.get(middleName),end=bones.get(endName);if(!start||!middle||!end)return;
+ root.updateWorldMatrix(true,true);const position=b=>b.getWorldPosition(new T.Vector3()),s=position(start),m=position(middle),e=position(end);
+ const target=root.localToWorld(goal.clone()),axis=target.clone().sub(s).normalize(),a=s.distanceTo(m),b=m.distanceTo(e),d=clamp(s.distanceTo(target),.0001,a+b-.0001),along=(a*a-b*b+d*d)/(2*d);
+ const bend=pole.clone().transformDirection(root.matrixWorld).addScaledVector(axis,-pole.clone().transformDirection(root.matrixWorld).dot(axis)).normalize();
+ const elbow=s.clone().addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,a*a-along*along)));
+ const aim=(joint,tip,to)=>{root.updateWorldMatrix(true,true);const from=position(tip).sub(position(joint)).normalize(),toward=to.clone().sub(position(joint)).normalize(),q=new T.Quaternion().setFromUnitVectors(from,toward);joint.quaternion.copy(joint.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q.multiply(joint.getWorldQuaternion(new T.Quaternion()))));};
+ aim(start,middle,elbow);aim(middle,end,target);
+}
+// First pull loads a 45-degree cut. Holding the trigger then saws
+// between level and 15 degrees without returning to the initial wind-up.
+export function chainsawCutAngle(time){
+ const t=Math.max(0,time);
+ if(t<.55)return (45*(1-smooth(t/.55)))*Math.PI/180;
+ const phase=(t-.55)%.6;
+ return 15*(phase<.3?smooth(phase/.3):1-smooth((phase-.3)/.3))*Math.PI/180;
+}
+// Screen-space velocity is negative upward. Start releasing the jump pose
+// before the apex and finish as the descent gains speed.
+export function airborneFallWeight(velocityY){return smooth((velocityY+180)/440);}
+const recoveryPoseCache=new WeakMap();
+export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
+ // Blend against the real underlying stance so recovery releases cleanly to
+ // movement/weapon use. The controller keeps jump and other interruptions live.
+ if(creatureReaction?.id==='ground-recovery'&&state!=='dead'&&!combatAnimation){
+  const options={...arguments[1],creatureReaction:null},progress=clamp((creatureReaction.time||0)/GROUND_RECOVERY_DURATION,0,1),weight=smooth(progress/.12)*(1-smooth((progress-.82)/.18));
+  const base=applyGameplayPose(rig,options);if(weight<=0)return base;
+  let saved=recoveryPoseCache.get(rig);if(!saved){saved=new Map([...rig.bones].map(([name,bone])=>[name,{position:bone.position.clone(),rotation:bone.quaternion.clone()}]));recoveryPoseCache.set(rig,saved);}
+  for(const [name,bone]of rig.bones){saved.get(name).position.copy(bone.position);saved.get(name).rotation.copy(bone.quaternion);}
+  const {root,bones}=rig,position=name=>root.worldToLocal(bones.get(name).getWorldPosition(new T.Vector3())),feet=['L','R'].map(side=>position('foot_'+side)),footRotations=['L','R'].map(side=>bones.get('foot_'+side).getWorldQuaternion(new T.Quaternion())),floor=Math.min(...feet.map(p=>p.y));
+  for(const [name,rest]of rig.rest){const bone=bones.get(name);bone.position.copy(rest.position);bone.quaternion.copy(rest.quaternion);}
+  const pose=sampleGroundRecovery(progress),pelvis=bones.get('root');pelvis.position.y=floor+pose.hip;pelvis.quaternion.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),pose.pitch));
+  root.updateWorldMatrix(true,true);
+  for(const side of ['L','R']){
+   const target=new T.Vector3(side==='L'?.13:-.13,floor,side==='L'?pose.leftFoot:pose.rightFoot);
+   limb(rig,'upperleg01_'+side,'lowerleg01_'+side,'foot_'+side,target,new T.Vector3(0,0,1));
+   const foot=bones.get('foot_'+side);foot.quaternion.copy(foot.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(footRotations[side==='L'?0:1]));
+  }
+  const right=new T.Vector3(-.25,floor+pose.rightHandY,pose.rightHandZ),left=new T.Vector3(.30,floor+pose.leftHandY,pose.leftHandZ);
+  limb(rig,'upperarm01_R','lowerarm01_R','wrist_R',right,new T.Vector3(-1,-.4,.3));
+  limb(rig,'upperarm01_L','lowerarm01_L','wrist_L',left,new T.Vector3(1,-.2,-.3));
+  // Keep the carrying hand closed; the other hand opens to support the rise.
+  for(const finger of [2,3,4,5])for(const joint of [1,2,3]){const bone=bones.get(`finger${finger}-${joint}_R`);if(bone)bone.rotation.x+=.4;}
+  constrainGameplayJointRotations(rig,{forwardKnees:true});
+  for(const [name,bone]of bones){const rest=saved.get(name);bone.position.lerp(rest.position,1-weight);bone.quaternion.slerp(rest.rotation,1-weight);}
+  constrainGameplayJointRotations(rig,{forwardKnees:true});root.updateWorldMatrix(true,true);
+  const recovery={pitch:-.08,yaw:0,roll:0,recoil:0,crouch:Math.max(0,rig.rest.get('root').position.y-pelvis.position.y)};
+  return Object.fromEntries(Object.keys(base).map(key=>[key,base[key]+((recovery[key]??base[key])-base[key])*weight]));
+ }
+ const reaction=sampleCreatureReaction(state==='dead'||combatAnimation||(creatureReaction?.id==='startled'&&['chainsaw','attack','flamethrower'].includes(state))||(['saw-lifted','saw-struggle','saw-withdrawal','saw-recoil','intangible-miss'].includes(creatureReaction?.id)&&weaponMode!=='chainsaw')?null:creatureReaction);
+ const lowCut=held&&weaponMode==='chainsaw'&&!combatAnimation&&state!=='dead'?clamp(mechanicalCutWeight,0,1):0;
+ const mechanicalAllowed=held&&weaponMode==='chainsaw'&&!combatAnimation&&state!=='dead',overhead=mechanicalAllowed?clamp(mechanicalOverheadWeight,0,1-lowCut):0,sustained=mechanicalAllowed?clamp(mechanicalSustainedWeight,0,1-lowCut-overhead):0,thrust=mechanicalAllowed?clamp(mechanicalThrustWeight,0,1-lowCut-overhead-sustained):0,cutWeight=lowCut+overhead+sustained+thrust;
+ if(reaction.sawLifted){state='chainsaw';locomotion='idle';}
+ const flipping=locomotion==='somersault';
+ const flipTime=time;
+ if(flipping){state='jump';locomotion='jump';velocityY=undefined;velocityX=0;}
+ const dragging=locomotion==='dragRun';
+ if(dragging){gaitTime=((gaitTime%(.36/.7))+(.36/.7))%(.36/.7);time=gaitTime;}
+ const airborne=['jump','fall'].includes(locomotion);
+ const brace=!airborne&&state!=='dead'?clamp(restraintWeight,0,1):0;
+ const struggleArms=brace*(!['chainsaw','attack','flamethrower','ignitir','hurt'].includes(state)?1:0)*(1-cutWeight);
+ const pull=Math.sin(gaitTime*9);
+ const motionDriven=airborne&&Number.isFinite(velocityY);
+ const airMix=airborne?(motionDriven?airborneFallWeight(velocityY):locomotion==='fall'?1:0):0;
+ const fallWeight=['jump','fall'].includes(state)?airMix:0;
+ const {bones,root}=rig,t=Math.max(0,motionDriven&&['jump','fall'].includes(state)?gaitTime:time),breath=Math.sin(gaitTime*1.6);
+ rig.mixer.stopAllAction();for(const [n,r] of rig.rest){const b=bones.get(n);b.position.copy(r.position);b.quaternion.copy(r.quaternion);b.scale.copy(r.scale);}
+ if(combatAnimation)return applyFinisherRig(rig,combatAnimation);
+ if(locomotion==='walk'&&rig.walk){rig.mixer.clipAction(rig.walk).play();rig.mixer.setTime(gameplayWalkCycleTime(gaitTime)/WALK_CYCLE_SECONDS*rig.walk.duration);}
+ const rotate=(name,x=0,y=0,z=0)=>{const b=bones.get(name);if(b){b.rotation.x+=x;b.rotation.y+=y;b.rotation.z+=z;}};
+ root.updateWorldMatrix(true,true);
+ const feet=['L','R'].map(side=>({side,p:root.worldToLocal(bones.get('foot_'+side).getWorldPosition(new T.Vector3())),q:bones.get('foot_'+side).getWorldQuaternion(new T.Quaternion())}));
+ const pelvis=bones.get('root');
+ const crouch=Math.max(lowCut*.48,['crouch','crouchWalk'].includes(locomotion)?.34:locomotion==='land'?.17*Math.sin(Math.PI*clamp(t/.24,0,1)):0);
+ pelvis.position.y-=crouch;pelvis.position.x+=Math.sin(gaitTime*.7)*.003;
+ const landing=locomotion==='landBrace',runningLanding=['landRun','landRoll'].includes(locomotion);
+ const landingWeight=landing?Math.sin(Math.PI*clamp(t/.56,0,1)):0;
+ const impact=runningLanding?1-smooth(t/.42):0;
+ const braking=locomotion==='brake',brakeWeight=braking?1-smooth(t/.26):0;
+ const relaxed=(state==='idle'&&locomotion==='idle')||braking;
+ const stationaryHeavyAttack=['chainsaw','flamethrower'].includes(state)&&['idle',state].includes(locomotion);
+ const unarmed=!held&&weaponMode==='unarmed';
+ const ready=held&&(relaxed||stationaryHeavyAttack)&&['chainsaw','flamethrower'].includes(weaponMode);
+ if(relaxed||ready){
+  pelvis.position.y-=(unarmed?.015:ready?.04:.12)-breath*.009;
+  if(ready)pelvis.position.z-=.015+brakeWeight*.06;
+  if(braking)pelvis.position.y-=brakeWeight*.035;
+  for(const foot of feet){
+   const front=foot.side===(ready&&facing<0?'R':'L');
+   foot.p.z+=front?(unarmed?.07:ready?.25:.23):(unarmed?-.07:ready?-.39:-.23);
+  }
+  rotate('spine03',.05+breath*.02);
+  rotate('spine02',breath*.018);
+ }
+ const sprint=locomotion==='run'||dragging||locomotion==='dash'||runningLanding;
+ const sprintTime=gameplaySprintTime(gaitTime),sprintPhase=sprintTime*Math.PI*2/(locomotion==='dash'?DASH_CYCLE_SECONDS:.36);
+ if(sprint){
+  const cutStride=1-.75*lowCut;
+  const dash=locomotion==='dash',phase=sprintTime*Math.PI*2/(dash?DASH_CYCLE_SECONDS:.36);
+  pelvis.position.y-=((dash?.19:.10)+impact*.10-.025*Math.sin(phase*2))*(1-lowCut);
+  rotate('root',((unarmed?(dash?.35:.18):dragging?.72:dash?.68:.48)+impact*.18)*cutStride,Math.sin(sprintPhase)*.045*cutStride);
+  for(const foot of feet){
+   const step=phase+(foot.side==='L'?0:Math.PI);
+   const stride=Math.cos(step);
+   foot.p.z+=(unarmed?(stride>0?.45:.65)*stride:stride>0?(dash?.4:.42)*stride:1.08*stride)*cutStride;
+   foot.p.y+=(dash?.4:.30)*Math.max(0,-Math.sin(step))*cutStride;
+  }
+ }
+ rotate('spine03',crouch*.25+(dragging?.08:locomotion==='run'?.12:0)+breath*.008,Math.sin(t*.5)*.008);
+ rotate('spine02',breath*.012);rotate('head',Math.sin(t*.63)*.012,Math.sin(t*.31)*.018);
+ if(locomotion==='backpedal'){
+  const phase=gaitTime*Math.PI*2/.8;pelvis.position.y-=.055;rotate('spine03',-.10);
+  for(const foot of feet){const step=phase+(foot.side==='L'?0:Math.PI);foot.p.z+=.38*Math.cos(step);foot.p.y+=.16*Math.max(0,Math.sin(step));}
+ }
+ if(locomotion==='dragged'){
+  const direction=(Math.sign(velocityX)||-facing)*facing,phase=gaitTime*Math.PI*2/1.1;
+  pelvis.position.y-=.10;rotate('spine03',-.16);
+  for(const foot of feet){
+   const step=phase+(foot.side==='L'?0:Math.PI);
+   foot.p.z+=-direction*.14+direction*Math.cos(step)*.13;
+   foot.p.y+=Math.max(0,-Math.sin(step))*.025;
+  }
+ }
+ if(locomotion==='crouchWalk'){
+  const phase=gaitTime*Math.PI*2/.9;
+  for(const foot of feet){const step=phase+(foot.side==='L'?0:Math.PI),stride=Math.cos(step),direction=velocityX*facing<0?-1:1;foot.p.z+=(stride>0?.22*stride:.48*stride)*direction;foot.p.y+=.08*Math.max(0,-Math.sin(step));}
+  pelvis.position.z+=.018;rotate('spine03',.18,Math.sin(phase)*.055);
+ }
+ const jumpRun=Math.abs(velocityX)>90,jumpPose=locomotion==='jump'&&!jumpRun,fallPose=locomotion==='fall';
+ if(locomotion==='jump'||locomotion==='fall'){
+  const tuck=(motionDriven?.22:.22*smooth(t/.16))*(1-airMix)+.09*airMix,runPhase=Math.sin(gaitTime*Math.PI*2/.34);
+  for(const foot of feet){
+   if(jumpPose){const trailing=foot.side===(facing<0?'R':'L');foot.p.y+=tuck+(trailing?-.18:.06);foot.p.z+=trailing?-1.08:.18;}
+   else{foot.p.y+=tuck;foot.p.z+=foot.side==='L'&&!jumpRun?-1.08:foot.side==='R'&&!jumpRun?0.18:0;}
+   if(jumpRun){const swing=runPhase*(foot.side==='L'?1:-1);if(swing>0){foot.p.z+=.82*swing;foot.p.y+=.48*swing;}else{foot.p.z+=1.12*swing;foot.p.y+=.08*swing;}}
+  }
+  rotate('spine03',jumpRun?.3:-.06+.13*airMix);
+ }
+ if(flipping){
+  const tuck=smooth(flipTime/.12)*(1-smooth((flipTime-.42)/.18));
+  for(const foot of feet){const restFoot=root.worldToLocal(bones.get('foot_'+foot.side).getWorldPosition(new T.Vector3()));foot.p.copy(restFoot);foot.p.y+=.44*tuck;foot.p.z+=.20*tuck;}
+  rotate('spine03',.20*tuck);rotate('head',.12*tuck);
+ }
+ if(state!=='dead'&&(state!=='fall'||motionDriven))rotate('root',0,(facing<0?1:-1)*(ready?Math.PI/4:relaxed?.22:.10)*(1-fallWeight));
+ if(landing){
+  pelvis.position.y-=landingWeight*.48;
+  rotate('spine03',landingWeight*1.05);
+ }
+ if(thrust>0){rotate('spine03',.16*thrust);rotate('spine02',.10*thrust);}
+ if(reaction.weight>0){
+  rotate('spine03',(reaction.startled?-.16:reaction.intangibleMiss?.14:reaction.sawStruggle?-.06-.06*reaction.strugglePull:reaction.sawWithdrawal?-.18:reaction.sawRecoil?-.18:-.28)*reaction.weight);rotate('spine02',-.10*reaction.weight);rotate('head',(reaction.startled?-.10:.18)*reaction.weight);
+  if(reaction.lifted)for(const foot of feet){
+   const neutral=root.worldToLocal(bones.get('foot_'+foot.side).getWorldPosition(new T.Vector3()));
+   foot.p.lerp(new T.Vector3(neutral.x,neutral.y+(foot.side==='L'?.24:.14),neutral.z+.18),reaction.weight);
+  }
+ }
+ if(locomotion!=='walk'&&locomotion!=='dead')for(const foot of feet){
+  foot.p.x=(foot.side==='L'?1:-1)*(ready?.105:relaxed?.16:.10);
+  limb(rig,'upperleg01_'+foot.side,'lowerleg01_'+foot.side,'foot_'+foot.side,foot.p,ready&&foot.side===(facing<0?'L':'R')?new T.Vector3(facing<0?1:-1,0,1):new T.Vector3(0,0,1));
+  bones.get('foot_'+foot.side).quaternion.copy(bones.get('foot_'+foot.side).parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(foot.q));
+ }
+ if(braking){rotate('spine03',-.20*brakeWeight);rotate('head',.12*brakeWeight);}
+ if(locomotion==='dash')rotate('spine03',.22);
+ if(sprint){
+  // Drive the shoulder girdle against the hips while keeping eyes ahead.
+  rotate('spine02',0,.16+Math.sin(sprintPhase)*.12);
+  rotate('head',locomotion==='dash'?-.38:-.24,-.12);
+ }
+ if(state!=='dead'&&(state!=='fall'||motionDriven)){
+  // Three-quarter presentation: chest opens toward the camera on either facing.
+  const towardCamera=facing<0?1:-1;
+  rotate('spine03',0,towardCamera*(sprint?.28:ready?0:.48)*(1-fallWeight));
+  rotate('head',0,-towardCamera*(ready?Math.PI/4:.28)*(1-fallWeight));
+ }
+ if(brace>0){rotate('spine03',(-.20+pull*.035)*brace);rotate('spine02',0,Math.sin(gaitTime*4.5)*.035*brace);rotate('head',.10*brace);}
+ if(state==='hurt')rotate('spine03',-.14*Math.sin(Math.PI*clamp(t/.32,0,1)),.08);
+ if(state==='dead'){
+  const fall=smooth(t/.85);pelvis.position.y=rig.rest.get('root').position.y*Math.cos(1.4*fall)+.18*Math.sin(1.4*fall);rotate('root',-1.4*fall,0,0);rotate('upperleg01_L',-.15);rotate('upperleg01_R',.25);
+ }
+ const heavy=weaponMode==='chainsaw'||weaponMode==='flamethrower';
+ const aimedFlame=held&&weaponMode==='flamethrower'&&['flamethrower','attack'].includes(state);
+ // Dash attacks keep the stride-driven two-handed carry instead of the cut overlay.
+ const dashSaw=locomotion==='dash'&&weaponMode==='chainsaw'&&['chainsaw','attack'].includes(state);
+ const carrying=sprint&&(['run','dragRun','dash','landRun','landRoll'].includes(state)||dashSaw);
+ const lowReady=held&&heavy&&(state==='idle'&&locomotion==='idle'||braking);
+ const bracedGrip=held&&ready;
+ const weaponPhase=gameplaySprintTime(gaitTime)*Math.PI*2/(locomotion==='dash'?.28:.36),pump=Math.cos(weaponPhase),carryPump=pump<-.82?-.82+.18*smooth((pump+1)/.18):pump;
+ let basePitch=lowReady?-.12:carrying?.30-.48*pump:clamp(Math.atan2(aimY,Math.max(.05,Math.abs(aimX)))-(heavy&&state==='chainsaw'?chainsawCutAngle(t):0),-1.45,1.15);
+ let baseYaw=lowReady?0:carrying&&held&&heavy?Math.sin(sprintPhase)*.32:0;
+ let baseRoll=lowReady?-.04:carrying&&held&&heavy?Math.sin(sprintPhase)*.12:0;
+ if((locomotion==='jump'||locomotion==='fall')&&held&&heavy){basePitch=Math.max(basePitch,.8*(1-airMix));baseYaw=0;baseRoll=0;}
+ // +X is the character's left and +Z is forward. Match the foot cycle:
+ // left foot forward = level/5 degrees left; right = 20 down/90 left.
+ // YXZ keeps the downward tilt at full sideways yaw; expose XYZ for sockets.
+ if(carrying&&held&&heavy&&['run','dash'].includes(locomotion)){
+  const stride=(1-pump)/2;
+  const orientation=new T.Euler().setFromQuaternion(new T.Quaternion().setFromEuler(
+   new T.Euler(20*stride*Math.PI/180,(5+85*stride)*Math.PI/180,0,'YXZ')),'XYZ');
+  basePitch=orientation.x;baseYaw=orientation.y;baseRoll=orientation.z;
+ }
+ if(landing||runningLanding){basePitch=landing?.82:-.52;baseYaw=0;baseRoll=0;}
+ if(dragging&&held&&heavy&&!aimedFlame){
+  const heading=new T.Euler().setFromQuaternion(new T.Quaternion().setFromEuler(new T.Euler(.85,Math.PI,0,'YXZ')),'XYZ');
+  basePitch=heading.x;baseYaw=heading.y;baseRoll=heading.z;
+ }
+ if(locomotion==='crouchWalk'&&held&&heavy){
+  const step=gaitTime*Math.PI*2/.9;
+  basePitch+=Math.sin(step)*.07;baseYaw+=Math.cos(step)*.10;baseRoll+=Math.sin(step)*.035;
+ }
+ // Firing keeps the nozzle on the selected aim while locomotion animates below.
+ if(aimedFlame){basePitch=Math.atan2(aimY,Math.abs(aimX));baseYaw=0;baseRoll=0;}
+ let pitch=basePitch*(1-fallWeight)+(-.62+Math.sin(gaitTime*5)*.05)*fallWeight;
+ let yaw=baseYaw*(1-fallWeight)-.55*fallWeight,roll=baseRoll*(1-fallWeight)-.18*fallWeight;
+ if(struggleArms>0){pitch+=(.55-pitch)*struggleArms;yaw*=1-struggleArms;}
+ if(reaction.weight>0){if(reaction.sawStruggle)pitch+=.025*reaction.strugglePull*reaction.weight;else if(reaction.intangibleMiss)pitch+=.22*reaction.weight;else if(reaction.sawWithdrawal)pitch-=.10*reaction.weight;else if(reaction.sawRecoil)pitch-=.30*reaction.weight;else{pitch+=((reaction.startled?.35:.65)-pitch)*reaction.weight;yaw*=1-reaction.weight;roll*=1-reaction.weight;}}
+ pitch=pitch*(1-cutWeight)+(.06+1.19*clamp(mechanicalDownwardWeight,0,1)+Math.sin(gaitTime*9)*.025)*lowCut+(-1.05+Math.sin(gaitTime*8)*.025)*overhead+Math.sin(gaitTime*9)*.02*sustained+.03*thrust;yaw*=1-cutWeight;roll*=1-cutWeight;
+ const recoil=state==='flamethrower'?Math.sin(t*24)*.008:state==='ignitir'?-.055*Math.sin(Math.PI*clamp(t/.6,0,1)):state==='chainsaw'?Math.sin(t*10)*.025:0;
+ const pivot=new T.Vector3(0,1.08-crouch,0),aim=new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,roll));
+ for(const side of ['L','R']){
+  const clavicle=bones.get('clavicle_'+side);if(clavicle){clavicle.position.y+=breath*(relaxed?.008:.002);clavicle.position.x+=(side==='L'?1:-1)*.012;}
+  if(state==='dead'){rotate('upperarm01_'+side,.2,0,side==='L'?.2:-.2);continue;}
+  const target=held&&state!=='dead'
+   ?new T.Vector3(side==='R'?-.16:-.11,side==='R'?.02:.18,side==='R'?.39:.53)
+   :new T.Vector3(side==='R'?-.27:.27,-.16,.20);
+  if(unarmed&&!airborne&&!landing){
+   const moving=['walk','run','dash','dragRun','crouchWalk','landRun'].includes(locomotion);
+   const phase=sprint?sprintPhase:gaitTime*Math.PI*2/(locomotion==='crouchWalk'?.9:1.6);
+   const swing=moving?Math.cos(phase+(side==='L'?Math.PI:0)):0;
+   target.set(side==='R'?-.3:.3,(sprint?1.05:.83)-crouch+breath*.006+(sprint?.10:.035)*swing,(sprint?.16:.02)+(sprint?.32:locomotion==='walk'?.20:.09)*swing);
+  }else if(aimedFlame&&(!bracedGrip||Math.abs(aimY)>0)){
+   target.set(side==='R'?0:.12,side==='R'?0:-.025,side==='R'?0:.38).applyQuaternion(aim).add(new T.Vector3(-.18,1.05-crouch+.45*Math.max(0,Math.sin(pitch)),.20+recoil));
+  }else if(flipping){
+   target.set(side==='R'?-.18:-.08,side==='R'?1.16:1.36,side==='R'?.24:.37);
+  }else if(dragging){
+   // Rear arm carries the weight; the free arm drives forward against the stride.
+   target.set(side==='R'?-.38:.32,side==='R'?.90:1.05+.12*pump,side==='R'?-.22:.32-.24*pump);
+  }else if(landing){
+   // Keep the saw hand braced above the free hand while the left palm absorbs
+   // impact. The weapon still dips forward through its own pitch below.
+   target.set(side==='R'?-.06:.30,side==='R'?1.02-landingWeight*.39:1.18-landingWeight*1.16,.30+landingWeight*(side==='R'?.16:.24));
+  }else if((jumpPose||fallPose)&&held&&heavy&&side==='R'){
+   target.set(-.08,-.22,.28).applyQuaternion(aim).add(new T.Vector3(-.18,.98,.20));
+  }else if((jumpPose||fallPose)&&held&&heavy&&side==='L'){
+   target.set(.30,-.44,-.12).add(pivot);
+  }else if(carrying&&held&&heavy){
+   // Both grips ride the same swinging weapon frame throughout the stride.
+   target.set(side==='R'?0:.10,side==='R'?0:.20,side==='R'?0:.13);
+   target.applyQuaternion(aim).add(new T.Vector3(-.08+Math.sin(weaponPhase)*.10,.89+.16*carryPump,.18+.20*carryPump));
+  }else if(carrying){
+   // Free arm counter-swings; the carrying hand and weapon travel together.
+   const swing=side==='R'?pump:-pump;
+   target.set(side==='R'?-.30:.30,.88+.13*swing,.26+.25*swing);
+  }else if(bracedGrip){
+   // Trigger grip beside the right hip; left palm cradles the fore-end.
+   target.set(side==='R'?0:.12,side==='R'?0:-.025,side==='R'?0:.38);
+   target.applyQuaternion(aim).add(new T.Vector3(stationaryHeavyAttack&&facing<0?-.10:-.22,.97+breath*.009+(stationaryHeavyAttack?(facing<0?.18:.06):0),-.02+recoil-(stationaryHeavyAttack&&facing<0?.12:0)));
+  }else if(held&&heavy){
+   // Hip-height rear grip and a forward support grip: bent elbows carry the
+   // weight close to the body. Rotate both hands about the rear grip for cuts.
+   target.set(side==='R'?0:.10,side==='R'?0:.20,side==='R'?0:.13);
+   target.applyQuaternion(aim).add(new T.Vector3(
+    sprint?-.23+Math.sin(sprintPhase)*.025:-.18,
+    (sprint?.90:.99)-crouch,
+    (sprint?.38:.22)+recoil));
+   target.y+=breath*(relaxed?.009:.003)+(sprint?Math.sin(gameplaySprintTime(gaitTime)*26)*.008:0);
+  }else{
+   target.z+=recoil;target.y+=breath*.003;target.applyQuaternion(aim).add(pivot);
+  }
+  if(cutWeight>0){const grip=new T.Vector3(side==='R'?0:.12,side==='R'?0:-.025,side==='R'?0:.38).applyQuaternion(aim).add(new T.Vector3(-.18,((.48+.14*clamp(mechanicalDownwardWeight,0,1))*lowCut+1.40*overhead+clamp(Number.isFinite(mechanicalSustainedHeight)?mechanicalSustainedHeight:1.02,1.02,1.4)*(sustained+thrust))/cutWeight,.15+.23*thrust/cutWeight+Math.sin(gaitTime*9)*.018));target.lerp(grip,cutWeight);}
+  if(locomotion==='crouchWalk'){
+   const step=gaitTime*Math.PI*2/.9;
+   if(held&&heavy){target.x+=Math.cos(step)*.045;target.y+=Math.sin(step*2)*.025;target.z+=Math.sin(step)*.075;}
+   else{const swing=Math.sin(step+(side==='L'?Math.PI:0));target.z+=swing*.16;target.y+=Math.abs(swing)*.035;}
+  }
+  // As downward velocity builds, both arms rise into a protective fall pose.
+  // The right hand keeps its grip on the saw while the left releases its support.
+  if(airborne&&['jump','fall'].includes(state)&&held&&heavy)target.y+=1.25*airMix;
+  if(fallWeight>0&&!jumpPose&&!(fallPose&&held&&heavy))target.lerp(new T.Vector3(side==='R'?-.32:.32,1.94+Math.sin(gaitTime*5+(side==='R'?0:1))*.025,.10),fallWeight);
+  if(reaction.weight>0){if(reaction.sawStruggle){target.z-=.025*reaction.strugglePull*reaction.weight;target.y+=.012*reaction.strugglePull*reaction.weight;}else if(reaction.intangibleMiss){target.z+=.13*reaction.weight;target.y-=.06*reaction.weight;}else if(reaction.sawWithdrawal){target.z-=.22*reaction.weight;target.y+=.07*reaction.weight;}else if(reaction.sawRecoil){target.z-=.24*reaction.weight;target.y+=.08*reaction.weight;}else target.lerp(new T.Vector3(side==='R'?-.32:.48,side==='R'?1.05:reaction.startled?1.60:1.35,side==='R'?.24:reaction.startled?.2:-.04),reaction.weight);}
+  if(struggleArms>0)target.lerp(new T.Vector3(side==='R'?-.32:.43,side==='R'?.94:1.52+pull*.025,side==='R'?.25:.16+pull*.055),struggleArms);
+  limb(rig,'upperarm01_'+side,'lowerarm01_'+side,'wrist_'+side,target,new T.Vector3(side==='R'?(bracedGrip?-.6:-1.6):(bracedGrip?.35:1.6),bracedGrip?-1.5:carrying&&heavy&&side==='L'?-1.5:sprint?-.1:-.4,carrying&&heavy&&side==='L'?.5:sprint?-1.2:1));
+  if(held&&!(struggleArms>.5&&side==='L')&&!(!reaction.twoHanded&&reaction.weight>.5&&side==='L')&&(!dragging||aimedFlame||side==='R')&&(!landing||aimedFlame||side==='R')&&(fallWeight<1||side==='R')&&(!carrying||heavy||side==='R')&&!((jumpPose||fallPose)&&heavy&&!aimedFlame&&side==='L')){
+   root.updateWorldMatrix(true,true);
+   const wrist=bones.get('wrist_'+side),finger=bones.get('finger3-1_'+side);
+   if(wrist&&finger){
+    const from=finger.getWorldPosition(new T.Vector3()).sub(wrist.getWorldPosition(new T.Vector3())).normalize();
+    const to=(bracedGrip&&side==='L'?new T.Vector3(.9,.15,.1):new T.Vector3(0,-.3,1)).applyQuaternion(aim).transformDirection(root.matrixWorld);
+    const turn=new T.Quaternion().setFromUnitVectors(from,to);
+    const grip=wrist.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(turn.multiply(wrist.getWorldQuaternion(new T.Quaternion())));
+    wrist.quaternion.slerp(grip,side==='L'?1-fallWeight:1);
+   }
+  }
+  const handHolding=held&&!(struggleArms>.5&&side==='L')&&!(!reaction.twoHanded&&reaction.weight>.5&&side==='L')&&!(dragging&&!aimedFlame&&side==='L')&&!((jumpPose||fallPose)&&heavy&&!aimedFlame&&side==='L');
+  for(const finger of [2,3,4,5])for(const joint of [1,2,3])rotate(`finger${finger}-${joint}_${side}`,handHolding?.32-(side==='L'?.22*fallWeight:0):.10);
+ }
+
+ constrainGameplayJointRotations(rig);
+ if(dragging&&held&&heavy&&!aimedFlame){
+  // The chain-bar tip trails behind at ground height despite the running bob.
+  const hand=root.worldToLocal(bones.get('wrist_R').getWorldPosition(new T.Vector3()));
+  const tipZ=1.24,tipY=.075;
+  const down=Math.asin(clamp((hand.y-.015)/Math.hypot(tipZ,tipY),0,.98))+Math.atan2(tipY,tipZ);
+  const heading=new T.Euler().setFromQuaternion(new T.Quaternion().setFromEuler(new T.Euler(down,Math.PI,0,'YXZ')),'XYZ');
+  pitch=heading.x;yaw=heading.y;roll=heading.z;
+ }
+ if(flipping){
+  const angle=Math.PI*2*smooth(flipTime/.6),pelvis=bones.get('root');
+  // Whole-body rotation is applied after joint limits: joints stay in a valid tuck.
+  pelvis.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),angle));
+  root.updateWorldMatrix(true,true);
+  pitch=Math.atan2(Math.sin(pitch+angle),Math.cos(pitch+angle));
+ }
+ return {pitch,yaw,roll,recoil,crouch};
+}
+
+function applyFinisherRig(rig,animation){
+ const pose=sampleFinisher(animation.id,animation.time,animation.role);if(!pose)return {pitch:0,yaw:0,roll:0,recoil:0,crouch:0};
+ const {bones,root}=rig,rotate=(n,x=0,y=0,z=0)=>{const b=bones.get(n);if(b){b.rotation.x+=x;b.rotation.y+=y;b.rotation.z+=z;}};
+ root.updateWorldMatrix(true,true);
+ const feet=['L','R'].map(side=>({side,p:root.worldToLocal(bones.get('foot_'+side).getWorldPosition(new T.Vector3()))}));
+ const bootFoot=feet.find(f=>f.side==='R').p.clone();
+ const restFeet=new Map(feet.map(f=>[f.side,f.p.clone()]));
+ const pelvis=bones.get('root'),before=pelvis.matrixWorld.clone();
+ bones.get('root').position.y+=pose.hip;rotate('root',0,pose.twist);rotate('spine03',pose.lean*(animation.id==='ddt'?.35:1));rotate('head',-pose.lean*.35);
+ root.updateWorldMatrix(true,true);
+ const spinTransform=root.matrixWorld.clone().invert().multiply(pelvis.matrixWorld).multiply(before.invert()).multiply(root.matrixWorld);
+  for(const foot of feet){if(animation.id==='cait-flying-mount'&&animation.role==='companion'&&animation.time>=2.55&&animation.time<4.15){foot.p.x+=(foot.side==='L'?1:-1)*.12;foot.p.z-=.18;}foot.p.z+=foot.side==='L'?.12:-.2;if(pose.travel>0&&(animation.id!=='throw-kick-retrieve'||animation.time<.78)&&!(animation.id==='ddt'&&animation.time>=.32)){const stepTime=animation.id==='chin-stomp'?Math.min(animation.time,1.49):animation.time;const phase=stepTime*(animation.id==='eye-poke'?18:animation.id==='throw-kick-retrieve'?18:10)+(animation.id==='chin-stomp'?Math.PI*smooth((stepTime-1.02)/.47):0)+(foot.side==='L'?0:Math.PI);foot.p.z+=Math.cos(phase)*.24;foot.p.y+=Math.max(0,-Math.sin(phase))*.14*(animation.id==='chin-stomp'?1-smooth((animation.time-1.4)/.09):1);}if((animation.id==='boot'||animation.id==='stuck-boot'||animation.id==='impale-snap-boot'||animation.role==='companion')&&foot.side==='R'){foot.p.y+=pose.knee*.85;foot.p.z+=pose.knee*.35;}if(animation.id==='ddt'&&pose.sit){foot.p.z+=pose.sit*.3;foot.p.y+=pose.sit*.22;}if(animation.id==='ddt'&&pose.dropkick){foot.p.z+=pose.dropkick*.72;foot.p.y+=pose.dropkick*.34;}if(foot.side===(animation.id==='roundhouse'?'L':'R')&&pose.kick){if(animation.id==='boot'||animation.id==='stuck-boot'||animation.id==='impale-snap-boot'){foot.p.z+=pose.kick*1.15;foot.p.y+=pose.kick*.82;}else if(animation.id==='chin-stomp'){foot.p.z+=pose.kick*.88;foot.p.y+=pose.kick*1.08;}else if(animation.id==='roundhouse'){foot.p.z+=pose.kick*.9;foot.p.y+=pose.kick*.72;}else if(animation.id==='throw-kick-retrieve'){foot.p.z+=pose.kick*.7;foot.p.y+=pose.kick*.45;}else{foot.p.z+=pose.kick*.6;foot.p.y+=pose.kick*.92;}}if(animation.id==='throw-kick-retrieve'){
+ const jump=smooth((animation.time-.78)/.12)*(1-smooth((animation.time-1.18)/.37));
+ foot.p.y+=pose.hip+(.28+pose.knee*.2)*jump;
+ if(foot.side==='R'){foot.p.z+=pose.kick*.25;}
+ else{foot.p.z-=.24*jump;}
+ if(animation.time>=1.55){foot.p.y+=.30-pose.hip;foot.p.z+=foot.side==='R'?.32:.10;}
+ }if(pose.sweep){foot.p.y+=.12;foot.p.z+=foot.side==='R'?pose.sweep*.95:0;foot.p.x+=foot.side==='R'?-.22:.12;}if(animation.role==='companion'){if(!(animation.id==='cait-flying-mount'&&animation.time>=2.55&&animation.time<4.35))foot.p.y+=pose.hip;if(animation.id==='cait-vault'&&pose.enemy[1]>.1&&foot.side==='L'){foot.p.y+=.45;foot.p.z-=.3;}else foot.p.z+=foot.side==='L'?-.2:0;}if(animation.id==='ddt'&&pose.bodyRoll){
+  const straight=restFeet.get(foot.side).clone();straight.y+=pose.hip;
+  foot.p.lerp(straight,Math.min(1,Math.abs(pose.bodyRoll)/(Math.PI/2)));
+ }const pole=new T.Vector3(animation.id==='roundhouse'?(foot.side==='L'?.22:-.22):0,0,1);if(animation.id==='roundhouse'||animation.id==='sweep-impale'){const tuck=smooth(animation.time/.16)*(1-smooth((animation.time-.46)/.36));const bend=foot.side==='L'?tuck*(1-smooth((animation.time-.30)/.16)):tuck;foot.p.y+=.3*bend;foot.p.z-=.12*bend;foot.p.applyMatrix4(spinTransform);pole.transformDirection(spinTransform);}limb(rig,'upperleg01_'+foot.side,'lowerleg01_'+foot.side,'foot_'+foot.side,foot.p,pole);}
+ if(animation.id==='boot'&&animation.time>.2&&animation.time<.23){
+  // Interpolate valid endpoint joint angles, avoiding the IK bend-plane flip
+  // when the tucked ankle passes near the hip during the fast extension.
+  const names=['upperleg01_R','lowerleg01_R'];
+  const solve=(knee,kick)=>{
+   names.forEach(n=>bones.get(n).quaternion.copy(rig.rest.get(n).quaternion));
+   const target=bootFoot.clone().add(new T.Vector3(0,knee*.85+kick*.82,-.2+knee*.35+kick*1.15));
+   limb(rig,...names,'foot_R',target,new T.Vector3(0,0,1));
+   return names.map(n=>{clampGameplayBone(rig,n,bones.get(n),true);return new T.Euler().setFromQuaternion(rig.rest.get(n).quaternion.clone().invert().multiply(bones.get(n).quaternion),'XYZ');});
+  };
+  const from=solve(.82,0),to=solve(.05,1.15),t=smooth((animation.time-.2)/.03);
+  names.forEach((n,i)=>{const a=from[i],b=to[i];bones.get(n).quaternion.copy(rig.rest.get(n).quaternion).multiply(new T.Quaternion().setFromEuler(new T.Euler(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t)));});
+ }
+ const aim=new T.Quaternion().setFromEuler(new T.Euler(pose.pitch,pose.yaw,pose.roll)),right=new T.Vector3(...pose.hand);
+ if(animation.id==='eye-poke'&&animation.time>.65){
+  // Bring the saw into the shared reach of both arms as the poking hand returns.
+  const held=right.clone(),offset=new T.Vector3(.12,.12,.27).applyQuaternion(aim);
+  root.updateWorldMatrix(true,true);
+  for(let i=0;i<4;i++)for(const side of ['R','L']){
+   const points=['upperarm01_','lowerarm01_','wrist_'].map(n=>root.worldToLocal(bones.get(n+side).getWorldPosition(new T.Vector3())));
+   const reach=points[0].distanceTo(points[1])+points[1].distanceTo(points[2])-.015;
+   const target=held.clone().add(side==='L'?offset:new T.Vector3()),delta=target.sub(points[0]);
+   if(delta.length()>reach)held.add(delta.clone().setLength(reach).sub(delta));
+  }
+  right.lerp(held,smooth((animation.time-.65)/.3));
+ }
+ // Repeated small pressure strokes keep prolonged cuts visibly moving.
+ if(['slow-split','lift-split','chin-stomp'].includes(animation.id)&&animation.time>.7)right.z+=Math.sin(animation.time*28)*.018;
+ for(const side of ['R','L']){
+  const supportGrip=new T.Vector3(.12,.12,.27).applyQuaternion(aim).add(right);
+  const goal=side==='R'?right:pose.left?new T.Vector3(...pose.left):supportGrip;
+  if(side==='L'&&animation.id==='eye-poke'&&animation.time>.65)goal.lerp(supportGrip,smooth((animation.time-.65)/.3));
+  limb(rig,'upperarm01_'+side,'lowerarm01_'+side,'wrist_'+side,goal,new T.Vector3(side==='R'?-1:1,-.6,.4));
+  for(const finger of [2,3,4,5])for(const joint of [1,2,3])rotate(`finger${finger}-${joint}_${side}`,animation.id==='rock-paper-scissors'&&side==='R'&&pose.gesture>.5?0:animation.id==='throw-kick-retrieve'&&animation.time>=.38&&animation.time<1.85?.08:animation.id==='eye-poke'&&side==='L'&&finger<4?0:animation.role==='companion'&&['cait-chest-punch','cait-heart-pull','cait-flying-mount'].includes(animation.id)?(['cait-chest-punch','cait-heart-pull'].includes(animation.id)&&animation.time>=3.25?.1:.95):.4);
+ }
+  if(animation.id==='rock-paper-scissors'&&pose.gesture>.5)rotate('wrist_R',-.65,0,0);
+  constrainGameplayJointRotations(rig,{forwardKnees:['boot','impale-snap-boot'].includes(animation.id)});// The weapon mount counter-rotates against the wrist to hold aim, so feed the torso
+  // twist back into its heading during a roundhouse to keep the saw riding with Rob.
+  if(animation.id==='ddt'&&pose.bodyRoll){
+   pelvis.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),pose.bodyRoll));
+   root.updateWorldMatrix(true,true);
+  }
+  if(animation.id==='cait-high-head-kick'&&animation.role==='companion')alignHeadKickFoot(rig,animation.time);
+  return {pitch:pose.pitch+pose.bodyRoll,yaw:pose.yaw+(animation.id==='roundhouse'?pose.twist:0),roll:pose.roll,recoil:0,crouch:-pose.hip};
+}
+
+export function reachGameplayHand(rig,side,worldGoal){
+ const goal=rig.root.worldToLocal(worldGoal.clone());
+ limb(rig,'upperarm01_'+side,'lowerarm01_'+side,'wrist_'+side,goal,new T.Vector3(side==='R'?-1:1,-.6,.4));
+ for(const name of ['upperarm01_'+side,'lowerarm01_'+side])clampGameplayBone(rig,name,rig.bones.get(name));
+ rig.root.updateWorldMatrix(true,true);
+}
+
+// Contact correction shares the same joint limits as normal gameplay posing.
+export function reachGameplayFoot(rig,side,worldGoal){
+ const goal=rig.root.worldToLocal(worldGoal.clone());
+ limb(rig,'upperleg01_'+side,'lowerleg01_'+side,'foot_'+side,goal,new T.Vector3(0,0,1));
+ for(const name of ['upperleg01_'+side,'lowerleg01_'+side])clampGameplayBone(rig,name,rig.bones.get(name));
+ constrainGameplayLegClearance(rig);rig.root.updateWorldMatrix(true,true);
+}
+
+// Heel leads the high kick; keep toes raised rather than inheriting the hip twist.
+export function alignHeadKickFoot(rig,time){
+ const weight=smooth((time-1.75)/.25)*(1-smooth((time-2.23)/.37));if(!weight)return;
+ const foot=rig.bones.get('foot_R'),toe=rig.bones.get('toe3-1_R');if(!foot||!toe)return;
+ rig.root.updateWorldMatrix(true,true);
+ const from=toe.getWorldPosition(new T.Vector3()).sub(foot.getWorldPosition(new T.Vector3())).normalize();
+ const toward=new T.Vector3(0,1,.15).transformDirection(rig.root.matrixWorld);
+ const turn=new T.Quaternion().setFromUnitVectors(from,toward);
+ const goal=foot.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(turn.multiply(foot.getWorldQuaternion(new T.Quaternion())));
+ foot.quaternion.slerp(goal,weight);clampGameplayBone(rig,'foot_R',foot);rig.root.updateWorldMatrix(true,true);
+}

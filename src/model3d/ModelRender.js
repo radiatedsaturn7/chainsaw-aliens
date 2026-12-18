@@ -1,3 +1,6 @@
+import {applyResidualAnchorVisual} from '../creatures/ResidualAnchorVisual.js';
+import {applyCreatureDamageVisuals} from '../creatures/CreatureDamageVisuals.js';
+import {enableModelGpuSkinning,updateModelGpuPose} from './ModelGpuSkinning.js';
 import {configureCharacterShadows} from '../ui/characterStudio/character-shadows.js';
 import {createCharacterLighting} from '../ui/characterStudio/lighting.js';
 import {isEncodedTexture,textureLoaded} from './EncodedTexture.js';
@@ -31,7 +34,7 @@ export function triangulateFace(model, face, vertexForId = id => model.vertices.
   return triangles;
 }
 function materialTexture(source, dataMap=false){
-  if(isEncodedTexture(source)){const texture=new THREE.TextureLoader().load(source.png,()=>{texture.userData.loading=false;textureLoaded();});texture.userData.loading=true;texture.userData.width=source.width;texture.userData.height=source.height;texture.colorSpace=dataMap?THREE.NoColorSpace:THREE.SRGBColorSpace;texture.flipY=true;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;return texture;}
+  if(isEncodedTexture(source)){if(typeof document==='undefined')return null;const texture=new THREE.TextureLoader().load(source.png,()=>{texture.userData.loading=false;textureLoaded();});texture.userData.loading=true;texture.userData.width=source.width;texture.userData.height=source.height;texture.colorSpace=dataMap?THREE.NoColorSpace:THREE.SRGBColorSpace;texture.flipY=true;texture.magFilter=THREE.LinearFilter;texture.minFilter=THREE.LinearMipmapLinearFilter;return texture;}
   if(!source?.pixels)return null;
   const {width,height,pixels}=source;
   // Base-color hex values are already sRGB bytes. An ORM or tangent normal
@@ -100,7 +103,7 @@ export function modelMaterialNeedsBlending(material) {
     return alpha > 0 && alpha < 255;
   }));
 }
-export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automotivePilotEnabled)}={}){
+export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automotivePilotEnabled),gpuSkinning=false,texturePool=null}={}){
   const verticesById = new Map();let hasVertexColors=false;
   // Match Array.find on duplicate IDs and strict equality (which never matches NaN).
   for (const vertex of model.vertices) {
@@ -109,8 +112,11 @@ export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automo
   }
   const vertexForId = id => verticesById.get(id);
   const root=new THREE.Group();root.name=model.name;root.userData.modelDocument=model;
+  const textureLease=texturePool?.lease();if(textureLease)root.userData.textureLease=textureLease;
+  const readTexture=(source,dataMap=false)=>textureLease?textureLease.texture(source,dataMap,()=>materialTexture(source,dataMap)):materialTexture(source,dataMap);
+  const discardTexture=texture=>{if(texture&&!textureLease?.owns(texture))texture.dispose();};
   const materials=new Map(model.materials.map(m=>{
-    const options={color:m.color||'#ffffff',map:materialTexture(m.texture),side:THREE.DoubleSide,
+    const options={color:m.color||'#ffffff',map:readTexture(m.texture),side:THREE.DoubleSide,
       roughness:.8,transparent:modelMaterialNeedsBlending(m),alphaTest:.01};
     const spec=automotiveSpecification(m,wrxPart,automotive);
     if(spec?.preset==='gltf-pbr'){
@@ -123,11 +129,15 @@ export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automo
     }
     let surface=null;
     if(spec){
-      const ormMap=materialTexture(spec.orm,true),normalMap=materialTexture(spec.normal,true);
+      const ormMap=readTexture(spec.orm,true),normalMap=readTexture(spec.normal,true);
       surface=automotiveMaterial(options,spec,{ormMap,normalMap});
-      if(!surface){ormMap?.dispose();normalMap?.dispose();}
+      if(!surface){discardTexture(ormMap);discardTexture(normalMap);}
     }
-    return [m.id,surface||(wrxPart ? wrxPilotMaterial(options,m.name,wrxPart) : new THREE.MeshStandardMaterial(options))];
+    const result=surface||(wrxPart ? wrxPilotMaterial(options,m.name,wrxPart) : new THREE.MeshStandardMaterial(options));
+    for(const [slot,image] of Object.entries(m.surfaceMaps||{}))if(['normalMap','roughnessMap','aoMap','metalnessMap','emissiveMap'].includes(slot)){discardTexture(result[slot]);result[slot]=readTexture(image,slot!=='emissiveMap');}
+    if(m.surfaceMaps?.normalMap){result.bumpMap=null;result.normalScale.set(1,1);}
+    if(Number.isFinite(m.roughness))result.roughness=m.roughness;
+    return [m.id,result];
   }));
   root.userData.wrxVisualPilot=wrxPart;
   for(const material of model.materials){
@@ -160,9 +170,11 @@ export function buildModelObject(model,{wrxPart=null,automotive=(wrxPart&&automo
   }
   root.userData.materials=[...materials.values()];
   root.userData.automotiveMaterials=root.userData.materials.filter(m=>m.userData.automotive);
+  if(gpuSkinning)enableModelGpuSkinning(root,model);
   return root;
 }
 export function updateModelPose(root,model,{clip=null,time=0,pose=null}={}){
+  if(root.userData.gpuRig){updateModelGpuPose(root,pose||sampleAnimation(model,clip,time));return;}
   const hasNormals=root.children.some(mesh=>mesh.userData.authoredNormals);
   const points=new Map(skinVertices(model,pose||sampleAnimation(model,clip,time),{normals:hasNormals}).map(v=>[v.id,v]));
   for(const mesh of root.children){
@@ -172,13 +184,14 @@ export function updateModelPose(root,model,{clip=null,time=0,pose=null}={}){
   }
 }
 export function disposeModelObject(root){
+  root.userData.gpuRig?.skeleton.dispose();
   for(const mesh of root.children)mesh.geometry?.dispose();
   for(const material of root.userData.materials||[]){
-    material.map?.dispose();
     // All three ORM fields refer to one linear image. Shared environments
     // are owned by the pipeline, never by an individual vehicle.
-    material.aoMap?.dispose();material.normalMap?.dispose();material.dispose();
+    for(const texture of new Set([material.map,material.aoMap,material.normalMap,material.roughnessMap,material.metalnessMap,material.emissiveMap]))if(texture&&!root.userData.textureLease?.owns(texture))texture.dispose();material.dispose();
   }
+  root.userData.textureLease?.release();
 }
 
 export function getModelFrame(model) {
@@ -191,7 +204,7 @@ export function getModelFrame(model) {
 // Shared canvas renderer for editor work surfaces and side-view Level assets.
 // Race integration can attach buildModelObject directly to its existing scene.
 export class ModelCanvasRenderer {
-  constructor({cacheSize=1,authoredVehiclePreview=false,characterLighting=null}={}){this.characterLightingConfig=characterLighting;this.cacheSize=cacheSize;this.authoredVehiclePreview=authoredVehiclePreview;this.roots=new Map();this.renderer=null;this.model=null;this.root=null;this.revision=null;}
+  constructor({cacheSize=1,authoredVehiclePreview=false,characterLighting=null,gameplaySkinning=false}={}){this.gameplaySkinning=gameplaySkinning;this.characterLightingConfig=characterLighting;this.cacheSize=cacheSize;this.authoredVehiclePreview=authoredVehiclePreview;this.roots=new Map();this.renderer=null;this.model=null;this.root=null;this.revision=null;}
   frameModel(model){this.framing=getModelFrame(model);}
   ensure(){
     if(this.renderer)return true;if(typeof document==='undefined')return false;
@@ -199,7 +212,7 @@ export class ModelCanvasRenderer {
     this.scene=new THREE.Scene();this.scene.add(new THREE.HemisphereLight(0xffffff,0x35403a,2));
     const light=new THREE.DirectionalLight(0xffffff,2);light.position.set(3,5,7);this.scene.add(light);if(this.characterLightingConfig){for(const child of [...this.scene.children])if(child.isLight)this.scene.remove(child);this.characterLighting=createCharacterLighting(THREE,this.renderer,this.scene);this.characterLighting.apply(this.characterLightingConfig);}return true;
   }
-  draw(ctx,bounds,model,{revision=0,view='orbit',yaw=0.7,pitch=0.35,zoom=1,pan=[0,0,0],clip=null,time=0,pose=null,wireframe=false,grid=false,transform=null}={}){
+  draw(ctx,bounds,model,{revision=0,view='orbit',yaw=0.7,pitch=0.35,zoom=1,pan=[0,0,0],clip=null,time=0,pose=null,visual=null,wireframe=false,grid=false,gridSize=20,transform=null}={}){
     if(!this.ensure())return false;
     if(!this.framing)this.frameModel(model);
     if(this.model!==model||this.revision!==revision){
@@ -209,7 +222,7 @@ export class ModelCanvasRenderer {
       let entry=this.roots.get(model);
       if(!entry){
         const authoredVehicle=this.authoredVehiclePreview&&model.materials.some(material=>typeof material.automotive?.preset==='string');
-        const root=buildModelObject(model,{automotive:authoredVehicle});
+        const root=buildModelObject(model,{automotive:authoredVehicle,gpuSkinning:this.gameplaySkinning&&/^(rtg-enemy-|creature-)/.test(model.name||'')});
         if(authoredVehicle&&!this.characterLighting)applyAutomotiveEnvironment(root,'studio',this.renderer);
         entry={root,revision,authoredVehicle,restBuffers:null};
       }
@@ -221,7 +234,7 @@ export class ModelCanvasRenderer {
     this.root.rotation.set(...(transform?.rotation||[0,0,0]));
     this.root.scale.fromArray(transform?.scale||[1,1,1]);
     const entry=this.roots.get(model);
-    if(!entry.authoredVehicle){
+    if(!entry.authoredVehicle||this.root.userData.gpuRig){
       updateModelPose(this.root,model,{clip,time,pose});
     }else if(clip||Object.keys(pose||{}).length){
       // Pose edits still deform the preview. Retain exactly the authored bind
@@ -238,6 +251,8 @@ export class ModelCanvasRenderer {
       });
       entry.restBuffers=null;
     }
+    if(visual?.componentDamage||this.root.userData.creatureDamageSignature)applyCreatureDamageVisuals(this.root,model,visual?.componentDamage||{});
+    applyResidualAnchorVisual(this.root,model,visual?.anchorState);
     for(const material of this.root.userData.materials)material.wireframe=wireframe;
     const width=Math.max(1,Math.round(bounds.w)),height=Math.max(1,Math.round(bounds.h)),aspect=width/height;
     this.renderer.setSize(width,height,false);
@@ -247,7 +262,11 @@ export class ModelCanvasRenderer {
     const camera=view==='orbit'?new THREE.PerspectiveCamera(40,aspect,0.01,100000):new THREE.OrthographicCamera(-span*aspect/2,span*aspect/2,span/2,-span/2,0.01,100000);
     const direction=view==='x'?new THREE.Vector3(1,0,0):view==='y'?new THREE.Vector3(0,1,0):view==='z'?new THREE.Vector3(0,0,1):new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
     camera.position.copy(target).addScaledVector(direction,view==='orbit'?distance/zoom:distance);if(view==='y')camera.up.set(0,0,-1);camera.lookAt(target);camera.updateMatrixWorld();
-    if(grid&&!this.grid){this.grid=new THREE.GridHelper(20,20,0x668899,0x334952);this.scene.add(this.grid);}
+    const requestedGridSize=Number.isFinite(gridSize)&&gridSize>0?gridSize:20;
+    if(grid&&(!this.grid||this.grid.userData.size!==requestedGridSize)){
+      if(this.grid){this.scene.remove(this.grid);this.grid.geometry.dispose();this.grid.material.dispose();}
+      this.grid=new THREE.GridHelper(requestedGridSize,20,0x668899,0x334952);this.grid.userData.size=requestedGridSize;this.scene.add(this.grid);
+    }
     if(this.grid){this.grid.visible=grid;this.grid.rotation.set(view==='z'?Math.PI/2:0,0,view==='x'?Math.PI/2:0);}
     this.camera=camera;this.bounds={...bounds};this.renderer.render(this.scene,camera);ctx.drawImage(this.renderer.domElement,bounds.x,bounds.y,bounds.w,bounds.h);return true;
   }

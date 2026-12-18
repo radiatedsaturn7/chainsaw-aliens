@@ -1,3 +1,5 @@
+import {ensureCreatureProgressScope} from '../creatures/CreatureLevelConfig.js';
+import {normalizeLevelScene3D} from '../model3d/LevelScene3D.js';
 import itemDefaults from '../content/items.json' with {type:'json'};
 const legacyItemsByTile = new Map(itemDefaults.items.filter(item=>item.legacyTile).map(item=>[item.legacyTile,item]));
 import { normalizeMidiTracks } from '../editor/adapters/editorDataContracts.js';
@@ -96,6 +98,7 @@ export default class World {
     this.midiTracks = [];
     this.triggers = [];
     this.decals = [];
+    this.scene3d = normalizeLevelScene3D();
     this.data = null;
     this.rooms = [];
     this.roomIndexByTile = [];
@@ -162,8 +165,10 @@ export default class World {
         params: { ...(action?.params || {}) }
       })) : []
     }));
+    this.scene3d = normalizeLevelScene3D(data.scene3d);
     this.decals = (data.decals || []).map((decal) => ({ ...decal }));
     this.data = { ...data, tiles: [...normalizedTiles] };
+    ensureCreatureProgressScope(this.data,this.enemies.find(enemy=>String(enemy.type).startsWith('creature:'))?.type);
     if (this.data) {
       this.data.elevatorPaths = this.elevatorPaths;
       this.data.elevators = this.elevators;
@@ -172,6 +177,7 @@ export default class World {
       this.data.midiTracks = this.midiTracks;
       this.data.triggers = this.triggers;
       this.data.decals = this.decals;
+      this.data.scene3d = this.scene3d;
     }
     this.dynamicState = DEFAULT_DYNAMIC_STATE();
     this.rebuildCaches();
@@ -488,6 +494,7 @@ export default class World {
   }
 
   setEnemy(tileX, tileY, type) {
+    ensureCreatureProgressScope(this.data,type);
     const key = this.getEnemyTileKey(tileX, tileY);
     const existing = this.enemyAt(tileX, tileY);
     if (existing) {

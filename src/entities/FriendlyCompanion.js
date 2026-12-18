@@ -1309,6 +1309,7 @@ export default class FriendlyCompanion extends Player {
   }
 
   update(dt, world, abilities, context = {}) {
+    if(this.finisherLocked){this.vx=this.vy=0;this.animTime+=dt;this.invulnTimer=Math.max(0,this.invulnTimer-dt);return;}
     const player = context.player;
     if (!player) return;
     const tileSize = world.tileSize;

@@ -350,3 +350,10 @@ test('opening mission objective, equipment, record and completion survive the re
  assert.equal(receipt.objectiveEarned,true);assert.equal(receipt.bestTimes['RTG-001'],700000);
  await reloaded.saves.startNew(1);assert.equal(reloaded.game.items.garage.progress.rewards[ref],undefined);
 });
+
+test('creature damage belongs to its campaign slot and old/new slots start clean',async()=>{
+ const {game,saves}=await fixture(),{createCreatureState,applyCreatureHit}=await import('../../src/creatures/CreatureCombat.js');await saves.startNew(0);
+ game.world={data:{creatureProgressScope:'hospital'}};const state=createCreatureState('employee');applyCreatureHit(state,{weapon:'chainsaw',componentId:'wheels',power:100});const key='creature-prototype:employee:100,200';game.creatureEncounterStates=new Map([[key,state]]);await saves.save();
+ await saves.startNew(1);assert.equal(game.creatureEncounterStates.size,0);await saves.resume(0);assert(game.creatureEncounterStates.get(key).components.wheels.failed);
+ await saves.resume(1);assert.equal(game.creatureEncounterStates.size,0);
+});

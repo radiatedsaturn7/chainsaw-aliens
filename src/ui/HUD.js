@@ -125,7 +125,9 @@ export default class HUD {
       const buttonHeight = 34;
       const gap = 8;
       const totalWidth = weapons.length * buttonWidth + (weapons.length - 1) * gap;
-      const startX = Math.max(12, ctx.canvas.width / 2 - totalWidth / 2);
+      // Handheld rendering uses a logical viewport larger than the backing canvas.
+      const viewportWidth = Number.isFinite(safeOptions.viewportWidth) && safeOptions.viewportWidth > 0 ? safeOptions.viewportWidth : ctx.canvas.width;
+      const startX = Math.max(12, viewportWidth / 2 - totalWidth / 2);
       const startY = 8;
       weapons.forEach((slot, index) => {
         const x = startX + index * (buttonWidth + gap);

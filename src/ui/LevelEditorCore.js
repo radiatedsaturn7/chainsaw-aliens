@@ -1,3 +1,6 @@
+import {normalizeLevelScene3D} from '../model3d/LevelScene3D.js';
+import {CREATURE_CATALOG} from '../creatures/CreatureCatalog.js';
+import {openEditorForm} from './shared/editorForm.js';
 import {editMenuDestination} from './shared/menuDestinationForm.js';
 import {modelAssets} from '../model3d/ModelAssets.js';
 import itemDefaults from '../content/items.json' with {type:'json'};
@@ -49,6 +52,7 @@ const STANDARD_ENEMY_TYPES = [
   { id: 'friendly-companion', label: 'Friendly Companion', glyph: 'FC', description: 'Pink player-like ally that follows and assists in combat.' },
   { id: 'practice', label: 'Pulse Drone', glyph: 'PD', description: 'Restless drone that fires pulse volleys while circling the arena.' },
   { id: 'skitter', label: 'Skitter', glyph: 'SK', description: 'Fast ground skimmer that rushes the player.' },
+  { id: 'hanging-cable', label: 'Hanging cable', glyph: '⚡', description: 'Place at the ceiling attachment. Gently sways and drops electricity; attack its exposed tip to disable it.' },
   { id: 'spitter', label: 'Spitter', glyph: 'SP', description: 'Ranged turret that spits corrosive shots.' },
   { id: 'bulwark', label: 'Bulwark', glyph: 'BW', description: 'Armored guard that opens when you get close.' },
   { id: 'floater', label: 'Floater', glyph: 'FL', description: 'Hovering drone that drifts around the room.' },
@@ -61,7 +65,8 @@ const STANDARD_ENEMY_TYPES = [
   { id: 'pouncer', label: 'Pouncer', glyph: 'PN', description: 'Spring-loaded hunter that lunges forward.' },
   { id: 'coward', label: 'Coward', glyph: 'CW', description: 'Shy skirmisher that backs away when you approach.' },
   { id: 'ranger', label: 'Ranger', glyph: 'RG', description: 'Marksman that kites and fires precise shots.' },
-  { id: 'sentinel', label: 'Sentinel', glyph: 'SE', description: 'Orbital sentinel that fires in pulses.' }
+  { id: 'sentinel', label: 'Sentinel', glyph: 'SE', description: 'Orbital sentinel that fires in pulses.' },
+  ...Object.values(CREATURE_CATALOG).map(d=>({id:'creature:'+d.id,label:d.name,glyph:d.code,description:d.tactic}))
 ];
 
 const AMBIENT_ENEMY_TYPES = [
@@ -1978,6 +1983,7 @@ export default class Editor {
           onClick: () => { this.takeGraphicsScreenshot(); }
         },
         {id:'graphics-model',label:'Add 3D Model',onClick:()=>this.addModelScenery()},
+        ...this.getScene3DMenuItems(),
         {id:'graphics-mix-tape',label:'Add Item',onClick:()=>this.addMixTape()},
         {id:'graphics-doodad',label:'Add 3D Doodad',onClick:()=>this.addModelScenery({doodad:true})},
         {
@@ -3503,7 +3509,47 @@ export default class Editor {
     }catch(error){this.setGraphicsStatus(error.message);}
   }
 
-  async addModelScenery({doodad=false}={}) {
+  getScene3DMenuItems() {
+    return [
+      {id:'graphics-scene3d',label:'3D Scene Settings',onClick:()=>this.editScene3D()},
+      {id:'graphics-background3d',label:'Add 3D Background',onClick:()=>this.addModelScenery({background:true})},
+      {id:'graphics-model-placement',label:'3D Placement',hidden:!this.getSelectedDecal()?.model?.ref,onClick:()=>this.editModelPlacement3D()}
+    ];
+  }
+
+  commitScene3D(before) {
+    if(this.game.world.data){this.game.world.data.scene3d=this.game.world.scene3d;this.game.world.data.decals=this.ensureDecals();}
+    this.history.commit({scene3d:{before,after:structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()})}});
+    this.persistAutosave();
+  }
+
+  async editScene3D() {
+    const current=normalizeLevelScene3D(this.game.world.scene3d),yesNo=[{value:'yes',label:'Yes'},{value:'no',label:'No'}];
+    const result=await openEditorForm('3D Side-scrolling Scene',[
+      {id:'enabled',label:'Use 3D scene',value:current.enabled?'yes':'no',options:yesNo},
+      {id:'showTiles',label:'Show tile artwork (collision stays active)',value:current.showTiles?'yes':'no',options:yesNo},
+      {id:'perspective',label:'Perspective depth in playtest (editor uses front view)',value:current.perspective?'yes':'no',options:yesNo},
+      {id:'background',label:'Background color',type:'text',value:current.background},
+      {id:'light',label:'Lighting strength',type:'number',value:current.light,min:.1,max:4}
+    ]);if(!result)return;
+    const before=structuredClone({settings:current,decals:this.ensureDecals()});
+    this.game.world.scene3d=normalizeLevelScene3D({...result,enabled:result.enabled==='yes',showTiles:result.showTiles==='yes',perspective:result.perspective==='yes'});
+    this.commitScene3D(before);this.setGraphicsStatus('3D scene updated. Gameplay stays on the side-scrolling plane.');
+  }
+
+  async editModelPlacement3D() {
+    const selected=this.getSelectedDecal();if(!selected?.model?.ref)return;
+    const fields=[{id:'depth',label:'Depth in pixels (negative = background)',type:'number',value:selected.depth||0,max:0},
+      ...['x','y','w','h'].map(id=>({id,label:({x:'Level X',y:'Level Y',w:'Width',h:'Height'})[id],type:'number',value:selected[id],...(['w','h'].includes(id)?{min:1}:{})}))];
+    for(const [i,axis] of ['X','Y','Z'].entries())fields.push({id:'r'+i,label:'Model rotation '+axis+' (degrees)',type:'number',value:(selected.model.rotation?.[i]||0)*180/Math.PI});
+    const result=await openEditorForm('3D Placement',fields);if(!result)return;
+    const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+    for(const id of ['x','y','w','h','depth'])selected[id]=Number(result[id]);
+    selected.model={...selected.model,rotation:[0,1,2].map(i=>Number(result['r'+i])*Math.PI/180)};
+    this.commitScene3D(before);this.setGraphicsStatus('3D placement updated');
+  }
+
+  async addModelScenery({doodad=false,background=false}={}) {
     try{
       let model,name,definition,ref;
       if(doodad){
@@ -3512,10 +3558,13 @@ export default class Editor {
         if(!definition.model?.ref){this.setGraphicsStatus('Choose a doodad with a 3D model assigned');return;}
         model=definition.model;name=definition.name;ref=picked.name;
       }else{model=await pickModelBinding();if(!model)return;name=model.ref;}
-      const placement=this.resolveDecalPlacement(128,128),size=this.game.world.tileSize||32;
+      const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+      const visible=this.getVisibleWorldBounds();
+      const placement=this.resolveDecalPlacement(background?visible.w:128,background?visible.h:128),size=this.game.world.tileSize||32;
+      if(background)this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,enabled:true});
       if(definition){placement.w=definition.widthM*size;placement.h=definition.heightM*size;}
-      const entry={id:`model-${Date.now()}-${Math.floor(Math.random()*9999)}`,name,model,doodadRef:ref||null,...placement,baseW:placement.w,baseH:placement.h,rotation:0};
-      this.ensureDecals().push(entry);this.selectedDecalId=entry.id;this.persistAutosave();this.setGraphicsStatus(`Added ${name}`);
+      const entry={id:`model-${Date.now()}-${Math.floor(Math.random()*9999)}`,name,model,depth:background?-256:0,doodadRef:ref||null,...placement,baseW:placement.w,baseH:placement.h,rotation:0};
+      this.ensureDecals().push(entry);this.selectedDecalId=entry.id;this.commitScene3D(before);this.setGraphicsStatus(`Added ${name}. Use 3D Placement to set size, position and depth.`);
     }catch(error){this.setGraphicsStatus(error.message);}
   }
 
@@ -5815,6 +5864,12 @@ export default class Editor {
   }
 
   applyAction(action, direction) {
+    if(action.scene3d){
+      const value=structuredClone(action.scene3d[direction==='undo'?'before':'after']);
+      this.game.world.scene3d=normalizeLevelScene3D(value.settings);this.game.world.decals=value.decals;
+      if(this.game.world.data){this.game.world.data.scene3d=this.game.world.scene3d;this.game.world.data.decals=value.decals;}
+      this.persistAutosave();return;
+    }
     const applyTiles = direction === 'undo'
       ? action.tiles.map((tile) => ({ x: tile.x, y: tile.y, char: tile.prev }))
       : action.tiles.map((tile) => ({ x: tile.x, y: tile.y, char: tile.next }));
@@ -9485,6 +9540,7 @@ export default class Editor {
               onClick: () => { this.takeGraphicsScreenshot(); }
             },
             {id:'graphics-model',label:'ADD 3D MODEL',onClick:()=>this.addModelScenery()},
+        ...this.getScene3DMenuItems(),
             {id:'graphics-mix-tape',label:'Add Item',onClick:()=>this.addMixTape()},
         {id:'graphics-doodad',label:'ADD 3D DOODAD',onClick:()=>this.addModelScenery({doodad:true})},
             {

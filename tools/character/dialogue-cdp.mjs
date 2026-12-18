@@ -1,6 +1,6 @@
 // Direct CDP helper for deterministic/offline capture on the Termux browser.
 export async function dialoguePage(targetId=process.env.DIALOGUE_TARGET){
- const targets=await(await fetch('http://127.0.0.1:9227/json/list')).json();
+ const targets=await(await fetch((process.env.CDP_URL||'http://127.0.0.1:9227')+'/json/list')).json();
  const target=targetId?targets.find(p=>p.id===targetId):targets.find(p=>p.url.includes('designer.html'));
  if(!target)throw Error('Open the character designer first');
  const ws=new WebSocket(target.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});

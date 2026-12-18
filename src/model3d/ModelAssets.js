@@ -1,3 +1,7 @@
+import {builtinEnemyModel} from '../characters/EnemyModels.js';
+import {nativeCharacterDescriptor} from '../characters/GameplayCharacterCatalog.js';
+import {prepareNativeCharacter} from '../characters/NativeGameplayCharacters.js';
+import {builtinWeaponModel} from '../characters/WeaponModels.js';
 import {decodeModelAsset} from './ModelArchive.js';
 import {applyAutomotiveEnvironment,automotivePilotEnabled,automotiveFleetEnabled} from './AutomotiveMaterials.js';
 import {wrxBundledModelUrl,loadWrxBundledModel,isWrxStudioDocument} from './WrxBundledModels.js';
@@ -63,6 +67,9 @@ export class ModelAssetLibrary {
   }
   get(ref){
     if(!ref)return null;
+    const enemy=builtinEnemyModel(ref);if(enemy)return enemy;
+    const native=nativeCharacterDescriptor(ref);if(native)return native;
+    const weapon=builtinWeaponModel(ref);if(weapon&&!this.load('models',ref))return weapon;
     if(this.temporary.has(ref))return this.temporary.get(ref);
     // The Studio route is still authoritative after a transient miss. Keep
     // drawing the stock fallback while retrying, without fetching every frame.
@@ -85,6 +92,9 @@ export class ModelAssetLibrary {
     return null;
   }
   prepare(ref){
+    const enemy=builtinEnemyModel(ref);if(enemy)return Promise.resolve(enemy);
+    const native=nativeCharacterDescriptor(ref);if(native)return prepareNativeCharacter(ref).then(()=>native);
+    const weapon=builtinWeaponModel(ref);if(weapon&&!this.load('models',ref))return Promise.resolve(weapon);
     if(!ref)return Promise.reject(Error('Select a saved 3D model'));
     if(this.temporary.has(ref))return Promise.resolve(this.temporary.get(ref));
     if(this.pending.has(ref))return this.pending.get(ref);

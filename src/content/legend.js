@@ -1,6 +1,7 @@
 export const LEGEND = {
   player: { label: 'Player', glyph: 'P', minimap: '◎' },
   skitter: { label: 'Skitter', glyph: 'SK', minimap: '✦' },
+  'hanging-cable': { label: 'Hanging cable', glyph: '⚡', minimap: 'ϟ' },
   spitter: { label: 'Spitter', glyph: 'SP', minimap: '✧' },
   bulwark: { label: 'Bulwark', glyph: 'BW', minimap: '■' },
   floater: { label: 'Floater', glyph: 'FL', minimap: '○' },

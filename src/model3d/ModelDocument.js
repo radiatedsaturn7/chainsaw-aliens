@@ -1,3 +1,4 @@
+import {validateSurfaceAuthoring} from '../ui/shared/surfaceAuthoringState.js';
 import {isEncodedTexture} from './EncodedTexture.js';
 import * as THREE from '../vendorBridge/three.js';
 
@@ -173,6 +174,7 @@ export function paintTexture(model, materialId, u, v, color, radius=1) {
 }
 export function validateModelDocument(model) {
   if(model?.kind!=='rtg-model'||model.schemaVersion!==1)throw Error('Unsupported 3D model document');
+  validateSurfaceAuthoring(model.surfaceAuthoring);
   const collections=['vertices','faces','joints','animations','materials'];
   const allIds=new Set();let nextId=1;
   for(const key of collections){
@@ -209,6 +211,8 @@ export function validateModelDocument(model) {
     }
   }
   for(const material of model.materials){
+    if(material.roughness!==undefined&&(!Number.isFinite(material.roughness)||material.roughness<0||material.roughness>1))throw Error('Invalid material roughness');
+    for(const [slot,map] of Object.entries(material.surfaceMaps||{}))if(!['normalMap','roughnessMap','aoMap','metalnessMap','emissiveMap'].includes(slot)||!isEncodedTexture(map)||!Number.isInteger(map.width)||!Number.isInteger(map.height)||map.width<1||map.height<1||map.width>4096||map.height>4096)throw Error('Invalid surface map');
     const texture=material.texture;if(!texture)continue;
     if(!Number.isInteger(texture.width)||!Number.isInteger(texture.height)||texture.width<1||texture.height<1||texture.width>4096||texture.height>4096||(!isEncodedTexture(texture)&&(!Array.isArray(texture.pixels)||texture.pixels.length!==texture.width*texture.height||texture.pixels.some(p=>p!==null&&!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(p)))))throw Error('Invalid material texture');
   }
