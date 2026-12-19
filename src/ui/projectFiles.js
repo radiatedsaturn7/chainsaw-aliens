@@ -1,3 +1,4 @@
+import {addAnimationLabRooms} from '../model3d/AnimationLabRooms.js';
 import {SCENERY_MODEL_NAMES,builtinSceneryModel} from '../model3d/SceneryCatalog.js';
 import {CREATURE_LAB_NAME,createCreatureLabLevel} from '../creatures/CreatureLabLevel.js';
 import {COMBAT_ARENA_NAME,createCombatTestLevel} from '../combat/CombatTestArena.js';
@@ -201,6 +202,7 @@ export function loadProjectFile(folder, name, options = {}) {
     const cached = parsedPayloadCache.get(cacheKey);
     if (cached?.raw === raw) return cached.payload;
     const payload = JSON.parse(raw);
+    if(folder==='levels'&&clean===COMBAT_ARENA_NAME&&payload.data?.combatTest?.rooms?.some(r=>r.id==='dock'))addAnimationLabRooms(payload.data);
     cacheParsedPayload(cacheKey, raw, payload);
     return payload;
   } catch (error) {

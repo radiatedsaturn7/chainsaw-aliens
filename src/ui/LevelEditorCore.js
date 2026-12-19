@@ -1,3 +1,4 @@
+import {labDoorSpecs} from '../model3d/AnimationLabDoors.js';
 import {LAB_SCENERY,labSceneryPlacement} from '../model3d/LabSceneryModels.js';
 import {BLUE_LAB_SETTINGS} from '../model3d/LabLevelTheme.js';
 import {normalizeLevelScene3D} from '../model3d/LevelScene3D.js';
@@ -3519,6 +3520,7 @@ export default class Editor {
       ...['core','mound','wall','pipe'].map(kind=>({id:'graphics-lab-'+kind,label:'Add '+({core:'Reactor Core',mound:'Robot Scrap Mound',wall:'Lab Wall Bay',pipe:'Foreground Pipe'})[kind],onClick:()=>this.addLabScenery(kind)})),
       {id:'graphics-foreground3d',label:'Add 3D Foreground',onClick:()=>this.addModelScenery({foreground:true})},
       {id:'graphics-scene3d',label:'3D Scene Settings',onClick:()=>this.editScene3D()},
+      ...(this.game.world.regions?.some(r=>r.labDoor)?[{id:'graphics-expedition-doors',label:'Expedition Doors',onClick:()=>this.editExpeditionDoor()}]:[]),
       {id:'graphics-background3d',label:'Add 3D Background',onClick:()=>this.addModelScenery({background:true})},
       {id:'graphics-model-placement',label:'3D Placement',hidden:!this.getSelectedDecal()?.model?.ref,onClick:()=>this.editModelPlacement3D()}
     ];
@@ -3565,6 +3567,48 @@ export default class Editor {
     const before=structuredClone({settings:current,decals:this.ensureDecals()});
     this.game.world.scene3d=normalizeLevelScene3D({...result,fullColor:result.fullColor==='yes',enabled:result.enabled==='yes',showTiles:result.showTiles==='yes',perspective:result.perspective==='yes'});
     this.commitScene3D(before);this.setGraphicsStatus('3D scene updated. Gameplay stays on the side-scrolling plane.');
+  }
+
+  setExpeditionDoor(id, settings) {
+    const world=this.game.world, region=world.regions?.find(r=>r.id===id&&r.labDoor);
+    if(!region)return false;
+    region.labDoor=structuredClone(settings);
+    if(world.data)world.data.regions=world.regions;
+    const previous=new Map((world.labDoors||[]).map(d=>[d.id,d.progress]));
+    world.labDoors=labDoorSpecs(world.regions,world.tileSize).map(d=>({...d,
+      progress:d.id===id?(d.normallyOpen?1:0):(previous.get(d.id)??(d.normallyOpen?1:0))}));
+    return true;
+  }
+
+  async editExpeditionDoor() {
+    const {world}=this.game, regions=(world.regions||[]).filter(r=>r.labDoor);
+    if(!regions.length)return;
+    const selected=await openEditorForm('Expedition Doors',[{id:'door',label:'Entrance',
+      value:regions[0].id,options:regions.map(r=>({value:r.id,label:r.name}))}]);
+    if(!selected||this.game.world!==world)return;
+    const region=regions.find(r=>r.id===selected.door), d=world.labDoors?.find(door=>door.id===selected.door);
+    if(!region||!d)return;
+    const result=await openEditorForm(region.name+' Door',[
+      {id:'accent',label:'Accent color (#RRGGBB)',type:'text',value:d.accent},
+      {id:'openSeconds',label:'Open time (seconds)',type:'number',value:d.openSeconds,min:.12,max:2,step:.01},
+      {id:'closeSeconds',label:'Close time (seconds)',type:'number',value:d.closeSeconds,min:.16,max:3,step:.01},
+      {id:'sensorTiles',label:'Sensor distance (tiles)',type:'number',value:d.sensor/world.tileSize,min:4,max:10,step:.25},
+      {id:'mode',label:'Behavior',value:d.normallyOpen?'open':'auto',options:[{value:'auto',label:'Open on approach'},{value:'open',label:'Always open'}]}
+    ]);
+    if(!result||this.game.world!==world)return;
+    const accent=String(result.accent).trim();
+    if(!/^#[0-9a-f]{6}$/i.test(accent)){this.setGraphicsStatus('Use a six-digit hex color, such as #68D9FA.');return;}
+    const before=structuredClone(region.labDoor);
+    const bounded=(value,fallback,min,max)=>Number.isFinite(Number(value))?Math.min(max,Math.max(min,Number(value))):fallback;
+    const after={...before,accent,
+      openSeconds:bounded(result.openSeconds,d.openSeconds,.12,2),
+      closeSeconds:bounded(result.closeSeconds,d.closeSeconds,.16,3),
+      sensorTiles:bounded(result.sensorTiles,d.sensor/world.tileSize,4,10),
+      normallyOpen:result.mode==='open'};
+    if(!this.setExpeditionDoor(region.id,after))return;
+    this.history.commit({expeditionDoor:{id:region.id,before,after}});
+    this.persistAutosave();
+    this.setGraphicsStatus(region.name+' door updated. Save the level to keep this override.');
   }
 
   async editModelPlacement3D() {
@@ -5894,6 +5938,11 @@ export default class Editor {
   }
 
   applyAction(action, direction) {
+    if(action.expeditionDoor){
+      const {id,before,after}=action.expeditionDoor;
+      this.setExpeditionDoor(id,direction==='undo'?before:after);
+      this.persistAutosave();return;
+    }
     if(action.scene3d){
       const value=structuredClone(action.scene3d[direction==='undo'?'before':'after']);
       this.game.world.scene3d=normalizeLevelScene3D(value.settings);this.game.world.decals=value.decals;

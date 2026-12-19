@@ -1,4 +1,5 @@
 import * as T from '../vendorBridge/three.js';
+import {textureSceneryModel} from './ScenerySurfaceTextures.js';
 import {sceneryBuilder as builder} from './SceneryGeometry.js';
 import {skinVertices,sampleAnimation} from './ModelRig.js';
 import {creatureInspectionModel} from '../creatures/CreatureModels.js';
@@ -48,5 +49,5 @@ function mound(){
  for(let i=0;i<12;i++)b.add(new T.TorusGeometry(.15+(i%3)*.025,.014,5,14,Math.PI*1.4),'dark',[(i%6-2.5)*.65,.08+Math.floor(i/6)*.18,.2+(i%2)*.15],[Math.PI/2,0,i*.6]);
  return b.model;
 }
-export function labSceneryModel(ref){if(!Object.values(LAB_SCENERY).includes(ref))return null;if(!cache.has(ref))cache.set(ref,ref===LAB_SCENERY.core?core():ref===LAB_SCENERY.wall?wall():ref===LAB_SCENERY.pipe?pipe():mound());return cache.get(ref);}
+export function labSceneryModel(ref){if(!Object.values(LAB_SCENERY).includes(ref))return null;if(!cache.has(ref))cache.set(ref,textureSceneryModel(ref===LAB_SCENERY.core?core():ref===LAB_SCENERY.wall?wall():ref===LAB_SCENERY.pipe?pipe():mound()));return cache.get(ref);}
 export function labSceneryPlacement(kind,x,y,w,h,depth){return {id:'lab-'+kind+'-'+x+'-'+y,name:LAB_SCENERY[kind],model:{ref:LAB_SCENERY[kind]},x,y,w,h,baseW:w,baseH:h,anchor:kind==='mound'?'bottom':'center',depth,rotation:0};}

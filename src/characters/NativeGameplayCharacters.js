@@ -4,7 +4,7 @@ import {throwKickSawState} from '../combat/CombatChoreography.js';
 import * as T from '../vendorBridge/three.js';
 import {GLTFLoader} from '../../vendor/three-addons/loaders/GLTFLoader.js';
 import {nativeCharacterDescriptor,updateJumpVariant} from './GameplayCharacterCatalog.js';
-import {createGameplayRig,applyGameplayPose} from './GameplayCharacterAnimation.js';
+import {createGameplayRig,applyGameplayPose,gameplayGroundPeriod} from './GameplayCharacterAnimation.js';
 import {DEFAULT_ACTOR_EQUIPMENT,normalizeActorEquipment} from './ActorEquipment.js';
 import {builtinWeaponModel} from './WeaponModels.js';
 import {buildModelObject,disposeModelObject} from '../model3d/ModelRender.js';
@@ -66,15 +66,32 @@ export function nativeWeaponMuzzle(visual,localPoint=null){
  const scale=visual.h/(asset.bounds.max.y-asset.bounds.min.y);
  return {x:visual.x+visual.w/2+point.z*scale*(visual.facing<0?-1:1),y:visual.y+visual.h-(point.y-asset.bounds.min.y)*scale};
 }
+const GROUND_BLEND_SECONDS=.16;
+// Wrap the shared stride without letting a switch to a different cycle
+// duration arbitrarily change which leg supports the character.
+function advanceGroundStride(previous,motion,time){
+ const period=gameplayGroundPeriod(motion);
+ if(!previous||previous.motion!==motion||time<previous.anchor){
+  const previousPeriod=previous&&gameplayGroundPeriod(previous.motion);
+  const continuous=previousPeriod&&period&&time>=previous.anchor;
+  return {motion,anchor:time,phase:continuous?(previous.phase+(time-previous.anchor)/previousPeriod)%1:0};
+ }
+ return previous;
+}
 export class NativeGameplayCharacter {
  constructor(asset){
   this.asset=asset;this.root=cloneCharacterSkeleton(asset.gltf.scene);this.object=new T.Group();this.object.add(this.root);
   this.materials=[];this.root.traverse(o=>{if(o.isMesh){const clone=m=>{const copy=m.clone();this.materials.push(copy);return copy;};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);}});
   this.surfaces=createCharacterSurfaceDetails();this.surfaces.apply(this.root);
-  this.rig=createGameplayRig(this.root,asset.gltf.animations);this.secondaryMixer=new T.AnimationMixer(this.root);const clips=asset.gltf.animations,restClip=clips.find(c=>c.name==='secondary-rest'),motionClip=clips.find(c=>c.name==='secondary-motion'||c.name==='secondary-wind');this.secondaryRestAction=restClip?this.secondaryMixer.clipAction(restClip):null;this.secondaryMotionAction=motionClip?this.secondaryMixer.clipAction(motionClip):null;this.secondaryActiveAction=null;for(const action of [this.secondaryRestAction,this.secondaryMotionAction])action?.setLoop(T.LoopRepeat,Infinity);this.attachments=new Map();this.lastTime=null;this.state=null;this.stateStart=0;this.previousPose=null;
+  this.rig=createGameplayRig(this.root,asset.gltf.animations);this.secondaryMixer=new T.AnimationMixer(this.root);const clips=asset.gltf.animations,restClip=clips.find(c=>c.name==='secondary-rest'||c.name==='secondary-rest-purple'),motionClip=clips.find(c=>c.name==='secondary-motion'||c.name==='secondary-wind'||c.name==='secondary-motion-purple');this.secondaryRestAction=restClip?this.secondaryMixer.clipAction(restClip):null;this.secondaryMotionAction=motionClip?this.secondaryMixer.clipAction(motionClip):null;this.secondaryActiveAction=null;for(const action of [this.secondaryRestAction,this.secondaryMotionAction])action?.setLoop(T.LoopRepeat,Infinity);this.attachments=new Map();this.lastTime=null;this.state=null;this.stateStart=0;this.previousPose=null;
  }
  update(visual,resolveModel=builtinWeaponModel){
   const absolute=Math.max(0,Number(visual.time)||0);
+  const backwards=absolute<(this.lastTime??0);
+  if(backwards){
+   this.lastLocomotion=null;this.lastSpeed=0;this.brakeUntil=0;this.braking=false;
+   this.landingState=null;this.landUntil=0;
+  }
   let state=visual.animationState||visual.model?.clip||'idle',locomotion=visual.locomotion||state;
   this.jumpVariant ||= {};
   const flipTime=visual.preview?null:updateJumpVariant(this.jumpVariant,{locomotion,time:absolute,interrupted:!['jump','fall'].includes(state)||Boolean(visual.combatAnimation)});
@@ -103,19 +120,43 @@ export class NativeGameplayCharacter {
    if(this.braking&&['idle','walk','run','dragRun'].includes(state)&&absolute>=(this.landUntil||0))state=locomotion='brake';
   }
   const dt=this.lastTime===null?0:Math.max(0,Math.min(.1,absolute-this.lastTime));
-  if(this.state!==state||absolute<(this.lastTime??0)){this.state=state;this.stateStart=absolute;}
+  const entering=this.state!==state||backwards;
+  if(entering){
+   this.state=state;this.stateStart=absolute;
+   this.deathFrom=state==='dead'&&!visual.preview&&!backwards?this.previousPose:null;
+  }
+  if(state!=='dead'||visual.preview)this.deathFrom=null;
   const stateTime=visual.preview?absolute:absolute-this.stateStart;
   const unarmed=this.asset.descriptor?.actor==='companion'||visual.weaponMode==='unarmed';
   const mode=unarmed?'unarmed':visual.weaponMode||(['ignitir','flamethrower'].includes(state)?state:'chainsaw');
   const equipment=normalizeActorEquipment(unarmed?[]:visual.equipment??DEFAULT_ACTOR_EQUIPMENT),active=equipment.filter(e=>state!=='dead'&&e.modes.includes(mode)&&!(visual.sawDeployed&&mode!=='ignitir'));
   const cuttingContact=hasMechanicalContactPose(visual),firingFlame=mode==='flamethrower'&&['flamethrower','attack'].includes(state),contactDriven=cuttingContact||firingFlame;
-  const pose=applyGameplayPose(this.rig,{state,weaponMode:mode,locomotion:flipTime!==null?'somersault':locomotion,time:contactDriven?absolute:flipTime??stateTime,gaitTime:absolute,aimX:visual.aimX??1,aimY:visual.aimY??0,held:active.length>0,facing:visual.facing,velocityX:visual.velocityX,velocityY:visual.velocityY,mechanicalThrustWeight:visual.mechanicalThrustWeight,mechanicalCutWeight:visual.mechanicalCutWeight,mechanicalDownwardWeight:visual.mechanicalDownwardWeight,mechanicalOverheadWeight:visual.mechanicalOverheadWeight,mechanicalSustainedWeight:visual.mechanicalSustainedWeight,mechanicalSustainedHeight:visual.mechanicalSustainedHeight,creatureReaction:visual.creatureReaction,restraintWeight:visual.restraintWeight,combatAnimation:visual.combatAnimation||(state.startsWith('finisher-')?{id:state.slice(9),time:stateTime}:null)});
+  const smoothGround=unarmed&&!visual.preview&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
+   flipTime===null&&state===locomotion&&(state==='idle'||state==='brake'||gameplayGroundPeriod(state)!==null);
+  if(smoothGround){
+   const changed=this.groundStride?.motion!==locomotion;
+   this.groundStride=advanceGroundStride(backwards?null:this.groundStride,locomotion,absolute);
+   if(changed||backwards){
+    this.groundFade=this.previousPose&&!backwards?{start:absolute,from:this.previousPose}:null;
+   }
+  }else{
+   this.groundStride=null;this.groundFade=null;
+  }
+  const groundPeriod=smoothGround&&gameplayGroundPeriod(locomotion);
+  const groundCycleTime=groundPeriod?(this.groundStride.phase*groundPeriod+absolute-this.groundStride.anchor)%groundPeriod:undefined;
+  const pose=applyGameplayPose(this.rig,{state,weaponMode:mode,locomotion:flipTime!==null?'somersault':locomotion,time:state==='dead'?stateTime:contactDriven?absolute:flipTime??stateTime,gaitTime:absolute,groundCycleTime,aimX:visual.aimX??1,aimY:visual.aimY??0,held:active.length>0,facing:visual.facing,velocityX:visual.velocityX,velocityY:visual.velocityY,mechanicalThrustWeight:visual.mechanicalThrustWeight,mechanicalCutWeight:visual.mechanicalCutWeight,mechanicalDownwardWeight:visual.mechanicalDownwardWeight,mechanicalOverheadWeight:visual.mechanicalOverheadWeight,mechanicalSustainedWeight:visual.mechanicalSustainedWeight,mechanicalSustainedHeight:visual.mechanicalSustainedHeight,creatureReaction:visual.creatureReaction,restraintWeight:visual.restraintWeight,combatAnimation:visual.combatAnimation||(state.startsWith('finisher-')?{id:state.slice(9),time:stateTime}:null)});
   // Mechanical stance weights already blend in simulation. Firing aim is also
   // authoritative for the stream. A second render-only lag separates visible
   // hands/weapon from the current-pose damage segment or flame origin.
-  // Keep ordinary locomotion transitions independent of frame rate.
-  const blend=this.previousPose&&!contactDriven&&flipTime===null&&!visual.combatAnimation&&!visual.preview&&absolute>=(this.lastTime??0)?1-Math.exp(-dt/0.075):1;
-  if(this.previousPose)for(const [name,bone] of this.rig.bones){const old=this.previousPose.get(name);bone.position.lerpVectors(old.position,bone.position,blend);bone.quaternion.slerpQuaternions(old.quaternion,bone.quaternion.clone(),blend);}
+  // Only damp an actual change of ordinary unarmed ground gait. Filtering
+  // every frame of the steady loop delayed and muted the real footfalls.
+  if(this.groundFade&&absolute-this.groundFade.start>=GROUND_BLEND_SECONDS)this.groundFade=null;
+  if(this.deathFrom&&stateTime>=.16)this.deathFrom=null;
+  const progress=this.deathFrom?Math.min(1,stateTime/.16):this.groundFade?(absolute-this.groundFade.start)/GROUND_BLEND_SECONDS:1;
+  const blend=smoothGround||state==='dead'?progress*progress*(3-2*progress):
+   this.previousPose&&!contactDriven&&flipTime===null&&!visual.combatAnimation&&!visual.preview&&!backwards?1-Math.exp(-dt/.075):1;
+  const origin=this.deathFrom??this.groundFade?.from??this.previousPose;
+  if(origin&&blend<1)for(const [name,bone] of this.rig.bones){const old=origin.get(name);bone.position.lerpVectors(old.position,bone.position,blend);bone.quaternion.slerpQuaternions(old.quaternion,bone.quaternion.clone(),blend);}
   this.previousPose=new Map([...this.rig.bones].map(([n,b])=>[n,{position:b.position.clone(),quaternion:b.quaternion.clone()}]));
   // Match the weapon's angular lag to the blended hands during locomotion.
   pose.pitch=this.previousPitch===undefined?pose.pitch:this.previousPitch+(pose.pitch-this.previousPitch)*blend;
@@ -125,10 +166,14 @@ export class NativeGameplayCharacter {
   }
   this.previousWeaponAngles={yaw:pose.yaw,roll:pose.roll};
   this.root.updateWorldMatrix(true,true);
-  const secondaryMoving=['walk','run','dragRun','crouchWalk','jump','somersault','fall','landRun'].includes(locomotion),secondaryNext=secondaryMoving?this.secondaryMotionAction:this.secondaryRestAction;
+  const secondaryMoving=['walk','run','dash','dragRun','crouchWalk','jump','somersault','fall','landRun'].includes(locomotion),secondaryNext=state==='dead'?null:secondaryMoving?this.secondaryMotionAction:this.secondaryRestAction;
+  if(state==='dead'&&entering){
+   this.secondaryMixer.stopAllAction();
+   this.secondaryActiveAction=null;
+  }
   if(secondaryNext&&secondaryNext!==this.secondaryActiveAction){this.secondaryActiveAction?.fadeOut(.14);secondaryNext.reset().fadeIn(.14).play();this.secondaryActiveAction=secondaryNext;}
   else if(!secondaryNext&&this.secondaryActiveAction){this.secondaryActiveAction.stop();this.secondaryActiveAction=null;}
-  if(this.secondaryActiveAction){this.secondaryActiveAction.setEffectiveTimeScale(['run','dragRun'].includes(locomotion)?1.55:1);this.secondaryMixer.update(dt);}
+  if(this.secondaryActiveAction){this.secondaryActiveAction.setEffectiveTimeScale(['run','dash','dragRun'].includes(locomotion)?1.55:1);this.secondaryMixer.update(dt);}
   const alive=new Set();
   for(const slot of active){
    const item=equipmentItem(slot.itemRef);if(!item?.held||!item.model?.ref)continue;

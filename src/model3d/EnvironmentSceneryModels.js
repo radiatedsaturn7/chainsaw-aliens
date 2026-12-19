@@ -1,8 +1,11 @@
 import * as T from '../vendorBridge/three.js';
+import {EXPEDITION_SCENERY,expeditionRecipes} from './ExpeditionScenery.js';
+import {textureSceneryModel} from './ScenerySurfaceTextures.js';
 import {sceneryBuilder} from './SceneryGeometry.js';
 import {levelTileProfile} from './LevelTerrain3D.js';
 
 export const ENVIRONMENT_SCENERY = {
+ ...EXPEDITION_SCENERY,
  dock: 'Dark Scenery — Loading dock', office: 'Dark Scenery — Office',
  hospital: 'Dark Scenery — Hospital ward', tower: 'Dark Scenery — Radio tower',
  chair: 'Dark Props — Office chair', desk: 'Dark Props — Desk and terminal',
@@ -11,7 +14,7 @@ export const ENVIRONMENT_SCENERY = {
  pallet: 'Dark Props — Wooden pallet', barrel: 'Dark Props — Industrial barrel',
  bed: 'Dark Props — Hospital bed', iv: 'Dark Props — IV stand',
  trolley: 'Dark Props — Medical trolley', lamp: 'Dark Props — Caged wall lamp',
- cables: 'Dark Props — Hanging cables',
+ cables: 'Dark Props — Hanging cables', callBox: 'Dark Props — Emergency call box',
  tile: 'Blue Lab — Solid tile', rampUp: 'Blue Lab — Ramp up', rampDown: 'Blue Lab — Ramp down'
 };
 const cache = new Map();
@@ -25,6 +28,14 @@ function builder(name) {
   {id:'linen',name:'Dull hospital linen',color:'#8b9b94',automotive:{metalness:0,roughness:.95}},
   {id:'rust',name:'Oxidized metal',color:'#614536',automotive:{metalness:.35,roughness:.9}},
   {id:'red',name:'Warning beacon',color:'#c54a39',automotive:{emissive:'#8c1008',emissiveIntensity:.8,roughness:.4}}
+ );
+ if(name===ENVIRONMENT_SCENERY.dock)b.model.materials.push(
+  {id:'shutter',name:'Dulled galvanized shutter',color:'#47565b',automotive:{metalness:.48,roughness:.77}},
+  {id:'shutterLip',name:'Shutter roll edge',color:'#5e6b6c',automotive:{metalness:.42,roughness:.7}}
+ );
+ if(name===ENVIRONMENT_SCENERY.office)b.model.materials.push(
+  {id:'blind',name:'Faded office blinds',color:'#657063',automotive:{metalness:.15,roughness:.83}},
+  {id:'glassNight',name:'Cold glass behind blinds',color:'#1c2e3d',automotive:{metalness:.1,roughness:.5}}
  );
  return b;
 }
@@ -123,6 +134,16 @@ function cables(b) {
  }
  b.box(1.9,.12,.15,[0,2.4,0],'steel');
 }
+function callBox(b) {
+ // The mount follows the existing prop convention: base y=0, readable side +z.
+ b.box(.30,.49,.025,[0,.245,-.071],'dark');
+ b.box(.27,.45,.12,[0,.245,0],'rust');
+ b.box(.227,.406,.018,[0,.245,.066],'warning');
+ b.box(.17,.182,.013,[0,.314,.079],'dark');
+ for(let i=0;i<4;i++)b.box(.109,.011,.006,[0,.279+i*.022,.088],'steel');
+ b.add(new T.CylinderGeometry(.044,.044,.016,10),'red',[0,.137,.085],[Math.PI/2,0,0]);
+ b.box(.111,.019,.005,[0,.069,.078],'linen');
+}
 function roomShell(b,mat='concrete') {
  b.box(6,3.6,.2,[0,1.8,-.7],mat);b.box(6,.16,1.8,[0,-.08,0],'concrete');
  for(const x of [-2.9,2.9])b.box(.2,3.6,.4,[x,1.8,-.5],'steel');
@@ -132,17 +153,47 @@ function roomShell(b,mat='concrete') {
 }
 function dock(b) {
  roomShell(b);b.box(3.3,2.9,.2,[0,1.45,-.5],'dark');
- for(let i=0;i<18;i++){const y=.12+i*.145;b.box(3,.125,.12,[0,y,-.34],'paint');b.box(3,.02,.14,[0,y-.04,-.32],'steel');}
- for(const x of [-1.65,1.65]){b.box(.12,2.95,.24,[x,1.48,-.3],'steel');b.box(.12,.8,.16,[x,.4,-.12],'dark');}
- for(const x of [-1.95,1.95]){b.add(new T.CylinderGeometry(.075,.075,.9,12),'warning',[x,.45,.4]);for(const y of [.2,.5,.8])b.add(new T.CylinderGeometry(.078,.078,.08,12),'dark',[x,y,.4]);}
+ for(let i=0;i<18;i++){
+  const y=.12+i*.145, lower=i<4;
+  b.add(new T.BoxGeometry(3,.123,.105),lower?'paint':'shutter',[0,y,-.34],[.15,0,0]);
+  b.box(3,.019,.112,[0,y-.045,-.322],lower?'dark':'shutterLip');
+ }
+ b.box(3.02,.065,.14,[0,.062,-.32],'dark');
+ for(const x of [-1.65,1.65]){
+  b.box(.12,2.95,.24,[x,1.48,-.3],'steel');b.box(.12,.8,.16,[x,.4,-.12],'dark');
+ }
+ for(const x of [-1.95,1.95]){
+  b.add(new T.CylinderGeometry(.075,.075,.9,8),'warning',[x,.45,.4]);
+  for(const y of [.25,.71])b.add(new T.CylinderGeometry(.077,.077,.09,8),'dark',[x,y,.4]);
+  b.box(.22,.035,.22,[x,.018,.4],'rust');
+ }
  pallet(at(b,-2.4,0,.2,.75));crate(at(b,-2.4,.15,.2,.75));barrel(at(b,2.4,0,.1));lamp(at(b,0,3,-.25));
- b.box(.55,.12,.06,[0,2.9,-.27],'warning');
+ // Painted bay number on a separate, editable enamel plate.
+ b.box(.58,.24,.048,[0,2.83,-.29],'warning');
+ b.box(.51,.18,.012,[0,2.83,-.261],'dark');
+ for(const y of [2.77,2.89])b.box(.088,.014,.005,[-.083,y,-.25],'linen');
+ for(const x of [-.127,-.039])b.box(.014,.107,.005,[x,2.83,-.25],'linen');
+ for(const y of [2.77,2.83,2.89])b.box(.088,.014,.005,[.075,y,-.25],'linen');
+ b.box(.014,.053,.005,[.119,2.861,-.25],'linen');
+ b.box(.014,.053,.005,[.031,2.799,-.25],'linen');
 }
 function office(b) {
  roomShell(b,'paint');
- for(const x of [-1.5,1.5]){b.box(2.5,1.4,.08,[x,2.05,-.52],'steel');b.box(2.38,1.28,.04,[x,2.05,-.46],'dark');for(let i=0;i<12;i++)b.box(2.4,.035,.06,[x,1.45+i*.105,-.42],'paint');}
+ for(const x of [-1.5,1.5]){
+  b.box(2.5,1.4,.08,[x,2.05,-.52],'steel');b.box(2.38,1.28,.04,[x,2.05,-.46],'glassNight');
+  b.box(2.46,.075,.095,[x,2.654,-.418],'dark');
+  for(let i=0;i<11;i++){
+   const leftDamage=x<0&&i<4, w=leftDamage?1.22+(i%2)*.12:2.32;
+   b.add(new T.BoxGeometry(w,.027,.082),'blind',
+    [x+(leftDamage?(w-2.32)/2:0),1.49+i*.102-(leftDamage?.025:0),-.417],
+    [leftDamage?.52-(i%2)*.23:.39,0,leftDamage?-.035+.019*i:0]);
+  }
+  b.box(.017,1.13,.015,[x+.9,2.045,-.362],'dark');
+ }
  desk(at(b,-1.3,0,0));chair(at(b,-1.4,0,.55));cabinet(at(b,2.3,0,-.05));
- b.box(.8,.9,.04,[.55,1.35,-.46],'wood');for(let i=0;i<5;i++)b.box(.17,.23,.012,[.3+(i%3)*.23,1.2+Math.floor(i/3)*.3,-.427],'linen');
+ // Keep the board below the glazing so it does not intersect the blind slats.
+ b.box(.8,.73,.04,[.55,.9,-.46],'wood');
+ for(let i=0;i<5;i++)b.box(.17,.23,.012,[.3+(i%3)*.23,.76+Math.floor(i/3)*.27,-.427],'linen');
  lamp(at(b,-2.6,2.65,-.3));
 }
 function hospital(b) {
@@ -171,11 +222,11 @@ function tile(b,char) {
  b.add(new T.ExtrudeGeometry(shape,{depth:1.5,steps:1,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:1}),'shell',[-.5,0,-.75]);
  if(char==='#'){b.box(.9,.9,.025,[0,.5,.78],'shell');b.box(.5,.035,.03,[0,.87,.8],'glow');}
 }
-const recipes={dock,office,hospital,tower,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,
+const recipes={...expeditionRecipes,dock,office,hospital,tower,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,callBox,
  tile:b=>tile(b,'#'),rampUp:b=>tile(b,'^'),rampDown:b=>tile(b,'v')};
 export function environmentSceneryModel(ref) {
  const key=Object.keys(ENVIRONMENT_SCENERY).find(k=>ENVIRONMENT_SCENERY[k]===ref);
  if(!key)return null;
- if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,b.model);}
+ if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,textureSceneryModel(b.model));}
  return cache.get(ref);
 }

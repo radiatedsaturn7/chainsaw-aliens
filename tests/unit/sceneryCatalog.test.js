@@ -9,7 +9,10 @@ import {archiveModel} from '../../src/model3d/ModelArchive.js';
 
 test('every scenery asset is listed and opens as editable geometry through the modeller file API',async()=>{
  const files=listProjectFiles('models',{allowSyncFetch:false});
- assert.equal(SCENERY_MODEL_NAMES.length,24);
+ assert.equal(SCENERY_MODEL_NAMES.length,30);
+ assert.deepEqual(SCENERY_MODEL_NAMES.filter(name=>name.startsWith('Expedition —')).sort(),[
+  'Expedition — Destroyed city','Expedition — Ice cave','Expedition — Interstate','Expedition — Rooftop skyline','Expedition — Tundra'
+ ]);
  for(const name of SCENERY_MODEL_NAMES){
   assert(files.some(f=>f.name===name),name);
   const payload=await hydrateProjectFilePayload('models',name);
@@ -18,6 +21,8 @@ test('every scenery asset is listed and opens as editable geometry through the m
   const ids=new Set(model.vertices.map(v=>v.id)),mats=new Set(model.materials.map(m=>m.id));
   assert(model.vertices.every(v=>v.position.every(Number.isFinite)),name);
   assert(model.faces.every(f=>f.vertices.every(id=>ids.has(id))&&mats.has(f.material)),name);
+  const used=new Set(model.faces.map(f=>f.material));
+  assert(model.materials.filter(m=>used.has(m.id)).every(m=>m.texture),name);
   // Editing an opened model must not mutate the bundled template.
   const original=builtinSceneryModel(name).vertices[0].position[0];
   payload.data.vertices[0].position[0]+=10;

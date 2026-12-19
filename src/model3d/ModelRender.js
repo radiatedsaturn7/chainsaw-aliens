@@ -50,8 +50,9 @@ function materialTexture(source, dataMap=false){
   }
   const texture=new THREE.DataTexture(data,width,height,THREE.RGBAFormat);
   texture.colorSpace=dataMap?THREE.NoColorSpace:THREE.SRGBColorSpace;
-  texture.flipY=true;texture.magFilter=dataMap?THREE.LinearFilter:THREE.NearestFilter;
-  const mip=dataMap&&THREE.MathUtils.isPowerOfTwo(width)&&THREE.MathUtils.isPowerOfTwo(height);
+  const smooth=source.sampling==='linear-mipmap';
+  texture.flipY=true;texture.magFilter=dataMap||smooth?THREE.LinearFilter:THREE.NearestFilter;
+  const mip=(dataMap||smooth)&&THREE.MathUtils.isPowerOfTwo(width)&&THREE.MathUtils.isPowerOfTwo(height);
   texture.minFilter=mip?THREE.LinearMipmapLinearFilter:texture.magFilter;
   texture.generateMipmaps=mip;
   texture.needsUpdate=true;return texture;

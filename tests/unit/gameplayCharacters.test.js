@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from '../../src/vendorBridge/three.js';
-import {createGameplayRig,applyGameplayPose,chainsawCutAngle,gameplayWalkCycleTime,gameplaySprintTime,reachGameplayFoot,alignHeadKickFoot} from '../../src/characters/GameplayCharacterAnimation.js';
+import {createGameplayRig,applyGameplayPose,chainsawCutAngle,gameplayWalkCycleTime,gameplaySprintTime,reachGameplayFoot,alignHeadKickFoot,sampleSprintFoot,gameplayGroundPeriod} from '../../src/characters/GameplayCharacterAnimation.js';
 import {gameplayLocomotion,gameplayVisualState,GAMEPLAY_CLIPS,GAMEPLAY_CHARACTERS} from '../../src/characters/GameplayCharacterCatalog.js';
 import {sampleFinisher} from '../../src/combat/CombatChoreography.js';
 import {normalizeActorEquipment,DEFAULT_ACTOR_EQUIPMENT} from '../../src/characters/ActorEquipment.js';
@@ -32,6 +32,54 @@ for(const [name,asset] of Object.entries(GAMEPLAY_CHARACTERS))test(name+' crouch
  applyGameplayPose(rig,{state:'jump',time:.35});assert.ok(position('foot_L').y>foot.y+.18);
  applyGameplayPose(rig,{state:'dead',time:1});assert.ok(rig.bones.get('root').quaternion.angleTo(new T.Quaternion())>1);
  for(const bone of rig.bones.values())assert.ok(bone.matrixWorld.elements.every(Number.isFinite));
+});
+
+test('native rigs buckle over supported feet, drop, and hold the death pose independent of unrelated clocks',()=>{
+ assert.deepEqual(GAMEPLAY_CLIPS.dead,{duration:1,loop:false});
+ for(const [label,{url}] of Object.entries(GAMEPLAY_CHARACTERS))for(const facing of [-1,1]){
+  const rig=rigFromGLB(url),point=n=>rig.root.worldToLocal(rig.bones.get(n).getWorldPosition(new T.Vector3()));
+  const sample=(time,gaitTime=time)=>applyGameplayPose(rig,{state:'dead',locomotion:'dead',time,gaitTime,facing});
+  const keys=['root','spine02','spine03','head','lowerleg01_L','lowerleg01_R','foot_L','foot_R','wrist_L','wrist_R'];
+  const snapshot=()=>[...rig.bones.values()].map(b=>[...b.position.toArray(),...b.quaternion.toArray()]);
+  sample(0);const pelvis=point('root'),feet=['foot_L','foot_R'].map(point),knee=point('lowerleg01_L');
+  sample(.15);
+  assert.ok(point('root').y<pelvis.y-.07,label+' first buckles instead of standing rigidly');
+  assert.ok(point('lowerleg01_L').distanceTo(knee)>.04,label+' knees yield visibly');
+  assert.ok(feet.every((x,i)=>x.distanceTo(point(i?'foot_R':'foot_L'))<.045),label+' plants both feet during early collapse');
+  sample(.9);
+  assert.ok(point('root').y<pelvis.y-.55,label+' ends on the ground, not a standing tilt');
+  assert.ok(point('head').z<point('root').z-.32,label+' falls backward');
+  let prev=keys.map(point);
+  for(let i=55;i<=60;i++){
+   sample(i/60);const current=keys.map(point);
+   assert.ok(current.every((x,j)=>x.distanceTo(prev[j])<.14),label+' contact and settle should not snap');
+   prev=current;
+  }
+  const terminal=snapshot();
+  for(const name of ['foot_L','foot_R','wrist_L','wrist_R'])assert.ok(point(name).y<.16,label+' settles '+name+' rather than leaving it raised');
+  sample(2,5.05);assert.deepEqual(snapshot(),terminal);
+  sample(9,17.07);assert.deepEqual(snapshot(),terminal);
+ }
+});
+
+test('runtime death inherits the displayed pose, uses elapsed death time and holds; direct preview scrubs exactly',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ const asset=GAMEPLAY_CHARACTERS['Cait Winter'];
+ const build=()=>new NativeGameplayCharacter({descriptor:{actor:'companion'},gltf:{scene:rigFromGLB(asset.url).root,animations:[new T.AnimationClip('secondary-motion-purple',1,[]),new T.AnimationClip('secondary-rest-purple',1,[])]}});
+ const c=build(),p=build(),q=build();
+ const draw=(entry,time,state,extra={})=>entry.update({time,animationState:state,locomotion:state,velocityX:state==='run'?180:0,...extra},()=>null);
+ const pose=entry=>[...entry.rig.bones.values()].map(b=>[...b.position.toArray(),...b.quaternion.toArray()]);
+ draw(c,4,'run');draw(c,4.2,'run');const before=pose(c);assert.ok(c.secondaryActiveAction);
+ draw(c,4.25,'dead',{mechanicalCutWeight:1});
+ for(const [i,value] of pose(c).entries())assert.ok(value.every((x,j)=>Math.abs(x-before[i][j])<1e-8));
+ assert.equal(c.secondaryActiveAction,null);
+ draw(c,4.70,'dead',{mechanicalCutWeight:1});const moving=pose(c);
+ draw(c,5.25,'dead',{mechanicalCutWeight:1});const terminal=pose(c);
+ assert.notDeepEqual(moving,terminal);
+ draw(c,50,'dead',{mechanicalCutWeight:1});assert.deepEqual(pose(c),terminal);
+ draw(p,1,'dead',{preview:true});assert.deepEqual(pose(p),terminal);
+ draw(p,.34,'dead',{preview:true});draw(q,.34,'dead',{preview:true});assert.deepEqual(pose(p),pose(q));
+ [c,p,q].forEach(e=>e.dispose());
 });
 
 test('item definitions share the flame-saw model and persist grip/muzzle data',()=>{
@@ -299,6 +347,99 @@ test('secondary character clips settle at rest and follow locomotion state',asyn
  sample(0,'idle');sample(.1,'idle');sample(.2,'idle');assert.ok(part().morphTargetInfluences[0]>.99,'idle should select the settled shape');
  sample(.2,'walk');sample(.3,'walk');sample(.4,'walk');assert.ok(part().morphTargetInfluences[1]>.99,'walking should select the movement-driven shape');
  sample(.4,'idle');sample(.5,'idle');sample(.6,'idle');assert.ok(part().morphTargetInfluences[0]>.99,'stopping should return hair and cloth to rest');
+ character.dispose();
+});
+
+test('Cait Winter plays her named hair motion clips, including on a dash',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ const asset=GAMEPLAY_CHARACTERS['Cait Winter'],bytes=fs.readFileSync(asset.url),doc=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)));
+ const [restName,motionName]=['secondary-rest-purple','secondary-motion-purple'];
+ for(const name of [restName,motionName])assert.ok(doc.animations.some(a=>a.name===name&&a.channels.some(c=>c.target.path==='weights')));
+ const scene=rigFromGLB(asset.url).root;
+ const animation=(name)=>new T.AnimationClip(name,1,[]);
+ const character=new NativeGameplayCharacter({gltf:{scene,animations:[animation(restName),animation(motionName)]}});
+ const draw=(time,locomotion)=>character.update({time,preview:true,animationState:locomotion,locomotion,weaponMode:'unarmed'},()=>null);
+ draw(0,'idle');
+ assert.equal(character.secondaryActiveAction?.getClip().name,restName);
+ draw(.15,'dash');draw(.23,'dash');
+ assert.equal(character.secondaryActiveAction?.getClip().name,motionName);
+ assert.equal(character.secondaryActiveAction.getEffectiveTimeScale(),1.55);
+ draw(.4,'idle');
+ assert.equal(character.secondaryActiveAction?.getClip().name,restName);
+ character.dispose();
+});
+
+test('sprint contact preserves pole-to-pole reach and glides evenly through planted stance',()=>{
+ const f=phase=>sampleSprintFoot(Math.PI*phase,.42,1.08,.30);
+ assert.ok(Math.abs(f(0).z-.42)<1e-10);assert.ok(Math.abs(f(1).z+1.08)<1e-10);
+ for(const p of [.1,.2,.3,.4,.5,.6,.7,.8,.9])assert.equal(f(p).y,0);
+ const distances=[.2,.3,.4,.5,.6,.7].map(p=>f(p).z-f(p+.1).z);
+ assert.ok(Math.max(...distances)-Math.min(...distances)<1e-9);
+ assert.ok(f(1.5).y>.29&&f(1.75).z>f(1.25).z);
+ const h=1e-5;
+ for(const p of [0,1,2])for(const k of ['y','z'])assert.ok(Math.abs(f(p+h)[k]-f(p-h)[k])/(2*h)<.02);
+});
+
+test('unarmed grounded loop preserves stride phase across gait changes and settles into the current pose',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ const rig=rigFromGLB(GAMEPLAY_CHARACTERS['Cait Winter'].url);
+ const ref=rigFromGLB(GAMEPLAY_CHARACTERS['Cait Winter'].url);
+ const character=new NativeGameplayCharacter({descriptor:{actor:'companion'},gltf:{scene:rig.root,animations:[]}});
+ const draw=(time,state,opts={})=>character.update({time,animationState:state,locomotion:state,velocityX:state==='idle'?0:200,...opts},()=>null);
+ const p=(r,n)=>r.root.worldToLocal(r.bones.get(n).getWorldPosition(new T.Vector3()));
+ const foot='foot_L';
+ const start=4.2,switchTime=start+.34,settled=switchTime+.21;
+ draw(start,'run');draw(switchTime-1/60,'run');
+ const from=p(character.rig,foot);
+ draw(switchTime,'dash');
+ assert.ok(from.distanceTo(p(character.rig,foot))<1e-6,'first dash sample should not reset the displayed foot');
+ const period=gameplayGroundPeriod('dash'),expectedPhase=.34/gameplayGroundPeriod('run');
+ assert.ok(Math.abs(character.groundStride.phase-expectedPhase)<1e-10,'change gait without swapping the planted leg');
+ for(let i=1;i<=8;i++)draw(switchTime+.025*i,'dash');
+ draw(settled,'dash');
+ applyGameplayPose(ref,{state:'dash',gaitTime:settled,groundCycleTime:(expectedPhase*period+settled-switchTime)%period,time:settled-switchTime,held:false,weaponMode:'unarmed',velocityX:200});
+ assert.ok(p(character.rig,foot).distanceTo(p(ref,foot))<1e-7,'steady gait is not continually blurred behind the target');
+ draw(settled,'jump',{velocityY:-140});
+ assert.equal(character.groundStride,null,'takeoff must leave the grounded phase controller');
+ draw(start,'run');
+ assert.equal(character.groundStride.phase,0,'a backward time seek must not carry stale phase');
+ character.dispose();
+});
+
+test('ordinary gait loop is independent of frame sampling and seeking keeps preview scrubbing absolute',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ function create(){
+  const scene=rigFromGLB(GAMEPLAY_CHARACTERS['Cait Winter'].url).root;
+  return new NativeGameplayCharacter({descriptor:{actor:'companion'},gltf:{scene,animations:[]}});
+ }
+ const a=create(),b=create(),other=create(),draw=(c,t,s,preview=false)=>c.update({time:t,animationState:s,locomotion:s,velocityX:200,preview},()=>null);
+ for(const [c,n] of [[a,16],[b,40]]){
+  for(let i=0;i<n;i++)draw(c,i*.24/n,'walk');
+  for(let i=0;i<=n;i++)draw(c,.24+i*.20/n,'run');
+ }
+ const p=(c)=>c.rig.root.worldToLocal(c.rig.bones.get('foot_L').getWorldPosition(new T.Vector3()));
+ assert.ok(p(a).distanceTo(p(b))<1e-8,'same transition clocks at alternate update rates reach identical gait');
+ draw(a,1.23,'run',true);draw(other,1.23,'run',true);
+ assert.ok(p(a).distanceTo(p(other))<1e-8,'preview seeking bypasses playback history');
+ [a,b,other].forEach(c=>c.dispose());
+});
+
+test('unarmed stride wraps without jumping and braking eases out of a dash',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ const scene=rigFromGLB(GAMEPLAY_CHARACTERS['Cait Winter'].url).root;
+ const character=new NativeGameplayCharacter({descriptor:{actor:'companion'},gltf:{scene,animations:[]}});
+ const draw=(time,state,velocityX)=>character.update({time,animationState:state,locomotion:state,velocityX},()=>null);
+ const feet=()=>['L','R'].map(side=>character.rig.root.worldToLocal(character.rig.bones.get('foot_'+side).getWorldPosition(new T.Vector3())));
+ const period=gameplayGroundPeriod('run');
+ draw(0,'run',200);draw(period-1e-4,'run',200);
+ const before=feet();draw(period+1e-4,'run',200);
+ assert.ok(feet().every((x,i)=>x.distanceTo(before[i])<.002),'absolute phase wrap keeps both feet continuous');
+ draw(.7,'dash',315);draw(.95,'dash',315);const dash=feet();
+ draw(.98,'idle',0);
+ assert.equal(character.state,'brake');
+ assert.ok(feet().every((x,i)=>x.distanceTo(dash[i])<1e-7),'brake inherits the displayed foot pose on the first frame');
+ draw(1.20,'idle',0);assert.equal(character.state,'brake');
+ draw(1.25,'idle',0);assert.equal(character.state,'idle');
  character.dispose();
 });
 

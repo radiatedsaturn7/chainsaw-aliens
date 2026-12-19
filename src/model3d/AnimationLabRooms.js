@@ -1,15 +1,51 @@
 import {ENVIRONMENT_SCENERY as ASSETS} from './EnvironmentSceneryModels.js';
 
+const expedition=[
+  ['ice-cave','Ice cave','Expedition — Ice cave','#8fe4fa'],
+  ['destroyed-city','Destroyed city','Expedition — Destroyed city','#ff995c'],
+  ['interstate','Interstate','Expedition — Interstate','#f7ca66'],
+  ['rooftop-skyline','Rooftop skyline','Expedition — Rooftop skyline','#c0a8ff'],
+  ['tundra','Tundra','Expedition — Tundra','#7ce3cd']
+ ];
+function vista(room,ref,size){
+ const inset=size*2.5,w=room.maxX-room.minX-inset*2,h=w*.40;
+ return {id:'lab-expedition-'+room.id,name:ref,model:{ref},x:room.minX+inset,
+  y:room.floorY-h,w,h,baseW:w,baseH:h,depth:-55,rotation:0,anchor:'bottom',labTheme:true};
+}
+function upgradeGeneratedVistas(level,size){
+ for(const [id,,ref] of expedition){
+  const room=level.combatTest.rooms.find(r=>r.id===id);if(!room)continue;
+  const w=(room.maxX-room.minX)/2,h=w*.60;
+  const indices=[0,1].map(copy=>level.decals.findIndex(p=>
+   p.id==='lab-expedition-'+id+'-'+copy&&p.name===ref&&p.model?.ref===ref&&
+   p.x===room.minX+copy*w&&p.y===room.floorY-h&&p.w===w&&p.h===h&&p.baseW===w&&p.baseH===h&&
+   p.depth===-140&&p.rotation===0&&p.anchor==='bottom'&&p.labTheme===true&&
+   !p.model.clip&&(!p.model.position||p.model.position.every(x=>x===0))&&
+   (!p.model.rotation||p.model.rotation.every(x=>x===0))&&(!p.model.scale||p.model.scale.every(x=>x===1))
+  ));
+  // Keep either half if the author edited or deleted a stock placement.
+  if(indices.some(i=>i<0))continue;
+  const [first,last]=indices.sort((a,b)=>a-b);
+  level.decals.splice(last,1);level.decals.splice(first,1,vista(room,ref,size));
+ }
+ return level;
+}
+
+
 // Append scenery rooms beyond the established creature bays. Existing encounter
 // coordinates, destructible terrain, and the flat finisher arena stay intact.
 export function addAnimationLabRooms(level) {
- if(level.combatTest?.rooms?.some(r=>r.id==='dock'))return level;
- const start=level.width-1,roomWidth=32,count=4,size=level.tileSize||32;
+ if(level.combatTest?.rooms?.some(r=>r.id==='tundra'))return upgradeGeneratedVistas(level,level.tileSize||32);
+ const existing=level.combatTest?.rooms?.some(r=>r.id==='dock');
+ const originalStops=existing?0:4;
+ const start=level.width-1,roomWidth=32,size=level.tileSize||32;
+
  const rows=level.tiles.map(row=>[...row]);
- level.width=start+roomWidth*count+1;
+ level.width=start+roomWidth*(originalStops+expedition.length*2)+1;
  for(let y=0;y<level.height;y++){
   for(let x=start;x<level.width;x++)rows[y][x]=y===0||y>=21||x===level.width-1?'#':'.';
  }
+ if(!existing){
  const themes=[['dock','Loading dock'],['office','Abandoned office'],['hospital','Hospital ward'],['tower','Radio tower service yard']];
  const rooms=themes.map(([id,name],i)=>({id,name,minX:(start+i*roomWidth)*size,maxX:(start+(i+1)*roomWidth)*size,visitX:(start+i*roomWidth+16)*size,floorY:21*size}));
  level.combatTest.rooms=[{id:'reactor',name:'Reactor / finisher lab',minX:0,maxX:48*size,visitX:14.5*size,floorY:21*size},...rooms];
@@ -29,6 +65,7 @@ export function addAnimationLabRooms(level) {
  place(dock,'pallet',100,130,24);place(dock,'crate',110,110,100,-65,648);
  place(dock,'crate',810,100,90);place(dock,'barrel',730,66,100);
  place(dock,'cables',390,160,230,-65,290);place(dock,'lamp',42,30,65,-30,430);
+ place(dock,'callBox',192,32,51,-62,475);
  // Foreground dressing stays near the room edges rather than hiding the player.
  place(dock,'barrel',900,65,95,100,716);
  place(office,'desk',110,175,145);place(office,'chair',290,70,105);
@@ -42,6 +79,19 @@ export function addAnimationLabRooms(level) {
  place(tower,'locker',90,100,160);place(tower,'cables',830,130,220,-90,320);
  place(tower,'tile',745,65,65,-50);place(tower,'rampUp',685,65,65,-50);place(tower,'rampDown',805,65,65,-50);
  place(tower,'crate',925,85,85,100,714);
+ }
+ // The expedition keeps all existing bays in place. Each stop is two
+ // standard bays wide, with continuous floor and a door at its entrance.
+ for(const [i,[id,name,ref,accent]] of expedition.entries()){
+  const tile=start+(originalStops+2*i)*roomWidth, floorY=21*size;
+  const room={id,name,minX:tile*size,maxX:(tile+2*roomWidth)*size,visitX:(tile+roomWidth)*size,floorY};
+  level.combatTest.rooms.push(room);
+  for(let y=1;y<17;y++)rows[y][tile]='#';
+  level.regions.push({id:'animation-'+id,name,rect:[tile,1,2*roomWidth-1,20],color:'#18313d',
+   labDoor:{accent,openSeconds:.32,closeSeconds:.46,sensorTiles:5,...level.combatTest.doorOverrides?.[id]}});
+  // Keep the vista behind the gameplay plane and within its own bulkheads.
+  level.decals.push(vista(room,ref,size));
+ }
  level.tiles=rows.map(row=>row.join(''));
  return level;
 }

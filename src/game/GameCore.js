@@ -1,3 +1,4 @@
+import {tickLabDoors,drawLabDoors} from '../model3d/AnimationLabDoors.js';
 import {LAB_TERRAIN_TILES} from '../model3d/LevelTerrain3D.js';
 import {spawnEnemyImpact} from '../combat/EnemyImpactFX.js';
 import {tickCreatureHeavyImpact} from '../creatures/CreatureHeavyImpact.js';
@@ -4255,6 +4256,7 @@ export default class Game {
       return;
     }
     tickFinisher(this,dt*timeScale);
+    tickLabDoors(this.world,this.player,dt*timeScale);
     tickCombatTestArena(this,dt*timeScale);
     this.updateSpawnCooldowns(dt * timeScale);
     this.updateEndlessMode(dt * timeScale);
@@ -9932,6 +9934,7 @@ export default class Game {
       sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight},{...scene3d,world:this.world,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
       ctx.levelSceneActors=sceneDrawn;
     }else if(this.levelScene3D){this.levelScene3D.dispose();this.levelScene3D=null;}
+    if(showDoors)drawLabDoors(ctx,this.world,minTileX,maxTileX);
     const hasModelGraphics=(this.world.decals||[]).some(d=>d.model?.ref)
       || Object.values(this.world.pixelArt?.tileProperties||{}).some(t=>t.model?.ref);
     if (activeCamera?.fastEditorRender && !hasModelGraphics && !scene3d.enabled) {

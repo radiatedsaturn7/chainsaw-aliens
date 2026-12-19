@@ -1,3 +1,4 @@
+import {labDoorSpecs,labDoorBlocks} from '../model3d/AnimationLabDoors.js';
 import {ensureCreatureProgressScope} from '../creatures/CreatureLevelConfig.js';
 import {normalizeLevelScene3D} from '../model3d/LevelScene3D.js';
 import itemDefaults from '../content/items.json' with {type:'json'};
@@ -167,6 +168,7 @@ export default class World {
     }));
     this.scene3d = normalizeLevelScene3D(data.scene3d);
     this.decals = (data.decals || []).map((decal) => ({ ...decal }));
+    this.labDoors=labDoorSpecs(data.regions,this.tileSize).map(d=>({...d,progress:d.normallyOpen?1:0}));
     this.data = { ...data, tiles: [...normalizedTiles] };
     ensureCreatureProgressScope(this.data,this.enemies.find(enemy=>String(enemy.type).startsWith('creature:'))?.type);
     if (this.data) {
@@ -337,6 +339,7 @@ export default class World {
 
   isSolid(x, y, abilities, options = {}) {
     const tile = this.getTile(x, y);
+    if (labDoorBlocks(this.labDoors,x,y)) return true;
     if (tile === DOOR_TILE && this.isDoorLocked(x, y)) return true;
     if (this.isTileInsideSolidZone(x, y)) return true;
     const properties = this.getTilePropertiesByChar(tile);

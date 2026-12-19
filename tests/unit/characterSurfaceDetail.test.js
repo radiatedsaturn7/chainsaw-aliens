@@ -13,3 +13,19 @@ import {batchOpaqueGroups} from '../../src/ui/characterStudio/detail-budget.js';
 test('material batching retains every triangle and keeps transparent groups separate',()=>{const g=new T.BufferGeometry();g.setIndex([0,1,2,3,4,5,6,7,8,9,10,11]);[0,1,2,3].forEach((_,i)=>g.addGroup(i*3,3,i===1||i===3?1:0));assert.equal(batchOpaqueGroups(g,[{transparent:false},{transparent:true}]),3);assert.deepEqual([...g.index.array],[0,1,2,6,7,8,3,4,5,9,10,11]);g.dispose();});
 import {clipGarmentHem} from '../../src/ui/characterStudio/garment-hem.js';
 test('replacement waistband removes covered source triangles without moving the visible hip',()=>{const m={position:[0,.9,0,1,.9,0,0,1,0],uv:[0,0,1,0,0,1],index:[0,1,2],skinIndex:Array(12).fill(0),skinWeight:[1,0,0,0,1,0,0,0,1,0,0,0]},before=m.position.slice();clipGarmentHem(m,.93,false);assert.deepEqual(m.position.slice(0,9),before);assert.ok(m.index.every(i=>m.position[i*3+1]<=.93));assert.ok(m.index.includes(0)&&m.index.includes(1));});
+
+import {createCharacterSurfaceDetails} from '../../src/cinematics/CharacterSurfaceDetails.js';
+test('Winter fur collar gets shared fine relief without overwriting authored maps or coating hardware',()=>{
+ const details=createCharacterSurfaceDetails(),scene=new T.Group(),geo=new T.PlaneGeometry();
+ const add=(name,props={})=>{const m=new T.MeshStandardMaterial({name,...props});scene.add(new T.Mesh(geo,m));return m;};
+ const collar=add('Winter_fur_collar'),second=add('Winter_fur_collar'),authored=new T.Texture(),protectedCollar=add('Winter_fur_collar',{normalMap:authored}),zipper=add('Winter_zip_R_0');
+ details.apply(scene);
+ assert.ok(details.owns(collar.normalMap)&&details.owns(collar.roughnessMap));
+ assert.equal(collar.normalMap,second.normalMap);
+ assert.equal(collar.roughnessMap,second.roughnessMap);
+ assert.equal(protectedCollar.normalMap,authored);
+ assert.equal(zipper.normalMap,null);
+ assert.equal(zipper.roughnessMap,null);
+ details.dispose();geo.dispose();authored.dispose();
+ [collar,second,protectedCollar,zipper].forEach(m=>m.dispose());
+});
