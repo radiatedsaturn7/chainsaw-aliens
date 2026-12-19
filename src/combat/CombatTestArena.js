@@ -1,3 +1,5 @@
+import {addAnimationLabRooms} from '../model3d/AnimationLabRooms.js';
+import {dressAnimationLab} from '../model3d/LabLevelTheme.js';
 import actors from '../content/combat-test-actors.json' with {type:'json'};
 import {createCreatureLabLevel} from '../creatures/CreatureLabLevel.js';
 export const COMBAT_ARENA_NAME='Rob Chainsaw Animation Lab';
@@ -14,7 +16,7 @@ export function createCombatTestLevel(options={}){
  lab.ductPaths=lab.ductPaths.map(p=>({...p,startX:p.startX+offset*level.tileSize,endX:p.endX+offset*level.tileSize}));
  lab.ceilingPaths=lab.ceilingPaths.map(p=>({...p,minX:p.minX+offset*level.tileSize,maxX:p.maxX+offset*level.tileSize}));
  level.combatTest={enabled:true,cycleFinishers:true,maxAlive:3,spawnSeconds:2.5,floorY:21,spawnTiles:[7,24,35],maxPlayerX:offset*level.tileSize,description:'Left bay: repeating husks and Couch Robot, 35 finishers, fuel refill. To the right: all fifteen WIP creatures in authored test bays.'};
- return level;
+ return addAnimationLabRooms(dressAnimationLab(level));
 }
 export function tickCombatTestArena(game,dt){
  const config=game.world?.data?.combatTest;if(!config?.enabled){game.combatArena=null;return;}

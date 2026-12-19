@@ -1,3 +1,4 @@
+import {moveAcrossRamps} from '../world/RampCollision.js';
 import {applyItemModifier} from '../items/ItemDocument.js';
 import { MOVEMENT_MODEL } from '../game/MovementModel.js';
 import { drawBuiltInActorOverride } from './BuiltInActorVisuals.js';
@@ -401,6 +402,7 @@ export default class Player {
   }
 
   moveAndCollide(dt, world, abilities) {
+    if(moveAcrossRamps(this,dt,world,abilities))return;
     const nextX = this.x + this.vx * dt;
     const nextY = this.y + this.vy * dt;
     const rect = this.rect;

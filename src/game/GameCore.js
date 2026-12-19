@@ -1,3 +1,4 @@
+import {LAB_TERRAIN_TILES} from '../model3d/LevelTerrain3D.js';
 import {spawnEnemyImpact} from '../combat/EnemyImpactFX.js';
 import {tickCreatureHeavyImpact} from '../creatures/CreatureHeavyImpact.js';
 import {resolveFlamethrowerAim} from '../creatures/FlamethrowerAim.js';
@@ -9543,7 +9544,7 @@ export default class Game {
       this.cutscenePlayer.draw(ctx, renderWidth, renderHeight);
     }
 
-    this.drawDisplayModeFilter(ctx, renderWidth, renderHeight);
+    if(!(this.world.scene3d?.enabled&&this.world.scene3d?.fullColor))this.drawDisplayModeFilter(ctx, renderWidth, renderHeight);
     if (handheldDrawLayout || scaledMobileGameplay) ctx.restore();
     if (this.cutscenePlayer?.active) {
       // Cutscenes are modal and own the screen until finished or skipped.
@@ -9928,7 +9929,7 @@ export default class Game {
         for(const [entity,id] of [[this.player,'player'],[this.friendlyCompanion,'companion']]){const p=getBuiltInActorModelVisual(entity,id);if(p)placements.push(p);}
         if(this.boss&&!this.boss.dead){const p=this.boss.getModelSceneVisual?.();if(p)placements.push(p);}
       }
-      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight},{...scene3d,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
+      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight},{...scene3d,world:this.world,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
       ctx.levelSceneActors=sceneDrawn;
     }else if(this.levelScene3D){this.levelScene3D.dispose();this.levelScene3D=null;}
     const hasModelGraphics=(this.world.decals||[]).some(d=>d.model?.ref)
@@ -10398,6 +10399,7 @@ export default class Game {
       for (let x = minTileX; x <= maxTileX; x += 1) {
         if(scene3d.enabled&&!scene3d.showTiles&&this.levelScene3D?.renderer)continue;
         const tile = this.world.getTile(x, y);
+        if(scene3d.enabled&&scene3d.tileStyle==='lab-blue'&&this.levelScene3D?.renderer&&LAB_TERRAIN_TILES.has(tile))continue;
         if (drawPixelTile(x, y, tile)) {
           continue;
         }

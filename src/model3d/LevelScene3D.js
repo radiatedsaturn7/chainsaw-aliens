@@ -1,3 +1,4 @@
+import {LevelTerrain3D} from './LevelTerrain3D.js';
 import {hideCaitVisuals,disposeCaitVisuals} from '../combat/CaitFinisherVisuals.js';
 import {alignExtendedContact} from '../combat/ExtendedFinisherContacts.js';
 import {ModelTexturePool} from './ModelTexturePool.js';
@@ -12,7 +13,7 @@ import {buildModelObject,disposeModelObject,updateModelPose} from './ModelRender
 
 const finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f;
 export function normalizeLevelScene3D(value={}){
- return {enabled:value?.enabled===true,showTiles:value?.showTiles!==false,
+ return {fullColor:value?.fullColor===true,tileStyle:value?.tileStyle==='lab-blue'?'lab-blue':'artwork',tileDepth:Math.max(16,Math.min(256,finite(value?.tileDepth,80))),enabled:value?.enabled===true,showTiles:value?.showTiles!==false,
   perspective:value?.perspective!==false,light:Math.max(.1,Math.min(4,finite(value?.light,1))),
   background:/^#[0-9a-f]{6}$/i.test(value?.background||'')?value.background:'#172333'};
 }
@@ -42,7 +43,7 @@ export class LevelScene3D {
   try{
    this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(1);
    this.renderer.outputColorSpace=T.SRGBColorSpace;
-   this.scene=new T.Scene();this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
+   this.scene=new T.Scene();this.terrain=new LevelTerrain3D(this.scene);this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
   }catch(error){this.failed=true;console.warn('3D level rendering unavailable; using artwork fallback',error);}
   return Boolean(this.renderer);
  }
@@ -54,6 +55,8 @@ export class LevelScene3D {
   camera.position.set(c.x,-c.y,c.distance);camera.lookAt(c.x,-c.y,0);camera.updateMatrixWorld();
   this.ambient.intensity=2*settings.light;this.key.intensity=2.5*settings.light;this.key.position.set(c.x-300,-c.y+700,500);
   this.scene.background=new T.Color(settings.background);
+  this.key.color.set(settings.tileStyle==='lab-blue'?0xc2e8ff:0xfff0da);
+  this.terrain.update(settings.world,view,settings);
   for(const p of placements){
    if(!creaturePlacementInView(p,view,settings.perspective)){drawn.add(p.key??p);continue;}
    const binding=normalizeModelBinding(p.model);if(!binding)continue;
@@ -82,7 +85,7 @@ export class LevelScene3D {
    const yaw=p.actor?(p.facing<0?-Math.PI/2:Math.PI/2):0;
    const modelWidth=p.actor?size.z:size.x;
    const scale=Math.min(Math.max(1,p.w)/Math.max(.001,modelWidth),Math.max(1,p.h)/Math.max(.001,size.y));
-   group.position.set(p.x+p.w/2,-p.y-p.h/2,Math.min(c.distance*.8,finite(p.depth,0)));group.rotation.z=-finite(p.rotation,0)*Math.PI/180;group.scale.setScalar(scale);
+   group.position.set(p.x+p.w/2,p.anchor==='bottom'?-p.y-p.h+size.y*scale/2:-p.y-p.h/2,Math.min(c.distance*.8,finite(p.depth,0)));group.rotation.z=-finite(p.rotation,0)*Math.PI/180;group.scale.setScalar(scale);
    turn.rotation.set(binding.rotation[0],binding.rotation[1]+yaw,binding.rotation[2]);turn.scale.fromArray(binding.scale);center.position.fromArray(binding.position);
    const clip=model.animations.find(a=>a.id===binding.clip||a.name===binding.clip);
    entry.poseTime=finite(p.time,time)*binding.speed;
@@ -93,6 +96,7 @@ export class LevelScene3D {
    if(p.componentDamage)applyCreatureDamageVisuals(root,model,p.componentDamage);
    const alpha=Math.max(0,Math.min(1,finite(p.alpha,1)));
    for(const material of root.userData.materials||[]){if(material.userData.levelAlpha===undefined){material.userData.levelAlpha=material.opacity;material.userData.levelTransparent=material.transparent;}if(!material.userData.levelColor)material.userData.levelColor=material.color.clone();material.color.copy(material.userData.levelColor);if(p.tint?.amount)material.color.lerp(new T.Color(p.tint.color),Math.max(0,Math.min(1,p.tint.amount)));if(p.flash)material.color.lerp(new T.Color('#ffffff'),.5);material.opacity=material.userData.levelAlpha*alpha;material.transparent=material.userData.levelTransparent||alpha<1;}
+   if(model.name==='Blue Lab — Reactor core')for(const material of root.userData.materials||[])if(material.name==='Reactor plasma')material.emissiveIntensity=.55+.09*Math.sin(time*1.8);
    applyResidualAnchorVisual(root,model,p.anchorState);
    drawn.add(key);
   }
@@ -119,5 +123,5 @@ export class LevelScene3D {
   const e=this.entries.get(key);if(e){disposeCaitVisuals(e);this.scene.remove(e.group);if(e.native)e.native.dispose();else disposeModelObject(e.root);this.entries.delete(key);}
   for(const [entry,owner]of this.creatureVariants)if(owner===key){this.creatureVariants.delete(entry);disposeModelObject(entry.root);}
  }
- dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.renderer?.dispose();this.renderer=null;}
+ dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.terrain?.dispose();this.terrain=null;this.renderer?.dispose();this.renderer=null;}
 }

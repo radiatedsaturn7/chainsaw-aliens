@@ -1,3 +1,5 @@
+import {LAB_SCENERY,labSceneryPlacement} from '../model3d/LabSceneryModels.js';
+import {BLUE_LAB_SETTINGS} from '../model3d/LabLevelTheme.js';
 import {normalizeLevelScene3D} from '../model3d/LevelScene3D.js';
 import {CREATURE_CATALOG} from '../creatures/CreatureCatalog.js';
 import {openEditorForm} from './shared/editorForm.js';
@@ -3511,10 +3513,35 @@ export default class Editor {
 
   getScene3DMenuItems() {
     return [
+      {id:'graphics-lab-blue',label:'Use Blue Lab 3D Tiles',onClick:()=>this.useBlueLabTiles()},
+      {id:'graphics-ramp-up',label:'Paint Ramp Up /',onClick:()=>this.paintLabRamp('^')},
+      {id:'graphics-ramp-down',label:'Paint Ramp Down \\',onClick:()=>this.paintLabRamp('v')},
+      ...['core','mound','wall','pipe'].map(kind=>({id:'graphics-lab-'+kind,label:'Add '+({core:'Reactor Core',mound:'Robot Scrap Mound',wall:'Lab Wall Bay',pipe:'Foreground Pipe'})[kind],onClick:()=>this.addLabScenery(kind)})),
+      {id:'graphics-foreground3d',label:'Add 3D Foreground',onClick:()=>this.addModelScenery({foreground:true})},
       {id:'graphics-scene3d',label:'3D Scene Settings',onClick:()=>this.editScene3D()},
       {id:'graphics-background3d',label:'Add 3D Background',onClick:()=>this.addModelScenery({background:true})},
       {id:'graphics-model-placement',label:'3D Placement',hidden:!this.getSelectedDecal()?.model?.ref,onClick:()=>this.editModelPlacement3D()}
     ];
+  }
+
+  useBlueLabTiles() {
+    const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+    this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,...BLUE_LAB_SETTINGS});
+    this.commitScene3D(before);this.setGraphicsStatus('Blue lab surfaces enabled. Paint solid tiles or ramps in the usual workspace.');
+  }
+
+  paintLabRamp(char) {
+    this.setTileType(DEFAULT_TILE_TYPES.find(tile=>tile.char===char));this.mode='tile';this.tileTool='paint';this.setPanelTab('tiles');this.drawer.open=false;
+    this.setGraphicsStatus('Paint ramp tiles; connect their low and high ends to floor tiles.');
+  }
+
+  addLabScenery(kind) {
+    const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+    const [w,h,depth]=({core:[496,496,-135],mound:[400,172,-55],wall:[576,576,-200],pipe:[520,52,110]})[kind];
+    const at=this.resolveDecalPlacement(w,h),entry=labSceneryPlacement(kind,at.x,at.y,w,h,depth);entry.id+='-'+Date.now();
+    this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,enabled:true});
+    this.ensureDecals().push(entry);this.selectedDecalId=entry.id;this.mode='graphics';this.commitScene3D(before);
+    this.setGraphicsStatus('Added '+LAB_SCENERY[kind]+'. Drag it, or use 3D Placement for depth and size.');
   }
 
   commitScene3D(before) {
@@ -3527,19 +3554,22 @@ export default class Editor {
     const current=normalizeLevelScene3D(this.game.world.scene3d),yesNo=[{value:'yes',label:'Yes'},{value:'no',label:'No'}];
     const result=await openEditorForm('3D Side-scrolling Scene',[
       {id:'enabled',label:'Use 3D scene',value:current.enabled?'yes':'no',options:yesNo},
-      {id:'showTiles',label:'Show tile artwork (collision stays active)',value:current.showTiles?'yes':'no',options:yesNo},
+      {id:'fullColor',label:'Show authored colors (skip sepia / night-vision filter)',value:current.fullColor?'yes':'no',options:yesNo},
+      {id:'tileStyle',label:'Tile surfaces',value:current.tileStyle,options:[{value:'artwork',label:'Original tile artwork'},{value:'lab-blue',label:'Blue laboratory — solid 3D surfaces'}]},
+      {id:'tileDepth',label:'3D tile depth (pixels)',type:'number',value:current.tileDepth,min:16,max:256},
+      {id:'showTiles',label:'Show 2D tile artwork (collision stays active)',value:current.showTiles?'yes':'no',options:yesNo},
       {id:'perspective',label:'Perspective depth in playtest (editor uses front view)',value:current.perspective?'yes':'no',options:yesNo},
       {id:'background',label:'Background color',type:'text',value:current.background},
       {id:'light',label:'Lighting strength',type:'number',value:current.light,min:.1,max:4}
     ]);if(!result)return;
     const before=structuredClone({settings:current,decals:this.ensureDecals()});
-    this.game.world.scene3d=normalizeLevelScene3D({...result,enabled:result.enabled==='yes',showTiles:result.showTiles==='yes',perspective:result.perspective==='yes'});
+    this.game.world.scene3d=normalizeLevelScene3D({...result,fullColor:result.fullColor==='yes',enabled:result.enabled==='yes',showTiles:result.showTiles==='yes',perspective:result.perspective==='yes'});
     this.commitScene3D(before);this.setGraphicsStatus('3D scene updated. Gameplay stays on the side-scrolling plane.');
   }
 
   async editModelPlacement3D() {
     const selected=this.getSelectedDecal();if(!selected?.model?.ref)return;
-    const fields=[{id:'depth',label:'Depth in pixels (negative = background)',type:'number',value:selected.depth||0,max:0},
+    const fields=[{id:'depth',label:'Depth: negative behind, positive in front',type:'number',value:selected.depth||0,min:-4096,max:256},
       ...['x','y','w','h'].map(id=>({id,label:({x:'Level X',y:'Level Y',w:'Width',h:'Height'})[id],type:'number',value:selected[id],...(['w','h'].includes(id)?{min:1}:{})}))];
     for(const [i,axis] of ['X','Y','Z'].entries())fields.push({id:'r'+i,label:'Model rotation '+axis+' (degrees)',type:'number',value:(selected.model.rotation?.[i]||0)*180/Math.PI});
     const result=await openEditorForm('3D Placement',fields);if(!result)return;
@@ -3549,7 +3579,7 @@ export default class Editor {
     this.commitScene3D(before);this.setGraphicsStatus('3D placement updated');
   }
 
-  async addModelScenery({doodad=false,background=false}={}) {
+  async addModelScenery({doodad=false,background=false,foreground=false}={}) {
     try{
       let model,name,definition,ref;
       if(doodad){
@@ -3561,9 +3591,9 @@ export default class Editor {
       const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
       const visible=this.getVisibleWorldBounds();
       const placement=this.resolveDecalPlacement(background?visible.w:128,background?visible.h:128),size=this.game.world.tileSize||32;
-      if(background)this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,enabled:true});
+      if(background||foreground)this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,enabled:true});
       if(definition){placement.w=definition.widthM*size;placement.h=definition.heightM*size;}
-      const entry={id:`model-${Date.now()}-${Math.floor(Math.random()*9999)}`,name,model,depth:background?-256:0,doodadRef:ref||null,...placement,baseW:placement.w,baseH:placement.h,rotation:0};
+      const entry={id:`model-${Date.now()}-${Math.floor(Math.random()*9999)}`,name,model,depth:background?-256:foreground?110:0,doodadRef:ref||null,...placement,baseW:placement.w,baseH:placement.h,rotation:0};
       this.ensureDecals().push(entry);this.selectedDecalId=entry.id;this.commitScene3D(before);this.setGraphicsStatus(`Added ${name}. Use 3D Placement to set size, position and depth.`);
     }catch(error){this.setGraphicsStatus(error.message);}
   }

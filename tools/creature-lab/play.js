@@ -42,9 +42,11 @@ $('pair').onclick=()=>{
 };
 function visit(){
  performanceCapture?.cancel();
- const e=game.enemies.find(e=>e.creatureId===$('bay').value);if(!e&&$('bay').value!=='finishers')return;
+ const room=game.world.data.combatTest?.rooms?.find(r=>'room:'+r.id===$('bay').value);
+ const e=game.enemies.find(e=>e.creatureId===$('bay').value);if(!e&&!room&&$('bay').value!=='finishers')return;
  const preset=CREATURE_LAB_ENCOUNTERS[game.world.data.creatureLab?.encounterPreset];
- game.player.x=e?e.x-(preset?.source===e.creatureId?350:115):(game.world.data.spawn.x+.5)*game.world.tileSize;game.player.y=21*32-game.player.height/2-2;game.player.vx=game.player.vy=0;game.player.health=game.player.maxHealth;game.player.invulnTimer=1;
+ game.player.x=room?room.visitX:e?e.x-(preset?.source===e.creatureId?350:115):(game.world.data.spawn.x+.5)*game.world.tileSize;game.player.y=21*32-game.player.height/2-2;game.player.vx=game.player.vy=0;game.player.health=game.player.maxHealth;game.player.invulnTimer=1;
+ if(room&&game.friendlyCompanion){game.friendlyCompanion.x=room.visitX-60;game.friendlyCompanion.y=room.floorY-game.friendlyCompanion.height/2-2;game.friendlyCompanion.vx=game.friendlyCompanion.vy=0;}
  game.snapCameraToPlayer();frame.contentWindow.focus();
 }
 function drawContacts(ctx){
@@ -72,8 +74,14 @@ async function reset(){
  const {createCreatureLabLevel}=await import('/src/creatures/CreatureLabLevel.js');
  const createLevel=animationLab?(await import('/src/combat/CombatTestArena.js')).createCombatTestLevel:createCreatureLabLevel;
  const encounter=$('encounter').value;
+ if(encounter==='single'&&$('bay').value.startsWith('room:')){$('status').textContent='Select a creature for a single-creature encounter.';return;}
  const level=encounter==='single'?createCreatureLabSingle($('bay').value,{harmlessResidual:$('harmless').checked}):encounter==='all'?createLevel({harmlessResidual:$('harmless').checked}):createCreatureLabEncounter(encounter);
- game.enterEditor();game.applyWorldData(level);game.editor.startWithEverything=true;game.exitEditor({playtest:true});game.spawnPauseTimer=0;if(Object.hasOwn(CREATURE_LAB_ENCOUNTERS,encounter)){$('bay').value=prepareCreatureLabEncounter(game,encounter).source;}visit();
+ game.enterEditor();game.applyWorldData(level);game.editor.startWithEverything=true;game.exitEditor({playtest:true});game.spawnPauseTimer=0;
+ const selectedBay=$('bay').value;
+ for(const option of [...$('bay').options])if(option.value.startsWith('room:'))option.remove();
+ for(const room of level.combatTest?.rooms||[])if(room.id!=='reactor')$('bay').add(new Option('Room: '+room.name,'room:'+room.id));
+ if([...$('bay').options].some(o=>o.value===selectedBay))$('bay').value=selectedBay;
+ if(Object.hasOwn(CREATURE_LAB_ENCOUNTERS,encounter)){$('bay').value=prepareCreatureLabEncounter(game,encounter).source;}visit();
 }
 $('loadEncounter').onclick=()=>reset().catch(error=>{$('status').textContent=error.message;});
 $('visit').onclick=visit;$('reset').onclick=()=>reset().catch(error=>{$('status').textContent=error.message;});
@@ -90,6 +98,8 @@ async function monitor(now){
   if($('invulnerable').checked){game.player.invulnTimer=1;game.player.health=game.player.maxHealth;}
   const e=game.enemies.find(e=>e.creatureId===$('bay').value),s=e?.creatureState;
   if($('bay').value==='finishers')$('status').textContent='Rob finisher area · repeating husks and Couch Robot. Select any creature bay to inspect the current WIP enemies.';
+  const room=game.world.data.combatTest?.rooms?.find(r=>'room:'+r.id===$('bay').value);
+  if(room)$('status').textContent=room.name+' · Connected scenery room. Walk through the bulkhead passages or choose another bay. All props are editable in the level editor.';
   if(s)$('status').textContent=(CREATURE_LAB_ENCOUNTERS[game.world.data.creatureLab?.encounterPreset]?.instruction||'')+'\n'+`${e.creatureDefinition.name} · ${s.harmless?'harmless · ':''}${s.phase} · ${s.attack||'no attack'} · ${s.posture}\n`+Object.entries(s.components).map(([id,c])=>`${id}: ${c.health.toFixed(1)}${c.failed?' disabled':''}`).join(' | ')+(s.anchor?`Anchor ${s.anchor.health} HP · revealed ${s.anchor.revealedFor.toFixed(1)} s`:'')+(game.player.creatureRestraint?'\nGrabbed: move away to pull free, or cut the grabbing part.':'');
  }
  requestAnimationFrame(monitor);
