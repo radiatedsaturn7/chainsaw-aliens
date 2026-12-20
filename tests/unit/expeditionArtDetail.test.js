@@ -93,3 +93,16 @@ test('Interstate viaduct exposes open space between three girders without enteri
  assert.ok(girders.every(f=>f.vertices.every(i=>byId.get(i)[2]<-.525)));
  assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.destroyedCity).materials.some(m=>m.id==='steelOverpass'));
 });
+
+test('rooftop mechanical equipment remains behind the actor with a rounded, stepped silhouette',()=>{
+ const model=validateModelDocument(environmentSceneryModel(ENVIRONMENT_SCENERY.rooftopSkyline));
+ const byId=new Map(model.vertices.map(v=>[v.id,v.position]));
+ const faces=model.faces.filter(f=>f.material==='steelRooftopDuct');
+ const points=faces.flatMap(f=>f.vertices.map(i=>byId.get(i)));
+ assert.ok(faces.length>=500,'louvers, the exhaust elbow and two vertical stacks');
+ assert.ok(points.every(p=>p[2]<-.12),'keep mechanical equipment in the background');
+ const elbow=points.filter(([x,y])=>x>2.83&&x<3.82&&y>.45);
+ assert.ok(Math.max(...elbow.map(p=>p[1]))>1.1);
+ assert.ok(Math.max(...elbow.map(p=>p[2]))-Math.min(...elbow.map(p=>p[2]))>.03,'bend has depth');
+ assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.interstate).materials.some(m=>m.id==='steelRooftopDuct'));
+});

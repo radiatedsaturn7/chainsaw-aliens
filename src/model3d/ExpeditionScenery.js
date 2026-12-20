@@ -283,12 +283,42 @@ function roof(b){
  box(b,WIDTH,.18,2.18,0,-.105,-1.65,'concreteRubble');
  box(b,WIDTH,.50,.23,0,.15,-2.36,'concreteDistant');
  box(b,WIDTH,.074,.28,0,.43,-2.36,'linenSnow');
- for(const [x,w,h] of [[-6.13,.93,.59],[-3.40,1.41,.49],[2.43,.78,.90],[6.20,1.33,.46]]){
-  box(b,w,h,.61,x,h/2,-1.61,'steel');
-  for(let j=0;j<5;j++)box(b,w*.12,h*.29,.025,x+(j-2)*w*.16,h*.52,-1.289,'dark');
-  box(b,w+.06,.06,.64,x,h+.032,-1.61,'linenSnow');
+ mat(b,'steelRooftopDuct','Weathered galvanized air duct','#5e6a74',.32,.63);
+ mat(b,'steelRooftopEdge','Raised duct seams and braces','#879199',.25,.68);
+ mat(b,'concreteRooftopHood','Oxidized rooftop fan casing','#4a555e',.14,.84);
+ // The machinery belongs to the roof itself, not the playable lane.
+ for(const [i,[x,w,h]] of [[-6.13,.93,.59],[-3.40,1.41,.49],[2.43,.78,.90],[6.20,1.33,.46]].entries()){
+  const z=-1.61;
+  box(b,w*.84,.115,.63,x,.044,z,'concreteRubble');
+  box(b,w,h*.79,.61,x,.105+h*.395,z,'concreteRooftopHood');
+  const forward=z+.312,cy=.105+h*.41;
+  box(b,w*.72,h*.52,.017,x,cy,forward,'dark');
+  // Angled slats cast a repeating lip rather than five painted black bars.
+  for(let j=0;j<5;j++)b.add(new T.BoxGeometry(w*.67,h*.06,.071),'steelRooftopDuct',
+   [x,cy+(j-2)*h*.10,forward+.019],[.42,0,0]);
+  for(const d of [-1,1])box(b,w*.06,h*.60,.047,x+d*w*.372,cy,forward+.009,'steelRooftopEdge');
+  const y=.11+h*.79;
+  box(b,w*1.05,.067,.653,x,y,z,'steelRooftopDuct');
+  const snow=[[x-w*.52,y+.037,z-.29],[x-w*.25,y+.086,z-.32],[x+w*.11,y+.071,z-.286],[x+w*.48,y+.040,z-.31]];
+  const toe=snow.map(([a,c,d],j)=>[a,c-.018,d+.20+.09*Math.sin((i+1)*(j+1))]);
+  strip(b,[toe,snow],'linenSnow');
  }
- box(b,.35,1.03,.40,4.2,.50,-1.62,'rust');box(b,.49,.12,.55,4.2,1.04,-1.62,'steel');
+ // A broad extraction elbow and stack interrupt the row of rectangular units.
+ const bend=new T.CatmullRomCurve3([[2.64,.49,-1.68],[3.20,.49,-1.68],[3.52,.58,-1.68],[3.64,.88,-1.68],[3.64,1.16,-1.68]].map(p=>new T.Vector3(...p)));
+ b.add(new T.TubeGeometry(bend,12,.139,10,false),'steelRooftopDuct');
+ const collar=(t)=>{
+  const p=bend.getPointAt(t),axis=bend.getTangentAt(t);
+  const g=new T.CylinderGeometry(.154,.154,.05,12).applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis));
+  b.add(g,'steelRooftopEdge',p.toArray());
+ };
+ for(const t of [.08,.36,.69,.91])collar(t);
+ b.add(new T.CylinderGeometry(.215,.17,.083,12),'concreteRooftopHood',[3.64,1.20,-1.68]);
+ b.add(new T.CylinderGeometry(.217,.205,.044,12),'linenSnow',[3.64,1.255,-1.68]);
+ for(const [x,h] of [[-4.92,.74],[5.1,.48]]){
+  box(b,.33,.10,.34,x,.049,-1.9,'concreteRubble');
+  b.add(new T.CylinderGeometry(.094,.112,h,10),'steelRooftopDuct',[x,h/2+.08,-1.90]);
+  b.add(new T.CylinderGeometry(.173,.133,.064,12),'steelRooftopEdge',[x,h+.101,-1.90]);
+ }
 }
 // Branching silhouette: quiet clustered rows, not evenly spaced triangular cones.
 function spruce(b,x,scale,z,seed){
