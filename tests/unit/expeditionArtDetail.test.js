@@ -33,3 +33,22 @@ test('generated far lab scenery culls conservatively while preserving authored t
  assert.equal(generatedLabSceneryInView({...p,model:{...p.model,position:[-20,0,0]}},view,false),true);
  assert.equal(generatedLabSceneryInView({...p,labTheme:false},view,false),true);
 });
+
+test('ice cave has a closed-over vault with editable, shared strata across the entire span',()=>{
+ const m=validateModelDocument(environmentSceneryModel(ENVIRONMENT_SCENERY.iceCave));
+ const cap=m.faces.filter(f=>f.material==='concreteCavernSlate');
+ const bands=m.faces.filter(f=>f.material==='concreteCavernWetSlate');
+ assert.equal(bands.length,192);
+ assert.equal(cap.length,384);
+ const byId=new Map(m.vertices.map(v=>[v.id,v.position.join(',')]));
+ const positions=faces=>new Set(faces.flatMap(f=>f.vertices.map(i=>byId.get(i))));
+ const a=positions(cap),b=positions(bands);
+ assert.equal([...b].filter(p=>a.has(p)).length,98,'both material edges coincide at every section');
+ const roof=[...a].map(p=>p.split(',').map(Number)).filter(p=>Math.abs(p[1]-5.57)<1e-5);
+ assert.equal(roof.length,49);
+ assert.equal(Math.min(...roof.map(p=>p[0])),-8);
+ assert.equal(Math.max(...roof.map(p=>p[0])),8);
+ const model=buildModelObject(m);
+ assert(model.children.length>0);
+ disposeModelObject(model);
+});

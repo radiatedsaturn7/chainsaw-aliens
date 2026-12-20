@@ -52,18 +52,34 @@ function strip(b,rows,m){
 }
 function cave(b){
  terrain(b);shelf(b,'concreteRubble');
- // A single crooked vault, with an open tall chamber on the right rather
- // than two isolated mouths. Nonuniform strata extend across the entire room.
- const arch=[1.15,2.15,2.85,3.51,3.59,3.82,3.45,3.10,3.38,4.03,4.62,4.95,4.56,4.24,3.86,2.55,1.53];
- const row=(dy,z)=>arch.map((y,i)=>[i-8,y+dy+.16*Math.sin(i*1.4+z),z+.21*Math.cos(i*1.18)]);
- strip(b,[row(-.29,-2.7),row(0,-1.74),row(.39,-1.45),row(.62,-2.78)],'concreteRubble');
- strip(b,[row(-.62,-3.7),row(-.25,-2.72),row(.11,-2.80)],'concreteDistant');
- strip(b,[arch.map((_,i)=>[i-8,-.14,-4.0]),
-   arch.map((y,i)=>[i-8,y*.70,-3.7+.23*Math.sin(i*1.14)]),
-   arch.map((y,i)=>[i-8,y+.61,-4.0])],'concreteDistant');
- for(const i of [1,2,4,6,7,10,12,13,15]){
-  const h=.36+((i*7)%11)*.068;
-  b.add(iceSpike(.12+(i%4)*.038,h,i),'glassIce',[i-8+.23,arch[i]-.33-h*.5,-1.74],[Math.PI,0,.14*Math.sin(i)]);
+ // Draw continuous ceiling mass rather than putting two strips on a
+ // diagonal facade. Densify only the vault; retain large rock planes.
+ const arch=[2.46,2.96,3.29,3.58,3.71,3.77,3.55,3.22,3.37,3.98,4.53,4.82,4.61,4.24,3.86,3.26,2.81];
+ const sections=48;
+ const slope=(i)=>i===0?arch[1]-arch[0]:i===16?arch[16]-arch[15]:(arch[i+1]-arch[i-1])*.5;
+ const profile=Array.from({length:sections+1},(_,j)=>{
+  const k=j/3,i=Math.min(15,Math.floor(k)),t=k-i,t2=t*t,t3=t2*t;
+  const y=(2*t3-3*t2+1)*arch[i]+(t3-2*t2+t)*slope(i)+(-2*t3+3*t2)*arch[i+1]+(t3-t2)*slope(i+1);
+  const x=k-8;
+  return [x,y+.052*Math.sin(x*7.2)+.081*Math.sin(x*2.5+.7)];
+ });
+ const row=(dy,z,noise=1)=>profile.map(([x,y])=>[x,y+dy+noise*(.069*Math.cos(x*5.1+z)+.12*Math.sin(x*1.8+z)),z+noise*(.16*Math.cos(x*1.65)+.08*Math.sin(x*5))]);
+ const ledge=row(.21,-1.64),shoulder=row(.50,-1.32);
+ const cap=(t,z)=>profile.map(([x,y])=>[x,y+(5.57-y)*t+.055*Math.sin(x*4.4)*Math.sin(t*Math.PI),z+.13*Math.cos(x*1.9+t)]);
+ mat(b,'concreteCavernSlate','Cave ceiling overburden','#394652');
+ mat(b,'concreteCavernWetSlate','Layered wet cave stone','#4e6371');
+ mat(b,'concreteCavernDeepSlate','Cave ceiling recess','#24323f');
+ strip(b,[row(-.43,-3.6),row(-.28,-2.93),row(-.16,-2.37)],'concreteCavernDeepSlate');
+ strip(b,[row(-.16,-2.37),row(.02,-1.96),ledge],'concreteCavernSlate');
+ strip(b,[ledge,shoulder,cap(.61,-1.43)],'concreteCavernWetSlate');
+ strip(b,[cap(.61,-1.43),cap(.79,-1.55),cap(1,-1.57)],'concreteCavernSlate');
+ strip(b,[profile.map(([x])=>[x,-.14,-4.10]),
+   profile.map(([x,y])=>[x,y*.40,-4.00+.37*Math.sin(x*1.08)+.16*Math.sin(x*2.9)]),
+   profile.map(([x,y])=>[x,y*.78,-4.22+.19*Math.cos(x*.88)]),
+   profile.map(([x,y])=>[x,y+.61,-4.45])],'concreteCavernDeepSlate');
+ for(const i of [1,3,4,7,10,11,14,15]){
+  const h=.28+((i*7)%11)*.051;
+  b.add(iceSpike(.12+(i%4)*.038,h,i),'glassIce',[i-8+.23,arch[i]+.05-h*.5,-1.83],[Math.PI,0,.14*Math.sin(i)]);
  }
  for(const [x,h] of [[-7.25,1.32],[-5.7,.48],[-2.8,.68],[2.18,.48],[3.78,1.28],[6.5,1.74],[7.38,2.52]]){
   block(b,.50,x,.23,-1.69,[1.44,.73,1],'concreteRubble',x);
@@ -276,17 +292,12 @@ function fracture(b,pts,width,m){
  strip(b,[back,pts],m);
 }
 function polishCave(b){
- mat(b,'concreteDeepSlate','Wet slate fissure','#242c3b');
- mat(b,'concreteQuartz','Mineral seam','#8aa5b5');
  mat(b,'glassIceEdge','Fresh fractured ice edge','#9cd6df',.16,.28);
  // Uneven grounded cave pillars and ledges, with a hollow between them.
  for(const [x,z,levels] of [[-6.9,-1.22,[[-.66,.04,.92],[-.51,.47,.72],[-.37,.94,.52],[-.48,1.54,.4],[-.31,2.11,.31]]],[6.85,-1.32,[[.34,.02,.92],[.45,.51,.82],[.16,.93,.55],[.39,1.57,.48],[.45,2.37,.23]]]]){
   const rows=levels.map(([dx,y,w])=>[[x+dx-w*.43,y,z-.23],[x+dx-w*.11,y+.085,z+.14],[x+dx+w*.19,y-.03,z+.23],[x+dx+w*.55,y,z-.14]]);
   strip(b,rows,'concreteRubble');
  }
- const pts=[[-7.4,1.52],[-6.52,2.46],[-5.85,2.97],[-4.9,3.21],[-3.55,3.62],[-2.74,3.56],[-1.85,3.26],[-.64,2.97],[.43,3.51],[1.55,3.96],[2.62,4.58],[3.13,4.65],[4.08,4.55],[5.77,3.92],[6.85,2.94],[7.62,1.72]];
- for(const [off,w,z,m] of [[.0,.13,-1.51,'concreteDeepSlate'],[.26,.045,-1.48,'concreteQuartz'],[-.14,.08,-1.44,'concreteDeepSlate']])
-  fracture(b,pts.map(([x,y],i)=>[x,y+off+.045*Math.sin(i*3.2+off*19),z+(i%3)*.055]),w,m);
  ridge(b,[.93,.76,.43,.37,.16,.17,.24,.11,.08,.08,.11,.13,.28,.41,.53,.64,.94],-1.25,'concreteRubble');
  fracture(b,[[3.4,.24,-1.16],[3.72,.28,-1.15],[4.35,.19,-1.12],[4.87,.21,-1.10],[5.86,.13,-1.11],[6.37,.31,-1.14],[7.08,.37,-1.13]],.042,'glassIceEdge');
 }

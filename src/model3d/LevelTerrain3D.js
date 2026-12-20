@@ -4,7 +4,7 @@ export const LAB_TERRAIN_TILES=new Set(['#','^','v']);
 export function levelTileProfile(tile,size=32){return tile==='^'?[[0,-size],[size,-size],[size,0]]:tile==='v'?[[0,0],[0,-size],[size,-size]]:[[0,0],[0,-size],[size,-size],[size,0]];}
 // Surface appearance follows the authored room; collision remains the tile profile.
 const BIOME_SURFACES={
- 'ice-cave':{colors:[0x314657,0x557384,0xbde5ef,0x759cba],detail:'ice'},
+ 'ice-cave':{colors:[0x314657,0x557384,0xbde5ef,0x566c78],detail:'ice'},
  'destroyed-city':{colors:[0x413b37,0x5d554d,0x9c8472,0x665651],detail:'concrete'},
  interstate:{colors:[0x33383c,0x484d4e,0xb79d65,0x696d6b],detail:'asphalt'},
  'rooftop-skyline':{colors:[0x444950,0x697483,0x9daab7,0x596473],detail:'concrete'},
@@ -56,20 +56,23 @@ function serviceDeckTexture(){
 }
 // Adjacent slices share contour samples: one fitted escarpment, not a
 // vertical stack of unrelated rocks. Hard ridges taper above the doorway.
-function cliffSlice(row,size,depth){
+function cliffSlice(row,size,depth,cave){
  const positions=[], triangles=[],uv=[];
  for(let i=0;i<=3;i++){
   const y=row+i/3, taper=Math.min(1,Math.max(0,(16-y)/2.5));
   const drift=.17*Math.sin(y*.58)+.08*Math.cos(y*1.39);
   const width=(.85+taper*(.56+.42*Math.sin(y*.43+.6)+.13*Math.sin(y*2.6)))*size;
   const front=depth/2+size*.10;
+  // The cave shoulder rolls into the vista, away from the play plane.
+  // Preserve the original tundra profile and the clearance at the lintel.
+  const shoulder=cave?taper*Math.max(0,Math.min(1,(14.5-y)/6.2))*(2.55+.26*Math.sin(y*.91)):0;
   const ridge=[
    [-.28,front-size*.50],
    [-.04+drift,front+size*(.34+.09*Math.sin(y*1.8))],
    [.31+drift,front+size*(.17+.12*Math.cos(y*1.2))],
    [.64+drift,front+size*(.22+.14*Math.sin(y*.8+.8))],
-   [width/size,front-size*.13],
-   [width/size+.27*taper,-depth*.20]
+   [width/size+shoulder*.36,front-size*.13-(cave?depth*.18:0)],
+   [width/size+.27*taper+shoulder,-depth*(cave?.57:.20)]
   ];
   for(const [x,z] of ridge){positions.push(x*size,-i*size/3,z);uv.push(x*.65,y*.25);}
   if(i>0)for(let k=0;k<ridge.length-1;k++){
@@ -86,7 +89,7 @@ export class LevelTerrain3D{
   this.biomes=new Map(Object.entries(BIOME_SURFACES).map(([id,{colors,detail}])=>{
    const materials=colors.map(color=>new T.MeshStandardMaterial({color,roughness:.91,metalness:0}));
    materials[1].map=terrainDetail(detail);
-   if(id==='ice-cave'||id==='tundra'){materials[3].flatShading=true;materials[3].map=terrainDetail(id==='tundra'?'rock':detail);materials[3].map.wrapS=materials[3].map.wrapT=T.RepeatWrapping;}
+   if(id==='ice-cave'||id==='tundra'){materials[3].flatShading=true;materials[3].map=terrainDetail('rock');materials[3].map.wrapS=materials[3].map.wrapT=T.RepeatWrapping;}
    return [id,materials];
   }));
   this.shell=new T.MeshStandardMaterial({color:0x2d3f47,metalness:.34,roughness:.73});this.panel=new T.MeshStandardMaterial({color:0x596567,metalness:.24,roughness:.76,map:terrainDetail('steel')});this.serviceDeck=new T.MeshStandardMaterial({color:0xb7b9b5,roughness:.82,metalness:.18,map:serviceDeckTexture()});this.trim=new T.MeshStandardMaterial({color:0x8c8e7f,metalness:.38,roughness:.59});this.light=new T.MeshStandardMaterial({color:0xffcd93,emissive:0xf29d56,emissiveIntensity:.92,roughness:.35});
@@ -157,8 +160,8 @@ export class LevelTerrain3D{
    // Low-relief rocky ice face stays above the door clearance. The collision
    // wall is unchanged and the door jamb uses its original tile depth.
    if(biome&&edge&&(room.id==='ice-cave'||room.id==='tundra')){
-    const k='expedition-cliff:'+size+':'+depth+':'+y;
-    if(!this.geometries.has(k))this.geometries.set(k,cliffSlice(y,size,depth));
+    const cave=room.id==='ice-cave',k='expedition-cliff:'+size+':'+depth+':'+y+(cave?'':':tundra');
+    if(!this.geometries.has(k))this.geometries.set(k,cliffSlice(y,size,depth,cave));
     const cliff=new T.Mesh(this.geometries.get(k),biome[3]);cliff.userData.expeditionCliff=true;group.add(cliff);
    }
    this.group.add(group);this.entries.set(key,group);
