@@ -65,3 +65,52 @@ test('default outdoor sky gets varied haze without replacing an authored backgro
  assert(s.background.isColor);assert.equal(s.background.getHexString(),'802a5f');
  l.dispose();
 });
+
+test('industrial ceiling bays and downlights stay attached to the level and clear of the player plane',()=>{
+ const scene=new T.Scene(),lighting=new LabSceneLighting(scene),ambient=new T.HemisphereLight(),key=new T.DirectionalLight();
+ const w={...world,data:{combatTest:{rooms:[
+  {id:'dock',minX:0,maxX:1024,floorY:21*32},
+  {id:'ice-cave',minX:1024,maxX:2048,floorY:21*32}
+ ]}}};
+ const snapshot=JSON.stringify(w.data),c={x:432,y:445,width:800,distance:800};
+ const config={...settings,world:w};
+ lighting.update(c,config,ambient,key);
+ const visible=()=>lighting.ceilings.bays.filter(b=>b.group.visible);
+ const positions=()=>visible().map(b=>b.group.position.x).sort((a,b)=>a-b);
+ const initial=positions();
+ assert(initial.length>0&&initial.length<=7);
+ const spot=lighting.downlights[0];
+ assert(spot.isSpotLight&&spot.intensity>0);
+ const spotPosition=spot.position.toArray();
+ assert.equal(key.target.position.x,c.x);
+ assert(visible().every(b=>b.group.position.z<0&&b.group.position.y>-320));
+ lighting.update({...c,x:442},config,ambient,key);
+ assert.deepEqual(positions(),initial);
+ assert.deepEqual(spot.position.toArray(),spotPosition);
+ assert.equal(key.target.position.x,442);
+ lighting.update({...c,x:1850},config,ambient,key);
+ assert.equal(visible().length,0);
+ assert(lighting.downlights.every(l=>l.intensity===0));
+ assert.equal(key.target.position.lengthSq(),0);
+ lighting.update(c,{...config,tileStyle:'artwork'},ambient,key);
+ assert.equal(lighting.root.visible,false);
+ assert(lighting.downlights.every(l=>l.intensity===0));
+ assert.equal(JSON.stringify(w.data),snapshot);
+ lighting.dispose();
+ assert.equal(scene.children.length,0);
+});
+
+test('grated deck is restricted to stock reactor and dock flat floors',()=>{
+ const scene=new T.Scene(),terrain=new LevelTerrain3D(scene);
+ const w={...world,getTile:(x,y)=>y===21?(x===5?'^':'#'):'.'};
+ terrain.update(w,{x:0,y:520,width:1360,height:210},{...settings,world:w});
+ const deck=(x,tile)=>[...terrain.entries].find(([k])=>k.startsWith(x+':21:'+tile+':'))?.[1];
+ assert(deck(4,'#').children.some(x=>x.material===terrain.serviceDeck));
+ assert(deck(5,'^').children.every(x=>x.material!==terrain.serviceDeck));
+ assert(deck(33,'#').children.every(x=>x.material!==terrain.serviceDeck));
+ const map=terrain.serviceDeck.map;
+ assert.equal(map.image.width,64);
+ assert(new Set(map.image.data).size>55);
+ terrain.dispose();
+ assert.equal(scene.children.length,0);
+});

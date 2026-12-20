@@ -37,6 +37,23 @@ function terrainDetail(profile){
  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
  return tex;
 }
+// Separate tread plates from vertical painted steel. The slot shadows and
+// edges are baked at tile scale; ramps and collision surfaces are untouched.
+function serviceDeckTexture(){
+ const n=64,pixels=new Uint8Array(n*n*4),steel=authoredAtlasRGBA('paintSteel');
+ for(let z=0;z<n;z++)for(let x=0;x<n;x++){
+  const i=(z*n+x)*4,g=steel?.[(((z*2+17)%AUTHORED_ATLAS_SIZE)*AUTHORED_ATLAS_SIZE+(x*2+2))*4]??200;
+  const rim=x<3||x>=61||z<8||z>=56||z===31||z===32;
+  const slit=x%6===2||x%6===3, lip=x%6===4;
+  const seam=x===0||z===1||z===62;
+  const v=seam?g*.22:rim?g*.50:slit?g*.22:lip?g*.79:g*.56;
+  const stripe=(z===4||z===5||z===58||z===59)&&((x+z)%18<10);
+  pixels.set(stripe?[166,128,68,255]:[v,v*.99,v*.94,255],i);
+ }
+ const tex=new T.DataTexture(pixels,n,n,T.RGBAFormat);tex.colorSpace=T.SRGBColorSpace;
+ tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
+ return tex;
+}
 // Adjacent slices share contour samples: one fitted escarpment, not a
 // vertical stack of unrelated rocks. Hard ridges taper above the doorway.
 function cliffSlice(row,size,depth){
@@ -72,7 +89,7 @@ export class LevelTerrain3D{
    if(id==='ice-cave'||id==='tundra'){materials[3].flatShading=true;materials[3].map=terrainDetail(id==='tundra'?'rock':detail);materials[3].map.wrapS=materials[3].map.wrapT=T.RepeatWrapping;}
    return [id,materials];
   }));
-  this.shell=new T.MeshStandardMaterial({color:0x2d3f47,metalness:.34,roughness:.73});this.panel=new T.MeshStandardMaterial({color:0x596567,metalness:.24,roughness:.76,map:terrainDetail('steel')});this.trim=new T.MeshStandardMaterial({color:0x8c8e7f,metalness:.38,roughness:.59});this.light=new T.MeshStandardMaterial({color:0xffcd93,emissive:0xf29d56,emissiveIntensity:.92,roughness:.35});
+  this.shell=new T.MeshStandardMaterial({color:0x2d3f47,metalness:.34,roughness:.73});this.panel=new T.MeshStandardMaterial({color:0x596567,metalness:.24,roughness:.76,map:terrainDetail('steel')});this.serviceDeck=new T.MeshStandardMaterial({color:0xb7b9b5,roughness:.82,metalness:.18,map:serviceDeckTexture()});this.trim=new T.MeshStandardMaterial({color:0x8c8e7f,metalness:.38,roughness:.59});this.light=new T.MeshStandardMaterial({color:0xffcd93,emissive:0xf29d56,emissiveIntensity:.92,roughness:.35});
  }
  clear(){for(const e of this.entries.values())this.group.remove(e);this.entries.clear();for(const g of this.geometries.values())g.dispose();this.geometries.clear();}
  geometry(tile,size,depth){const key=tile+':'+size+':'+depth;if(!this.geometries.has(key)){const shape=new T.Shape();levelTileProfile(tile,size).forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:1,bevelThickness:.68,bevelSize:.68,curveSegments:1});g.translate(0,0,-depth/2);this.geometries.set(key,g);}return this.geometries.get(key);}
@@ -91,7 +108,7 @@ export class LevelTerrain3D{
   const enabled=settings.tileStyle==='lab-blue'&&world;this.group.visible=Boolean(enabled);if(!enabled){if(this.entries.size)this.clear();return;}
   const size=world.tileSize||32,depth=settings.tileDepth||80,signature=size+':'+depth;if(this.signature!==signature){this.clear();this.signature=signature;}
   const active=new Set(),left=Math.max(0,Math.floor(view.x/size)-3),right=Math.min(world.width-1,Math.ceil((view.x+view.width)/size)+3),top=Math.max(0,Math.floor(view.y/size)-3),bottom=Math.min(world.height-1,Math.ceil((view.y+view.height)/size)+3);
-  const rooms=(world.data?.combatTest?.rooms??[]).filter(r=>this.biomes.has(r.id));
+  const rooms=world.data?.combatTest?.rooms??[];
   const zoneByColumn=new Map();
   for(let x=left;x<=right;x++){
    const room=rooms.find(r=>x*size>=r.minX&&(x*size<r.maxX||(r===rooms.at(-1)&&x*size===r.maxX)));
@@ -117,8 +134,10 @@ export class LevelTerrain3D{
      lip.position.set(size/2,-lipHeight/2,0);group.add(lip);
      // Keep the top face in the exact existing floor plane and add surface
      // character to the visible deck behind the leading lip.
-     const deck=new T.Mesh(this.panelGeometry(size-1,.35,Math.max(1,depth-5),x,0),biome?.[1]??this.panel);
-     deck.position.set(size/2,.12,0);group.add(deck);
+     const grated=(room?.id==='reactor'||room?.id==='dock')&&y*size===(room.floorY??21*size);
+     const deckDepth=Math.max(1,depth-5);
+     const deck=new T.Mesh(grated?this.box(size-1,.35,deckDepth):this.panelGeometry(size-1,.35,deckDepth,x,0),grated?this.serviceDeck:biome?.[1]??this.panel);
+     deck.position.set(size/2,grated ? .86 : .12,0);group.add(deck);
      if(snow){const bank=new T.Mesh(this.box(size-.05,lipHeight,1.2),biome[2]);bank.position.set(size/2,-lipHeight/2,depth/2+1.3);group.add(bank);}
      if(highway&&x%4!==0){const stripe=new T.Mesh(this.box(size-2,2,1.2),biome[2]);stripe.position.set(size/2,-6,depth/2+1.25);group.add(stripe);}
      if(!biome&&x%4===1){const light=new T.Mesh(this.box(size*.5,1.5,1),this.light);light.position.set(size/2,-4,depth/2+1.4);group.add(light);}
@@ -135,5 +154,5 @@ export class LevelTerrain3D{
   }
   for(const [key,entry]of this.entries)if(!active.has(key)){this.group.remove(entry);this.entries.delete(key);}
  }
- dispose(){this.clear();for(const m of [this.shell,this.panel,this.trim,this.light,...[...this.biomes.values()].flat()]){m.map?.dispose();m.dispose();}this.group.removeFromParent();}
+ dispose(){this.clear();for(const m of [this.shell,this.panel,this.serviceDeck,this.trim,this.light,...[...this.biomes.values()].flat()]){m.map?.dispose();m.dispose();}this.group.removeFromParent();}
 }

@@ -1,4 +1,5 @@
 import * as T from '../vendorBridge/three.js';
+import {AUTHORED_ATLAS_SIZE,authoredAtlasRGBA} from './AuthoredSceneryAtlas.js';
 
 // Small fixed light pool. Fixtures are tied to world coordinates, never to
 // the camera, so scrolling doesn't drag the light across the set.
@@ -34,10 +35,70 @@ function skyTexture(code){
 }
 const BAY=256;
 const fixtureHeight=5.15;
+const ROOM_RIGS={
+ reactor:{span:254,elevation:432,depth:1.20,steel:0x42535b,accent:0x9e7b43,light:0xffd6a5},
+ dock:{span:298,elevation:429,depth:1.35,steel:0x3a4746,accent:0x8e7948,light:0xffc184},
+ office:{span:256,elevation:419,depth:1.10,steel:0x414745,accent:0x667775,light:0xe2d9ba},
+ hospital:{span:272,elevation:416,depth:1.18,steel:0x4a5350,accent:0x58756e,light:0xdeebd8}
+};
+const roomRig=id=>Object.hasOwn(ROOM_RIGS,id)?ROOM_RIGS[id]:null;
+const MAX_RIGS=7;
+// Recessed ceiling bays: thin front flange, deep rear deck and transverse ribs.
+// Above the action plane, presentation only, pooled and locked to room coordinates.
+class RoomCeilings {
+ constructor(root){
+  this.box=new T.BoxGeometry(1,1,1);
+  const steel=authoredAtlasRGBA('paintSteel');
+  this.map=new T.DataTexture(steel,AUTHORED_ATLAS_SIZE,AUTHORED_ATLAS_SIZE,T.RGBAFormat);
+  this.map.colorSpace=T.SRGBColorSpace;this.map.magFilter=T.LinearFilter;
+  this.map.minFilter=T.LinearMipmapLinearFilter;this.map.generateMipmaps=true;this.map.needsUpdate=true;
+  this.bays=Array.from({length:MAX_RIGS},()=>{
+   const group=new T.Group(),steel=new T.MeshStandardMaterial({roughness:.84,metalness:.26,map:this.map}),
+    accent=new T.MeshStandardMaterial({roughness:.88,metalness:.21}),
+    dark=new T.MeshStandardMaterial({color:0x151b1c,roughness:.91}),
+    lens=new T.MeshStandardMaterial({roughness:.48});
+   const beams=[steel,dark,steel,steel,accent,dark,lens,steel].map(m=>new T.Mesh(this.box,m));
+   group.add(...beams);root.add(group);
+   return {group,beams,steel,accent,dark,lens};
+  });
+ }
+ update(c,rooms,tileDepth,tileSize){
+  const width=c.width||800,min=c.x-width/2-320,max=c.x+width/2+320;
+  const visible=[];
+  for(const r of rooms){
+   const style=roomRig(r.id);if(!style||r.maxX<min||r.minX>max)continue;
+   for(let x=r.minX+40;x+104<r.maxX;x+=style.span){
+    const span=Math.min(style.span,r.maxX-x-30);
+    if(x+span>min&&x<max)visible.push({x,span,r,style});
+   }
+  }
+  visible.sort((a,b)=>Math.abs(a.x+a.span/2-c.x)-Math.abs(b.x+b.span/2-c.x));
+  for(let i=0;i<this.bays.length;i++){
+   const {group,beams,steel,accent,lens}=this.bays[i],bay=visible[i];group.visible=Boolean(bay);
+   if(!bay)continue;
+   const {x,span,r,style}=bay,depth=tileDepth*style.depth;
+   const floor=Number.isFinite(r.floorY)?r.floorY:21*tileSize;
+   group.position.set(x+span/2,-floor+style.elevation*tileSize/32,-tileDepth*.75);
+   steel.color.set(style.steel);accent.color.set(style.accent);lens.color.set(style.light);
+   lens.emissive.set(style.light);lens.emissiveIntensity=1.45;
+   const place=(j,w,h,d,x,y,z)=>{beams[j].scale.set(w,h,d);beams[j].position.set(x,y,z);};
+   place(0,span-12,13,depth,0,9,0); // ceiling deck
+   place(1,span-20,4,depth*.81,0,.5,-depth*.045); // recessed underside
+   place(2,16,38,depth+5,-span/2+8,8,0); // cross rib
+   place(3,span-25,16,10,0,-2,depth/2-4); // near flange
+   place(4,span-28,2.4,3,0,-10,depth/2+1); // flange trim
+   place(5,span*.46,8,21,0,-7,-depth*.02); // flush light housing
+   place(6,span*(r.id==='hospital'?.33:.40),2,r.id==='office'?17:12,0,-12,-depth*.02);
+   place(7,r.id==='hospital'?28:20,70,22,-span/2+8,43,-depth*.35); // back hanger to plenum
+  }
+  return visible;
+ }
+ dispose(){this.box.dispose();this.map.dispose();for(const b of this.bays){for(const key of ['steel','dark','accent','lens'])b[key].dispose();}}
+}
 export class LabSceneLighting {
  constructor(scene){
   this.scene=scene;this.skies=new Map(); this.fog=new T.Fog(0x102635,1000,2200);
-  this.root=new T.Group();scene.add(this.root);
+  this.root=new T.Group();scene.add(this.root);this.ceilings=new RoomCeilings(this.root);
   this.shell=new T.MeshStandardMaterial({color:0x414446,roughness:.81,metalness:.18});
   this.rim=new T.MeshStandardMaterial({color:0x141b20,roughness:.85});
   this.post=new T.BoxGeometry(10,1,11);this.foot=new T.BoxGeometry(20,5,21);this.arm=new T.BoxGeometry(9,4,26);
@@ -56,6 +117,10 @@ export class LabSceneLighting {
   this.bounces=Array.from({length:2},()=>{
    const lamp=new T.PointLight(0xffce9b,0,330,2);this.root.add(lamp);return lamp;
   });
+  this.downlights=Array.from({length:3},()=>{
+   const spot=new T.SpotLight(0xffd6a5,0,618,.53,.75,2);
+   this.root.add(spot,spot.target);return spot;
+  });
  }
  update(c,settings,ambient,key){
   const ownFog=this.scene.fog===this.fog, enabled=settings.tileStyle==='lab-blue'&&Boolean(settings.world?.data?.combatTest?.rooms);
@@ -63,27 +128,34 @@ export class LabSceneLighting {
   if(!enabled){
    if(ownFog)this.scene.fog=null;
    if([...this.skies.values()].includes(this.scene.background))this.scene.background=new T.Color(settings.background);
-   for(const lamp of this.bounces)lamp.intensity=0;
+   for(const lamp of [...this.bounces,...this.downlights])lamp.intensity=0;
    ambient.color.set(0xddeeff);ambient.groundColor.set(0x524236);
+   key.target.position.set(0,0,0);key.target.updateMatrixWorld();
    return;
   }
   const rooms=settings.world.data.combatTest.rooms;
+  const size=settings.world.tileSize||32;
+  const ceilings=this.ceilings.update(c,rooms,settings.tileDepth,size);
   const zone=(x)=>ZONES[rooms.find(r=>x>=r.minX&&x<r.maxX)?.id]||LAB;
   const current=rooms.find(r=>c.x>=r.minX&&c.x<r.maxX)?.id;
-  const palette=zone(c.x), openAir=Boolean(SKY[current])&&current!=='ice-cave';
+  const palette=zone(c.x),indoor=Boolean(roomRig(current)), openAir=Boolean(SKY[current])&&current!=='ice-cave';
   const sky=String(settings.background).toLowerCase()===DEFAULT_BLUE_LAB_SKY?SKY[current]??settings.background:settings.background;
   if(openAir&&String(settings.background).toLowerCase()===DEFAULT_BLUE_LAB_SKY){
    if(!this.skies.has(current))this.skies.set(current,skyTexture(sky));
    this.scene.background=this.skies.get(current);
   }else if(this.scene.background?.isColor)this.scene.background.set(sky);
   else this.scene.background=new T.Color(sky);
-  ambient.color.set(palette[0]);ambient.groundColor.set(palette[1]);ambient.intensity=(openAir?2.45:1.92)*settings.light;
-  key.color.set(palette[0]);key.intensity=2.2*settings.light;
+  ambient.color.set(palette[0]);ambient.groundColor.set(palette[1]);ambient.intensity=(openAir?2.45:indoor?1.36:1.92)*settings.light;
+  key.color.set(palette[0]);key.intensity=(indoor?1.25:2.2)*settings.light;
+  // Directional target otherwise stayed at world origin: the fill grazed the
+  // walls increasingly hard the farther right a bay was built.
+  key.target.position.set(indoor?c.x:0,indoor?-(c.y??0):0,0);
+  key.target.updateMatrixWorld();
   this.fog.color.set(sky);
   // Near plane and the full walkable floor stay crisp. Only deeper scenery fades.
   this.fog.near=c.distance+40;this.fog.far=c.distance+1500;
   this.scene.fog=this.fog;
-  const size=settings.world.tileSize||32, floor=21*size;
+  const floor=21*size;
   const anchor=Math.floor(c.x/BAY);
   const locations=this.fixtures.map(({group,emissive,post,foot},i)=>{
    const k=anchor-2+i, x=k*BAY+BAY/2, color=zone(x)[2];
@@ -102,11 +174,21 @@ export class LabSceneLighting {
    const loc=nearest[i];
    if(!loc){lamp.intensity=0;continue;}
    lamp.color.set(loc.color);lamp.position.set(loc.x,-floor+size*(fixtureHeight-.22),-settings.tileDepth*.29);
-   lamp.intensity=30000*settings.light*Math.max(0,1-Math.abs(loc.x-c.x)/450);
+   lamp.intensity=22000*settings.light*Math.max(0,1-Math.abs(loc.x-c.x)/450);
+  }
+  for(const [i,spot] of this.downlights.entries()){
+   const loc=ceilings[i], x=loc&&loc.x+loc.span/2;
+   const reach=loc?.style.span*1.10;
+   if(!loc||Math.abs(x-c.x)>=reach){spot.intensity=0;continue;}
+   const top=Number.isFinite(loc.r.floorY)?loc.r.floorY:floor;
+   spot.color.set(loc.style.light);
+   spot.position.set(x,-top+loc.style.elevation*size/32-18,-settings.tileDepth*.78);
+   spot.target.position.set(x+27,-top,-settings.tileDepth*.27);
+   spot.intensity=550000*settings.light*Math.max(0,1-Math.abs(x-c.x)/reach);
   }
  }
  dispose(){
-  this.root.removeFromParent();if(this.scene.fog===this.fog)this.scene.fog=null;
+  this.ceilings.dispose();this.root.removeFromParent();if(this.scene.fog===this.fog)this.scene.fog=null;
   for(const [id,sky] of this.skies){if(this.scene.background===sky)this.scene.background=null;sky.dispose();}this.skies.clear();
   for(const f of this.fixtures)f.emissive.dispose();
   for(const item of [this.body,this.trim,this.diffuser,this.post,this.foot,this.arm,this.shell,this.rim])item.dispose();
