@@ -34,7 +34,7 @@ import CreatureEntity,{CreatureAnchor} from '../creatures/CreatureEntity.js';
 import HangingCable from '../entities/HangingCable.js';
 import {tickZombieVoice,finisherSawIntensity} from '../combat/CombatAudio.js';
 import {beginModelDeath,tickModelDeath,tryFinisher,tickFinisher,cancelFinisher} from '../combat/CombatRuntime.js';
-import {tickCombatTestArena} from '../combat/CombatTestArena.js';
+import {animationLabPlayerModel, tickCombatTestArena} from '../combat/CombatTestArena.js';
 import {visibleFireLevel} from '../audio/FireCrackle.js';
 import {getBuiltInActorWeaponMuzzle} from '../entities/BuiltInActorVisuals.js';
 import {prepareNativeCharacter} from '../characters/NativeGameplayCharacters.js';
@@ -3003,6 +3003,8 @@ export default class Game {
     this.world.reset();
     enterCreatureProgress(this);
     this.player = new Player(this.spawnPoint.x, this.spawnPoint.y);
+    const labPlayerModel = animationLabPlayerModel(this.world, playtest);
+    if (labPlayerModel) this.player.gameplayModelRef = labPlayerModel;
     // Labs test real combat; persistent campaign cheats must not silently veto hits.
     this.player.ignoreSavedDamageCheat = !!(this.world.data?.creatureLab?.enabled || this.world.data?.combatTest?.enabled);
     this.items?.beginRun();

@@ -1,8 +1,22 @@
+import {nativeCharacterDescriptor} from '../characters/GameplayCharacterCatalog.js';
 import {addAnimationLabRooms} from '../model3d/AnimationLabRooms.js';
 import {dressAnimationLab} from '../model3d/LabLevelTheme.js';
 import actors from '../content/combat-test-actors.json' with {type:'json'};
 import {createCreatureLabLevel} from '../creatures/CreatureLabLevel.js';
 export const COMBAT_ARENA_NAME='Rob Chainsaw Animation Lab';
+// Only the 3D Animation Lab's new playtest player gets this override. Keeping
+// it on the instance prevents asynchronous legacy Actor hydration replacing the
+// rig, without rewriting anyone's Actor document or changing campaign visuals.
+export function animationLabPlayerModel(world,playtest=false){
+ const lab=world?.data?.combatTest,scene=world?.scene3d,size=world?.tileSize;
+ if(!playtest||scene?.enabled!==true||scene.tileStyle!=='lab-blue'||lab?.enabled!==true||!Number.isFinite(size)||size<=0)return null;
+ const rooms=Array.isArray(lab.rooms)?lab.rooms:[];
+ const reactor=rooms.find(room=>room?.id==='reactor'),dock=rooms.find(room=>room?.id==='dock');
+ if(reactor?.minX!==0||reactor.maxX!==48*size||reactor.floorY!==21*size||
+    !(dock?.minX>=reactor.maxX)||dock.maxX!==dock.minX+32*size||dock.floorY!==reactor.floorY)return null;
+ const model=Object.hasOwn(lab,'previewPlayerModel')?lab.previewPlayerModel:'Rob Lab Coat';
+ return nativeCharacterDescriptor(model)?model:null;
+}
 // Keep the established finisher area beside the same authored creature bays used by the inspection lab.
 export function createCombatTestLevel(options={}){
  const level=createCreatureLabLevel(options),offset=48,shift=p=>({...p,x:p.x+offset});
