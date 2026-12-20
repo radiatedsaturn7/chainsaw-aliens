@@ -15,10 +15,16 @@ A standalone editable story chapter for Chainsaw Aliens. From the Level Editor, 
 
 The flamethrower finishes the opening chapter, not the whole run. Use the right-side ledges to climb out of the decontamination vault, retrace the route east through the station, then melt the packed-snow plug just beyond the station. The chainsaw cannot open it.
 
-In the Freight Concourse, the upper route crosses the Busbar Gantry and Switchgear Gallery. Down + Jump through the grate takes you into the Coolant Pump Hall and Filter Tunnels, then up the Spillway Riser. Both lanes join at Relay Control. Approach the counterweight control and use Interact to lift the heavy debris from the East Lookout passage. That lookout is the current eastern end, not the full-map finale. See [campaign scale and design targets](frozen-core-campaign-plan.md).
+In the Freight Concourse, the upper route crosses the Busbar Gantry and Switchgear Gallery. Down + Jump through the grate takes you into the Coolant Pump Hall and Filter Tunnels, then up the Spillway Riser. Both lanes join at Relay Control. Approach the counterweight control and use Interact to lift the heavy debris from the East Lookout passage. From the lookout, the masonry doorway leads into the next urban wing. See [campaign scale and design targets](frozen-core-campaign-plan.md).
+
+## Urban Viaduct
+
+Past East Lookout, enter through the soot-brick portal and choose the upper tramway or the lower service branch. The upper way climbs the ramp and reuses the flamethrower on a packed-snow drift. For the lower route, press Down + Jump on the Transfer Hall grate. Cross the cable trench on its dry grating, pass through the brake house and storm drain, then climb the one-way platforms at the signal tower to rejoin the upper route. In the brake house, an optional board-covered niche hides a full-heal session checkpoint. Cut or burn the boards and use Interact beside the checkpoint. The signal tower also has an ordinary checkpoint.
+
+Courier Vestibule is the current eastern boundary, not the full-map finale. The original ending banner at the flamethrower still marks the end of the opening chapter.
 
 ## Editing and testing
 
 The level is generated as a native v1 Level Editor document, including regular terrain, regions, enemies and model decals. The six new art modules show up in the Model Editor through the stock scenery catalog. The authored quantities and pacing are in `src/model3d/FrozenCoreCampaign.js`. The `frozenCoreCampaign` field is preserved on editor save; it separately tracks tile-coordinate story points, gates and wave spawn positions. If moving rooms far enough to change their beats, update those coordinates too. Use native Playtest to check the dry and flooded routes, the acid crossing, and both return gates; playtest starts the chapter over and does not write story progress to the ordinary campaign.
 
-Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and its first expansion wing, not the completed full campaign.
+Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and the East Works and Urban Viaduct wings, not the completed full campaign.

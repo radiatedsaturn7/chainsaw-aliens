@@ -36,7 +36,14 @@ The **68 equipment-colored door objects** set a scale marker for access checks, 
 
 ## Currently built
 
-The Frozen Core opening contains ten named destinations and subsections, some of which are parts of one connected native room. Do not add all ten to the room census. East Works adds ten actual distinct, playable native room IDs, verified with the World room partitioner. It has one permanent equipment gate (the meltable snow plug) and one local mechanism (the counterweight), an upper and a lower route, and a high lookout marking the current boundary. The original story seals and gas-station fight are retained.
+The Frozen Core opening contains ten named destinations and subsections, some of which are parts of one connected native room. Do not add all ten to the room census. East Works adds ten actual distinct, playable native room IDs, verified with the World room partitioner. It has one permanent equipment gate (the meltable snow plug) and one local mechanism (the counterweight), an upper and a lower route, and a high lookout linking to the next wing. The original story seals and gas-station fight are retained.
+
+Urban Viaduct adds nine separately verified native rooms adjoining the urban infrastructure path. The upper route reuses one equipment gate: snow that can be melted, not cut. The lower route bypasses that gate and can access a boarded recovery niche (one optional tool gate) before rejoining. An electrical trench and shallow drain are terrain, not counted as locks. Headed stone arches, setback rail equipment and a suspended signal gantry distinguish the art from East Works. Count the nine playable witness positions, not backdrop sections or unused collision islands. East Works and Urban Viaduct have 19 verified room witnesses together; this is progress toward the area targets, not a full 19-room count for the opening.
+
+| Built wing | Verified rooms | Required equipment gates | Alternate-route equipment gates | Local mechanisms | Optional reward gates |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| East Works | 10 | 1 | 0 | 1 | 0 |
+| Urban Viaduct | 9 | 0 | 1 | 0 | 1 |
 
 ## Art acceptance
 

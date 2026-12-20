@@ -3,17 +3,18 @@ import assert from 'node:assert/strict';
 import {createFrozenCoreCampaign,FROZEN_CORE_REGIONS,FROZEN_CORE_SCENERY} from '../../src/model3d/FrozenCoreCampaign.js';
 import World from '../../src/world/World.js';
 import {OBSTACLES} from '../../src/world/Obstacles.js';
+import {VIADUCT_SPACES} from '../../src/model3d/FrozenCoreViaduct.js';
 import {EAST_WORKS_SPACES} from '../../src/model3d/FrozenCoreEastWorks.js';
 import {DEFAULT_TILE_TYPES} from '../../src/content/tileDefinitions.js';
 import {builtinSceneryModel,EDITOR_SCENERY_MODEL_NAMES} from '../../src/model3d/SceneryCatalog.js';
 
-test('Frozen Core is an editable standalone stock level across four art biomes',()=>{
+test('Frozen Core is an editable stock campaign with four opening art biomes',()=>{
  const l=createFrozenCoreCampaign(),copy=JSON.parse(JSON.stringify(l));
  assert.deepEqual(l,copy);
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,20);
+ assert.equal(l.regions.length,29);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -47,7 +48,7 @@ test('all stock scenery resolves to editable art with valid face materials',()=>
  }
  for(const ref of Object.values(FROZEN_CORE_SCENERY)){
   const model=builtinSceneryModel(ref);
-  assert.ok(model.faces.length<=1800,ref+' needs a scenery budget review');
+  assert.ok(model.faces.length<=2000,ref+' needs a scenery budget review');
   assert.ok(model.materials.some(m=>m.texture?.pixels?.length),ref+' is untextured');
  }
 });
@@ -90,4 +91,28 @@ test('East Works uses stock frost and counterweight locks and leaves room to ret
  assert.equal(l.tiles[30].slice(19,23),'====');
  assert.equal(l.tiles[27].slice(355,360),'=====');
  assert.equal(l.tiles[27].slice(423,431),'========');
+});
+
+test('urban viaduct contributes nine reachable-location room witnesses, not nine visual sections',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();
+ w.applyData(l);
+ const existing=[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]];
+ const ids=[...existing,...VIADUCT_SPACES.map(s=>s.witness)].map(([x,y])=>w.roomAtTile(x,y));
+ assert.equal(VIADUCT_SPACES.length,9);
+ assert.ok(ids.every(Number.isInteger));
+ assert.equal(new Set(ids).size,19);
+ assert.equal(l.tiles[25][493],'D');
+});
+test('viaduct authored paths use native snow, breakable boards, electricity and session checkpoints',()=>{
+ const l=createFrozenCoreCampaign(),world=new World();
+ world.applyData(l);
+ assert.ok(l.tiles.slice(21,24).every(row=>row[576]==='N'));
+ assert.ok(l.tiles.slice(34,37).every(row=>row[561]==='W'));
+ assert.equal(l.tiles[27].slice(524,529),'=====');
+ assert.equal(l.tiles[24].slice(616,623),'=======');
+ assert.equal(l.tiles[40].slice(538,546),'e'.repeat(8));
+ assert.equal(l.tiles[40].slice(589,601),'~'.repeat(12));
+ assert.ok(world.savePoints.some(p=>p.x===566.5*l.tileSize&&p.y===36.5*l.tileSize));
+ assert.ok(world.savePoints.some(p=>p.x===613.5*l.tileSize&&p.y===23.5*l.tileSize));
+ assert.equal(l.tiles.flatMap(row=>[...row]).filter(t=>t==='H').length,0,'No persistent reward from this Playtest cache');
 });

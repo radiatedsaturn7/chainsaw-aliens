@@ -15,7 +15,11 @@ const palette=[
  material('snowCore','Wind-packed snow','#b7c8ce',.93),
  material('amberCore','Emergency tungsten','#ffd18a',.42,.05,'#bd6b28'),
  material('coldCore','Surviving indicator','#88dbe2',.38,.08,'#398da5'),
- material('offCore','Cracked dark optics','#0d191b',.46,.09)
+ material('offCore','Cracked dark optics','#0d191b',.46,.09),
+ material('brickSoot','Soot-stained pressed brick','#514039',.98,.03),
+ material('brickOxide','Water-darkened red brick','#694438',.94,.03),
+ material('brickEmber','Fired clay arch voussoirs','#805748',.91,.03),
+ material('mortarCore','Weathered pale granite','#777069',.96,.05)
 ];
 const block=(b,w,h,d,x,y,z,m)=>b.box(w,h,d,[x,y,z],m);
 function pipe(b,a,c,r,m='rustCore'){
@@ -213,8 +217,100 @@ function bulkhead(b){
  }
  for(const y of [3.16,3.48])pipe(b,[-4.13,y,.24],[4.13,y,.24],.064,y>3.2?'rustCore':'steelTeal');
 }
-const recipes={core,table,heap,annex,station,gantry,regulator,bulkhead};
+// Solid extruded wedges, not a dark plane: the player can see scenery beyond
+// the arch at oblique camera angles. All joints remain individually editable.
+function masonryPrism(b,pts,back,depth,mat){
+ const shape=new T.Shape();
+ for(const [i,[x,y]] of pts.entries())i?shape.lineTo(x,y):shape.moveTo(x,y);
+ shape.closePath();
+ b.add(new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:false}),mat,[0,0,back]);
+}
+function viaductPortal(b){
+ const radius=2.52,spring=2.26,ring=3.04,top=5.62,leaves=17;
+ const stone=['concreteCore','mortarCore','concreteFrozen'];
+ const brick=['brickSoot','brickEmber','brickOxide'];
+ const polar=(r,a)=>[r*Math.cos(a),spring+r*Math.sin(a)];
+ // Deep bearing piers with staggered joints and alternating header blocks.
+ for(const side of [-1,1]){
+  block(b,1.66,.25,1.86,side*3.35,.125,-.25,'concreteCore');
+  for(let row=0;row<6;row++){
+   const h=(spring-.25)/6, y=.25+(row+.5)*h;
+   const xs=row%2?[2.52,2.82,3.51,4.18]:[2.52,3.04,3.63,4.18];
+   for(let k=0;k<xs.length-1;k++){
+    const a=xs[k],c=xs[k+1];
+    block(b,c-a-.016,h-.014,1.56+((row+k)%3)*.036,side*(a+c)/2,y,-.25,
+     stone[(row*2+k)%stone.length]);
+   }
+  }
+  block(b,1.65,.18,1.76,side*3.36,spring-.08,-.24,'mortarCore');
+  block(b,1.10,top-spring,1.48,side*3.61,(top+spring)/2,-.28,'brickSoot');
+ }
+ // A brick spandrel meets the outer edge of the true segmented arch.
+ for(let i=0;i<leaves;i++){
+  const a=i*Math.PI/leaves,c=(i+1)*Math.PI/leaves;
+  const p=polar(ring,a),q=polar(ring,c);
+  masonryPrism(b,[p,q,[q[0],top],[p[0],top]],-.97,1.54,brick[(i*5+Math.floor(i/3))%3]);
+  const gap=.0029;
+  const key=i===Math.floor(leaves/2);
+  masonryPrism(b,[polar(radius,a+gap),polar(radius,c-gap),
+   polar(ring+(key?.12:0),c-gap),polar(ring+(key?.12:0),a+gap)],-1.09,key?1.88:1.77,
+   key?'mortarCore':brick[(i*2+Math.floor(i/4))%3]);
+ }
+ block(b,8.49,.16,1.78,0,top+.06,-.22,'concreteCore');
+ block(b,8.41,.12,1.68,0,top+.19,-.23,'mortarCore');
+ for(const [x,w] of [[-3.65,.95],[-1.99,1.02],[.71,1.20],[3.26,1.26]])
+  block(b,w,.045,.55,x,top+.27,.12,'snowCore');
+ for(const [x,sign] of [[-3.48,-1],[3.40,1]]) {
+  block(b,.43,.38,.20,x,1.98,.65,'paintSteelCore');
+  block(b,.21,.12,.06,x+sign*.03,2.02,.77,'amberCore');
+  pipe(b,[x,1.79,.73],[x,.42,.73],.025,'rustCore');
+ }
+}
+function signalGantry(b){
+ const span=3.25,deck=4.21;
+ // A riveted overhead railway signal bridge. Posts stay off the path;
+ // a maintenance catwalk, half-missing guard rail and exposed feeder give depth.
+ for(const x of [-span,span]){
+  block(b,.64,.19,.76,x,.095,.02,'concreteCore');
+  for(const z of [-.27,.31]){
+   block(b,.146,4.19,.13,x,2.14,z,'paintSteelCore');
+   for(let n=0;n<4;n++)block(b,.22,.12,.18,x,1.02+n*.96,z,'rustCore');
+  }
+  for(let n=0;n<4;n++){
+   const y=.25+n*.91;
+   pipe(b,[x,y,-.27],[x,y+.83,.31],.041,'rustCore');
+  }
+ }
+ for(const z of [-.31,.35]){
+  block(b,6.83,.17,.126,0,deck,z,'paintSteelCore');
+  block(b,6.83,.12,.12,0,deck+.61,z,'rustCore');
+  for(let j=0;j<8;j++){
+   const a=-span+j*.81,c=a+.81;
+   pipe(b,[a,deck+(j%2)*.61,z],[c,deck+((j+1)%2)*.61,z],.033,'steel');
+  }
+ }
+ for(let j=0;j<18;j++)
+  block(b,.33,.057,.76,-3.12+j*.367,deck-.07,0,j%5?'paintSteelCore':'rustCore');
+ // Closed metal heads backed by lenses and deep hoods; only the nearest
+ // amber lens is alive, while the disused opposite head reads as black glass.
+ for(const [x,lit] of [[-1.48,true],[1.68,false]]){
+  block(b,.14,.65,.11,x,3.92,.29,'rustCore');
+  block(b,.51,.86,.26,x,3.34,.36,'paintSteelCore');
+  for(let j=0;j<2;j++){
+   const y=3.18+j*.31;
+   b.add(new T.CylinderGeometry(.123,.123,.05,12),lit&&j?'amberCore':'offCore',[x,y,.525],[Math.PI/2,0,0]);
+   block(b,.37,.071,.28,x,y+.17,.63,'dark');
+   for(const sign of [-1,1])
+    pipe(b,[x+sign*.17,y-.12,.50],[x+sign*.17,y+.16,.75],.022,'rustCore');
+  }
+ }
+ for(const [x,y,z] of [[-3.38,.49,.34],[3.4,1.05,.38]]){
+  block(b,.35,.54,.19,x,y,z,'steelTeal');
+  block(b,.20,.06,.04,x,y+.12,z+.108,'warning');
+ }
+}
+const recipes={core,table,heap,annex,station,gantry,regulator,bulkhead,viaductPortal,signalGantry};
 export const frozenCoreSceneryRecipes=Object.fromEntries(Object.entries(FROZEN_CORE_SCENERY).map(([key])=>[key,b=>{
- b.model.materials.push(...palette.map(m=>({...m,automotive:{...m.automotive}})));
+ b.model.materials.push(...palette.slice(0,key==='viaductPortal'?palette.length:10).map(m=>({...m,automotive:{...m.automotive}})));
  recipes[key](b);
 }]));
