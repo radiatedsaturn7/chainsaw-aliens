@@ -4,6 +4,7 @@ import {dressAnimationLab} from '../model3d/LabLevelTheme.js';
 import actors from '../content/combat-test-actors.json' with {type:'json'};
 import {createCreatureLabLevel} from '../creatures/CreatureLabLevel.js';
 export const COMBAT_ARENA_NAME='Rob Chainsaw Animation Lab';
+export const LAB_SCENERY_TOUR_NAME=COMBAT_ARENA_NAME+' - Scenery Tour';
 // Only the 3D Animation Lab's new playtest player gets this override. Keeping
 // it on the instance prevents asynchronous legacy Actor hydration replacing the
 // rig, without rewriting anyone's Actor document or changing campaign visuals.
@@ -32,8 +33,17 @@ export function createCombatTestLevel(options={}){
  level.combatTest={enabled:true,cycleFinishers:true,maxAlive:3,spawnSeconds:2.5,floorY:21,spawnTiles:[7,24,35],maxPlayerX:offset*level.tileSize,description:'Left bay: repeating husks and Couch Robot, 35 finishers, fuel refill. To the right: all fifteen WIP creatures in authored test bays.'};
  return addAnimationLabRooms(dressAnimationLab(level));
 }
+// A separate editable document, not a change to stock encounter difficulty.
+export function createAnimationLabSceneryTour(){
+ const level=createCombatTestLevel();
+ level.enemies=[];
+ level.creatureLab={...level.creatureLab,enabled:false,encounters:[]};
+ level.combatTest={...level.combatTest,sceneryTour:true,cycleFinishers:false,
+  description:'Scenery Tour: original Animation Lab rooms, ramps and doors, without combat spawns.'};
+ return level;
+}
 export function tickCombatTestArena(game,dt){
- const config=game.world?.data?.combatTest;if(!config?.enabled){game.combatArena=null;return;}
+ const config=game.world?.data?.combatTest;if(!config?.enabled||config.sceneryTour===true){game.combatArena=null;return;}
  if(game.combatArena?.data!==game.world.data){
   for(const definition of actors)game.registerRuntimeActorDefinition?.(definition);
   game.combatArena={data:game.world.data,timer:0,spawned:0};game.finisherSerial=0;
