@@ -125,27 +125,56 @@ const damaged=[
  [1.30,1.15,2.83,-4.33],[2.78,1.48,3.94,-3.22],[3.81,.77,2.41,-4.32],
  [5.09,1.16,3.45,-3.48],[6.35,.81,2.28,-4.45],[7.33,.89,3.08,-3.33]
 ];
+// The top of a damaged building is a section through a structure, not
+// another solid cube stacked on it. Keep the surviving side wall and rear
+// shell, with floor plates and air visible through the missing façade.
+function brokenUpperStories(b,i,x,w,h,z,core,side,wall){
+ const dir=i%2===0?1:-1,span=h-core,front=z+side*.5,base=core-.09;
+ const f=(u,y,depth)=>[x+dir*w*(u-.5),base+span*y,depth];
+ const shape=(profile,rear,frontDepth,m)=>{
+  const pts=profile.map(([u,y])=>new T.Vector2(x+dir*w*(u-.5),base+span*y));
+  if(dir<0)pts.reverse();
+  const g=new T.ExtrudeGeometry(new T.Shape(pts),{depth:frontDepth-rear,bevelEnabled:false});
+  g.translate(0,0,rear);
+  // Meter-scale relief on both cut elevations and the exposed floor edges.
+  const a=g.attributes.position,uv=g.attributes.uv;
+  for(let n=0;n<a.count;n++){uv.setXY(n,a.getX(n)*.72,(a.getY(n)+a.getZ(n)*.32)*.72);}
+  b.add(g,m);
+ };
+ const notch=(i%3)*.043;
+ shape([[0,0],[1,0],[1,.30],[.87,.38],[.74,.30],[.60,.53],[.47,.51],[.41,.82],[.24,.73],[.13,.93],[0,1]],z-side*.51,z-side*.24,'concreteDistant');
+ shape([[0,0],[.39,0],[.32,.29],[.42,.43],[.23,.51],[.31,.65],[.16,.77],[.17,.96],[.06,.89],[0,1]],z-side*.24,front,wall);
+ const widths=[.90,.68,.48];
+ for(let j=0;j<widths.length;j++){
+  const y=.15+j*.27,wide=widths[j]-notch;
+  // floor plan outline in the XZ plane, with a snapped irregular lip
+  const edge=[[.13,-.9],[wide,-.9],[wide,.03],[wide-.065,.22],[wide-.18,.14],[wide-.28,.37],[.13,.48]];
+  const pts=edge.map(([u,d])=>new T.Vector2(x+dir*w*(u-.5),-(z+d*side)));
+  if(dir<0)pts.reverse();
+  const g=new T.ExtrudeGeometry(new T.Shape(pts),{depth:.052,bevelEnabled:false});
+  g.rotateX(-Math.PI/2);g.translate(0,base+span*y,0);
+  b.add(g,j===0?'concreteRubble':'concreteExposedFloor');
+  const [px,py,pz]=f(wide-.11,y,front-side*.18);
+  b.add(new T.BoxGeometry(.026,.15+j*.04,.022),'rust',[px,py+.042,pz],[.2*j,0,dir*(.35+j*.23)]);
+ }
+ const [cx,cy,cz]=f(.08,.54,front-.01);
+ box(b,w*.074,span*.97,.045,cx,cy,cz,'concreteRubble');
+}
 function towers(b,ruined){
  for(const [i,[x,w,h,z]] of (ruined?damaged:intact).entries()){
   const side=.4+(i%3)*.18, front=z+side/2,wall=i%3===0?'concreteRubble':'concreteDistant';
   const torn=ruined&&[1,2,5,7,9,10].includes(i), tiered=!ruined&&[0,2,4,7,9,10].includes(i);
   const core=h*(torn?[.66,.74,.60][i%3]:tiered?[.74,.80,.68][i%3]:1);
-  box(b,w,core,side,x,core/2-.09,z,wall);
+  if(ruined&&!torn&&i!==0&&i!==11){
+   const drift=i%2?1:-1, step=.16+.065*(i%4),cut=w*(.20+.045*(i%3));
+   box(b,w,core-step,side,x,(core-step)/2-.09,z,wall);
+   const frame=w-cut;
+   box(b,frame,step,side*.95,x+drift*cut*.5,core-step/2-.09,z,wall);
+   box(b,w*.16,.044,side*.92,x-drift*w*.36,core-step-.065,z,'concreteExposedFloor');
+  }else box(b,w,core,side,x,core/2-.09,z,wall);
   if(ruined){
    if(torn){
-    const drift=i%2===0?1:-1, top=h-.09, cw=w*(.29+i%3*.075);
-    box(b,cw,h-core,side*.88,x+drift*(w-cw)*.45,(h+core)/2-.09,z,wall);
-    for(const [j,f] of [.15,.42,.71,.92].entries()){
-     if((i+j)%4===0)continue;
-     const ch=(h-core)*(.28+.20*((i+j*3)%4));
-     b.add(new T.BoxGeometry(.033+i%2*.014,ch,.049),'rust',[x+w*(f-.5),core-.08+ch*.47,front-.015],[0,0,.12*Math.sin(i+j*3)]);
-    }
-    for(const [j,f] of [.23,.56,.82].entries()){
-     if((i+j)%3===1)continue;
-     const span=w*(.62-.16*j), sx=x+drift*(w-span)*.46, sy=core-.09+(h-core)*f;
-     b.add(new T.BoxGeometry(span,.06,side*.82),'concreteRubble',[sx,sy,z],[0,0,drift*(.10+j*.10)]);
-    }
-    if(i===2||i===7)box(b,.022,.29,.02,x+drift*w*.36,top+.12,z,'rust');
+    brokenUpperStories(b,i,x,w,h,z,core,side,wall);
    }else{
     const h2=.16+.10*(i%4),w2=w*(.42+i%3*.12),sign=i%2?1:-1;
     b.add(new T.BoxGeometry(w2,h2,side*.88),wall,[x+sign*(w-w2)*.46,h-.09+h2*.43,z],[0,0,sign*.17]);
@@ -196,7 +225,7 @@ function towers(b,ruined){
  }
 }
 function city(b){
- terrain(b);shelf(b);towers(b,true);
+ terrain(b);mat(b,'concreteExposedFloor','Exposed unpainted concrete','#697078');shelf(b);towers(b,true);
  // Burnt-out overpass terminates at the bombed gap, without continuing behind
  // the central break. Asymmetric snow piles and foundations hide repetitions.
  for(const [x,w,a] of [[-5.5,3.1,.11],[-3.8,1.0,-.66],[5.7,1.9,-.20]]){
@@ -331,11 +360,20 @@ function oldWindowBand(b,x,y,w,z,id,breakAt){
  fracture(b,[[a,y,z],[cut,y-.022,z],[c,y+.030,z]],.032,id);
 }
 function polishCity(b){
- mat(b,'concreteHaze','Cold hazy distant masonry','#49525e');
+ mat(b,'concreteHaze','Ash-hazed distant masonry','#868083');
  mat(b,'concreteScorch','Burnt façade','#322d30');
  mat(b,'rustBridge','Oxidized bridge frame','#67423b',.25,.8);
- for(const [x,w,h] of [[-6.88,1.08,3.21],[-5.14,.71,4.49],[-3.32,.91,3.80],[-1.22,1.46,3.90],[.56,.64,3.19],[2.04,1.25,4.6],[5.24,.98,4.01],[6.86,.83,3.71]])
-  box(b,w,h,.18,x,h/2-.17,-4.97,'concreteHaze');
+ for(const [i,[x,w,h]] of [[-6.88,1.08,3.21],[-5.14,.71,4.49],[-3.32,.91,3.80],[-1.22,1.46,3.90],[.56,.64,3.19],[2.04,1.25,4.6],[5.24,.98,4.01],[6.86,.83,3.71]].entries()){
+  const left=x-w*.5,right=x+w*.5,d=h*.08+(i%3)*.045;
+  const crown=i%2===0?[[right,h-.14],[x+w*.26,h-.10],[x+w*.15,h+.02],[x-w*.04,h+.04],[x-w*.25,h-d],[left,h-d]]:
+   [[right,h-d],[x+w*.21,h-d],[x+w*.08,h-.13],[x-w*.19,h-.11],[x-w*.28,h-.04],[left,h-.20]];
+  const points=[[left,-.17],[right,-.17],...crown].map(([u,v])=>new T.Vector2(u,v));
+  const g=new T.ShapeGeometry(new T.Shape(points));g.translate(0,0,-4.97);
+  const pos=g.attributes.position,uv=g.attributes.uv;
+  for(let n=0;n<pos.count;n++)uv.setXY(n,pos.getX(n)*.68,pos.getY(n)*.61);
+  b.add(g,'concreteHaze');
+ }
+
  for(const [i,[x,w,h,z]] of damaged.entries()){
   const front=z+(.4+(i%3)*.18)/2+.023;
   if(i!==1&&i!==8)for(const y of [h*.29,h*.53])oldWindowBand(b,x,y,w*.84,front,'concreteScorch',i%2?.68:.27);

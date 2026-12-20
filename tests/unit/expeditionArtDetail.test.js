@@ -67,3 +67,16 @@ test('cave drift is grounded behind the play plane with a continuous frost and s
  assert([...slate,...frost].every(v=>v[2]<-.08),'scenery stays behind the actor plane');
  assert(Math.max(...frost.map(v=>v[1]))-Math.min(...frost.map(v=>v[1]))>.4,'no straight shelf crest');
 });
+
+test('destroyed skyline exposes snapped floors behind the collision lane',()=>{
+ const model=validateModelDocument(environmentSceneryModel(ENVIRONMENT_SCENERY.destroyedCity));
+ const ids=new Map(model.vertices.map(v=>[v.id,v.position]));
+ const floors=model.faces.filter(f=>f.material==='concreteExposedFloor');
+ const floorpoints=floors.flatMap(f=>f.vertices.map(id=>ids.get(id)));
+ assert.ok(floors.length>100,'multiple partially exposed floors, not a solid slab');
+ assert.ok(floorpoints.every(v=>v[1]>0&&v[2]<-.12),'debris remains behind the player');
+ assert.ok(new Set(floorpoints.map(v=>v[1].toFixed(2))).size>15);
+ assert.ok(new Set(floorpoints.map(v=>v[2].toFixed(2))).size>20,'fracture lip has depth variation');
+ assert.ok(model.materials.find(m=>m.id==='concreteExposedFloor').automotive.normal);
+ assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.rooftopSkyline).materials.some(m=>m.id==='concreteExposedFloor'));
+});
