@@ -184,8 +184,24 @@ export class LabSceneLighting {
    }
    ice.sort((a,b)=>a.dx-b.dx);
   }
+  // A low, localized sodium glow near the rooftop service lane. The
+  // background stays cold and the pool is at a fixed world coordinate.
+  const rooftop=rooms.find(r=>r.id==='rooftop-skyline'&&c.x>=r.minX&&c.x<r.maxX);
+  const roofReach=10*size, roofLight=rooftop?[.32,.676].map(t=>{
+   const x=rooftop.minX+(rooftop.maxX-rooftop.minX)*t;
+   return {x,dx:Math.abs(x-c.x)};
+  }).filter(l=>l.dx<roofReach).sort((a,b)=>a.dx-b.dx):[];
   for(const [i,lamp] of this.bounces.entries()){
-   lamp.distance=cave?reach:330;
+   lamp.distance=cave?reach:rooftop?roofReach:330;
+   if(rooftop){
+    const loc=roofLight[i];
+    if(!loc){lamp.intensity=0;continue;}
+    const edge=Math.max(0,Math.min(1,(roofReach-loc.dx)/(3*size)));
+    lamp.color.set(0xffc38f);
+    lamp.position.set(loc.x,-(rooftop.floorY??floor)+2.1*size,settings.tileDepth*.46);
+    lamp.intensity=21400*(size/32)**2*settings.light*edge*edge*(3-2*edge);
+    continue;
+   }
    if(cave){
     const loc=ice[i];
     if(!loc){lamp.intensity=0;continue;}

@@ -148,3 +148,20 @@ test('ice bounce is low, fixed in world coordinates, fades out and reuses the in
  assert.deepEqual(read(768),yard);
  l.dispose();
 });
+
+test('rooftop work light stays in world coordinates and leaves adjoining biomes unchanged',()=>{
+ const scene=new T.Scene(),ambient=new T.HemisphereLight(),key=new T.DirectionalLight(),l=new LabSceneLighting(scene);
+ const w={...world,data:{combatTest:{rooms:[
+  {id:'interstate',minX:0,maxX:2048,floorY:672},{id:'rooftop-skyline',minX:2048,maxX:4096,floorY:672},
+  {id:'tundra',minX:4096,maxX:6144,floorY:672}
+ ]}}};
+ const conf={...settings,world:w};
+ const read=x=>{l.update({x,distance:600},conf,ambient,key);return l.bounces.filter(p=>p.intensity>0).map(p=>({position:p.position.toArray(),intensity:p.intensity,distance:p.distance}));};
+ assert.equal(l.bounces.length,2);assert.deepEqual(read(2047),[]);assert.deepEqual(read(2048),[]);
+ const at=2048+2048*.32, first=read(at), next=read(at+20);
+ assert.equal(first.length,1);assert.equal(first[0].distance,320);
+ assert.deepEqual(first[0].position,next[0].position);
+ assert(first[0].intensity>read(at+300)[0].intensity);
+ assert.deepEqual(read(4095),[]);assert.deepEqual(read(4096),[]);
+ l.dispose();
+});
