@@ -78,6 +78,7 @@ import SurfaceStudioState from './state/states/SurfaceStudioState.js';
 import { createDelegatedState } from './state/states/DelegatedState.js';
 import RobterSessionState from './state/states/RobterSessionState.js';
 import Camera from './Camera.js';
+import {animationLabCamera, cameraWorldToScreen} from './AnimationLabCamera.js';
 import AudioSystem from './Audio.js';
 import World from '../world/World.js';
 import Minimap from '../world/Minimap.js';
@@ -3005,6 +3006,7 @@ export default class Game {
     this.player = new Player(this.spawnPoint.x, this.spawnPoint.y);
     const labPlayerModel = animationLabPlayerModel(this.world, playtest);
     if (labPlayerModel) this.player.gameplayModelRef = labPlayerModel;
+    this.animationLabFraming = Boolean(labPlayerModel);
     // Labs test real combat; persistent campaign cheats must not silently veto hits.
     this.player.ignoreSavedDamageCheat = !!(this.world.data?.creatureLab?.enabled || this.world.data?.combatTest?.enabled);
     this.items?.beginRun();
@@ -9240,10 +9242,12 @@ export default class Game {
     const shakeX = this.shakeTimer > 0 ? (Math.random() - 0.5) * this.shakeMagnitude : 0;
     const shakeY = this.shakeTimer > 0 ? (Math.random() - 0.5) * this.shakeMagnitude : 0;
 
+    const view = animationLabCamera(this.camera, this.player, this.playtestActive && this.animationLabFraming);
     ctx.save();
-    ctx.translate(-this.camera.x + shakeX, -this.camera.y + shakeY);
+    if (view.opticalZoom) ctx.scale(view.opticalZoom, view.opticalZoom);
+    ctx.translate(-view.x + shakeX, -view.y + shakeY);
 
-    this.drawWorld(ctx);
+    this.drawWorld(ctx, {cameraOverride:view});
     this.drawElevators(ctx);
     this.drawBoxes(ctx);
     this.roomCoverageTest.drawWorld(ctx);
@@ -9286,7 +9290,7 @@ export default class Game {
     this.debris.forEach((piece) => piece.draw(ctx));
     this.shards.forEach((shard) => shard.draw(ctx));
     this.effects.forEach((effect) => effect.draw(ctx));
-    this.drawAmbientEffects(ctx);
+    this.drawAmbientEffects(ctx, view);
     this.lootDrops.forEach((drop) => {
       const dist = Math.hypot(drop.x - this.player.x, drop.y - this.player.y);
       drop.draw(ctx, dist < 40);
@@ -9445,7 +9449,7 @@ export default class Game {
     } else {
       this.companionDebugButtonBounds = null;
     }
-    this.drawWaypoint(ctx, renderWidth, renderHeight, objectiveTarget);
+    this.drawWaypoint(ctx, renderWidth, renderHeight, objectiveTarget, view);
 
     if (this.state === 'pixel-preview') {
       ctx.save();
@@ -9690,7 +9694,7 @@ export default class Game {
     ctx.restore();
   }
 
-  drawAmbientEffects(ctx) {
+  drawAmbientEffects(ctx, view = this.camera) {
     const hasFlicker = this.activeRoomIndex !== null
       && this.activeRoomIndex !== undefined
       && this.roomLightFlicker?.value > 0.01;
@@ -9699,7 +9703,7 @@ export default class Game {
     if (hasFlicker) {
       ctx.globalAlpha = this.roomLightFlicker.value;
       ctx.fillStyle = 'rgba(6, 8, 12, 0.98)';
-      ctx.fillRect(this.camera.x, this.camera.y, this.camera.width, this.camera.height);
+      ctx.fillRect(view.x, view.y, view.width, view.height);
     }
     const room = this.activeRoomIndex === null || this.activeRoomIndex === undefined ? null : this.world.getRoomBounds(this.activeRoomIndex);
     const tileSize = this.world.tileSize;
@@ -9710,7 +9714,7 @@ export default class Game {
           w: (room.maxX - room.minX + 1) * tileSize,
           h: (room.maxY - room.minY + 1) * tileSize
         }
-      : { x: this.camera.x, y: this.camera.y, w: this.camera.width, h: this.camera.height };
+      : { x: view.x, y: view.y, w: view.width, h: view.height };
     drawWeatherParticles(ctx, this.ambientParticles, {
       weatherType: this.activeRoomWeather,
       lightning: this.weatherLightning,
@@ -9923,7 +9927,7 @@ export default class Game {
       if(this.state!=='editor'){
         for(const entity of this.enemies||[])if(this.shouldKeepDeadEnemyVisible(entity)){
           let p=entity.getModelSceneVisual?.();
-          const view={x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight};
+          const view={x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight,opticalZoom:activeCamera?.opticalZoom};
           if(p&&entity.getRenderModelSceneVisual&&creaturePlacementInView(p,view,scene3d.perspective)){
             const projected=projectLevelSceneRect(p,view,scene3d.perspective);
             p=entity.getRenderModelSceneVisual(projected.h/Math.max(1,p.h));
@@ -9933,7 +9937,7 @@ export default class Game {
         for(const [entity,id] of [[this.player,'player'],[this.friendlyCompanion,'companion']]){const p=getBuiltInActorModelVisual(entity,id);if(p)placements.push(p);}
         if(this.boss&&!this.boss.dead){const p=this.boss.getModelSceneVisual?.();if(p)placements.push(p);}
       }
-      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight},{...scene3d,world:this.world,showDoors,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
+      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight,opticalZoom:activeCamera?.opticalZoom},{...scene3d,world:this.world,showDoors,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
       ctx.levelSceneActors=sceneDrawn;
     }else if(this.levelScene3D){this.levelScene3D.dispose();this.levelScene3D=null;}
     if(showDoors&&!ctx.labDoors3D)drawLabDoors(ctx,this.world,minTileX,maxTileX);
@@ -10973,10 +10977,9 @@ export default class Game {
     };
   }
 
-  drawWaypoint(ctx, width, height, target) {
+  drawWaypoint(ctx, width, height, target, view = this.camera) {
     if (!target) return;
-    const screenX = target.x - this.camera.x;
-    const screenY = target.y - this.camera.y;
+    const {x:screenX,y:screenY} = cameraWorldToScreen(view, target.x, target.y);
     if (screenX > 40 && screenX < width - 40 && screenY > 40 && screenY < height - 40) return;
     const clampedX = Math.min(Math.max(screenX, 40), width - 40);
     const clampedY = Math.min(Math.max(screenY, 40), height - 40);

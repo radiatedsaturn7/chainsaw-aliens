@@ -22,8 +22,10 @@ export function normalizeLevelScene3D(value={}){
 export function levelSceneCamera(view,perspective=true){
  const width=Math.max(1,finite(view.width,1)),height=Math.max(1,finite(view.height,1));
  const x=finite(view.x,0)+width/2,y=finite(view.y,0)+height/2;
- const distance=height/(2*Math.tan(35*Math.PI/360));
- return {x,y,width,height,distance,perspective};
+ const opticalZoom=Math.max(1,finite(view.opticalZoom,1));
+ // Narrow the lens without dollying toward the set; retain depth scale.
+ const tangent=Math.tan(35*Math.PI/360),distance=height*opticalZoom/(2*tangent);
+ return {x,y,width,height,distance,perspective,opticalZoom,fov:Math.atan(tangent/opticalZoom)*360/Math.PI};
 }
 // Authoring coordinates remain level pixels. Negative depth is behind gameplay.
 export function projectLevelSceneRect(rect,view,perspective=true){
@@ -62,8 +64,8 @@ export class LevelScene3D {
  draw(ctx,view,settings,placements,time=0){
   const drawn=new Set();if(!this.init())return drawn;
   const c=levelSceneCamera(view,settings.perspective),active=new Set();
-  this.renderer.setSize(Math.min(1920,Math.ceil(c.width)),Math.min(1080,Math.ceil(c.height)),false);
-  const camera=settings.perspective?new T.PerspectiveCamera(35,c.width/c.height,.1,c.distance+100000):new T.OrthographicCamera(-c.width/2,c.width/2,c.height/2,-c.height/2,.1,c.distance+100000);
+  this.renderer.setSize(Math.min(1920,Math.ceil(c.width*c.opticalZoom)),Math.min(1080,Math.ceil(c.height*c.opticalZoom)),false);
+  const camera=settings.perspective?new T.PerspectiveCamera(c.fov,c.width/c.height,.1,c.distance+100000):new T.OrthographicCamera(-c.width/2,c.width/2,c.height/2,-c.height/2,.1,c.distance+100000);
   camera.position.set(c.x,-c.y,c.distance);camera.lookAt(c.x,-c.y,0);camera.updateMatrixWorld();
   this.ambient.intensity=2*settings.light;this.key.intensity=2.5*settings.light;this.key.position.set(c.x-300,-c.y+700,500);
   this.scene.background=new T.Color(settings.background);
