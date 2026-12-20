@@ -9934,7 +9934,13 @@ export default class Game {
           }
           if(p)placements.push(p);
         }
-        for(const [entity,id] of [[this.player,'player'],[this.friendlyCompanion,'companion']]){const p=getBuiltInActorModelVisual(entity,id);if(p)placements.push(p);}
+        for(const [entity,id] of [[this.player,'player'],[this.friendlyCompanion,'companion']]){
+          const p=getBuiltInActorModelVisual(entity,id);
+          if(p){
+            if(this.playtestActive&&this.animationLabFraming&&entity.onGround) p.labFootPlant=true;
+            placements.push(p);
+          }
+        }
         if(this.boss&&!this.boss.dead){const p=this.boss.getModelSceneVisual?.();if(p)placements.push(p);}
       }
       sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight,opticalZoom:activeCamera?.opticalZoom},{...scene3d,world:this.world,showDoors,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);

@@ -225,7 +225,7 @@ function applyGameplayDeath(rig,time,facing){
  return {pitch:0,yaw:0,roll:0,recoil:0,crouch:Math.max(0,hip-pelvis.position.y)};
 }
 const recoveryPoseCache=new WeakMap();
-export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,travelRunSpeed=0,turnWeight=0,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
+export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,travelRunSpeed=0,terrainFootDelta=null,turnWeight=0,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
  // Blend against the real underlying stance so recovery releases cleanly to
  // movement/weapon use. The controller keeps jump and other interruptions live.
  if(creatureReaction?.id==='ground-recovery'&&state!=='dead'&&!combatAnimation){
@@ -320,6 +320,15 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
     sampleSprintFoot(step,unarmed?.45:dash?.40:.42,unarmed?.65:1.08,dash?.40:.30);
    foot.p.z+=track.z*cutStride;
    foot.p.y+=track.y*cutStride;
+   // Preserve the intended swing clearance while matching the local
+   // contact height. Only a dedicated native Lab run supplies this sampler.
+   if(travelRun&&state==='run'&&terrainFootDelta){
+    const worldX=root.localToWorld(foot.p.clone()).x;
+    const scale=root.getWorldScale(new T.Vector3()).y;
+    const terrain=terrainFootDelta(worldX)/Math.max(.01,scale);
+    const support=track.planted?1:1-.66*smooth(track.y/(unarmed?.20:.25));
+    foot.p.y+=clamp(terrain,-.49,.49)*support;
+   }
   }
  }
  rotate('spine03',crouch*.25+(dragging?.08:locomotion==='run'?.12:0)+breath*.008,Math.sin(t*.5)*.008);

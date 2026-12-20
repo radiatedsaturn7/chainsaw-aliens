@@ -1,3 +1,4 @@
+import {labFootSupport} from './LabFootSupport.js';
 import {LabSceneLighting} from './LabSceneLighting.js';
 import {LabDoorScene3D} from './LabDoorScene3D.js';
 import {LevelTerrain3D} from './LevelTerrain3D.js';
@@ -85,7 +86,9 @@ export class LevelScene3D {
     // Anchor to the gameplay feet, keeping jumping/crouching pose changes from resizing the mesh.
     e.group.scale.setScalar(scale);e.group.rotation.y=p.facing<0?-Math.PI/2:Math.PI/2;
     e.group.position.set(p.x+p.w/2,-p.y-p.h-asset.bounds.min.y*scale,Number(p.depth)||0);
-    e.native.update(p,ref=>this.library.get(ref));drawn.add(key);continue;
+    const footSupport=p.labFootPlant&&p.locomotion==='run'&&p.animationState==='run'?
+     labFootSupport(settings.world,p.x+p.w/2,p.y+p.h):null;
+    e.native.update(footSupport?{...p,footSupport}:p,ref=>this.library.get(ref));drawn.add(key);continue;
    }
    const key=p.key??p;active.add(key);let entry=this.entries.get(key);
    if(entry?.model!==model){
