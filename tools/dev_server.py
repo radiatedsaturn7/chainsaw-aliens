@@ -74,6 +74,16 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
     storage_response_cache_max_bytes = 64 * 1024 * 1024
     storage_response_cache_bytes = 0
 
+    def parse_request(self) -> bool:
+        if not super().parse_request():
+            return False
+        # Resolve versioned app URLs for every verb, including storage saves.
+        parsed = urlparse(self.path)
+        match = re.match(r"^/__build/[A-Za-z0-9_-]+(?=/|$)", parsed.path)
+        if match:
+            self.path = (parsed.path[match.end():] or "/") + ("?" + parsed.query if parsed.query else "")
+        return True
+
     def log_message(self, format: str, *args: object) -> None:
         if self.debug_logs:
             super().log_message(format, *args)
@@ -832,6 +842,17 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
         return value
 
     def do_GET(self) -> None:  # noqa: N802
+        if urlparse(self.path).path == "/__refresh":
+            # A fresh path versions the entire relative module/asset graph. Unlike
+            # clearing HTTP cache, this also bypasses Chrome's in-memory modules.
+            # The origin stays identical, preserving editor storage/preferences.
+            body = b'<!doctype html><meta charset="utf-8"><title>RTG Studio</title><p>Opening the latest RTG Studio...</p><script>location.replace("/__build/rob-cait-586/")</script><noscript><a href="/__build/rob-cait-586/">Open RTG Studio</a></noscript>'
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         parsed = urlparse(self.path)
         if parsed.path == "/__performance/captures":
             self._write_json(HTTPStatus.OK, {"ok": True, "captures": performance_store.listing()})

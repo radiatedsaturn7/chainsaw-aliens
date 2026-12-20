@@ -17,7 +17,7 @@ export const RACE_COMPETITION_MODES = ['solo', 'ai-race', 'combat-run', 'mixed']
 
 export const RACE_TIME_OF_DAY = ['day', 'night'];
 
-export const RACE_FINISH_BEHAVIOR_TYPES = ['return-to-origin', 'race', 'level', 'menu'];
+export const RACE_FINISH_BEHAVIOR_TYPES = ['return-to-origin', 'return-to-ship', 'shooter', 'race', 'level', 'menu'];
 
 export function normalizeRaceFinishBehavior(value = {}) {
   const source = value && typeof value === 'object' ? value : {};
@@ -26,6 +26,7 @@ export function normalizeRaceFinishBehavior(value = {}) {
     : 'return-to-origin';
   return {
     type,
+    ...(type==='shooter'?{targetShooter:typeof source.targetShooter==='string'?source.targetShooter.trim():''}:{}),
     ...(typeof source.cutsceneRef==='string' && source.cutsceneRef.trim()?{cutsceneRef:source.cutsceneRef.trim()}:{}),
     ...(source.skipResults===true?{skipResults:true,fadeOutMs:Math.max(100,Math.min(5000,Number(source.fadeOutMs)||800))}:{}),
     ...(Number(source.timeLimitSeconds)>0?{timeLimitSeconds:Math.min(86400,Number(source.timeLimitSeconds))}:{}),

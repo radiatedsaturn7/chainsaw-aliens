@@ -1,0 +1,3 @@
+import {connect,activeDesigner} from './browser.mjs';import {readFile} from 'node:fs/promises';const base=JSON.parse(await readFile('src/ui/characterStudio/presets/cait.json'));
+for(const c of base.localSculpts){if(c.controlId==='upperLipVolume')c.magnitude=0;if(c.controlId==='lowerLipVolume')c.magnitude=.0015;}
+const b=await connect(),p=await activeDesigner(b);await p.evaluate(s=>{document.getElementById('sculpts').value=JSON.stringify(s);document.getElementById('apply-sculpts').onclick();designer.renderer.setAnimationLoop(null);},base.localSculpts);console.log('Applied reduced lip volume controls');await b.close();

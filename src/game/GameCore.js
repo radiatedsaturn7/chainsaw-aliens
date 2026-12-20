@@ -1,6 +1,9 @@
 import {tickLabDoors,drawLabDoors} from '../model3d/AnimationLabDoors.js';
 import {LAB_TERRAIN_TILES} from '../model3d/LevelTerrain3D.js';
 import {spawnEnemyImpact} from '../combat/EnemyImpactFX.js';
+import ShooterPlayer from '../ui/ShooterPlayer.js';
+import {AdventureTravel} from '../shooter/AdventureTravel.js';
+import ShooterEditor from '../ui/ShooterEditor.js';
 import {tickCreatureHeavyImpact} from '../creatures/CreatureHeavyImpact.js';
 import {resolveFlamethrowerAim} from '../creatures/FlamethrowerAim.js';
 import {followMechanicalSawBinding} from '../creatures/MechanicalSawBinding.js';
@@ -497,6 +500,10 @@ export default class Game {
     this.carEditor = new RaceEditor(this, { mode: 'car' });
     this.doodadEditor = new DoodadEditor(this);
     this.itemEditor = new ItemEditor(this);
+    this.shooterEditor = new ShooterEditor(this);
+    this.shooterPlayer = new ShooterPlayer(this);
+    this.journey = new AdventureTravel(this);
+    this.spaceshipEditor = new ShooterEditor(this, {ship:true});
     this.tireEditor = new TireEditor(this);
     this.modelEditor = new ModelEditor(this);
     this.menuEditor = new MenuEditor(this);
@@ -523,6 +530,9 @@ export default class Game {
       'menu-editor': 'menuEditor',
       'radio-editor': 'radioEditor',
       'menu-player': 'menuPlayer',
+      'shooter-player': 'shooterPlayer',
+      'shooter-editor': 'shooterEditor',
+      'spaceship-editor': 'spaceshipEditor',
       'item-editor': 'itemEditor',
       'doodad-editor': 'doodadEditor'
     };
@@ -540,6 +550,9 @@ export default class Game {
       'radio-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
       'menu-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
       'menu-player': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
+      'shooter-player': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
+      'shooter-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
+      'spaceship-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
       'item-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height],
       'doodad-editor': () => [this.ctx, this.viewport.width || this.canvas.width, this.viewport.height || this.canvas.height]
     };
@@ -982,6 +995,10 @@ export default class Game {
         this.enterTireEditor();
       } else if (action === 'car-editor') {
         this.enterCarEditor();
+      } else if (action === 'shooter-editor') {
+        this.transitionTo('shooter-editor');this.setRevAudio(false);this.playtestActive=false;
+      } else if (action === 'spaceship-editor') {
+        this.transitionTo('spaceship-editor');this.setRevAudio(false);this.playtestActive=false;
       } else if (action === 'item-editor') {
         this.transitionTo('item-editor');
         this.setRevAudio(false);
@@ -1926,6 +1943,14 @@ export default class Game {
     return picked?.action==='open'?this.resolveRaceTravelCarAsync(picked.name):null;
   }
 
+  sampleShooterRaceEnvironment(document){
+    const reader=new RaceEditor(this,{mode:'race'}),race=structuredClone(document.race||document);
+    reader.project.races=[race];reader.project.selectedRaceId=race.id;
+    const samples=reader.getRacePathSamples({step:10});
+    if(samples.length>30000)throw Error('Race environment is too large; use a shorter route');
+    return samples;
+  }
+
   createRaceTravelSession({ originState = this.state, car = null } = {}) {
     return {
       originState,
@@ -2241,6 +2266,7 @@ export default class Game {
     if (message) this.lastRaceTravelError = message;
     const session = this.raceTravelSession;
     if (!session) return false;
+    if(session.originState==='shooter-player'&&this.journey?.parked)return this.journey.returnToShip();
     this.raceTravelSession = null;
     this.raceEditorPlaytestReturn = false;
     this.playtestActive = session.originPlaytestActive === true;
@@ -2316,6 +2342,10 @@ export default class Game {
       && session.menuFlow===this.menuPlayer?.flow&&session.menuFlow?.active
       && (session.campaignWorldReturn?.finaleRef||session.campaignWorldReturn?.bossRef)===completedRef ? session.campaignWorldReturn : null;
     if(campaignWorldReturn)finishBehavior={...finishBehavior,type:'menu',menuRef:'',menuScreen:'world-map',campaignWorldReturn};
+    if(this.journey?.origin||['shooter','return-to-ship'].includes(finishBehavior.type)){
+      if(session.carRef)this.journey.parameters.carRef=session.carRef;
+      return setMenuProgress(this,variables).then(()=>this.journey.go(finishBehavior.type==='return-to-origin'&&this.journey.parked?{...finishBehavior,type:'return-to-ship'}:finishBehavior));
+    }
     if(finishBehavior.type==='menu'){
       // Keep the race presentation alive until progress and menu assets are ready.
       if(finishBehavior.cutsceneRef)return this.playRaceFinishCutscene({...finishBehavior,variables});
@@ -3733,6 +3763,7 @@ export default class Game {
       const combinedActions = this.input.combineActions(mobileActions, this.input.getGamepadActions());
       this.input.setVirtual(combinedActions);
     }
+    if(this.state==='playing'&&this.journey?.busy){this.input.flush();return;}
     this.clock += dt;
     this.worldTime += dt;
     // Contacts and rendering must sample the same current simulation pose.
@@ -3755,6 +3786,12 @@ export default class Game {
         this.exitCutsceneEditor();
       } else if (this.state === 'menu-player') {
         this.menuPlayer.flow?.stop();
+      } else if (this.state === 'shooter-player') {
+        this.shooterPlayer.cancel();
+      } else if (this.state === 'shooter-editor') {
+        this.shooterEditor.cancel();
+      } else if (this.state === 'spaceship-editor') {
+        this.spaceshipEditor.cancel();
       } else if (this.state === 'item-editor') {
         this.itemEditor.exitToMainMenu();
       } else if (this.state === 'radio-editor') {
@@ -3841,6 +3878,15 @@ export default class Game {
       this.updateActiveMusicPlayers(dt);
       this.input.flush();
       return;
+    }
+
+    if (this.state === 'shooter-player') {this.shooterPlayer.update(this.input, dt);this.input.flush();return;}
+    if (this.state === 'shooter-editor') {
+      this.shooterEditor.update(this.input, dt);this.input.flush();return;
+    }
+
+    if (this.state === 'spaceship-editor') {
+      this.spaceshipEditor.update(this.input, dt);this.input.flush();return;
     }
 
     if (this.state === 'item-editor') {
@@ -7851,6 +7897,10 @@ export default class Game {
     if(action.type==='open-menu'){
       void this.openMenuDestination(params).then(()=>{const state=triggerId?this.triggerState?.byId?.get?.(triggerId):null;if(state){state.queue=[];state.active=false;}}).catch(error=>{this.showSystemToast?.(error.message);onDone();});return;
     }
+    if (['start-shooter','return-to-ship'].includes(action.type)) {
+      const destination=action.type==='return-to-ship'?{type:'return-to-ship'}:{type:'shooter',targetShooter:params.targetShooter,cutsceneRef:params.cutsceneRef};
+      void this.journey.go(destination).then(started=>{if(!started){onDone();return;}const state=triggerId?this.triggerState?.byId?.get?.(triggerId):null;if(state){state.queue=[];state.active=false;}}).catch(error=>{this.showSystemToast?.(error.message);onDone();});return;
+    }
     if (action.type === 'start-race') {
       Promise.resolve(this.startRaceTravel(params)).then((started) => {
         if (!started) {
@@ -11782,6 +11832,9 @@ export default class Game {
     this.stateManager.register('radio-editor', createDelegatedState(this, 'radioEditor'));
     this.stateManager.register('menu-editor', createDelegatedState(this, 'menuEditor'));
     this.stateManager.register('menu-player', createDelegatedState(this, 'menuPlayer'));
+    this.stateManager.register('shooter-player', createDelegatedState(this, 'shooterPlayer'));
+    this.stateManager.register('shooter-editor', createDelegatedState(this, 'shooterEditor'));
+    this.stateManager.register('spaceship-editor', createDelegatedState(this, 'spaceshipEditor'));
     this.stateManager.register('item-editor', createDelegatedState(this, 'itemEditor'));
     this.stateManager.register('doodad-editor', createDelegatedState(this, 'doodadEditor'));
     this.stateManager.register('robtersession', new RobterSessionState(this));

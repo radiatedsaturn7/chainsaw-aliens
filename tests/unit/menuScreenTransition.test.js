@@ -154,3 +154,11 @@ test('live menu filters its viewport once and never re-filters captured outgoing
  assert.equal(calls.filter(c=>c[0]==='filter').length,0);
  player.cleanup();
 });
+
+test('pending preparation shows the outgoing scene and loading text instead of solid black',()=>{
+ const transition=new MenuScreenTransition();transition.snapshot={};transition.hold=true;transition.elapsed=.15;
+ const images=[],fills=[],text=[];
+ const ctx={save(){},restore(){},drawImage(image){images.push(image);},fillRect(){fills.push(this.fillStyle);},fillText(value){text.push(value);}};
+ transition.draw(ctx,{x:0,y:0,w:960,h:540});
+ assert.equal(images[0],transition.snapshot);assert.deepEqual(fills,['rgba(0,0,0,.35)']);assert.deepEqual(text,['Loading…']);
+});

@@ -1,0 +1,4 @@
+import{dialoguePage}from'./dialogue-cdp.mjs';import{writeFile}from'node:fs/promises';const p=await dialoguePage();
+await p.evaluate(()=>{document.querySelector('#outfit').value='classic';document.querySelector('#outfit').dispatchEvent(new Event('change'));designer.renderer.setAnimationLoop(null);});
+const size=await p.evaluate(async()=>{window.currentExport=new Uint8Array(await designer.exportEngineGLB());return currentExport.length;});console.log('Export bytes',size);
+for(let o=0;o<size;o+=524288){const bytes=await p.evaluate(o=>{let s='';for(let i=o;i<Math.min(o+524288,currentExport.length);i+=8192)s+=String.fromCharCode(...currentExport.subarray(i,Math.min(i+8192,o+524288,currentExport.length)));return btoa(s);},o);await writeFile('src/ui/characterStudio/benchmark/cait-benchmark-chainsaw.glb',Buffer.from(bytes,'base64'),{flag:o?'a':'w'});}p.close();

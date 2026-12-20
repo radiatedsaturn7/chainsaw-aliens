@@ -1,6 +1,7 @@
 import {labDoorSpecs} from '../model3d/AnimationLabDoors.js';
 import {LAB_SCENERY,labSceneryPlacement} from '../model3d/LabSceneryModels.js';
 import {BLUE_LAB_SETTINGS} from '../model3d/LabLevelTheme.js';
+import {projectChoice} from './shared/travelDestinationForm.js';
 import {normalizeLevelScene3D} from '../model3d/LevelScene3D.js';
 import {CREATURE_CATALOG} from '../creatures/CreatureCatalog.js';
 import {openEditorForm} from './shared/editorForm.js';
@@ -227,6 +228,8 @@ const TRIGGER_CONDITIONS = [
 const TRIGGER_ACTION_TYPES = [
   { id: 'load-level', label: 'Load Level' },
   { id: 'start-race', label: 'Start Race' },
+  { id: 'start-shooter', label: 'Fly Rail Mission' },
+  { id: 'return-to-ship', label: 'Resume Previous Rail Mission' },
   { id: 'open-menu', label: 'Open Menu / World Map' },
   { id: 'set-menu-variables', label: 'Set Menu Variables' },
   { id: 'kill-player', label: 'Kill Player' },
@@ -3098,6 +3101,8 @@ export default class Editor {
         base.params={menuRef:'',menuScreen:'world-map',variables:{}};break;
       case 'set-menu-variables':
         base.params={variables:{}};break;
+      case 'start-shooter':base.params={targetShooter:'',cutsceneRef:''};break;
+      case 'return-to-ship':base.params={};break;
       case 'start-race':
         base.params = { raceName: '', carSelection: 'player-chooses', carRef: null };
         break;
@@ -3217,6 +3222,7 @@ export default class Editor {
 
   commitTriggerActionDraft(trigger) {
     if (!trigger || !this.triggerActionDraft) return;
+    if(this.triggerActionDraft.type==='start-shooter'&&!this.triggerActionDraft.params?.targetShooter){this.showToast?.('Choose a rail mission first');return;}
     if (this.triggerActionDraft.type === 'start-race' && !this.triggerActionDraft.params?.raceName) {
       this.triggerActionDraft.params.raceName = this.getTriggerRaceNames()[0] || '';
     }
@@ -3921,6 +3927,8 @@ export default class Editor {
         const fadeText = params.useFade === false ? ' [no fade]' : ' [fade]';
         return `Level: ${params.levelName || 'Level 1'}${spawnText}${fadeText}`;
       }
+      case 'start-shooter':return `Fly: ${params.targetShooter||'(choose mission)'}`;
+      case 'return-to-ship':return 'Resume suspended flight after the transition trigger';
       case 'start-race':
         return `Race: ${params.raceName || '(choose race)'} · Car: ${
           params.carSelection === 'specific' && params.carRef ? params.carRef : 'Player Chooses'
@@ -10288,7 +10296,7 @@ export default class Editor {
           const numericAdvance = sectionButtonH + 4;
           if (draft.type === 'load-level') {
             local += sectionButtonH + 4 + sectionButtonH + 4 + sectionButtonH + 4;
-          } else if (['open-menu','set-menu-variables'].includes(draft.type)) {
+          } else if (['open-menu','set-menu-variables','start-shooter'].includes(draft.type)) {
             local += sectionButtonH + 4;
           } else if (draft.type === 'start-race') {
             local += sectionButtonH + 4 + sectionButtonH + 4;
@@ -10507,6 +10515,8 @@ export default class Editor {
             y += sectionButtonH + 4;
             drawButton(panelX + 12, y, panelWidth - 24, sectionButtonH, `Fade out/in: ${draft.params.useFade === false ? 'Off' : 'On'}`, draft.params.useFade !== false, () => { draft.params.useFade = !(draft.params.useFade === false); }, 'Toggle fade to black before loading level');
             y += sectionButtonH + 4;
+          } else if (draft.type==='start-shooter') {
+            drawButton(panelX+12,y,panelWidth-24,sectionButtonH,`Rail: ${draft.params.targetShooter||'Choose mission'}`,false,async()=>{try{const result=await openEditorForm('Fly Rail Mission',[await projectChoice('targetShooter','Rail mission',draft.params.targetShooter,'shooter-levels'),await projectChoice('cutsceneRef','Takeoff cutscene',draft.params.cutsceneRef,'cutscenes')]);if(result)Object.assign(draft.params,result);}catch(error){this.showToast?.(error.message);}},'Choose rail mission');y+=sectionButtonH+4;
           } else if (['open-menu','set-menu-variables'].includes(draft.type)) {
             drawButton(panelX+12,y,panelWidth-24,sectionButtonH,'Configure menu / variables',false,async()=>{try{const result=await editMenuDestination(draft.params,{variablesOnly:draft.type==='set-menu-variables'});if(result)draft.params=result;}catch(error){this.showToast?.(error.message);}},'Configure progression');
             y+=sectionButtonH+4;

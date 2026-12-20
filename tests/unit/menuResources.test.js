@@ -266,3 +266,28 @@ test('sprite fallback hydrates only visible exterior refs, not the garage tire s
  await Promise.all(resources.pending.values());
  assert.deepEqual(builds,[{hydrateArtwork:false},{hydrateArtwork:true}]);
 });
+
+test('save thumbnail cars do not block preparing the menu scene',async()=>{
+ const {normalizeMenuDocument}=await import('../../src/menus/MenuDocument.js');
+ const previous=globalThis.document;
+ const context=()=>new Proxy({measureText:()=>({width:20})},{get:(o,k)=>k in o?o[k]:()=>{},set:(o,k,v)=>(o[k]=v,true)});
+ globalThis.document={createElement:()=>({getContext:context})};
+ try{
+  const resources=new MenuResources({carEditor:{}});
+  resources.stockCar=()=>{throw Error('Optional thumbnail must not block preparation');};
+  const doc=normalizeMenuDocument({screens:[{id:'saves-start',elements:[{type:'car-preview',catalogThumbnail:true,assetRef:'Slow car'}]}]});
+  await resources.prepareScreen(doc,doc.screens[0],{});
+ }finally{globalThis.document=previous;}
+});
+
+test('procedural save thumbnail renders once across animation frames',()=>{
+ const previous=globalThis.document;globalThis.document={createElement:()=>({getContext:()=>({save(){},restore(){}})})};
+ try{
+  let rendered=0,painted=0;
+  const resources=new MenuResources({carEditor:{getRaceCarProjectedArtRef:()=>({})}});
+  resources.carPreview.draw=()=>{rendered++;return true;};
+  const car={art:{},paint:{}},element={type:'car-preview',angle:135,assetRef:'Car'};
+  for(let i=0;i<120;i++)resources.paintCatalogStill({drawImage(){painted++;}},{x:0,y:0,w:120,h:60},element,car,i,{},'system-ui');
+  assert.equal(rendered,1);assert.equal(painted,120);
+ }finally{globalThis.document=previous;}
+});

@@ -113,3 +113,11 @@ export function chooseEditorFiles(accept,{multiple=false}={}){
   if(typeof document==='undefined')return Promise.resolve([]);
   return new Promise(resolve=>{const input=document.createElement('input');input.type='file';input.accept=accept;input.multiple=multiple;input.onchange=()=>resolve(Array.from(input.files||[]));input.oncancel=()=>resolve([]);input.click();});
 }
+
+// A persistent property workspace with caller-owned content; keeps the editor beneath it.
+export function openEditorPanel(title,{onClose=()=>{}}={}){
+ const focus=document.activeElement,dialog=document.createElement('dialog'),heading=document.createElement('h2'),close=document.createElement('button'),content=document.createElement('div');
+ dialog.setAttribute('aria-label',title);dialog.style.cssText='box-sizing:border-box;width:min(720px,calc(100vw - 24px));max-height:88dvh;overflow:auto;background:#19241f;color:#eef4ed;border:1px solid #53605b;border-radius:12px;padding:16px;font:16px system-ui;margin:auto auto 12px';
+ heading.textContent=title;heading.tabIndex=-1;heading.autofocus=true;heading.style.fontSize='20px';close.textContent='Close';close.type='button';close.style.cssText='min-height:44px;position:sticky;bottom:0;width:100%;z-index:4';close.onclick=()=>dialog.close();dialog.append(heading,content,close);document.body.append(dialog);
+ dialog.addEventListener('close',()=>{onClose();dialog.remove();focus?.focus?.();},{once:true});dialog.showModal();heading.focus({preventScroll:true});return {dialog,content};
+}

@@ -1,11 +1,18 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1794360760115,
+  "savedAt": 1795566551577,
+  "selectedDoodadId": "campaign-expanded-robot-building",
   "doodad": {
     "id": "campaign-expanded-robot-building",
     "name": "expanded-robot-building",
     "artRef": "expanded-robot-building",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
     "widthM": 12.011730205278592,
     "heightM": 8,
     "groundOffsetM": 0,
@@ -13,14 +20,36 @@
     "hitboxHeightM": 7.2,
     "weightKg": 100000,
     "defaultRule": {
+      "minSpeedMph": 0,
       "behavior": "collide",
-      "speedDrainPercent": 90,
+      "speedDrainPercent": 45,
       "damage": {
-        "panels": 20,
-        "suspension": 8,
-        "engine": 4
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
       }
     },
-    "rules": []
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
   }
 }

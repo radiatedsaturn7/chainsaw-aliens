@@ -1,3 +1,5 @@
+import {completeSkirtCoverage} from './dress-coverage.js';
+import {smoothSkirtRows,smoothSkirtWeights} from './skirt-surface.js';
 import {shortsFray} from './denim-fray.js';
 import {nearestSurface} from './surface-fitting.js';
 import {radialSurface} from './garment-attachment.js';
@@ -12,7 +14,7 @@ function smoothSource(mesh){
  const normal=keys.flatMap(key=>{const n=sums.get(key)||[0,1,0],length=Math.hypot(...n)||1;return n.map(x=>x/length);});
  const result={...mesh,normal};smoothSourceCache.set(mesh,result);return result;
 }
-function clip(mesh,field,name=mesh.name){
+export function clipGarment(mesh,field,name=mesh.name){
  // Preserve the uncut surface's shading across new boundary triangles.
  mesh=smoothSource(mesh);
  const sizes={position:3,normal:3,uv:2,skinIndex:4,skinWeight:4},out={name,material:mesh.material,index:[]};
@@ -27,10 +29,11 @@ function clip(mesh,field,name=mesh.name){
  for(let j=1;j<points.length-1;j++)for(const v of [points[0],points[j],points[j+1]]){out.index.push(out.position.length/3);for(const key of Object.keys(sizes))out[key].push(...v[key]);}}
  return out;
 }
+const clip=clipGarment;
 export function casualTwoMeshes(data,settings={},skirt=false,dark=false){
  const boots=skirt&&(dark?settings.blackSkirtBoots:settings.skirtBoots)===true;
  const hem=skirt?(settings.skirtHem??.72):(settings.shortsHem??.755),source=data.meshes.filter(m=>!m.name.startsWith('Classic'));
- const extras=boots?data.meshes.filter(m=>/^Classic_boot_shaft_[LR]$/.test(m.name)).map(m=>({...m,name:m.name.replace('Classic_','Casual_'),material:dark?'blackBootShaft':m.material})):[];return source.map(m=>{
+ const extras=boots?data.meshes.filter(m=>/^Classic_boot_shaft_[LR]$/.test(m.name)).map(m=>({...m,name:m.name.replace('Classic_','Casual_'),material:dark?'blackBootShaft':m.material})):[];const result=source.map(m=>{
  if(boots&&m.name==='Casual_shoes'){const boot=data.meshes.find(m=>m.name==='Classic_boots');return {...boot,name:'Casual_shoes',material:dark?'blackBootLeather':boot.material};}
  if(m.name==='Casual_jeans'){if(skirt)return denimSkirt(m,hem,dark);const shorts=clip(m,p=>p[1]-hem,'Casual_denim_shorts');shorts.material='denimShorts';if(settings.frayedHem!==false)extras.push(shortsFray(shorts,hem));return shorts;}
  if(m.name==='Casual_shirt'){const top=clip(m,p=>{
@@ -38,7 +41,7 @@ export function casualTwoMeshes(data,settings={},skirt=false,dark=false){
  const neck=(z>0?1.323:1.365)+.10*(Math.abs(x)/.073)**2;
  return Math.min(side-Math.abs(x),neck-y);
  },'Casual_tank_top');const query=nearestSurface(data.anatomy);for(let i=0;i<top.position.length;i+=3){const p=top.position.slice(i,i+3);if(p[1]<1.35)continue;const h=query(p,.065);if(!h)continue;const t=Math.min(1,(p[1]-1.35)/.05);for(let k=0;k<3;k++)top.position[i+k]=p[k]+(h.point[k]+h.normal[k]*.004-p[k])*t;}if(skirt)top.material=dark?'cottonRed':'cottonPink';return top;}return m;
- }).concat(extras,[clip(data.anatomy,p=>Math.min(hem+.018-p[1],p[1]-(boots?.215:.10)),'Casual_exposed_legs')]);
+ }).concat(extras,[clip(data.anatomy,p=>Math.min(hem+.018-p[1],p[1]-(boots?.215:.10)),'Casual_exposed_legs')]);return completeSkirtCoverage(result,data.anatomy,data.meshes.find(m=>m.name==='Casual_jeans'));
 }
 
 function denimSkirt(jeans,hem,dark){
@@ -51,5 +54,5 @@ function denimSkirt(jeans,hem,dark){
   const uv=sampleUV(h),above=query(angle,.87);if(y<.845&&above){const up=sampleUV(above);for(let k=0;k<2;k++)uv[k]+=(uv[k]-up[k])*(.845-y)/.025;}
   m.uv.push(...uv);const weights=new Map();h.ids.forEach((id,n)=>{for(let k=0;k<4;k++){const b=jeans.skinIndex[id*4+k];weights.set(b,(weights.get(b)||0)+jeans.skinWeight[id*4+k]*h.weights[n]);}});const w=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4);while(w.length<4)w.push([0,0]);const total=w.reduce((s,x)=>s+x[1],0);m.skinIndex.push(...w.map(x=>x[0]));m.skinWeight.push(...w.map(x=>x[1]/total));
   if(row&&j){const i=row*(steps+1)+j;m.index.push(i-steps-2,i,i-steps-1,i-steps-2,i-1,i);}
- }}return m;
+ }}smoothSkirtRows(m,steps,rows,{passes:0});smoothSkirtWeights(m,steps,rows,{passes:8});return m;
 }

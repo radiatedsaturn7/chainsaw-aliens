@@ -1,3 +1,4 @@
+import {cinematicCutsceneFrame} from '../cinematics/CinematicScenes.js';
 import {modelSprites} from '../model3d/ModelSprites.js';
 import {modelAssets} from '../model3d/ModelAssets.js';
 import { openProjectBrowser } from './ProjectBrowserModal.js';
@@ -1305,7 +1306,8 @@ export function drawCutsceneDocument(ctx, doc, timeMs, bounds, runtime = null, o
     }
     const sample = sampleCutsceneClip(clip, timeMs);
     if (!sample || clip.type === 'music' || clip.type === 'sfx' || clip.type === 'pause') return;
-    drawCutsceneClip(ctx, safeDoc, clip, sample, { x: stageX, y: stageY, scale, pixelSnap: options?.pixelSnap === true }, runtime);
+    const cinematicFrame=clip.type==='image'?cinematicCutsceneFrame(safeDoc,timeMs,stageW,stageH,clip):null;
+    drawCutsceneClip(ctx, safeDoc, clip, sample, { x: stageX, y: stageY, scale, pixelSnap: options?.pixelSnap === true, cinematicFrame }, runtime);
   });
   const sceneFadeAlpha = getCutsceneSceneFadeAlpha(safeDoc, timeMs);
   if (sceneFadeAlpha > 0) {
@@ -1361,9 +1363,10 @@ function drawClipContent(ctx, doc, clip, sample, stage, runtime, w, h) {
     drawPixelTextClip(ctx, clip, sample, stage, w, h);
   } else {
     const asset = (doc.assets || []).find((entry) => entry.id === clip.assetId) || null;
-    const image = clip.type === 'art' || clip.type === 'actor'
+    if(stage.cinematicFrame)ctx.imageSmoothingEnabled=true;
+    const image = stage.cinematicFrame || (clip.type === 'art' || clip.type === 'actor'
       ? runtime?.getVisualFrameForClip?.(clip, asset, clip.startMs + sample.timeMs)
-      : runtime?.getImageForAsset?.(asset);
+      : runtime?.getImageForAsset?.(asset));
     if (image?.complete && image.naturalWidth > 0) {
       ctx.drawImage(image, -w / 2, -h / 2, w, h);
     } else if (image?.width > 0 && image.height > 0) {
@@ -5316,7 +5319,7 @@ export default class CutsceneEditor {
 
   getMovieExportContentKey(safeDoc, { durationMs, fps, frameCount, layout, segmentMs, segmentCount }) {
     const source = JSON.stringify({
-      version: 8,
+      version: 9,
       doc: safeDoc,
       durationMs,
       fps,
@@ -5333,7 +5336,7 @@ export default class CutsceneEditor {
       hash ^= source.charCodeAt(index);
       hash = Math.imul(hash, 16777619);
     }
-    return `cutscene-mp4-v8-${safeDoc.name || 'cutscene'}-${durationMs}-${fps}-${frameCount}-${segmentMs}-${(hash >>> 0).toString(16)}`;
+    return `cutscene-mp4-v9-${safeDoc.name || 'cutscene'}-${durationMs}-${fps}-${frameCount}-${segmentMs}-${(hash >>> 0).toString(16)}`;
   }
 
   async createMovieExportSession(metadata) {

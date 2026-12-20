@@ -1,7 +1,7 @@
 """Continuous leather boots extended from the fitted shoes' ankle openings."""
 import collections, math
 
-def continuous_boots(source,bones):
+def continuous_boots(source,bones,cuff_height=.218):
     m=dict(name='Classic_boots',material='labBoots',position=[],uv=[],index=[],skinIndex=[],skinWeight=[])
     ids={b['name']:i for i,b in enumerate(bones)};lookup={};rem=[]
     for i in range(len(source['position'])//3):
@@ -40,8 +40,8 @@ def continuous_boots(source,bones):
         for row in range(1,16):
             t=min(row/12,1);current=[]
             for j,p in enumerate(points):
-                angle=math.atan2(p[0]-center[0],p[2]-center[2]);y=p[1]*(1-t)+.218*t
-                if row>12:y=.218-(row-12)*.009
+                angle=math.atan2(p[0]-center[0],p[2]-center[2]);y=p[1]*(1-t)+cuff_height*t
+                if row>12:y=cuff_height-(row-12)*.009
                 h=(y-foot[1])/(leg[1]-foot[1]);cx=foot[0]+h*(leg[0]-foot[0]);cz=foot[2]+h*(leg[2]-foot[2])
                 rx=.044;rz=.047
                 if row>12:rx-=.0025;rz-=.0025

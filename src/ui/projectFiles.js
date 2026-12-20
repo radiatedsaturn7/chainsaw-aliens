@@ -1,5 +1,6 @@
 import {addAnimationLabRooms} from '../model3d/AnimationLabRooms.js';
 import {SCENERY_MODEL_NAMES,builtinSceneryModel} from '../model3d/SceneryCatalog.js';
+import {shooterBuiltins,shooterBuiltin} from '../shooter/shooterData.js';
 import {CREATURE_LAB_NAME,createCreatureLabLevel} from '../creatures/CreatureLabLevel.js';
 import {COMBAT_ARENA_NAME,createCombatTestLevel,LAB_SCENERY_TOUR_NAME,createAnimationLabSceneryTour} from '../combat/CombatTestArena.js';
 import {WEAPON_MODEL_NAMES,builtinWeaponModel} from '../characters/WeaponModels.js';
@@ -36,7 +37,7 @@ import {
   restoreServerFileVersion
 } from './serverStorage.js';
 
-const FOLDERS = ['levels', 'art', 'music', 'actors', 'sfx', 'cutscenes', 'races', 'cars', 'tires', 'models', 'menus', 'doodads', 'items', 'fonts'];
+const FOLDERS = ['levels', 'art', 'music', 'actors', 'sfx', 'cutscenes', 'races', 'cars', 'tires', 'models', 'menus', 'doodads', 'items', 'spaceships', 'shooter-levels', 'fonts'];
 const parsedPayloadCache = new Map();
 const payloadMetadataCache = new Map();
 const LARGE_PARSED_PAYLOAD_LIMIT = 8 * 1024 * 1024;
@@ -159,6 +160,7 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
   if(folder==='models')for(const name of SCENERY_MODEL_NAMES)if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
   if(folder==='models')for(const name of WEAPON_MODEL_NAMES)if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
   if(folder==='models')for(const asset of BUNDLED_CHARACTER_MODELS)if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:asset.size,bundled:true,editableCharacter:true});
+  for(const asset of shooterBuiltins(folder))if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:0,bundled:true});
   listed.sort((a, b) => b.updatedAt - a.updatedAt || a.name.localeCompare(b.name));
   return listed.filter((entry) => {
     if (folder==='cars'&&entry.name===CAR_VERSIONS_FILE)return false;
@@ -197,6 +199,7 @@ export function loadProjectFile(folder, name, options = {}) {
   if (!clean) return null;
   try {
     const raw = readCachedProjectFile(folder, clean, options);
+    if(!raw&&shooterBuiltin(folder,clean)&&!ensureProjectFileIndex(folder)[folder]?.[clean])return {folder,name:clean,data:shooterBuiltin(folder,clean)};
     if(!raw&&folder==='models'&&builtinSceneryModel(clean))return {folder,name:clean,data:structuredClone(builtinSceneryModel(clean))};
     if(!raw&&folder==='levels'&&clean===CREATURE_LAB_NAME)return {folder,name:clean,data:createCreatureLabLevel()};
     if(!raw&&folder==='levels'&&clean===LAB_SCENERY_TOUR_NAME)return {folder,name:clean,data:createAnimationLabSceneryTour()};
@@ -227,6 +230,7 @@ export async function hydrateProjectFilePayload(folder, name, options = {}) {
   if(folder==='models'&&builtinSceneryModel(clean)&&!ensureProjectFileIndex(folder)[folder]?.[clean])return {folder,name:clean,data:structuredClone(builtinSceneryModel(clean))};
   if(folder==='models'&&builtinWeaponModel(clean))return {folder,name:clean,data:structuredClone(builtinWeaponModel(clean))};
   if(folder==='models'&&findBundledCharacter(clean))return {folder,name:clean,data:await loadBundledCharacter(clean)};
+  if(shooterBuiltin(folder,clean)&&!ensureProjectFileIndex(folder)[folder]?.[clean])return {folder,name:clean,data:shooterBuiltin(folder,clean)};
   const payload = await hydrateProjectFile(folder, clean, options);
   if (!payload) return null;
   const raw = readCachedProjectFile(folder, clean, {allowSyncFetch:false}) || JSON.stringify(payload);

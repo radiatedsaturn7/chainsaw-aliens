@@ -42,7 +42,7 @@ test('mobile controls can be constrained to portrait handheld deck', () => {
   assert.ok(controls.selectButton.y > controlsBounds.y + controlsBounds.h * 0.82);
 });
 
-test('portrait handheld B button pulses jump like swipe up', () => {
+test('portrait handheld G button pulses jump', () => {
   const controls = new MobileControls();
   const layout = getPortraitHandheldLayout(390, 844);
   controls.setViewport({
@@ -172,4 +172,21 @@ test('pill button labels are drawn inside the button body', () => {
   assert.equal(textCalls[0].label, 'START');
   assert.ok(textCalls[0].y >= button.y);
   assert.ok(textCalls[0].y <= button.y + button.h);
+});
+
+test('compact landscape Select wins over the thumbstick margin without stealing movement',()=>{
+ const c=new MobileControls(),layout=getLandscapeHandheldLayout(844,240);c.setViewport({width:844,height:240,isMobile:true,controlsLayout:layout});
+ const j=c.joystick,b=c.selectButton,select={id:3,x:b.x+b.w/2,y:b.y+b.h/2};
+ assert(Math.hypot(select.x-j.center.x,select.y-j.center.y)<j.radius*1.2);
+ c.handlePointerDown({id:1,x:j.center.x+j.radius*.75,y:j.center.y},'playing');const dx=j.dx;
+ c.handlePointerDown(select,'playing');assert(c.pulseActions.has('nextWeapon'));assert.equal(j.id,1);assert.equal(j.dx,dx);
+ c.handlePointerUp(select,'playing');assert(j.active);assert.equal(j.id,1);
+ c.handlePointerDown({id:4,x:j.center.x,y:j.center.y},'playing');assert.equal(j.id,1);assert.equal(j.dx,dx);
+ c.handlePointerUp({id:1},'playing');assert(!j.active);c.reset();
+});
+
+test('compact landscape Start wins over the attack touch area',()=>{
+ const c=new MobileControls(),layout=getLandscapeHandheldLayout(844,240);c.setViewport({width:844,height:240,isMobile:true,controlsLayout:layout});
+ const b=c.startButton,p={id:2,x:b.x+b.w/2,y:b.y+b.h/2};assert(c.isInsideCircle(p.x,p.y,c.attackPad));
+ c.handlePointerDown(p,'playing');assert(c.pulseActions.has('pause'));assert(!c.attackHold.active);assert.equal(c.attackHold.id,null);c.reset();
 });

@@ -1,3 +1,4 @@
+import {STAGE_PALETTE} from '../../shooter/StagePalette.js';
 export const EDITOR_LAYOUT_MODES = {
   PORTRAIT: 'portrait',
   LANDSCAPE_TOUCH: 'landscape-touch',
@@ -147,7 +148,7 @@ const EDITOR_ACTION_LABEL_OVERRIDES = {
   'car-clear-wheel-model': 'Use 2D / Default Wheels',
   'car-import-graphic': 'Import Graphic',
   'item-part':'Part Properties','item-part-changes':'Part Changes','item-part-tuning':'Tuning Unlocks','item-part-curve':'Torque Curve','item-part-remove':'Remove Part Definition',
-  'item-properties':'Item Properties', 'item-effect-add':'Add Effect', 'item-effect-edit':'Edit Effect', 'item-effect-delete':'Remove Effect', 'item-template':'Built-in Items', 'item-legacy':'Import Old Mix Tape', 'item-art':'Artwork', 'item-image':'Import Image', 'item-model':'3D Model', 'item-model-animation':'Model Animation', 'item-2d':'Use 2D Artwork',
+  'item-properties':'Item Properties', 'item-effect-add':'Add Effect', 'item-effect-edit':'Edit Effect', 'item-effect-delete':'Remove Effect', 'item-template':'Built-in Items', 'item-legacy':'Import Old Mix Tape', 'item-art':'Artwork', 'item-image':'Import Image', 'item-held':'Held Weapon', 'item-model':'3D Model', 'item-model-animation':'Model Animation', 'item-2d':'Use 2D Artwork',
   'doodad-item': 'Item / Mix Tape',
   'import-item-art': 'Import Image',
   'race-item':'Place Item',
@@ -184,14 +185,14 @@ export const DESKTOP_DYNAMIC_EMPTY_SECTION_IDS = {
   midi: ['tracks']
 };
 export const STANDARD_EDITOR_ACTION_RAIL_PREFIX = ['menu', 'undo', 'redo'];
-export const SHARED_EDITOR_IDS = ['pixel', 'level', 'actor', 'midi', 'sfx', 'cutscene', 'race', 'character', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'tile', 'item', 'doodad'];
+export const SHARED_EDITOR_IDS = ['pixel', 'level', 'actor', 'midi', 'sfx', 'cutscene', 'race', 'character', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'tile', 'item', 'doodad', 'spaceship', 'shooter'];
 export const SUPPORTED_EDITOR_WORK_SURFACES = ['canvas', 'stage', 'grid', 'timeline'];
 export const EDITOR_STANDARD_REFERENCE = deepFreeze({
   primaryEditorId: 'midi',
   secondaryEditorId: 'pixel',
   comparisonEditorIds: ['level', 'cutscene', 'actor'],
   portraitRepairEditorIds: ['level', 'race', 'car'],
-  rolloutOrder: ['midi', 'pixel', 'level', 'cutscene', 'actor', 'race', 'character', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'sfx', 'tile', 'item', 'doodad']
+  rolloutOrder: ['midi', 'pixel', 'level', 'cutscene', 'actor', 'race', 'character', 'model3d', 'menu-designer', 'radio', 'tire', 'car', 'sfx', 'tile', 'item', 'doodad', 'spaceship', 'shooter']
 });
 export const EDITOR_DESKTOP_LEFT_CONTEXT_ROLES = deepFreeze({
   pixel: ['active-tool', 'swatches', 'layers', 'frames'],
@@ -208,6 +209,8 @@ export const EDITOR_DESKTOP_LEFT_CONTEXT_ROLES = deepFreeze({
   'menu-designer': ['screen-list', 'selected-element', 'preview-settings'],
   car: ['active-tool', 'car-properties', 'paint-swatches', 'test-drive-settings'],
   tile: ['active-tool', 'tile-palette', 'tile-properties', 'preview-settings'],
+  spaceship: ['ship-properties', 'loadout', 'status'],
+  shooter: ['encounter-list', 'selected-encounter', 'status'],
   item: ['active-tool', 'artwork-settings', 'status'],
   doodad: ['active-tool', 'artwork-settings', 'size-settings', 'collision-settings']
 });
@@ -217,8 +220,8 @@ export const EDIT_ACTION_ROLE_GROUPS = {
   clipboard: ['copy', 'cut', 'paste', 'copy-state', 'paste-state', 'copy-segment', 'paste-segment', 'copy-layer', 'paste-layer'],
   selection: ['select-all'],
   duplicate: ['duplicate-state', 'duplicate'],
-  destructive: ['clear', 'delete', 'delete-state', 'delete-segment', 'delete-layer', 'tile-reset'],
-  targetEdit: ['item-properties','tile-edit-art','mirror-x','mirror-y','mirror-z','symmetry-x','symmetry-y','symmetry-z']
+  destructive: ['remove', 'clear', 'delete', 'delete-state', 'delete-segment', 'delete-layer', 'tile-reset'],
+  targetEdit: ['edit','item-properties','tile-edit-art','mirror-x','mirror-y','mirror-z','symmetry-x','symmetry-y','symmetry-z']
 };
 export const EDIT_ACTION_ROLE_ORDER = ['history', 'clipboard', 'selection', 'duplicate', 'targetEdit', 'destructive'];
 
@@ -315,8 +318,8 @@ export const EDITOR_MENU_SPECS = {
       view: section('view', 'View', ['zoom-fit']),
       settings: section('settings', 'Settings', ['actor-settings', 'metadata', 'aggression', 'loot-rules']),
       states: section('states', 'States', ['add-state', 'state-list']),
-      'linked-parts': section('linked-parts', 'Linked Parts', ['open-linked-parts', 'add-linked-part']),
-      visuals: section('visuals', 'Visuals', ['animation', 'art-reference', 'frame-timing', 'state-graph']),
+      'linked-parts': section('linked-parts', 'Linked Parts', ['open-linked-parts', 'held-items', 'add-linked-part']),
+      visuals: section('visuals', 'Visuals', ['animation', 'linked-character', 'gameplay-character', 'art-reference', 'frame-timing', 'state-graph']),
       collision: section('collision', 'Collision', ['hitbox-zones', 'hurtbox-zones', 'body-damage']),
       behavior: section('behavior', 'Behavior', ['conditions', 'actions', 'movement', 'loot', 'audio']),
       preview: section('preview', 'Preview', ['play-scene'])
@@ -485,7 +488,7 @@ export const EDITOR_MENU_SPECS = {
       mesh:section('mesh','Mesh',['character-edit','shape-box','shape-sphere','shape-cylinder','shape-cone','shape-plane','shape-torus','select-vertices','select-faces','select-object','place-vertex','move-vertices','move-selection','rotate-selection','scale-selection','join-polygon','extrude-faces','weld-vertices','transform-selection']),
       rig:section('rig','Rig',['select-joints','joint-select-list','place-joint','joint-root','joint-properties','joint-reparent','joint-delete','select-joint-vertices','assign-joint','toggle-ik','pose-joint']),
       animation:section('animation','Animation',['animation-new','animation-select','animation-properties','keyframe-prev','keyframe-next','animation-time','keyframe-set','keyframe-delete','animation-play','bind-pose']),
-      texture:section('texture','Texture',['uv-generate','uv-editor','uv-move','uv-paint','texture-material','paint-color','paint-size','texture-import','texture-project','texture-export'])
+      texture:section('texture','Texture',['surface-tools','uv-generate','uv-editor','uv-move','uv-paint','texture-material','paint-color','paint-size','texture-import','texture-project','texture-export'])
     }
   },
   'menu-designer': {
@@ -580,8 +583,8 @@ export const EDITOR_MENU_SPECS = {
       file: section('file','File',['new','save','save-as','open','export','import','item-template','item-legacy','exit-main']),
       edit: section('edit','Edit',['undo','redo','item-properties']),
       view: section('view','View',['zoom-fit']),
-      artwork: section('artwork','Art',['item-art','item-image','item-model','item-model-animation','item-2d']),
-      effects: section('effects','Effects',['item-effect-add','item-effect-edit','item-effect-delete']),
+      artwork: section('artwork','Art',['item-art','item-image','item-model','item-model-animation','item-held','item-2d']),
+      effects: section('effects','Effects',['item-shooter','item-effect-add','item-effect-edit','item-effect-delete']),
       parts: section('parts','Parts',['item-part','item-part-changes','item-part-tuning','item-part-curve','item-part-remove'])
     }
   },
@@ -701,9 +704,18 @@ export const EDITOR_DESKTOP_CONTROLLER_MENU_MAP = {
   }
 };
 
+for(const [id,title] of [['spaceship','Spaceship Editor'],['shooter','Rail Shooter Editor']]) {
+  EDITOR_MENU_SPECS[id]={editorId:id,title,workSurface:'stage',root:id==='spaceship'?['file','edit','view','tools','play']:['file','edit','view','assets','tools','play'],portraitRoot:[{id:'file',label:'File'},...(id==='shooter'?[{id:'assets',label:'Assets'}]:[]),{id:'tools',label:'Tools'},{id:'play',label:'Play'}],sections:{
+    file:section('file','File',['new','save','save-as','open','export','import','sample','exit-main']),
+    edit:section('edit','Edit',id==='spaceship'?['undo','redo']:['undo','redo','duplicate','edit','remove']),view:section('view','View',['zoom-fit']),
+    ...(id==='shooter'?{assets:section('assets','Assets',[...STAGE_PALETTE.map(a=>a.actionId),'browse'])}:{}),
+    tools:section('tools','Tools',id==='spaceship'?['properties','templates','weapon']:['properties','flow','environment','select','add','stamp','route','actor','weapon']),play:section('play','Play',id==='shooter'?['playtest','journey-preview']:['playtest'])}};
+}
+
 Object.values(EDITOR_MENU_SPECS).forEach((spec) => {
   const actionIds = Array.from(new Set(Object.values(spec.sections).flatMap((entry) => entry.actions)));
   spec.actions = actionEntries(actionIds, Object.fromEntries(Object.values(spec.sections).map((entry) => [entry.id, entry.label])));
+  if(spec.editorId==='shooter'){for(const asset of STAGE_PALETTE)spec.actions[asset.actionId].label=asset.label;for(const [id,label] of Object.entries({environment:'Environment',flow:'Mission Flow','journey-preview':'Play Journey',add:'Place Asset',browse:'Project Asset',stamp:'Place at Cursor',edit:'Object Details',remove:'Delete Selected',route:'Flight Route'}))if(spec.actions[id])spec.actions[id].label=label;}
   Object.entries(EDITOR_ACTION_LABEL_OVERRIDES).forEach(([id, label]) => {
     if (spec.actions?.[id]) spec.actions[id].label = label;
   });

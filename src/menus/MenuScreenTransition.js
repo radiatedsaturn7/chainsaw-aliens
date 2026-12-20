@@ -17,6 +17,13 @@ export class MenuScreenTransition {
   release(){this.hold=false;}
   draw(ctx,bounds){
     if(!this.active)return;
+    if(this.hold&&this.elapsed>=.15){
+      ctx.save();ctx.globalAlpha=1;
+      ctx.drawImage(this.snapshot,bounds.x,bounds.y,bounds.w,bounds.h);
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);
+      ctx.fillStyle='#fff';ctx.font='16px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText('Loading…',bounds.x+bounds.w/2,bounds.y+bounds.h*.9);ctx.restore();return;
+    }
     const outgoing=this.elapsed<.15;
     const progress=outgoing?this.elapsed/.15:1-(this.elapsed-.15)/.15;
     // Smoothstep keeps both ends gentle and reaches complete black at midpoint.

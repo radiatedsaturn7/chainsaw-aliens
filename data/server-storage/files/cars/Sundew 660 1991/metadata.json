@@ -1,1 +1,9 @@
-{"name":"Sundew 660 1991","folder":"cars","savedAt":1794618233171,"version":1,"stockPreviewReleaseRevision":"4c474a9a263531dc65c1ed731f44ab6018f9e63306974175b827c690ec3772b8","stockPreviewSha256":"804c030fe4ba94200bd7c32cfbfa8cc19aa9c7539785c3a75e3d09606f2bab18","stockPreviewBytes":307375}
+{
+  "name": "Sundew 660 1991",
+  "version": 1,
+  "savedAt": 1794953999834,
+  "stockPreviewReleaseRevision": "4c474a9a263531dc65c1ed731f44ab6018f9e63306974175b827c690ec3772b8",
+  "stockPreviewBytes": 307375,
+  "stockPreviewSha256": "804c030fe4ba94200bd7c32cfbfa8cc19aa9c7539785c3a75e3d09606f2bab18",
+  "folder": "cars"
+}

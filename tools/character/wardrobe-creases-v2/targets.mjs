@@ -1,0 +1,5 @@
+export const tops=new Set(['Classic_vest','Casual_shirt','Casual_tank_top','Julia_cropped_top','Julia_top_panel_-1','Julia_top_panel_1','Winter_jacket','Winter_sweater','Reporter_blouse','Cowgirl_vest','Cheer_top','Kasumi_top','Kasumi_upper','Kasumi_cups','Yoga_top','Summer_tank','Night2_tank','Night3_top','Gaby_blouse','Shearling_coat','Shearling_sweater','Shearling_front_panel','Floral_top','Floral_blazer','Hitomi_tank','Hitomi_jacket','Ivory_jacket','Ivory_burgundy_top','Nevan_corset']);
+export const bottoms=new Set(['Classic_trousers','Casual_jeans','Casual_denim_shorts','Winter_cargo_trousers','Reporter_trousers','Cowgirl_shorts','Cheer_shorts','Summer_shorts','Kasumi_shorts','Yoga_capris','Night2_shorts','Night3_briefs','Gaby_trousers','Shearling_trousers','Floral_jeans','Hitomi_shorts','Ivory_jeans']);
+
+tops.add('Soccer_jersey');
+for(const n of ['Soccer_shorts','Casual_denim_skirt','Julia_denim_skirt','Cheer_skirt','Reporter2_skirt','Nevan_draped_skirt','Soccer_socks','Julia_socks','Cheer_socks','Night2_socks','Night3_stockings','Shearling_socks'])bottoms.add(n);

@@ -99,3 +99,7 @@ test('restart preserves the series grid and result destination',()=>{
  let options;e.startPlaytest=(id,value)=>{options=value;e.playtestSession={};};e.restartRacePlaytest();
  assert.equal(options.matchedAiCar,true);assert.deepEqual(options.preparedAiCarIds,['player']);assert.deepEqual(e.playtestSession.menuConfiguration,config);
 });
+
+for(const destination of [{type:'shooter',targetShooter:'Takeoff'},{type:'return-to-ship'}])test(`race waits for ${destination.type} and retains results on load failure`,async()=>{
+ const f=fixture(),e=f.e;e.project.races[0].finishBehavior=destination;const session=e.playtestSession;const pending=e.finishPlaytest();await Promise.resolve();assert.equal(e.playtestSession,session);assert.equal(session.finishing,true);f.reject(Error('Rail destination missing'));await pending;assert.equal(e.playtestSession,session);assert.equal(session.finishing,false);assert.equal(session.raceResults,true);
+});

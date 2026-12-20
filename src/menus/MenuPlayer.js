@@ -1,3 +1,6 @@
+import {installMenuDebug,runMenuDebug,refreshMenuDebug} from './MenuDebug.js';
+import {drawRacePerformanceStatus} from '../racing/RacePerformanceStatus.js';
+import {menu3DLayer} from './Menu3DLayer.js';
 import {canonicalCarVersionRef} from '../racing/CarVersions.js';
 import {hydrateRaceCarVersions} from '../ui/RaceCarVersionFiles.js';
 import {campaignMapEntrance} from './CampaignMapEntrance.js';
@@ -42,8 +45,29 @@ import {hydrateProjectFilePayload} from '../ui/projectFiles.js';
 
 export default class MenuPlayer {
   constructor(game){this.motorsport=new MotorsportMenu(this);this.screenMusic=new MenuScreenMusic(game,hydrateProjectFilePayload);this.garageDialogue=new GarageDialogueState();this.screenTransition=new MenuScreenTransition();this.lastDrawCanvas=null;this.game=game;this.surface=new MenuPreviewSurface(game);this.resources=new MenuResources(game);this.settings=new MenuSettings(game);this.videos=new Map();this.cutscene=new CutscenePlayer(game);this.mediaGeneration=0;this.focus=0;this.screenFocus=new Map();this.widgetStates=new Map();this.navigationRepeat=createMenuRepeatState();this.preview=false;this.message='';this.flow=null;}
+  // Recording starts only through an explicit Record action or API call.
+  async startPerformanceCapture(options={}){
+    if(this.game.state!=='menu-player'||!this.flow)throw new Error('Open a game menu before starting menu profiling');
+    if(this.performanceCapture?.active||this.performanceCaptureStarting)throw new Error('Menu profiling is already active');
+    if(['queued','uploading'].includes(this.performanceCapture?.uploadState))throw new Error('Wait for the previous report upload to finish');
+    this.performanceCaptureStarting=true;const generation=this.performanceCaptureGeneration||0;
+    try{
+      const [{MenuPerformanceCapture},{getCinematicRenderer}]=await Promise.all([import('./MenuPerformanceCapture.js'),import('../cinematics/CinematicScenes.js')]);
+      if(generation!==(this.performanceCaptureGeneration||0)||this.game.state!=='menu-player')throw new Error('Menu profiling start cancelled');
+      const {detailed=false,durationMs,maxFrames,autoUpload=true}=options;
+      this.performanceCapture=new MenuPerformanceCapture(this,{detailed,durationMs,maxFrames,getRenderer:getCinematicRenderer,layer:menu3DLayer,onStop:autoUpload?capture=>{void this.uploadPerformanceCapture(capture);}:null});
+      this.game.showSystemToast?.('Menu profiling started');return {active:true,detailed,durationMs:this.performanceCapture.durationMs};
+    }finally{this.performanceCaptureStarting=false;}
+  }
+  stopPerformanceCapture(){this.performanceCaptureGeneration=(this.performanceCaptureGeneration||0)+1;this.performanceCapture?.stop();return this.performanceCapture?.active===false;}
+  async uploadPerformanceCapture(capture=this.performanceCapture){
+    if(!capture)throw new Error('No menu performance capture');
+    try{const {uploadRacePerformanceCapture}=await import('../racing/RacePerformanceUpload.js');const result=await uploadRacePerformanceCapture(capture);this.game.showSystemToast?.('Menu performance report saved to server');return result;}
+    catch(error){this.game.showSystemToast?.('Menu performance upload failed: '+error.message);return {ok:false,error:error.message};}
+  }
+  performanceStatus(){const c=this.performanceCapture;return {active:c?.active===true,starting:!!this.performanceCaptureStarting,frames:c?.frames.length||0,uploadState:c?.uploadState||null,id:c?.uploadResult?.id||null};}
   async open(document,{preview=false,screenId=null}={}){
-    document=structuredClone(document);installMotorsportNavigation(document);
+    document=structuredClone(document);installMotorsportNavigation(document);installMenuDebug(document);
     if(this.flow){this.flow.active=false;this.flow.generation++;}
     this.restorePreview();this.cleanup();if(typeof window!=='undefined'){this.tabListener=event=>{if(this.game.state==='menu-player'&&event.code==='Tab'&&!this.capturing)event.preventDefault();};window.addEventListener('keydown',this.tabListener);}
     this.preview=preview;this.raceIndexState=null;this.raceIndexEntries=null;this.paused=false;this.message='';this.focus=0;this.screenFocus.clear();
@@ -61,6 +85,7 @@ export default class MenuPlayer {
     this.flow=new MenuFlow(document,{
       newGame:preview?undefined:target=>this.openSaveSlots('new',target),
       continueGame:()=>this.openSaveSlots('continue'),
+      menuDebug:target=>runMenuDebug(this,target),
       wheelSettings:()=>openWheelSettings(this.game.wheelService),
       haptics:target=>target==='test'?this.game.raceHaptics?.test():this.openHaptics(target==='effects'),
       campaignGarage:(action,value)=>this.campaignGarage(action,value),
@@ -80,7 +105,7 @@ export default class MenuPlayer {
         const after=Number(garage?.items.game?.player?.credits??garage?.items.savedStats?.credits)||0;
         this.garageDialogue.say(before>0&&after===0?'broke':'installed',context);
       },
-      playMovie:(ref)=>this.playMovie(ref),launchRace:(ref,params)=>this.launchRace(ref,params),launchLevel:(ref,params)=>this.launchLevel(ref,params)
+      playMovie:(ref)=>this.playMovie(ref),launchShooter:(ref,params)=>this.launchShooter(ref,params),launchRace:(ref,params)=>this.launchRace(ref,params),launchLevel:(ref,params)=>this.launchLevel(ref,params)
     });
     configureCampaignRegionMap(this.flow.document);
     this.installCampaignGarage();
@@ -280,17 +305,18 @@ export default class MenuPlayer {
   releasePauseAudio(){const context=this.pausedAudioContext;this.pausedAudioContext=null;if(context)void context.resume().catch(()=>{});}
   togglePause(){if(!this.preview||(this.flow.busy&&!this.cutscene.active&&!this.movie))return;this.paused=!this.paused;if(this.paused){this.tuner?.stopRev();this.slider=null;this.cancelKeyCapture();const context=this.game.audio?.ctx;if(context?.state==='running'){this.pausedAudioContext=context;void context.suspend().catch(()=>{});}this.pausedVideos=[...this.videos.values(),this.movie,...(this.game.musicPlayers||[]).map(p=>p.media)].filter(v=>v&&!v.paused);for(const v of this.pausedVideos)v.pause();}else{this.releasePauseAudio();for(const v of this.pausedVideos||[])void v.play().catch(()=>{});this.pausedVideos=[];}}
   cleanupScreen({keepMusic=false,immediateMusic=false}={}){this.mapCarAudio?.stop();this.resources.retainShowroomPage([]);this.resources.cancelAutoUpgradeQuotes();this.tuner?.dispose();this.tuner=null;this.tunerModal=false;this.mediaGeneration++;this.choicePopup=null;this.slider=null;if(!keepMusic)this.screenMusic.stop(immediateMusic?{fadeOut:0}:{});for(const video of this.videos.values()){video.pause();video.removeAttribute('src');video.load();}this.videos.clear();}
-  cleanup(){this.screenEntryGeneration=(this.screenEntryGeneration||0)+1;this.screenEntryTask=null;this.pendingScreenSnapshot=null;this.enteredTransitionGroup=null;this.screenTransition.reset();this.lastDrawCanvas=null;this.lastDrawTransform=null;this.pendingScreenEntry=false;this.transitionBlackDrawn=false;resetMenuRepeatState(this.navigationRepeat);this.releasePauseAudio();if(this.tabListener&&typeof window!=='undefined')window.removeEventListener('keydown',this.tabListener);this.tabListener=null;this.surface.reset();this.resources.carPreview.dispose();this.cleanupScreen({immediateMusic:true});this.cancelKeyCapture();if(this.cutscene.active){this.cutscene.onDone=null;this.cutscene.stop();}if(this.movie){this.movie.pause();this.movie.removeAttribute('src');this.movie.load();this.movie=null;}this.rejectMovie?.(Error('Playback cancelled'));this.rejectMovie=null;this.resolveMovie=null;}
+  cleanup(){this.stopPerformanceCapture();menu3DLayer.detach();this.screenEntryGeneration=(this.screenEntryGeneration||0)+1;this.screenEntryTask=null;this.pendingScreenSnapshot=null;this.enteredTransitionGroup=null;this.screenTransition.reset();this.lastDrawCanvas=null;this.lastDrawTransform=null;this.pendingScreenEntry=false;this.transitionBlackDrawn=false;resetMenuRepeatState(this.navigationRepeat);this.releasePauseAudio();if(this.tabListener&&typeof window!=='undefined')window.removeEventListener('keydown',this.tabListener);this.tabListener=null;this.surface.reset();this.resources.carPreview.dispose();this.cleanupScreen({immediateMusic:true});this.cancelKeyCapture();if(this.cutscene.active){this.cutscene.onDone=null;this.cutscene.stop();}if(this.movie){this.movie.pause();this.movie.removeAttribute('src');this.movie.load();this.movie=null;}this.rejectMovie?.(Error('Playback cancelled'));this.rejectMovie=null;this.resolveMovie=null;}
   enterScreen({prepared=false}={}){
     if(this.motorsport?.guard())return;
     this.screenEntryGeneration=(this.screenEntryGeneration||0)+1;
     this.screenEntryTask=null;this.pendingScreenSnapshot=null;
+    const outgoingCanvas=menu3DLayer.snapshot(this.lastDrawCanvas);
     const group=this.flow.screen.transitionGroup;
     if(group&&group===this.enteredTransitionGroup){
       this.screenTransition.reset();
-      const capture=new MenuScreenTransition();capture.start(this.lastDrawCanvas,this.bounds,undefined,{transform:this.lastDrawTransform});
+      const capture=new MenuScreenTransition();capture.start(outgoingCanvas,this.bounds,undefined,{transform:this.lastDrawTransform});
       this.pendingScreenSnapshot=capture.snapshot;
-    }else this.screenTransition.start(this.lastDrawCanvas,this.bounds,undefined,{transform:this.lastDrawTransform,hold:true});
+    }else this.screenTransition.start(outgoingCanvas,this.bounds,undefined,{transform:this.lastDrawTransform,hold:true});
     this.enteredTransitionGroup=group;
     this.pendingScreenEntry=true;this.transitionBlackDrawn=false;
     resetMenuRepeatState(this.navigationRepeat);this.surface.reset();
@@ -590,6 +616,7 @@ export default class MenuPlayer {
       this.cutscene.update(dt);return;
     }
     if(this.raceFinishCutscene||this.raceIntroCutscene)return;
+    refreshMenuDebug(this);
     flow.update(dt);
     if(this.screenTransition.active||this.pendingScreenEntry||this.movie||this.cutscene.active||flow.busy)this.tuner?.stopRev();
     if(this.screenTransition.active){
@@ -680,7 +707,7 @@ export default class MenuPlayer {
     if(!this.pendingScreenEntry){
     for(const e of this.flow.screen.elements.filter(e=>e.type==='garage-dialogue'))this.widgetStates.set(e.id,{text:this.garageDialogue.text(this.dialogueContext())});
     if(this.tunerModal)drawGarageTuner(ctx,this.bounds,this.tuner,this.resources.font(this.flow.document.defaultFont),{},this.resources);
-    else drawMenuScreen(ctx,this.bounds,this.flow.document,this.flow.screen,this.flow.parameters,{resources:this.resources,time:this.flow.time,focus:this.interactive()[this.focus]?.id,videos:this.videos,widgetStates:this.widgetStates});
+    else drawMenuScreen(ctx,this.bounds,this.flow.document,this.flow.screen,this.flow.parameters,{native3D:ctx.canvas===this.game.canvas,resources:this.resources,time:this.flow.time,focus:this.interactive()[this.focus]?.id,videos:this.videos,widgetStates:this.widgetStates});
     if(this.cutscene.active){const b=this.bounds;ctx.save();ctx.translate(b.x,b.y);this.cutscene.draw(ctx,b.w,b.h);ctx.restore();}
     if(this.movie){const b=this.bounds;ctx.fillStyle='#000';ctx.fillRect(b.x,b.y,b.w,b.h);if(this.movie.readyState>=2){const scale=Math.min(b.w/this.movie.videoWidth,b.h/this.movie.videoHeight);ctx.drawImage(this.movie,b.x+(b.w-this.movie.videoWidth*scale)/2,b.y+(b.h-this.movie.videoHeight*scale)/2,this.movie.videoWidth*scale,this.movie.videoHeight*scale);}}
     const status=this.flow.error||this.message;
@@ -700,13 +727,14 @@ export default class MenuPlayer {
     if(this.choicePopup){const b=this.bounds;ctx.save();ctx.translate(b.x,b.y);ctx.scale(b.w/960,b.h/540);this.drawChoices(ctx,960,540);ctx.restore();this.choiceRows=this.choiceRows.map(r=>({...r,x:b.x+r.x*b.w/960,y:b.y+r.y*b.h/540,w:r.w*b.w/960,h:r.h*b.h/540}));}
     }
     // Captured outgoing frames are already filtered; only filter freshly drawn content.
-    if(!this.pendingScreenEntry)drawDisplayModeInBounds(this.game,ctx,this.bounds);
+    if(!this.pendingScreenEntry&&!menu3DLayer.isActive(ctx.canvas))drawDisplayModeInBounds(this.game,ctx,this.bounds);
     if(this.pendingScreenEntry&&this.pendingScreenSnapshot)ctx.drawImage(this.pendingScreenSnapshot,this.bounds.x,this.bounds.y,this.bounds.w,this.bounds.h);
     this.screenTransition.draw(ctx,this.bounds);
     if(this.screenTransition.active&&this.screenTransition.elapsed>=.15){
       if(this.pendingScreenEntry)this.transitionBlackDrawn=true;
       else this.screenTransition.release();
     }
+    if(this.performanceCapture)drawRacePerformanceStatus(ctx,this.bounds,this.performanceCapture);
     this.lastDrawCanvas=ctx.canvas;this.lastDrawTransform=ctx.getTransform?.();
     if(this.preview){this.playPauseBounds={x:Math.max(0,width-214),y:0,w:72,h:36};drawSharedPlayStopButton(ctx,this.playPauseBounds,{isActive:true});ctx.save();ctx.fillStyle='#101c28';ctx.fillRect(width-130,0,130,36);ctx.fillStyle='#fff';ctx.font='14px system-ui';ctx.textAlign='center';ctx.fillText('Exit Preview',width-65,23);ctx.restore();}
   }
@@ -797,6 +825,7 @@ this.flow.setParameter(popup.element.binding,popup.choices[index].value);this.ch
   }
   async resumeMovie(){try{await this.movie?.play();this.message=''}catch{this.message='Tap / press Space to play movie'}}
   campaignAccess(ref){return campaignRaceAccess(this.flow?.document?.parameters?.campaignProgression,ref,this.flow?.parameters,this.resources?.garage?.progress,this.resources?.garage?.items?.progress?.unlocks,this.flow?.document);}
+  async launchShooter(ref,parameters){if(this.preview)this.game.playtestActive=true;const started=await this.game.journey.start(ref,parameters);if(!started)throw Error('Another transition is in progress');}
   async launchRace(ref,parameters){
     const access=this.campaignAccess(ref);if(!access.allowed)throw Error(access.reason);
     const flow=this.flow;

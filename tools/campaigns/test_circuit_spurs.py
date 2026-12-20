@@ -34,6 +34,23 @@ class CircuitSpurs(unittest.TestCase):
   self.assertFalse(track.layout_review_issues(selected))
   ids={p.get('tags',{}).get('osmWayId') for p in selected['points']}
   self.assertIn(343462914,ids);self.assertNotIn(151397704,ids);self.assertNotIn(701943115,ids)
+ def test_thompson_reimport_grid_geometry_and_region_binding(self):
+  root=Path('data/server-storage/files')
+  menu=read(root/'menus/Game Menu/document.json')
+  region=next(s for s in menu['screens'] if s['id']=='campaign-hub-1')
+  node=next(n for e in region['elements'] for n in e.get('nodes',[]) if n.get('raceRef','').startswith('Thompson Speedway'))
+  manifest=read(root/'manifest.json')
+  race=read(root/manifest['folders']['races'][node['raceRef']])['race']
+  self.assertEqual(race['source']['candidateId'],'H01-S05')
+  self.assertAlmostEqual(race['source']['origin']['lon'],-71.825)
+  nodes=race['road']['nodes'];start=nodes[0]
+  self.assertLess(math.hypot(start['x']+173,start['y']-34),20)
+  self.assertTrue(all(math.hypot(b['x']-a['x'],b['y']-a['y'])<=20.001 for a,b in zip(nodes,nodes[1:])))
+  self.assertGreater(sum(a['x']*b['y']-b['x']*a['y'] for a,b in zip(nodes,nodes[1:])),0) # clockwise, south-positive coordinates
+  self.assertGreater(race['source']['mappedLengthM'],2600)
+  self.assertLess(race['source']['mappedLengthM'],2750)
+  # The known upper-oval arc must be present, without the drift shortcut.
+  self.assertEqual(set(race['source']['osmWayIds']),{292603767,343462912,343462914,701983030,701983031})
  def test_real_hairpin_is_not_a_junction_reversal(self):
   pts=[{'x':50*math.cos(i*math.pi/20),'y':50*math.sin(i*math.pi/20),'tags':{'osmWayId':1}} for i in range(21)]
   self.assertFalse(track.layout_review_issues({'points':pts,'open':True}))

@@ -1,3 +1,4 @@
+import {menu3DLayer} from './menus/Menu3DLayer.js';
 import { hasBlockingGlobalOverlay } from './ui/shared/globalOverlayInput.js';
 import { FullscreenPrompt } from './ui/FullscreenPrompt.js';
 import Game from './game/Game.js';
@@ -432,7 +433,8 @@ function loop(now) {
     frameTiming.inUpdate = true;
     try { game.update(dt); } finally { frameTiming.inUpdate = false; }
   }
-  game.draw();
+  menu3DLayer.beginFrame();
+  try { game.draw(); } finally { menu3DLayer.endFrame(); }
   window.__rtgBoot?.ready(game);
   serviceRacePerformanceWork(game.raceEditor);
   serviceRacePerformanceWork(game.carEditor);

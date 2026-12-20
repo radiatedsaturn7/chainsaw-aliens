@@ -1,0 +1,20 @@
+import {connect,activeDesigner} from './browser.mjs';import {readFile,writeFile} from 'node:fs/promises';
+const b=await connect(),p=await activeDesigner(b),pose=JSON.parse(await readFile('artifacts/surface-detail/baseline/comparison-pose.json')),out='artifacts/face-control-audit';
+const capture=async label=>{
+ const r=await p.evaluate(async pose=>{const d=designer,c=d.character;document.getElementById('diagnostic').value='final';d.applyDiagnostic();for(const row of pose){const bone=c.byName[row.name];bone.position.fromArray(row.position);bone.quaternion.fromArray(row.quaternion);}c.byName.jaw.rotation.x=d.snapshot().facialPose?.neutralJaw||0;c.root.updateMatrixWorld(true);d.lighting.apply({preset:'neutral',quality:'low'});d.renderer.setPixelRatio(1);d.renderer.setSize(720,800,false);d.camera.aspect=.9;d.camera.fov=28;d.camera.position.set(.08,1.534,.40);d.camera.lookAt(0,1.532,.12);d.camera.updateProjectionMatrix();d.renderer.render(d.scene,d.camera);
+ const digest=async m=>{const canvas=document.createElement('canvas'),image=m.map.image;canvas.width=image.width;canvas.height=image.height;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',ctx.getImageData(0,0,canvas.width,canvas.height).data)),v=>v.toString(16).padStart(2,'0')).join('');};
+ return {png:d.renderer.domElement.toDataURL().split(',')[1],faceMap:await digest(c.mats.face),bodyMap:await digest(c.mats.skin),shownValue:Number(document.querySelector('[data-face-key="cheekPink"] input').value),snapshot:d.snapshot()};
+ },pose);await writeFile(`${out}/${label}.png`,Buffer.from(r.png,'base64'));delete r.png;return r;
+};
+await p.evaluate(async()=>{const input=document.querySelector('[data-face-key="nasalShadowRecovery"] input');input.value=0;input.onchange();await document.getElementById('apply-face').onclick();designer.renderer.setAnimationLoop(null);});
+const before=await capture('before'),expected=before.snapshot.faceAtlas.appearance.cheekPink;
+if(before.shownValue!==expected)throw Error('Face panel does not show the effective override');
+const set=async value=>p.evaluate(async value=>{const input=document.querySelector('[data-face-key="cheekPink"] input');input.value=value;input.onchange();await document.getElementById('apply-face').onclick();designer.renderer.setAnimationLoop(null);},value);
+await set(.60);const after=await capture('cheek-060');
+await writeFile(out+'/cheek-debug.json',JSON.stringify({before:{face:before.faceMap,body:before.bodyMap,value:before.shownValue},after:{face:after.faceMap,body:after.bodyMap,value:after.shownValue,effective:after.snapshot.faceAtlas.appearance.cheekPink},bodyAppearanceUnchanged:JSON.stringify(before.snapshot.appearance)===JSON.stringify(after.snapshot.appearance)},null,2));
+if(after.snapshot.faceAtlas.appearance.cheekPink!==.60||after.faceMap===before.faceMap||after.bodyMap!==before.bodyMap)throw Error('Face edit did not update only the face map');
+await set(expected);const restored=await capture('restored');
+if(restored.faceMap!==before.faceMap||restored.bodyMap!==before.bodyMap)throw Error('Restoring the control did not recover original maps');
+const reduce=r=>({faceMap:r.faceMap,bodyMap:r.bodyMap,shownValue:r.shownValue,effective:r.snapshot.faceAtlas.appearance.cheekPink});
+await writeFile(out+'/checks.json',JSON.stringify({before:reduce(before),after:reduce(after),restored:reduce(restored),note:'Actual existing face-panel input and Compile button exercised. Body map remained identical; face map changed and returned to its original hash.'},null,2));
+await writeFile(out+'/cheek-060-preset.json',JSON.stringify(after.snapshot,null,2)+'\n');console.log('Face control changed only the dedicated face map and restored exactly');await b.close();

@@ -1,7 +1,7 @@
 import { LEGACY_PROJECT_CAR_PRESET_NAMES } from '../racing/CarPresets.js';
 import {projectStorageUrl} from './projectStorageUrls.js';
 const PROJECT_FILE_PREFIX = 'server-project-file:';
-const DEFAULT_FOLDERS = ['levels', 'art', 'music', 'actors', 'sfx', 'cutscenes', 'races', 'cars', 'tires', 'models', 'menus', 'doodads', 'items', 'fonts', 'settings'];
+const DEFAULT_FOLDERS = ['levels', 'art', 'music', 'actors', 'sfx', 'cutscenes', 'races', 'cars', 'tires', 'models', 'menus', 'doodads', 'items', 'spaceships', 'shooter-levels', 'fonts', 'settings'];
 const STATIC_STORAGE_ROOT = projectStorageUrl('data/server-storage/files');
 let staticManifestPromise = null;
 let staticCharacterModels = new Set();
@@ -500,7 +500,7 @@ async function hydrateStaticStorageFiles() {
   return serverIndex;
 }
 
-const RESOURCE_FOLDERS = ['art', 'music', 'actors', 'sfx', 'cars', 'tires', 'models', 'doodads', 'items', 'fonts'];
+const RESOURCE_FOLDERS = ['art', 'music', 'actors', 'sfx', 'cars', 'tires', 'models', 'doodads', 'items', 'spaceships', 'shooter-levels', 'fonts'];
 async function hydrateStaticDependencies(payload) {
   if (!payload?.data || payload.folder === 'settings') return;
   const folders = await loadStaticManifest();

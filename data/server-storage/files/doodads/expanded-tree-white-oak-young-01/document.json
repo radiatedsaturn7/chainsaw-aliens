@@ -1,11 +1,18 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1794370809223,
+  "savedAt": 1795566551577,
+  "selectedDoodadId": "campaign-expanded-tree-white-oak-young-01",
   "doodad": {
     "id": "campaign-expanded-tree-white-oak-young-01",
     "name": "expanded-tree-white-oak-young-01",
     "artRef": "expanded-tree-white-oak-young-01",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
     "widthM": 4.5,
     "heightM": 4.5,
     "groundOffsetM": 0.2549,
@@ -13,14 +20,36 @@
     "hitboxHeightM": 4.05,
     "weightKg": 350,
     "defaultRule": {
+      "minSpeedMph": 0,
       "behavior": "collide",
-      "speedDrainPercent": 90,
+      "speedDrainPercent": 45,
       "damage": {
-        "panels": 20,
-        "suspension": 8,
-        "engine": 4
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
       }
     },
-    "rules": []
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
   }
 }

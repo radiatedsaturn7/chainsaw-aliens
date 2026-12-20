@@ -1,0 +1,8 @@
+<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>Surface authoring regression fixture</title></head><body style="margin:0;background:#18231f;color:white"><button id="open" style="min-height:44px">Open surface tools</button><script type="module">
+import ModelEditor from '/src/ui/ModelEditor.js';
+window.editor=new ModelEditor({});
+window.downloads=[];
+editor.download=(buffer,name,type)=>window.downloads.push({buffer:Array.from(new Uint8Array(buffer)),name,type});
+document.querySelector('#open').onclick=()=>editor.handleMenuAction('surface-tools');
+window.ready=true;
+</script></body></html>

@@ -1,0 +1,10 @@
+import {connect,activeDesigner} from './browser.mjs';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+const out='artifacts/current-renderer-benchmark/specular',b=await connect(),p=await activeDesigner(b);await mkdir(out,{recursive:true});
+const pose=JSON.parse(await readFile('artifacts/surface-detail/baseline/comparison-pose.json'));
+const views={portrait:[[.29,1.575,.69],[0,1.555,.065]],dialogue:[[0,1.38,1.68],[0,1.38,.05]],gameplay:[[0,.87,4.4],[0,.87,0]]};
+for(const view of (process.env.VIEWS||'portrait').split(','))for(const strength of [.6,1])for(const light of (process.env.LIGHTS||'neutral,interior,overcast').split(',')){
+ const png=await p.evaluate(({strength,light,pose,camera})=>{const d=designer,c=d.character,m=c.mats.face,old=m.specularIntensity;document.getElementById('diagnostic').value='final';d.applyDiagnostic();for(const x of pose){c.byName[x.name].position.fromArray(x.position);c.byName[x.name].quaternion.fromArray(x.quaternion);}c.byName.jaw.rotation.x=d.snapshot().facialPose.neutralJaw;c.root.updateMatrixWorld(true);try{m.specularIntensity=strength;d.applyDiagnostic();for(const x of pose){c.byName[x.name].position.fromArray(x.position);c.byName[x.name].quaternion.fromArray(x.quaternion);}c.byName.jaw.rotation.x=d.snapshot().facialPose.neutralJaw;c.root.updateMatrixWorld(true);if(c.mesh.material.find(x=>x.name==='face').specularIntensity!==strength)throw Error('Visible face material did not receive trial');d.lighting.apply({preset:light,quality:'low'});d.renderer.setPixelRatio(1);d.renderer.setSize(720,800,false);d.camera.aspect=.9;d.camera.fov=28;d.camera.position.fromArray(camera[0]);d.camera.lookAt(...camera[1]);d.camera.updateProjectionMatrix();d.renderer.render(d.scene,d.camera);return d.renderer.domElement.toDataURL().split(',')[1];}finally{m.specularIntensity=old;d.applyDiagnostic();}},{strength,light,pose,camera:views[view]});
+ await writeFile(`${out}/${view==='portrait'?'':view+'-'}${strength}-${light}.png`,Buffer.from(png,'base64'));console.log(strength,light);
+}
+await b.close();

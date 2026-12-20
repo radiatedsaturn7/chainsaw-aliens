@@ -1,0 +1,6 @@
+import {connect,activeDesigner} from './browser.mjs';import {writeFile} from 'node:fs/promises';
+const b=await connect(),p=await activeDesigner(b);const result=await p.evaluate(()=>{
+ const d=designer,slider=[...document.querySelectorAll('#outer-hair-controls label')].find(x=>x.textContent.startsWith('Lower foundation coverage')).querySelector('input'),original=+slider.value;
+ const sample=()=>{const m=d.runtime.characterData().meshes.find(m=>m.name==='Hair_primary_mass');return {preset:d.snapshot().hairstyle.volume.shell.lowerCoverage,alphaSum:m.color.filter((_,i)=>i%4===3).reduce((a,b)=>a+b,0)};};const before=sample();
+ try{slider.value='1';slider.onchange();const opaque=sample();slider.value=String(original);slider.onchange();const restored=sample();return {before,opaque,restored,slider:original};}finally{if(+slider.value!==original){slider.value=String(original);slider.onchange();}d.renderer.setAnimationLoop(null);}
+});await writeFile('artifacts/hair-tip-fit/foundation-control.json',JSON.stringify(result,null,2));if(result.before.alphaSum!==result.restored.alphaSum||result.opaque.alphaSum<=result.before.alphaSum)throw Error('Foundation control failed');console.log(result);await b.close();

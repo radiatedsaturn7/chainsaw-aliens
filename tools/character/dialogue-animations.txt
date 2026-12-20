@@ -1,0 +1,74 @@
+Reusable dialogue animation library
+
+Assets: src/ui/characterStudio/animations/dialogue-library.json
+Sampler: src/ui/characterStudio/dialogue-animation.js
+Rig adapter / clip baking: src/ui/characterStudio/model.js
+
+The library targets the existing named humanoid rig (163 bones). It contains
+motion data only: seconds, radians, local offsets and anatomical direction
+vectors. It does not depend on Cait's meshes, UVs, texture maps or materials.
+Compatible proportions use their own limb lengths and hand frames.
+
+Clips / duration / playback:
+dialogue_idle_relaxed       10 s    loop
+dialogue_explain_casual      4 s    entry / hold / exit
+dialogue_explain_detailed    5 s    entry / hold / exit
+dialogue_skeptical           3 s    entry / hold / exit
+dialogue_sarcastic          3.5 s   entry / hold / exit
+dialogue_frustrated          4 s    entry / hold / exit
+dialogue_arms_crossed        7 s    entry / hold / exit
+dialogue_amused              4 s    entry / hold / exit
+dialogue_vulnerable          6 s    entry / hold / exit
+dialogue_listening           8 s    entry / hold / exit
+
+Preview in Character Designer > Wardrobe & movement > Animation.
+Dialogue preview offers intensity (0–1.5), speed (0.25–2), leading hand,
+optional facial accents, replay and sequence playback. Freeze pose pauses it.
+Single previews repeat for inspection. Sequence previews play all ten in order.
+The existing 350 ms transition blends poses when switching. Portrait keeps the
+existing workspace, bottom action rail, thumbstick, hotbar and zoom surfaces;
+the new settings live inside the existing scrollable movement section.
+
+Body clips omit jaw, eyes and facial channels by default. Lip sync, gaze and
+blinking can be controlled independently. Optional facial accents add skeletal
+brow/glance cues. Emotions are primarily posture and head motion, not baked
+facial anatomy. There is no baked speech animation.
+
+For layering, enable 'Blend and export upper-body gestures over idle': preview
+blends over standing idle and dialogue exports
+then omit root, pelvis, legs and feet. Blend these absolute local-transform
+tracks over an idle with AnimationMixer or another masked animation player.
+The original idle/walk/wave/tpose clips remain full-body. Playback speed can also
+be adjusted on the consumer's animation action without re-exporting.
+
+Runtime API:
+ runtime.pose(character, 'dialogue_explain_casual', seconds,
+   {intensity: .8, speed: 1, handedness: 'left', facialAccents: false});
+ runtime.pose(character, 'idle', seconds);
+ runtime.applyDialogueOverlay(character, 'dialogue_explain_casual', seconds,
+   {blend: .75, intensity: 1, handedness: 'right'});
+ runtime.clipsFor(character,
+   {dialogueOnly: true, upperBodyOnly: true, intensity: 1, handedness: 'right'});
+
+Native and engine GLB exports include all clips. Export metadata records loop
+policy and independent channels. The model editor importer retains those
+channels and loop settings; its existing Animation > Select / Properties /
+Play controls expose the clips when the character GLB is opened. A third-party
+player must read the metadata or configure LoopOnce for gestures and LoopRepeat
+for dialogue_idle_relaxed. glTF itself does not prescribe playback loop policy.
+
+The bundled character can receive the new animation tracks without a geometry
+or texture re-export using install-dialogue-clips.py. That tool preserves the
+original binary data and asserts unchanged meshes, materials, UV references,
+nodes and skins. Save the original GLB before installing.
+
+Validation tools:
+ node --test tests/unit/characterDialogue.test.js
+ node --test tests/unit/character*.test.js
+ tools/character/dialogue-review.mjs (server 8000, Chromium CDP)
+
+Limitations: procedural performances, not motion capture. Arms-crossed contact
+needs checking on other body proportions and bulkier wardrobes. Foot locking
+uses the existing supporting-foot anchor and sole-floor correction; this is not
+terrain-aware multi-contact IK. The new preview controls do not alter preset
+appearance or save texture/UV changes.

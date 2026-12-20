@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/42Ry07DMBBF/2XWTuS8+sgOhBAIIVCpYIFYuPEkserYke0AVZV/Z1weOxBLj4/PeO4cwTc9DuIRnVfWQJ0x2CsjoQYnGkyktVJIYODFK8qzQMByXRYlL6si4wsGX0B9BBUfNWIYhepMIvSoDCbONvvETqFxdkx4RiIjBiTw13vhwgbbvwjlL9E0JGmF9sigjadtr5q9Qe9voeZpQVTAYXsYYy/foEF3oKeT0aTb0mj76/hdKg1WoobaTFozeFMy9GSo0qzIV0XOVzznvOKUSo+q6wPdlSln0Dk7GXnXth5jjSq9Cjv7/vQlKNNika/5Ml+ssiUv8+obuPrWFCml93Y63XQUK+ckkdiKSYfNpDFGOijzMCLK27E/9dhhL16VdTFoq7WSGDcTiQsnlLlHR5PSjqqoEoPoTpZRGNSeWpQET4Sbz1WvGKDpKGOo83lm4KgrYc8v7GeNZy6cx0F99PwrnHmePwAlGU0AVAIAAA=="}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1795457091200,
+  "selectedDoodadId": "campaign-alpine-rock-outcrop-01",
+  "doodad": {
+    "id": "campaign-alpine-rock-outcrop-01",
+    "name": "alpine-rock-outcrop-01",
+    "artRef": "alpine-rock-outcrop-01",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 5.132832080200501,
+    "heightM": 4,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 4.362907268170425,
+    "hitboxHeightM": 3.6,
+    "weightKg": 1000,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

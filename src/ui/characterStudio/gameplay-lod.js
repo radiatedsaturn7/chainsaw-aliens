@@ -4,6 +4,7 @@ import {MeshoptSimplifier as S} from './vendor/meshopt_simplifier.js';
 
 export const GAMEPLAY_TRIANGLES=15000;
 export const GAMEPLAY_HEAD_TRIANGLES=3000;
+export const GAMEPLAY_MAX_TRIANGLES=30000;
 const F32=5126,U16=5123,U32=5125;
 const scales={5120:127,5121:255,5122:32767,5123:65535,5125:4294967295};
 const bpc={5120:1,5121:1,5122:2,5123:2,5125:4,5126:4};
@@ -184,7 +185,9 @@ function weightedData(src,part){
  }
  const bones=[...sum.entries()].sort((a,b)=>b[1]-a[1]).slice(0,12).map(x=>x[0]),channels=new Map(bones.map((k,i)=>[k,i]));
  const nf=N?3:0,vt=UV?2:0,cf=color?3:0,cc=color?color.length/n:0;
- const stride=nf+vt+cf+Math.max(0,bones.length),weights=[...Array(nf).fill(part.region==='head'?.23:.13),...Array(vt).fill(part.region==='hair'?.35:.26),...Array(cf).fill(.065),...bones.map(()=>part.region==='hair'?.08:.19)];
+ // Preserve garment UV interpolation strongly: retaining endpoint UVs alone
+ // does not prevent new triangles from sampling outside painted atlas panels.
+ const stride=nf+vt+cf+Math.max(0,bones.length),weights=[...Array(nf).fill(part.region==='head'?.23:part.region==='wardrobe'?.02:.13),...Array(vt).fill(part.region==='hair'?.35:part.region==='wardrobe'?3:.26),...Array(cf).fill(.065),...bones.map(()=>part.region==='hair'?.08:part.region==='wardrobe'?.05:.19)];
  const data=new Float32Array(n*stride);
  for(let i=0;i<n;i++){
   let a=i*stride;
@@ -201,8 +204,10 @@ function fit(src,part){
  const coat=/labcoat|longcoat|trench/i.test(part.name);
  const use=(threshold,flags)=>A.stride?S.simplifyWithAttributes(part.ix,part.pos,3,A.data,A.stride,A.weights,part.lock||null,3*part.goal,threshold,flags):
    S.simplify(part.ix,part.pos,3,3*part.goal,threshold,flags);
- let [ix,error]=use(part.region==='head'?.007:part.region==='hair'?.020:.016,['ErrorAbsolute','RegularizeLight',...(coat?['LockBorder']:[])]);
- if(ix.length<=3*part.goal)return {ix,error,mode:'weighted'};
+ // Permissive seam collapses let independently reduced trim and base panels
+ // intersect. Keep clothing seams and bound their weighted error to 1.5–4 mm.
+ let [ix,error]=use(part.region==='wardrobe'?(part.layerSurface?.0015:.004):part.region==='head'?.007:part.region==='hair'?.020:.016,['ErrorAbsolute','RegularizeLight',...((coat||part.region==='wardrobe')?['LockBorder']:[])]);
+ if(part.region==='wardrobe'||ix.length<=3*part.goal)return {ix,error,mode:'weighted'};
  let [a,e]=use(part.region==='head'?.020:part.region==='hair'?.042:.030,['ErrorAbsolute','RegularizeLight','Permissive',...(part.region==='hair'?['Prune']:[])]);
  if(a.length<ix.length){ix=a;error=e;}
  return {ix,error,mode:'weighted + permissive'};
@@ -265,9 +270,18 @@ function makeBinary(src){
  }
  return {D,setIndices,finish};
 }
+// Keep explicit budgets strict unless the caller opts into a bounded fallback.
+// Never buy a smaller file by relaxing the clothing surface/seam constraints.
 export async function reduceGameplayGLB(input,{
-  budget=GAMEPLAY_TRIANGLES,head=GAMEPLAY_HEAD_TRIANGLES
+ budget=GAMEPLAY_TRIANGLES,head=GAMEPLAY_HEAD_TRIANGLES,maxBudget=budget
 }={}){
+ if(!Number.isInteger(maxBudget)||maxBudget<budget||maxBudget>GAMEPLAY_MAX_TRIANGLES)throw Error('Invalid maximum geometry budget.');
+ for(let cap=budget;;cap=Math.min(maxBudget,cap+3000)){
+  try{return await reduceOnce(input,{budget:cap,head,targetBudget:budget,maxBudget});}
+  catch(error){if(error.code!=='SURFACE_BUDGET_EXCEEDED'||cap===maxBudget)throw error;}
+ }
+}
+async function reduceOnce(input,{budget,head,targetBudget,maxBudget}){
  if(!Number.isInteger(budget)||!Number.isInteger(head)||head<600||budget<head+1500)throw Error('Invalid geometry budget for the Gameplay profile.');
  await S.ready;
  const src=unpackGameplayGLB(input),P=[],Pr=[],sourceGroups=[];
@@ -281,6 +295,10 @@ export async function reduceGameplayGLB(input,{
   const region=classify(name,b,cut);
   sourceGroups.push({...r,region});original+=indices.length/3;
  }));
+ // A striped skirt needs its base and trim held to the same accuracy.
+ const wardrobeKey=p=>p.mat?.extras?.wardrobe??p.name.split('_')[0];
+ const striped=new Set(sourceGroups.filter(p=>/stripe/i.test(p.name)).map(wardrobeKey));
+ for(const p of sourceGroups)p.layerSurface=/stripe/i.test(p.name)||(/skirt/i.test(p.name)&&striped.has(wardrobeKey(p)));
  pinFaceTransitions(sourceGroups,cut);
  for(const p of sourceGroups){
   const groups=partition(p,p.region,cut);
@@ -292,24 +310,26 @@ export async function reduceGameplayGLB(input,{
  quotas(headP,headGoal);
  // Split the non-head allowance so hair does not spend the hand/clothing budget.
  const allOther=budget-headGoal;
+ // Extra allowance belongs to clothing. Keep at least 75% of the normal
+ // hair/body allocation when balancing topology constraints.
  const breakdown={hair:.23,body:.245,wardrobe:.525};
  const by=Object.fromEntries(Object.keys(breakdown).map(k=>[k,nonHead.filter(p=>p.region===k)]));
  const sums=Object.fromEntries(Object.entries(by).map(([k,L])=>[k,L.reduce((a,p)=>a+p.n,0)]));
- const cap=Object.fromEntries(Object.keys(by).map(k=>[k,Math.min(sums[k],Math.floor(allOther*breakdown[k]))]));
+ const cap=Object.fromEntries(Object.keys(by).map(k=>[k,Math.min(sums[k],Math.floor(Math.min(allOther,GAMEPLAY_TRIANGLES-headGoal)*breakdown[k]))]));
  let unallocated=allOther-Object.values(cap).reduce((a,b)=>a+b,0);
  for(const k of ['wardrobe','body','hair']){const step=Math.min(unallocated,sums[k]-cap[k]);cap[k]+=step;unallocated-=step;}
  for(const [k,L] of Object.entries(by))quotas(L,cap[k]);
- for(const p of P)p.result=fit(src,p);
+ for(const p of P){p.minGoal=(p.region==='hair'||p.region==='body')?Math.max(26,Math.floor(p.goal*.75)):26;p.result=fit(src,p);}
  function sum(L){return L.reduce((a,p)=>a+p.result.ix.length/3,0);}
  // Topological locks can leave one small accessory above allocation. Borrow
  // from the same budget using the largest reducible pieces, never by deleting faces.
  function settle(L,limit){
   for(let round=0;round<6&&sum(L)>limit;round++){
    let excess=sum(L)-limit;
-   const donors=L.filter(p=>p.result.ix.length/3<=p.goal).sort((a,b)=>b.goal-a.goal);
+   const donors=L.filter(p=>p.goal>p.minGoal&&p.result.ix.length/3<=p.goal).sort((a,b)=>b.goal-a.goal);
    for(const p of donors){
-    if(p.goal<=28)continue;
-    const candidate=Math.min(p.goal-26,Math.max(2,Math.ceil(excess*.65)));
+    if(p.goal<=p.minGoal)continue;
+    const candidate=Math.min(p.goal-p.minGoal,Math.max(2,Math.ceil(excess*.65)));
     p.goal-=candidate;
     p.result=fit(src,p);
     excess=sum(L)-limit;if(excess<=0)break;
@@ -317,7 +337,7 @@ export async function reduceGameplayGLB(input,{
   }
  }
  settle(headP,headGoal);settle(nonHead,allOther);
- if(sum(headP)>head||sum(P)>budget)throw Error('A safe simplification could not fit '+sum(P)+' total / '+sum(headP)+' head triangles under the requested caps.');
+ if(sum(headP)>head||sum(P)>budget){const error=Error('A safe simplification could not fit '+sum(P)+' total / '+sum(headP)+' head triangles under the requested caps.');error.code='SURFACE_BUDGET_EXCEEDED';throw error;}
  if(P.some(p=>!p.result.ix.length))throw Error('A component vanished during reduction; the dense export was preserved.');
  const file=makeBinary(src);let portraitClearance=false;
  for(const x of Pr){
@@ -328,7 +348,7 @@ export async function reduceGameplayGLB(input,{
   file.setIndices(file.D.meshes[x.j].primitives[x.k],f,offset);
  }
  const triangles=sum(P),headTriangles=sum(headP),report={
-  profile:'Gameplay 15k (local trial)',triangles,headTriangles,original,originalHead:origHead,budget,headBudget:head,
+  profile:'Gameplay surface-preserving',targetBudget,maxBudget,triangles,headTriangles,original,originalHead:origHead,budget,headBudget:head,
   ...(portraitClearance?{portraitClearanceMaxM:.0026}:{}),
   counts:Object.fromEntries(['head','hair','body','wardrobe'].map(k=>[k,sum(P.filter(p=>p.region===k))])),
   materials:P.map(p=>({component:p.name,region:p.region,original:p.n,triangles:p.result.ix.length/3,weightAwareErrorM:p.result.error,method:p.result.mode}))

@@ -1,3 +1,4 @@
+import {installWorkbench} from './workbench.js';
 import {bundledCharacters,resolveCharacterPreset,readCharacterJSON,embedSurfaceMaps} from './character-loading.js';
 import {dialogueAnimations,sequenceSample} from './dialogue-animation.js';
 import {poseReferenceAnchors,posedReferenceSurface} from './reference-pose.js';
@@ -51,13 +52,14 @@ const lighting=createCharacterLighting(T,renderer,scene,{environment:false});
 const studio=new T.Scene();studio.background=new T.Color('#24262a');for(const [x,y,z,w,h,power] of [[-3,2,2,2,3,3],[3,2,1,1.2,2.5,2],[0,4,-2,3,2,2]]){const p=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color('white').multiplyScalar(power),side:T.DoubleSide}));p.position.set(x,y,z);p.lookAt(0,1,0);studio.add(p);}const pm=new T.PMREMGenerator(renderer);scene.environment=pm.fromScene(studio,.04,.1,20).texture;scene.environmentIntensity=.35;pm.dispose();
 const floor=new T.Mesh(new T.CircleGeometry(.8,64),new T.MeshStandardMaterial({color:'#373f43',roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.005;floor.receiveShadow=true;scene.add(floor);
 const diagnostics=new SurfaceDiagnostics();
+let workbench;
 let draft,runtime,character,source,sourceBones,sourceAnatomy,hair,fieldsValues={},busy=false,time=0;
 const guideEditor=new HairGuideEditor({scene,camera,canvas:renderer.domElement,orbit,onSelect:i=>{$('guide').value=i;showGuide();},onCommit:i=>{replaceHair();refreshHair();guideUI();$('guide').value=i;showGuide();status('Guide authored in 3D; cards rebuilt from saved curves.');}});
 function busyState(value){busy=value;$('wire').disabled=value||!character;document.querySelectorAll('aside button,aside select,aside input,aside textarea').forEach(e=>e.disabled=value||(!character&&!['characters','new','import'].includes(e.id)));if(draft)for(const option of $('outfit').options)option.disabled=!draft.wardrobe.includes(option.value);}
 async function task(fn){if(busy)return;busyState(true);try{await fn();}catch(e){console.error(e);status(e.message);}finally{busyState(false);}}
 function download(value,name,type='application/json'){const url=URL.createObjectURL(new Blob([typeof value==='string'||value instanceof ArrayBuffer?value:JSON.stringify(value,null,2)],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 function list(){const active=draft?.id;$('characters').replaceChildren();if(!active){const placeholder=new Option('Choose a character…','');placeholder.disabled=true;placeholder.selected=true;$('characters').add(placeholder);}for(const d of [...presets,...saved,...(draft&&!presets.concat(saved).some(x=>x.id===draft.id)?[draft]:[])]){const o=new Option(d.name+(presets.some(p=>p.id===d.id)?' · preset':''),d.id);$('characters').add(o);}if(active)$('characters').value=active;}
-function discardMesh(){if(!character)return;diagnostics.restore(character);scene.remove(character.root);for(const g of new Set([character.mesh.geometry,...character.parts.map(p=>p.geometry)]))g.dispose();for(const m of Object.values(character.mats)){if(m.name==='sneakers')m.map?.dispose();m.dispose();}}
+function discardMesh(){if(!character)return;workbench?.preview.restore();diagnostics.restore(character);scene.remove(character.root);for(const g of new Set([character.mesh.geometry,...character.parts.map(p=>p.geometry)]))g.dispose();for(const m of Object.values(character.mats)){if(m.name==='sneakers')m.map?.dispose();m.dispose();}}
 function applyDiagnostic(){if(!character)return;if($('neutral').checked)neutralPose(character,runtime.pose);diagnostics.apply(character,lighting.config.preset==='unlit'&&$('diagnostic').value==='final'?'albedo':$('diagnostic').value,$('hide-hair').checked?['hairbase','hairstrands','hair']:[],runtime.characterData(),Object.fromEntries([...(draft.waistBand?[[draft.waistBand.mesh,draft.waistBand.target]]:[]),...(draft.surfaceFitting||[]).map(c=>[c.mesh,c.target]),...(draft.fabricRegions||[]).flatMap(a=>(a.pockets||[]).map(p=>[p.name,a.mesh]))]));inspectComponents(character,{mode:$('component-mode').value,isolate:$('isolate-garment').value,visible:Object.fromEntries(['body','clothing','foundation','crown','primary','support','secondary','fringe','detail'].map(k=>[k,$('show-'+k).checked]))});}
 for(const id of ['diagnostic','neutral','hide-hair','component-mode','isolate-garment',...['body','clothing','foundation','crown','primary','support','secondary','fringe','detail'].map(k=>'show-'+k)])$(id).onchange=applyDiagnostic;
 function hydrateSculpts(preserveSliders=false){const separated=separateSculptControls(draft.localSculpts,fields,preserveSliders?fieldsValues:{});fieldsValues=separated.values;draft.localSculpts=separated.custom;}
@@ -148,19 +150,27 @@ function useGameplayExport(){return $('glb-detail').value!=='full';}
 async function finishCharacterExport(buffer, gameplayLOD){
  if(!gameplayLOD)return buffer;
  status('Reducing geometry, preserving the source rig and materials…');
- const {reduceGameplayGLB}=await import('./gameplay-lod.js');
- const output=await reduceGameplayGLB(buffer);
+ const {reduceGameplayGLB,GAMEPLAY_MAX_TRIANGLES}=await import('./gameplay-lod.js');
+ const output=await reduceGameplayGLB(buffer,{maxBudget:GAMEPLAY_MAX_TRIANGLES});
  return output.buffer;
 }
 async function exportGameplayMessage(buffer,filename,gameplayLOD,defaultStatus){
- download(buffer,filename+(gameplayLOD?'-15k':'')+'.glb','model/gltf-binary');
+ download(buffer,filename+(gameplayLOD?'-gameplay':'')+'.glb','model/gltf-binary');
  if(!gameplayLOD){status(defaultStatus);return;}
  const view=new DataView(buffer),length=view.getUint32(12,true);
  const json=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,length)));
  const report=json.asset.extras.characterGameplayLOD;
  status('Exported '+report.triangles.toLocaleString()+' triangles ('+report.headTriangles.toLocaleString()+' face/head). Original unchanged.');
 }
-async function exportEngineGLB({gameplayLOD=useGameplayExport()}={}){inspectComponents(character,{mode:'merged'});runtime.setDefinition(snapshot());const bytes=new TextEncoder().encode(JSON.stringify(snapshot())),presetSHA256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');const buffer=await exportForRuntime(runtime,draft.outfit,{...draft.exportProfiles?.chainsaw,animationOptions:dialoguePreviewOptions(),textureCap:{high:2048,balanced:1024,mobile:512}[draft.textureQuality||'high'],provenance:{presetSHA256,sourceSHA256:runtime.sourceIdentity?.sha256}});return finishCharacterExport(buffer,gameplayLOD);}
+async function exportEngineGLB({gameplayLOD=useGameplayExport(),textureQuality=draft.textureQuality||'high'}={}){
+ const definition=snapshot();inspectComponents(character,{mode:'merged'});
+ try{
+  runtime.setDefinition({...definition,textureQuality});
+  const bytes=new TextEncoder().encode(JSON.stringify(definition)),presetSHA256=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+  const buffer=await exportForRuntime(runtime,draft.outfit,{...draft.exportProfiles?.chainsaw,animationOptions:dialoguePreviewOptions(),textureCap:{high:2048,balanced:1024,mobile:512}[textureQuality],provenance:{presetSHA256,sourceSHA256:runtime.sourceIdentity?.sha256}});
+  return await finishCharacterExport(buffer,gameplayLOD);
+ }finally{runtime.setDefinition(definition);applyDiagnostic();}
+}
 async function exportGLB({gameplayLOD=useGameplayExport()}={}){inspectComponents(character,{mode:'merged'});runtime.setDefinition(snapshot());const c=runtime.makeCharacter(draft.outfit),clips=runtime.clipsFor(c,dialoguePreviewOptions());c.root.userData.animationSettings=Object.fromEntries(clips.map(c=>[c.name,c.userData]));runtime.pose(c,'tpose',0);const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',value)),b=>b.toString(16).padStart(2,'0')).join('');c.root.userData.provenance={presetSHA256:await digest(new TextEncoder().encode(JSON.stringify(snapshot()))),sourceSHA256:runtime.sourceIdentity?.sha256,geometrySHA256:await digest(c.mesh.geometry.attributes.position.array.buffer),build:window.assetProvenance?.manifest.build};c.mesh.material=c.mesh.material.map((m,i)=>prepareMaterialForExport(m,estimateUVScale(c.mesh.geometry,i)));normalizeExportVertexColors(c.mesh);const buffer=compactGLB(await new GLTFExporter().parseAsync(c.root,{binary:true,animations:clips,onlyVisible:true}));for(const m of c.mesh.material){if(m.userData.exportNormalBaked)m.normalMap?.dispose();m.dispose();}for(const m of Object.values(c.mats))m.dispose();for(const g of new Set([c.mesh.geometry,...c.parts.map(p=>p.geometry)]))g.dispose();return finishCharacterExport(buffer,gameplayLOD);}
 $('engine-glb').onclick=()=>task(async()=>{const gameplayLOD=useGameplayExport();status('Baking UV0-compatible engine materials…');await exportGameplayMessage(await exportEngineGLB({gameplayLOD}),draft.name+'-chainsaw',gameplayLOD,'Engine GLB exported; see profile for optical fallbacks.');});$('apply-export-profile').onclick=()=>{draft.exportProfiles=JSON.parse($('export-profile').value);status('Export compatibility profile saved to draft.');};
 $('glb').onclick=()=>task(async()=>{const gameplayLOD=useGameplayExport();status('Exporting current character with movement and dialogue clips…');await exportGameplayMessage(await exportGLB({gameplayLOD}),draft.name+'-'+draft.outfit,gameplayLOD,'Exported current character. Custom browser shading may differ in other renderers.');});
@@ -198,11 +208,12 @@ const renderFrame=now=>{
    $('dialogue-status').textContent=dialogue?(dialogueSequence?'Sequence · ':'Preview · ')+dialogue.label:'';
    if(motionTransition){const f=Math.min(1,(now-motionTransition.start)/350),w=f*f*(3-2*f);character.bones.forEach((b,i)=>{b.quaternion.slerpQuaternions(motionTransition.bones[i].q,b.quaternion.clone(),w);b.position.lerpVectors(motionTransition.bones[i].p,b.position,w);});if(f===1)motionTransition=null;character.root.updateMatrixWorld(true);}
   }
-  orbit.update();renderer.render(scene,camera);
+  workbench?.tick(dt);orbit.update();if(!workbench?.render())renderer.render(scene,camera);
  }
 };renderer.setAnimationLoop(renderFrame);
 for(const clip of dialogueAnimations)$('motion').add(new Option(clip.label,clip.name));
-window.designer={ready:false,togglePlayback(){setPreviewPlaying($('paused').checked||$('neutral').checked);},pan(dx,dy){const offset=camera.position.clone().sub(orbit.target);orbit.target.x+=dx;orbit.target.y+=dy;camera.position.copy(orbit.target).add(offset);orbit.update();},zoomBy(f){camera.position.sub(orbit.target).multiplyScalar(f).add(orbit.target);orbit.update();},dispose(){renderer.setAnimationLoop(null);orbit.dispose();runtime?.dispose();renderer.dispose();renderer.forceContextLoss();},resumeRendering(){last=performance.now();renderer.setAnimationLoop(renderFrame);},select:async id=>{window.designer.ready=false;await task(()=>select([...presets,...saved].find(d=>d.id===id)));},lighting,snapshot,exportGLB,exportEngineGLB,view,applyDiagnostic,referenceComparison,applyDefinition:async d=>{window.designer.ready=false;await task(()=>select(d));},get character(){return character;},get runtime(){return runtime;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;}};
+window.designer={ready:false,togglePlayback(){setPreviewPlaying($('paused').checked||$('neutral').checked);},pan(dx,dy){const offset=camera.position.clone().sub(orbit.target);orbit.target.x+=dx;orbit.target.y+=dy;camera.position.copy(orbit.target).add(offset);orbit.update();},zoomBy(f){camera.position.sub(orbit.target).multiplyScalar(f).add(orbit.target);orbit.update();},dispose(){workbench?.dispose();renderer.setAnimationLoop(null);orbit.dispose();runtime?.dispose();renderer.dispose();renderer.forceContextLoss();},resumeRendering(){last=performance.now();renderer.setAnimationLoop(renderFrame);},select:async id=>{window.designer.ready=false;await task(()=>select([...presets,...saved].find(d=>d.id===id)));},lighting,snapshot,patchDraft(patch){draft=validateDefinition({...snapshot(),...patch});rebuild();$('geometry-quality').value=draft.geometryQuality||'closeup';$('texture-quality').value=draft.textureQuality||'high';$('physical-config').value=JSON.stringify(draft.materialOverrides,null,2);$('surface-fitting-config').value=JSON.stringify(draft.surfaceFitting||[],null,2);dispatchEvent(new Event('character-statechange'));},exportGLB,exportEngineGLB,view,applyDiagnostic,referenceComparison,applyDefinition:async d=>{window.designer.ready=false;await task(()=>select(d));},get surfaceAuthoring(){return draft?.surfaceAuthoring;},get surfaceScope(){return draft?.outfit+':'+(draft?.geometryQuality||'closeup');},get character(){return character;},get runtime(){return runtime;},get scene(){return scene;},get camera(){return camera;},get renderer(){return renderer;}};
+workbench=installWorkbench(window.designer,{orbit,status,download});window.designer.workbench=workbench;
 hairList();list();const params=new URLSearchParams(location.search),presetPath=params.get('preset');
 if(presetPath||params.has('character'))await task(async()=>{
  let initial=presets.find(p=>p.id===params.get('character'));

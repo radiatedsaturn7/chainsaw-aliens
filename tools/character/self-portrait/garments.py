@@ -1,7 +1,7 @@
 """Connected garment topology and opaque, volumetric short hair."""
 import copy, math, collections
 
-def tailored_coat(source, weights, bones):
+def tailored_coat(source, weights, bones, hem_height=.66, lapels=True, hem_flare=.23, hip_ease=.12):
     m=dict(name='Classic_lab_coat',material='labCoat',position=[],uv=[],index=[],skinIndex=[],skinWeight=[])
     lookup={}
     bone_ids={b['name']:i for i,b in enumerate(bones)}
@@ -50,7 +50,7 @@ def tailored_coat(source, weights, bones):
                 previous=current
             continue
         hem=center[1]<1.0;sign=1 if center[0]>0 else -1
-        end=[0,.66,.02] if hem else next(b['head'] for b in bones if b['name']=='wrist_'+('L' if sign>0 else 'R'))
+        end=[0,hem_height,.02] if hem else next(b['head'] for b in bones if b['name']=='wrist_'+('L' if sign>0 else 'R'))
         elbow=next(b['head'] for b in bones if b['name']=='lowerarm01_'+('L' if sign>0 else 'R'))
         def basis(axis):
             n=math.sqrt(sum(v*v for v in axis));a=[v/n for v in axis];u=[-a[1],a[0],0];n=math.sqrt(sum(v*v for v in u));u=[v/n for v in u];v=[a[1]*u[2]-a[2]*u[1],a[2]*u[0]-a[0]*u[2],a[0]*u[1]-a[1]*u[0]];return u,v
@@ -60,7 +60,7 @@ def tailored_coat(source, weights, bones):
         for row in range(1,13):
             t=row/12;current=[]
             for p in points:
-                if hem:q=[p[0]*(1+.23*t),p[1]*(1-t)+.66*t,p[2]+(p[2]-.02)*.16*t]
+                if hem:q=[p[0]*(1+hem_flare*t),p[1]*(1-t)+hem_height*t,p[2]+(p[2]-.02)*.16*t]
                 else:
                     f=min(1,t/.48);g=max(0,(t-.48)/.52)
                     c=[center[k]*(1-f)+elbow[k]*f+(end[k]-elbow[k])*g for k in range(3)]
@@ -86,7 +86,7 @@ def tailored_coat(source, weights, bones):
         x,y,z=m['position'][i:i+3]
         if y<1.05:
             ease=max(0,1-abs(y-.82)/.23)
-            m['position'][i]=x*(1+.12*ease)
+            m['position'][i]=x*(1+hip_ease*ease)
     # Relax inherited shirt wrinkles into a less body-hugging coat back/chest.
     boundary=set()
     edge_count=collections.Counter()
@@ -133,7 +133,7 @@ def tailored_coat(source, weights, bones):
             if u>=-1e-6 and v>=-1e-6 and u+v<=1.000001:hits.append(u*a[2]+v*b[2]+(1-u-v)*c[2])
         return max(hits or [fallback])
     for key,count in edges.items():
-        if count!=1:continue
+        if count!=1 or not lapels:continue
         a,b=direct[key];pts=[m['position'][i*3:i*3+3] for i in [a,b]]
         if not all(1.14<p[1]<1.46 and p[2]>.045 and abs(abs(p[0])-gap(p[1]))<.0001 for p in pts):continue
         previous=[a,b]

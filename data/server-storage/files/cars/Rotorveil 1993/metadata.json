@@ -1,1 +1,9 @@
-{"name":"Rotorveil 1993","folder":"cars","savedAt":1794618233092,"version":1,"stockPreviewReleaseRevision":"4c474a9a263531dc65c1ed731f44ab6018f9e63306974175b827c690ec3772b8","stockPreviewSha256":"e171c6aa04a93734224c81b89e44271d23c99461d0b042fb07b0c3c96f59d607","stockPreviewBytes":307933}
+{
+  "name": "Rotorveil 1993",
+  "version": 1,
+  "savedAt": 1794953999679,
+  "stockPreviewReleaseRevision": "4c474a9a263531dc65c1ed731f44ab6018f9e63306974175b827c690ec3772b8",
+  "stockPreviewBytes": 307933,
+  "stockPreviewSha256": "e171c6aa04a93734224c81b89e44271d23c99461d0b042fb07b0c3c96f59d607",
+  "folder": "cars"
+}

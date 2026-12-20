@@ -1,10 +1,10 @@
 {
   "schemaVersion": 2,
   "kind": "race-car",
-  "savedAt": 1794618232835,
-  "selectedCarId": "starter-rwd",
+  "savedAt": 1795090723102,
+  "selectedCarId": "pz-24",
   "car": {
-    "id": "starter-rwd",
+    "id": "pz-24",
     "name": "PZ-24",
     "class": "road",
     "art": {
@@ -11291,11 +11291,12 @@
       "trackingMode": "fixed-rear"
     },
     "dimensions": {
-      "lengthM": 4.67,
-      "widthM": 1.83,
-      "wheelbaseM": 2.67,
-      "trackFrontM": 1.56,
-      "trackRearM": 1.57
+      "lengthM": 4.618,
+      "widthM": 1.804,
+      "heightM": 1.418,
+      "wheelbaseM": 2.761,
+      "trackFrontM": 1.54,
+      "trackRearM": 1.539
     },
     "audio": {
       "engineSoundId": null,
@@ -11538,113 +11539,119 @@
             }
           }
         }
+      },
+      "tireSizeByAxle": {
+        "front": {
+          "widthMm": 245,
+          "aspectRatio": 40,
+          "wheelDiameterIn": 18
+        },
+        "rear": {
+          "widthMm": 265,
+          "aspectRatio": 40,
+          "wheelDiameterIn": 18
+        }
       }
     },
     "defaultTransmissionType": "automatic",
     "transmissions": {
       "manual": {
         "type": "manual",
-        "label": "6MT",
         "shiftMode": "manual",
-        "shiftTimeMs": 420,
-        "clutchDelayMs": 90,
-        "launchRpm": 3200,
-        "autoUpshiftRpm": 5900,
-        "autoDownshiftRpm": 1750,
+        "label": "6MT",
         "gearRatios": [
-          3.454,
-          1.947,
-          1.366,
-          0.972,
-          0.738,
-          0.666
+          4.055,
+          2.396,
+          1.582,
+          1.192,
+          1,
+          0.872
         ],
-        "reverseRatio": 3.636,
-        "gearFinalDrive": 4.11,
-        "drivetrainEfficiency": 0.84,
-        "engineProfile": "wrx-flat-four-manual"
+        "gearFinalDrive": 3.85,
+        "reverseRatio": 3.677,
+        "shiftTimeMs": 350,
+        "clutchDelayMs": 0,
+        "launchRpm": 3500,
+        "autoUpshiftRpm": 8200,
+        "autoDownshiftRpm": 2800,
+        "torqueConverterSlip": 0,
+        "drivetrainEfficiency": 0.9,
+        "engineProfile": "wrx-flat-four-cvt"
       },
       "automatic": {
         "type": "automatic",
-        "label": "SPT",
         "shiftMode": "automatic",
-        "shiftTimeMs": 220,
-        "clutchDelayMs": 0,
-        "launchRpm": 2600,
-        "autoUpshiftRpm": 6250,
-        "autoDownshiftRpm": 1550,
-        "torqueConverterSlip": 0.12,
+        "label": "6 auto-shift",
         "gearRatios": [
-          3.49,
-          2.19,
-          1.55,
-          1.18,
-          0.92,
-          0.74,
-          0.58,
-          0.47
+          4.055,
+          2.396,
+          1.582,
+          1.192,
+          1,
+          0.872
         ],
-        "reverseRatio": 3.32,
-        "gearFinalDrive": 4.44,
-        "topSpeedMph": 134,
+        "gearFinalDrive": 3.85,
+        "reverseRatio": 3.677,
+        "shiftTimeMs": 350,
+        "clutchDelayMs": 0,
+        "launchRpm": 3500,
+        "autoUpshiftRpm": 8200,
+        "autoDownshiftRpm": 2800,
+        "torqueConverterSlip": 0,
         "drivetrainEfficiency": 0.9,
-        "accelerationCalibration": 1.08,
-        "stockAccelerationCalibration": 0.86,
-        "weightKg": 1603,
-        "zeroToSixtySec": 5.9,
         "engineProfile": "wrx-flat-four-cvt"
       }
     },
     "tuning": {
       "physicalVehicleProfile": {
-        "id": "wrx2-2022-physical-v1",
-        "massKg": 1495,
+        "id": "pz-24-stock-physical-v1",
+        "massKg": 1680,
         "cgLocationBodyM": {
           "x": 0,
-          "y": 0.54,
-          "z": -0.06
+          "y": 0.5,
+          "z": 0
         },
-        "frontWeightDistribution": 0.58,
+        "frontWeightDistribution": 0.488,
         "inertiaTensorBodyKgM2": {
-          "xx": 2280,
+          "xx": 3267.1307200000006,
+          "yy": 3441.2476000000006,
+          "zz": 737.1196,
           "xy": 0,
-          "xz": -18,
-          "yy": 2640,
-          "yz": 0,
-          "zz": 690
+          "xz": 0,
+          "yz": 0
         },
         "maxSteerAngleRad": 0.56,
-        "steeringWheelRatio": 14.4,
+        "steeringWheelRatio": 12.5,
         "steeringRackRatio": 1,
-        "suspensionSpringRateFrontNpm": 33500,
-        "suspensionSpringRateRearNpm": 30500,
-        "suspensionBumpDamperFrontNsM": 2850,
-        "suspensionReboundDamperFrontNsM": 4050,
-        "suspensionBumpDamperRearNsM": 2600,
-        "suspensionReboundDamperRearNsM": 3700,
+        "suspensionSpringRateFrontNpm": 38000,
+        "suspensionSpringRateRearNpm": 36000,
+        "suspensionBumpDamperFrontNsM": 2237.361302963828,
+        "suspensionReboundDamperFrontNsM": 3356.0419544457427,
+        "suspensionBumpDamperRearNsM": 2231.070774314432,
+        "suspensionReboundDamperRearNsM": 3346.606161471648,
         "damperHighSpeedThresholdMps": 0.25,
         "damperHighSpeedScale": 0.62,
         "staticSagRatioFront": 0.42,
         "staticSagRatioRear": 0.44,
-        "suspensionTravelFrontM": 0.15,
-        "suspensionTravelRearM": 0.15,
-        "antiRollStiffnessFrontNpm": 22000,
-        "antiRollStiffnessRearNpm": 17000,
+        "suspensionTravelFrontM": 0.13,
+        "suspensionTravelRearM": 0.14,
+        "antiRollStiffnessFrontNpm": 24000,
+        "antiRollStiffnessRearNpm": 21000,
         "tireVerticalStiffnessNpm": 215000,
         "tireVerticalDampingNsM": 1750,
         "unsprungMassByWheelKg": {
           "fl": 44,
           "fr": 44,
-          "rl": 42,
-          "rr": 42
+          "rl": 46,
+          "rr": 46
         },
-        "dragCoefficient": 0.34,
-        "frontalAreaM2": 2.24,
+        "dragCoefficient": 0.31,
+        "frontalAreaM2": 2.1612903225806455,
         "frontDownforceCoefficient": 0,
         "rearDownforceCoefficient": 0,
-        "frontRideHeightM": 0.145,
-        "rearRideHeightM": 0.152,
-        "groundEffectGain": 0.035,
+        "frontRideHeightM": 0.12,
+        "rearRideHeightM": 0.12,
+        "groundEffectGain": 0,
         "groundEffectReferenceHeightM": 0.14,
         "floorStallHeightM": 0.065,
         "diffuserRakeSensitivity": 0.8
@@ -11653,209 +11660,65 @@
         "bodyShapePreset": "car",
         "bodyProfile": {
           "preset": "car",
-          "overallLengthM": 4.67,
-          "overallWidthM": 1.83,
-          "overallHeightM": 1.465,
-          "groundClearanceM": 0.135,
-          "frontOverhangM": 0.91,
-          "rearOverhangM": 1.09,
-          "lowerBodyHeightM": 0.47,
+          "overallLengthM": 4.618,
+          "overallWidthM": 1.804,
+          "overallHeightM": 1.418,
+          "groundClearanceM": 0.12,
+          "frontOverhangM": 0.8727900000000001,
+          "rearOverhangM": 0.9842100000000001,
+          "lowerBodyHeightM": 0.48,
           "hood": {
-            "lengthM": 1.22,
-            "widthM": 1.72,
-            "heightM": 0.4
+            "lengthM": 1.06214,
+            "widthM": 1.6236000000000002,
+            "heightM": 0.38286
           },
           "cabin": {
-            "centerZM": -0.12,
-            "lengthM": 2.25,
-            "widthM": 1.67,
-            "heightM": 0.82
+            "centerZM": 0,
+            "lengthM": 2.12428,
+            "widthM": 1.6236000000000002,
+            "heightM": 0.73736
           },
           "bed": {
-            "centerZM": -1.3,
+            "centerZM": -1.35,
             "lengthM": 0,
             "widthM": 0,
             "heightM": 0
           },
           "cgPositionM": {
             "x": 0,
-            "y": 0.54,
-            "z": -0.06
+            "y": 0.5,
+            "z": 0
           },
           "collisionFriction": 0.62,
           "collisionRestitution": 0.08,
-          "wheelWellAware": true,
+          "wheelWellAware": false,
           "wheelWellClearanceMarginM": 0.06,
           "maximumTireDeflectionM": 0.04,
-          "wheelRadiusM": 0.337,
-          "trackWidthM": 1.57,
-          "frontAxleDistanceFromCgM": 1.1214,
-          "rearAxleDistanceFromCgM": 1.5486,
+          "wheelRadiusM": 0.3346,
+          "trackWidthM": 1.5394999999999999,
+          "frontAxleDistanceFromCgM": 1.413632,
+          "rearAxleDistanceFromCgM": 1.3473680000000001,
           "customColliders": [],
           "pieces": [
             {
-              "id": "central-underfloor",
+              "id": "lower-chassis",
               "type": "box",
               "centerM": {
                 "x": 0,
-                "y": -0.30500000000000005,
-                "z": -0.2136
-              },
-              "sizeM": {
-                "x": 0.676,
-                "y": 0.2,
-                "z": 1.7759999999999998
-              },
-              "exposedFaces": [
-                "bottom",
-                "front",
-                "rear"
-              ],
-              "vertices": []
-            },
-            {
-              "id": "transmission-tunnel",
-              "type": "box",
-              "centerM": {
-                "x": 0,
-                "y": -0.17500000000000004,
+                "y": -0.14,
                 "z": 0
               },
               "sizeM": {
-                "x": 0.32448,
-                "y": 0.3055,
-                "z": 1.7759999999999998
-              },
-              "exposedFaces": [
-                "left",
-                "right",
-                "front",
-                "rear"
-              ],
-              "vertices": []
-            },
-            {
-              "id": "left-rocker-rail",
-              "type": "box",
-              "centerM": {
-                "x": -0.8111400000000001,
-                "y": -0.26500000000000007,
-                "z": -0.2136
-              },
-              "sizeM": {
-                "x": 0.20772,
-                "y": 0.28,
-                "z": 1.7759999999999998
-              },
-              "exposedFaces": [
-                "left",
-                "bottom",
-                "front",
-                "rear"
-              ],
-              "vertices": []
-            },
-            {
-              "id": "right-rocker-rail",
-              "type": "box",
-              "centerM": {
-                "x": 0.8111400000000001,
-                "y": -0.26500000000000007,
-                "z": -0.2136
-              },
-              "sizeM": {
-                "x": 0.20772,
-                "y": 0.28,
-                "z": 1.7759999999999998
-              },
-              "exposedFaces": [
-                "right",
-                "bottom",
-                "front",
-                "rear"
-              ],
-              "vertices": []
-            },
-            {
-              "id": "front-subframe",
-              "type": "box",
-              "centerM": {
-                "x": 0,
-                "y": -0.275,
-                "z": 1.1214
-              },
-              "sizeM": {
-                "x": 0.676,
-                "y": 0.26,
-                "z": 0.6555
-              },
-              "exposedFaces": [
-                "bottom",
-                "front",
-                "rear"
-              ],
-              "vertices": []
-            },
-            {
-              "id": "rear-subframe",
-              "type": "box",
-              "centerM": {
-                "x": 0,
-                "y": -0.275,
-                "z": -1.5486
-              },
-              "sizeM": {
-                "x": 0.676,
-                "y": 0.26,
-                "z": 0.6555
-              },
-              "exposedFaces": [
-                "bottom",
-                "front",
-                "rear"
-              ],
-              "vertices": []
-            },
-            {
-              "id": "front-bumper-structure",
-              "type": "box",
-              "centerM": {
-                "x": 0,
-                "y": -0.11360000000000003,
-                "z": 1.9516999999999998
-              },
-              "sizeM": {
-                "x": 1.83,
-                "y": 0.3384,
-                "z": 0.7666
+                "x": 1.804,
+                "y": 0.48,
+                "z": 4.618
               },
               "exposedFaces": [
                 "left",
                 "right",
                 "bottom",
                 "top",
-                "front"
-              ],
-              "vertices": []
-            },
-            {
-              "id": "rear-bumper-structure",
-              "type": "box",
-              "centerM": {
-                "x": 0,
-                "y": -0.11360000000000003,
-                "z": -2.1653
-              },
-              "sizeM": {
-                "x": 1.83,
-                "y": 0.3384,
-                "z": 0.3394
-              },
-              "exposedFaces": [
-                "left",
-                "right",
-                "bottom",
-                "top",
+                "front",
                 "rear"
               ],
               "vertices": []
@@ -11865,19 +11728,21 @@
               "type": "box",
               "centerM": {
                 "x": 0,
-                "y": 0.26499999999999996,
-                "z": 0.8149999999999998
+                "y": 0.29142999999999997,
+                "z": 0.90514
               },
               "sizeM": {
-                "x": 0.676,
-                "y": 0.4,
-                "z": 1.22
+                "x": 1.6236000000000002,
+                "y": 0.38286,
+                "z": 1.06214
               },
               "exposedFaces": [
                 "left",
                 "right",
+                "bottom",
                 "top",
-                "front"
+                "front",
+                "rear"
               ],
               "vertices": []
             },
@@ -11886,18 +11751,21 @@
               "type": "box",
               "centerM": {
                 "x": 0,
-                "y": 0.4749999999999999,
-                "z": -0.12
+                "y": 0.46868,
+                "z": 0
               },
               "sizeM": {
-                "x": 0.676,
-                "y": 0.82,
-                "z": 2.25
+                "x": 1.6236000000000002,
+                "y": 0.73736,
+                "z": 2.12428
               },
               "exposedFaces": [
                 "left",
                 "right",
-                "top"
+                "bottom",
+                "top",
+                "front",
+                "rear"
               ],
               "vertices": []
             },
@@ -11906,18 +11774,20 @@
               "type": "box",
               "centerM": {
                 "x": 0,
-                "y": 0.23299999999999996,
-                "z": -1.0699999999999998
+                "y": 0.26080119999999996,
+                "z": -1.1338868000000002
               },
               "sizeM": {
-                "x": 0.676,
-                "y": 0.336,
-                "z": 0.35
+                "x": 1.69576,
+                "y": 0.32160239999999995,
+                "z": 0.3818063999999999
               },
               "exposedFaces": [
                 "left",
                 "right",
+                "bottom",
                 "top",
+                "front",
                 "rear"
               ],
               "vertices": []
@@ -11925,44 +11795,44 @@
           ]
         }
       },
-      "drivetrain": "awd",
-      "powerHp": 374,
-      "torqueLbFt": 384,
-      "weightKg": 1495,
-      "frontWeightDistribution": 0.58,
-      "engineDisplacementL": 2.4,
-      "aspiration": "Turbocharged",
+      "drivetrain": "rwd",
+      "powerHp": 414,
+      "torqueLbFt": 295,
+      "weightKg": 1680,
+      "frontWeightDistribution": 0.488,
+      "engineDisplacementL": 3.999,
+      "aspiration": "Naturally Aspirated",
       "tireGrip": 1,
-      "brakeBalance": 0.56,
+      "brakeBalance": 0.65,
       "brakePressure": 1,
-      "redlineRpm": 7200,
-      "revLimitRpm": 7200,
+      "redlineRpm": 8400,
+      "revLimitRpm": 8400,
       "revLimiterDropRpm": 360,
       "idleRpm": 850,
       "torquePeakStartRpm": 2000,
-      "torquePeakEndRpm": 5200,
-      "torqueFalloffRpm": 6500,
-      "wheelRadiusM": 0.337,
-      "topSpeedMph": 145,
-      "zeroToSixtySec": 5.8,
-      "dragCoefficient": 0.34,
-      "accelerationCalibration": 1.06,
-      "drivetrainEfficiency": 0.84,
-      "differentialAccel": 0.45,
-      "differentialDecel": 0.2,
-      "frontDifferentialAccel": 0.35,
-      "frontDifferentialDecel": 0.18,
-      "rearDifferentialAccel": 0.45,
-      "rearDifferentialDecel": 0.2,
-      "centerDifferentialBalance": 0.55,
-      "gearFinalDrive": 4.11,
+      "torquePeakEndRpm": 3900,
+      "torqueFalloffRpm": 8400,
+      "wheelRadiusM": 0.3346,
+      "topSpeedMph": 155,
+      "zeroToSixtySec": 4.7,
+      "dragCoefficient": 0.31,
+      "accelerationCalibration": 1,
+      "drivetrainEfficiency": 0.9,
+      "differentialAccel": 0.4,
+      "differentialDecel": 0.16000000000000003,
+      "frontDifferentialAccel": 0,
+      "frontDifferentialDecel": 0,
+      "rearDifferentialAccel": 0.4,
+      "rearDifferentialDecel": 0.16000000000000003,
+      "centerDifferentialBalance": 0.5,
+      "gearFinalDrive": 3.85,
       "camberFront": -0.8,
       "camberRear": -0.7,
       "toeFront": 0,
       "toeRear": 0.1,
       "casterFront": 5.8,
-      "aeroFront": 0.25,
-      "aeroRear": 0.35,
+      "aeroFront": 0,
+      "aeroRear": 0,
       "springFront": 0.5,
       "springRear": 0.5,
       "rideHeightFront": 0.5,
@@ -11979,58 +11849,65 @@
       "reboundRear": 0.52,
       "antiRollFront": 0.5,
       "antiRollRear": 0.5,
-      "shiftTimeMs": 420,
-      "clutchDelayMs": 90,
-      "launchRpm": 3200,
-      "autoUpshiftRpm": 5900,
-      "autoDownshiftRpm": 1750,
+      "shiftTimeMs": 350,
+      "clutchDelayMs": 0,
+      "launchRpm": 3500,
+      "autoUpshiftRpm": 8200,
+      "autoDownshiftRpm": 2800,
       "gearRatios": [
-        3.454,
-        1.947,
-        1.366,
-        0.972,
-        0.738,
-        0.666
+        4.055,
+        2.396,
+        1.582,
+        1.192,
+        1,
+        0.872
       ],
-      "reverseRatio": 3.636,
+      "reverseRatio": 3.677,
       "engineCurve": {
         "rpmMin": 850,
-        "rpmMax": 6300,
+        "rpmMax": 8400,
         "torquePoints": [
           {
             "rpm": 850,
-            "torqueLbFt": 108
+            "torqueLbFt": 100
           },
           {
-            "rpm": 1743,
-            "torqueLbFt": 307
+            "rpm": 2000,
+            "torqueLbFt": 240
           },
           {
-            "rpm": 3464,
-            "torqueLbFt": 323
+            "rpm": 3900,
+            "torqueLbFt": 295
           },
           {
-            "rpm": 5116,
-            "torqueLbFt": 384
+            "rpm": 6500,
+            "torqueLbFt": 285
           },
           {
-            "rpm": 5684,
-            "torqueLbFt": 327
+            "rpm": 8300,
+            "torqueLbFt": 261.96722891566264
           },
           {
-            "rpm": 6300,
-            "torqueLbFt": 181
+            "rpm": 8400,
+            "torqueLbFt": 250
           }
         ]
       },
-      "tachometerMaxRpm": 8000
+      "tachometerMaxRpm": 9000,
+      "cgHeightM": 0.5,
+      "groundClearanceM": 0.12,
+      "frontBrakeBias": 0.65,
+      "centerDifferentialLock": 0,
+      "torqueConverterSlip": 0,
+      "garageEngineCurve": true
     },
     "description": "His brother used to say this car would outlive them both. He was half right. Robtergeist keeps the engine running, though you've never seen him enjoy driving it.",
     "category": "car",
     "mechanics": {
-      "fuelMpg": 19,
-      "fuelTankGallons": 15.6,
+      "fuelMpg": 16,
+      "fuelTankGallons": 16.642839298563352,
       "fuelDoorSide": "right"
-    }
+    },
+    "referenceVehicle": "2008 BMW M3 E92 coupe 6MT (US)"
   }
 }

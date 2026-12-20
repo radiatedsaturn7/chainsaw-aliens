@@ -1,3 +1,4 @@
+import {editTravelDestination} from './shared/travelDestinationForm.js';
 import {raceAutomotiveSkyProbe} from '../racing/RaceAutomotiveSkyProbe.js';
 import {compositeRace3dWorld, race3dTargetSize, readRace3dPresentationOptions} from '../racing/Race3dPresentation.js';
 import { roadCameraCue, roadsidePassMix } from '../racing/RaceMotionCues.js';
@@ -14230,7 +14231,7 @@ export default class RaceEditor {
     this.completeRaceGhost({ finished: finishedSession.finishReason !== 'time-limit' });
     // Menu travel awaits progress storage and sometimes asset hydration. Keep
     // the frozen driving camera until that promise settles, never authoring view.
-    const awaitMenu = this.mode === 'race' && finishBehavior.type === 'menu'
+    const awaitMenu = this.mode === 'race' && (['menu','shooter','return-to-ship'].includes(finishBehavior.type)||Boolean(this.game?.journey?.origin))
       && typeof this.game?.completeRaceTravel === 'function';
     if (awaitMenu) {
       finishedSession.finishing = true;
@@ -27020,8 +27021,9 @@ export default class RaceEditor {
     ctx.fillText(title, panel.x + 14, panel.y + 24, panel.w - (this.raceSettingsDialog==='complete'?156:28));
 
     if (this.raceSettingsDialog === 'complete') {
-      this.registerDrawnButton(ctx,{x:panel.x+panel.w-134,y:panel.y+8,w:120,h:30},{id:'race-settings-complete-menu',label:'Menu / Variables',active:draft.type==='menu',onClick:async()=>{
-        const choice=await openEditorForm('Completion Options',[{id:'mode',label:'Configure',value:'menu',options:[{value:'menu',label:'Menu destination and variables'},{value:'variables',label:'Variables only (keep destination)'}]}]);if(!choice)return;
+      this.registerDrawnButton(ctx,{x:panel.x+panel.w-134,y:panel.y+8,w:120,h:30},{id:'race-settings-complete-menu',label:'Destination…',active:draft.type==='menu',onClick:async()=>{
+        const choice=await openEditorForm('Completion Options',[{id:'mode',label:'Configure',value:'menu',options:[{value:'travel',label:'Rail mission / parked ship / other destination'},{value:'menu',label:'Menu destination and variables'},{value:'variables',label:'Variables only (keep destination)'}]}]);if(!choice)return;
+        if(choice.mode==='travel'){const result=await editTravelDestination(draft,'Race Finish Destination');if(result)Object.assign(draft,result);return;}
         const result=await editMenuDestination(draft,{variablesOnly:choice.mode==='variables'});if(result)Object.assign(draft,result,choice.mode==='menu'?{type:'menu'}:{});
       }});
       [
@@ -27091,7 +27093,7 @@ export default class RaceEditor {
       }
       ctx.fillStyle = UI_SUITE.colors.muted;
       ctx.font = `11px ${UI_SUITE.font.family}`;
-      const summary = draft.type === 'race'
+      const summary = draft.type === 'shooter' ? `Fly: ${draft.targetShooter || 'Choose a mission'}` : draft.type === 'return-to-ship' ? 'Resume the previous rail mission after its landing marker.' : draft.type === 'race'
         ? (draft.targetRace ? `Continue into ${draft.targetRace} with the same car.` : 'Choose the race that starts next.')
         : draft.type === 'level'
           ? (draft.targetLevel ? 'Choose an arrival tile in the destination level.' : 'Choose a level, then select an arrival tile.')
@@ -27814,7 +27816,8 @@ export default class RaceEditor {
     }
 
     const completeDraftInvalid = this.raceSettingsDialog === 'complete' && (
-      (draft.type === 'race' && !draft.targetRace)
+      (draft.type === 'shooter' && !draft.targetShooter)
+      || (draft.type === 'race' && !draft.targetRace)
       || (draft.type === 'level' && (
         !draft.targetLevel
         || !Number.isFinite(draft.spawnX)

@@ -1,3 +1,4 @@
+import {drawCarComponent} from './MenuCarStats.js';
 import {activeCarVersionRef,canonicalCarVersionRef,filterPlayableCarVersions} from '../racing/CarVersions.js';
 import {getRaceCarVersions,hydrateRaceCarVersions,hydrateRaceCarVersionFile,resolveRaceCarVersionFile} from '../ui/RaceCarVersionFiles.js';
 import {calculateCarPerformance} from '../racing/CarPerformance.js';
@@ -85,7 +86,7 @@ export class MenuResources {
       if(!this.partCatalog.length)this.request('garage-catalog',()=>this.prepareGarage());
       return this.garageCatalog().filter(({item})=>item.carPart.forSale||this.garage?.items.progress.bags.items[item.id]>0).map(({ref,item})=>({value:ref,label:item.name}));
     }
-    const folder={cars:'cars',races:'races',levels:'levels',movies:'cutscenes',actors:'actors',doodads:'doodads'}[source];
+    const folder={shooters:'shooter-levels',cars:'cars',races:'races',levels:'levels',movies:'cutscenes',actors:'actors',doodads:'doodads'}[source];
     const listed=folder?listProjectFiles(folder,{allowSyncFetch:false}):[];
     const entries=source==='cars'?filterPlayableCarVersions(listed,getRaceCarVersions(),{includeDisabled:parameters.includeDisabledCars===true}):listed;
     // Static manifest entries acquire timestamps as they load. Keep carousel
@@ -173,6 +174,25 @@ export class MenuResources {
       return this.request(`showroom-art:${generation}:${version}:${art}`,()=>this.prepareShowroomArt(art,generation,version));
     }
     return this.request(`car-art:${art}`,()=>this.prepareCarArt(art));
+  }
+  paintCatalogStill(ctx,b,element,car,time,parameters,fontFamily){
+    // Fixed save-slot thumbnails never run the procedural/sprite renderer each tick.
+    this.catalogStills ||= new WeakMap();
+    let frame=this.catalogStills.get(car);
+    const key=JSON.stringify([element.angle,car.art,car.paint]);
+    if(!frame||frame.key!==key){
+      const canvas=globalThis.document?.createElement('canvas');if(!canvas)return;
+      canvas.width=160;canvas.height=104;const target=canvas.getContext('2d');
+      // Sprite assets may arrive asynchronously; do not cache an empty image.
+      const yaw=element.angle*Math.PI/180;
+      const choice=this.game.carEditor.getRaceCarProjectedArtRef(car,0,yaw);
+      if(choice.artRef&&!this.game.carEditor.getRaceArtSpriteCanvas(choice.artRef,{frameIndex:choice.frameIndex||0,showroomArt:true})){
+        this.requestExteriorArt(element.assetRef||parameters[element.binding],choice.artRef);return;
+      }
+      drawCarComponent(target,{x:0,y:0,w:160,h:104},{...element,animation:'none',showroomPreview:true},car,this,0,parameters,fontFamily);
+      frame={key,canvas};this.catalogStills.set(car,frame);
+    }
+    ctx.drawImage(frame.canvas,b.x,b.y,b.w,b.h);
   }
   stockCar(ref,{prepareExterior=true}={}){
     if(!ref)return null;

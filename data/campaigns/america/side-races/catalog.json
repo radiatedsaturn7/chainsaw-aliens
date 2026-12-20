@@ -119,17 +119,17 @@
       10,
       10
     ],
-    "lengthM": 2642.8255848703648,
+    "lengthM": 2645.9951590565574,
     "laps": 3,
     "estimatedDrivingSeconds": 345,
     "durationMethod": "Fast-build planning estimate: up to 145 mph paved / 72 mph loose, curvature-limited, 3.2 m/s² acceleration, 6 m/s² braking; not a measured gameplay run",
     "startGps": {
-      "lat": 41.98091374,
-      "lon": -71.83054752
+      "lat": 41.9796942,
+      "lon": -71.827092
     },
     "finishGps": {
-      "lat": 41.98091374,
-      "lon": -71.83054752
+      "lat": 41.9796942,
+      "lon": -71.827092
     },
     "surface": [
       "asphalt"

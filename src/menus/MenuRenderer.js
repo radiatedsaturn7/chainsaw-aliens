@@ -1,3 +1,6 @@
+import {menu3DLayer} from './Menu3DLayer.js';
+import {cinematicMenuFrame,recordCinematicMenuFrame} from '../cinematics/CinematicScenes.js';
+import {replacesMenuIllustration} from '../cinematics/SceneDirection.js';
 import {modelSprites} from '../model3d/ModelSprites.js';
 import {campaignCompletionMark,selectedCampaignPreview,drawCampaignRoutePreview} from './CampaignRoutePreview.js';
 import {campaignRegionDialogue} from './CampaignRegionDialogue.js';
@@ -76,7 +79,7 @@ function drawCachedButton(ctx,bounds,document,screen,element,parameters,options)
   return true;
 }
 
-export function drawMenuScreen(ctx,bounds,document,screen,parameters,{time=0,resources,focus=null,selected=null,editing=false,worldMapEditingId=null,videos=null,widgetStates=new Map(),buttonOnly=false}={}){
+export function drawMenuScreen(ctx,bounds,document,screen,parameters,{time=0,resources,focus=null,selected=null,editing=false,worldMapEditingId=null,videos=null,widgetStates=new Map(),buttonOnly=false,native3D=false}={}){
   if(!buttonOnly)screen=resolveMenuBackground(document,screen,parameters);
   // Authoring does not run MenuPlayer's selection initialization. Resolve the
   // same fallback for the showroom and every bound widget without editing the document.
@@ -108,10 +111,18 @@ export function drawMenuScreen(ctx,bounds,document,screen,parameters,{time=0,res
     }
     resources?.retainShowroomPage?.(nativeEntries);
   }
+  const dialogueElement=screen.elements.find(e=>e.type==='garage-dialogue');
+  const regionDialogue=screen.elements.find(e=>e.property==='region-dialogue');
+  const cinematicDialogue=dialogueElement?{speaker:'cait',text:widgetStates.get(dialogueElement.id)?.text??garageDialogueText(garageDialogueContext(screen,resources,parameters,widgetStates,focus||selected))}:regionDialogue?{speaker:'rob',text:campaignRegionDialogue(regionDialogue.assetRef||parameters[regionDialogue.binding])}:null;
+  const cinematicStarted=globalThis.performance?.now?.()??Date.now();
+  const cinematicFrame=!buttonOnly?cinematicMenuFrame(document,screen,time,bounds.w,bounds.h,cinematicDialogue,{adaptive:native3D,density:native3D?Math.max(Math.abs(ctx.getTransform?.().a||1),Math.abs(ctx.getTransform?.().d||1)):1}):null;
   ctx.save();ctx.beginPath();ctx.rect(bounds.x,bounds.y,bounds.w,bounds.h);ctx.clip();
-  if(!buttonOnly){ctx.fillStyle=screen.background;ctx.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);
-  const background=resources?.art(screen.backgroundArt,Math.floor(time*8));if(background)ctx.drawImage(background,bounds.x,bounds.y,bounds.w,bounds.h);
-  if(['snow','rain'].includes(screen.effect))drawMenuWeather(ctx,bounds,document,screen,time);
+  const direct3D=!!(cinematicFrame&&native3D&&menu3DLayer.present(cinematicFrame,ctx,bounds,resources?.game?.displayMode));
+  if(!buttonOnly){if(!direct3D){ctx.fillStyle=screen.background;ctx.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);}
+  const background=cinematicFrame||resources?.art(screen.backgroundArt,Math.floor(time*8));if(background&&!direct3D){ctx.save();if(cinematicFrame)ctx.imageSmoothingEnabled=true;ctx.drawImage(background,bounds.x,bounds.y,bounds.w,bounds.h);ctx.restore();}
+  if(cinematicFrame&&native3D)recordCinematicMenuFrame((globalThis.performance?.now?.()??Date.now())-cinematicStarted,cinematicStarted);
+  if(cinematicFrame){ctx.fillStyle='rgba(5,10,16,.12)';ctx.fillRect(bounds.x,bounds.y,bounds.w,bounds.h);}
+  if(['snow','rain'].includes(screen.effect)&&!(cinematicFrame&&screen.id==='splash'&&document.name==='Game Menu'))drawMenuWeather(ctx,bounds,document,screen,time);
   else if(screen.effect==='stars'){
     ctx.save();ctx.fillStyle=screen.effect==='stars'?'#ffffff':'#91bedb';ctx.strokeStyle='#91bedb';ctx.globalAlpha=0.5;
     for(let i=0;i<65;i++){const x=bounds.x+((i*0.61803398875)%1)*bounds.w,y=bounds.y+((i*0.381966+time*(screen.effect==='rain'?0.5:0.04))%1)*bounds.h;
@@ -121,6 +132,7 @@ export function drawMenuScreen(ctx,bounds,document,screen,parameters,{time=0,res
   }
   const regionalScreen=screen.elements.some(e=>e.property==='campaign-path');
   for(const element of menuPaintOrder(screen.elements)){
+    if(cinematicFrame&&replacesMenuIllustration(element))continue;
     if(!menuElementVisible(element,screen.elements))continue;const pose=editing?{x:element.x,y:element.y,opacity:1,scale:1,rotation:0}:menuElementPose(element,time),b=menuElementBounds(element,bounds,pose,regionalScreen);
     if(!buttonOnly&&drawCachedButton(ctx,bounds,document,screen,element,parameters,{time,resources,focus,selected,editing,worldMapEditingId,videos,widgetStates}))continue;
     const drawText=(text,...args)=>drawMenuText(ctx,element,['text','button','choice','toggle','keybind','property-display'].includes(element.type)?menuTypedText(element,text,time,editing):text,...args);
@@ -242,7 +254,12 @@ export function drawMenuScreen(ctx,bounds,document,screen,parameters,{time=0,res
     else if(element.type==='car-preview'&&element.catalogThumbnail&&!editing){
       const name=element.assetRef||value;
       if(resources?.hasActiveCarVersion?.(name)||carThumbnailNeedsFallback(name,element.angle)){
-        drawCarComponent(ctx,b,{...element,showroomPreview:true},resources?.stockCar(name),resources,time,parameters,fontFamily);
+        const car=resources?.stockCar(name,{prepareExterior:false});
+        if(car?.art?.bodyModel?.ref){
+          if(!paintMenuModelStill(ctx,b,car,resources.carPreview,{angle:element.angle}))paintCarThumbnail(ctx,b,name,element.angle);
+        }else if(car){
+          resources.paintCatalogStill(ctx,b,element,car,time,parameters,fontFamily);
+        }else paintCarThumbnail(ctx,b,name,element.angle);
       }else paintCarThumbnail(ctx,b,name,element.angle);
     }
     else if(['car-preview','car-stats','power-curve'].includes(element.type)){

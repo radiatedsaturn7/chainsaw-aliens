@@ -1,6 +1,8 @@
+import {prepareCinematicCutscene} from '../cinematics/CinematicScenes.js';
 import {modelAssets} from './ModelAssets.js';
 import {loadProjectFile,hydrateProjectFilePayload} from '../ui/projectFiles.js';
 export async function prepareCutsceneModels(document,{library=modelAssets,load=loadProjectFile,hydrate=hydrateProjectFilePayload}={}){
+ await prepareCinematicCutscene(document);
  const refs=new Set();
  for(const clip of document.clips||[]){
   if(clip.type!=='actor')continue;

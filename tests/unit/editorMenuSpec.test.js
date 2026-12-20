@@ -79,7 +79,9 @@ test('shared editor menu specs validate for every editor', () => {
     car: 'stage',
     tile: 'grid',
     item: 'stage',
-    doodad: 'stage'
+    doodad: 'stage',
+    spaceship: 'stage',
+    shooter: 'stage'
   });
   for (const editorId of SHARED_EDITOR_IDS) {
     const spec = EDITOR_MENU_SPECS[editorId];

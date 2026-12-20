@@ -51,18 +51,23 @@ export function pedalGesture(previous={}, {demand,style='traction',dt}) {
  const age=previous.active?(previous.age+dt):0;
  return {raw:style==='aggressive'&&age>=.05&&age<.10?0:1,released,active:true,age};
 }
-export function runPedalCase({vehicle,throttleStyle='traction',surface='asphalt',aids=false,grade=0,kind='straight',throttleFn=advanceDigitalThrottle,brakeFn=advanceDigitalBrake,feedbackFn=digitalPedalFeedback,maxSeconds=90,controlHz=60}={}){
+export function runPedalCase({vehicle,throttleStyle='traction',surface='asphalt',aids=false,absEnabled=aids,tractionControlEnabled=aids,grade=0,kind='straight',throttleFn=advanceDigitalThrottle,brakeFn=advanceDigitalBrake,feedbackFn=digitalPedalFeedback,maxSeconds=90,controlHz=60}={}){
  if(!['straight','braking','slalom'].includes(kind))throw Error('Unknown test stage '+kind);
  if(!Number.isInteger(controlHz)||controlHz<10||controlHz%10)throw Error('Control rate must be a positive multiple of 10 Hz');
  const {config,tuning}=vehicle,dt=1/controlHz,material=pedalMaterial(surface),normal={x:0,y:1/Math.hypot(1,grade),z:-grade/Math.hypot(1,grade)};
+ // Static reset requires equilibrium; very slippery slopes may only support a
+ // sliding state. Settle on firm support, then switch to the real material before
+ // the first dynamic step. No measured step uses the settling material.
+ let initializing=true;
  const runner=new VehicleDynamicsRunner({config,initialState:{heightM:config.cgHeightM,pitchRad:-Math.atan(grade)},environmentProvider:({state})=>({
   groundHeightM:grade*state.position.z,sampleTerrainAtWorldPoint:p=>({heightM:grade*p.z,normal}),surfaceNormalByWheel:each(normal),
   surfaceHeightByWheel:Object.fromEntries(ids.map(id=>[id,grade*(state.position.z+Math.cos(state.yawRad||0)*(id[0]==='f'?config.frontAxleDistanceFromCgM:-config.rearAxleDistanceFromCgM)+Math.sin(state.yawRad||0)*(id[1]==='l'?1:-1)*config.trackWidthM/2)])),
-  materialByWheel:each(material),ambientTemperatureC:surface==='snow'?-5:20})});
+  materialByWheel:each(initializing?pedalMaterial('asphalt'):material),ambientTemperatureC:surface==='snow'?-5:20})});
  installVehicleValidationInitialState({runner,tuning,speedMps:kind==='straight'?0:kind==='braking'?26.8224:10});
  runner.replaceAuthoritativeState({...runner.createStateSnapshot(),velocity:{...runner.state.velocity,y:grade*runner.state.velocity.z}});
+ initializing=false;
  const editor=new RaceEditor({});editor.playtestSession={vehicleDynamicsRunner:runner};
- Object.assign(editor.raceInput,{digitalThrottleMode:'on',brakeAssistEnabled:true,absEnabled:aids,tractionControlEnabled:aids});
+ Object.assign(editor.raceInput,{digitalThrottleMode:'on',brakeAssistEnabled:true,absEnabled,tractionControlEnabled});
  const assist=new HandlingAssist(RACE_CONTROLLER_STEERING);
  let steering=0,rawThrottle=0,rawBrake=0,intent=0,brakeAt=null,brakeStartSpeed=null,quarterSeconds=null,brakeDistance=0;
  if(kind==='braking'){brakeAt=0;brakeStartSpeed=runner.state.groundSpeedMps;}
@@ -96,12 +101,12 @@ export function runPedalCase({vehicle,throttleStyle='traction',surface='asphalt'
   if(throttleFn===advanceDigitalThrottle&&brakeFn===advanceDigitalBrake&&feedbackFn===digitalPedalFeedback)editor.updateRacePedalAxes(dt,{tuning});
   else {
    const f=feedbackFn(s,tuning),session=editor.playtestSession;
-   session.digitalThrottle=throttleFn(session.digitalThrottle,{mode:'on',raw:buttonThrottle,brake:rawBrake,dt,...f,tractionControlEnabled:aids,engineRpm:s.engineRpm,lateralSpeedMps:s.bodyLateralSpeedMps,maxRpm:config.maxRpm,gear:s.gear,shifting:Number(s.powertrainState?.shiftTimeRemainingSeconds)>0,speedMps:s.bodyLongitudinalSpeedMps,revLimiterActive:s.powertrainState?.revLimiterActive===true});
-   session.digitalBrake=brakeFn(session.digitalBrake,{enabled:true,raw:rawBrake,dt,...f,feedbackValid:f.brakeFeedbackValid,absEnabled:aids});
+   session.digitalThrottle=throttleFn(session.digitalThrottle,{mode:'on',raw:buttonThrottle,brake:rawBrake,dt,...f,tractionControlEnabled,engineRpm:s.engineRpm,lateralSpeedMps:s.bodyLateralSpeedMps,maxRpm:config.maxRpm,gear:s.gear,shifting:Number(s.powertrainState?.shiftTimeRemainingSeconds)>0,speedMps:s.bodyLongitudinalSpeedMps,revLimiterActive:s.powertrainState?.revLimiterActive===true});
+   session.digitalBrake=brakeFn(session.digitalBrake,{enabled:true,raw:rawBrake,dt,...f,feedbackValid:f.brakeFeedbackValid,absEnabled});
    editor.raceInput.throttleAxis=session.digitalThrottle.output;editor.raceInput.brakeAxis=session.digitalBrake.output;
   }
   steering=assist.stepDigitalSteering({intent,currentOutput:steering,speedMps:speed,seconds:dt});
-  runner.addInputSample(runner.simulationTimeSeconds,{requestedGear:s.gear,throttle:editor.raceInput.throttleAxis,brake:editor.raceInput.brakeAxis,steering,steeringInputMode:'digital',assists:{autoShift:true,absEnabled:aids,tractionControlEnabled:aids,stabilityControlEnabled:false}},{returnSnapshot:false});
+  runner.addInputSample(runner.simulationTimeSeconds,{requestedGear:s.gear,throttle:editor.raceInput.throttleAxis,brake:editor.raceInput.brakeAxis,steering,steeringInputMode:'digital',assists:{autoShift:true,absEnabled,tractionControlEnabled,stabilityControlEnabled:false}},{returnSnapshot:false});
   runner.advance(dt);const next=runner.state;
   const travel=Math.hypot(next.position.x-previousPosition.x,next.position.y-previousPosition.y,next.position.z-previousPosition.z);distance+=travel;if(brakeAt!==null)brakeDistance+=travel;previousPosition={...next.position};
   if(!Number.isFinite(distance)||!Number.isFinite(next.engineRpm))throw Error('Nonfinite dynamics');
@@ -114,7 +119,7 @@ export function runPedalCase({vehicle,throttleStyle='traction',surface='asphalt'
   if(kind==='slalom'&&next.position.z>=220){completed=true;break;}
   if(Math.abs(next.rollRad)>1||maxError>25)break;
  }
- return {car:vehicle.name,throttleStyle,drivetrain:tuning.drivetrain,surface,aids,grade,kind,completed,stopped,quarterSeconds,brakeStartSpeed,brakeDistanceM:brakeAt===null?null:brakeDistance,stopSeconds:brakeAt===null?null:time-brakeAt,seconds:time,distanceM:distance,spinSeconds,lockSeconds,maxBetaDeg:maxBeta,rmsErrorM:Math.sqrt(errorSquared/count),maxErrorM:maxError,samples};
+ return {car:vehicle.name,throttleStyle,drivetrain:tuning.drivetrain,surface,aids:absEnabled&&tractionControlEnabled,absEnabled,tractionControlEnabled,grade,kind,completed,stopped,quarterSeconds,brakeStartSpeed,brakeDistanceM:brakeAt===null?null:brakeDistance,stopSeconds:brakeAt===null?null:time-brakeAt,seconds:time,distanceM:distance,spinSeconds,lockSeconds,maxBetaDeg:maxBeta,rmsErrorM:Math.sqrt(errorSquared/count),maxErrorM:maxError,samples};
 }
 export async function main(){
  if(process.argv.includes('--help')){console.log('Digital pedal matrix: --cars=RTG-001,CT-86,BUSE-019,PZ-24 --surfaces=asphalt,gravel,... --drivetrains=saved|awd,fwd,rwd --aids=on|off (omit for both) --styles=traction,aggressive --kind=straight|braking|slalom --grade=0.07 --output=artifacts/report.json --resume=artifacts/report.json. Omit kind for quarter-mile, fixed-speed stop, then level/up/down slaloms. Optional --throttle=file.mjs --brake=file.mjs --feedback=file.mjs compare candidate pedal transforms.');return;}

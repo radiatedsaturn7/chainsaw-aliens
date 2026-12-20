@@ -1,3 +1,11 @@
+import {editShooterActor} from './ShooterForms.js';
+import {stableModelClipReference} from '../model3d/ModelBinding.js';
+import {modelAssets} from '../model3d/ModelAssets.js';
+import {bindActorCharacter,suggestedCharacterClip} from '../characters/ActorCharacterBinding.js';
+import {normalizeActorEquipment,EQUIPMENT_SOCKETS,DEFAULT_ACTOR_EQUIPMENT} from '../characters/ActorEquipment.js';
+import {GAMEPLAY_CLIPS} from '../characters/GameplayCharacterCatalog.js';
+import {itemLibrary} from '../items/ItemLibrary.js';
+import {openEditorForm} from './shared/editorForm.js';
 import {pickModelBinding,pickModelAnimation} from './ModelPicker.js';
 import {modelSprites} from '../model3d/ModelSprites.js';
 import { openProjectBrowser } from './ProjectBrowserModal.js';
@@ -1961,10 +1969,13 @@ export default class ActorEditor {
         { id: 'state-list', kind: 'state-list' }
       ],
       'linked-parts': [
+        {id:'held-items',label:'Held Items',onClick:()=>{this.activeMenuSection='linked-parts';this.render();}},
         { id: 'open-linked-parts', label: 'Linked Parts', active: this.activeMenuSection === 'linked-parts', onClick: () => { this.activeMenuSection = 'linked-parts'; this.render(); } },
         { id: 'add-linked-part', label: 'Link Child Actor', onClick: () => this.openLinkChildActorBrowser() }
       ],
       visuals: [
+        {id:'linked-character',label:this.actor.characterRef?`Character: ${this.actor.characterRef}`:'Link Character',onClick:()=>this.assignSavedCharacter()},
+        {id:'gameplay-character',label:'Rob / Cait Gameplay Rig',onClick:()=>this.assignGameplayCharacter()},
         { id: 'animation', label: 'Animation', active: this.activeMenuSection === 'states', onClick: openStateEditor },
         { id: 'art-reference', label: 'Art Reference', onClick: openStateEditor },
         { id: 'frame-timing', label: 'Frame Timing', onClick: openStateEditor },
@@ -3261,7 +3272,7 @@ export default class ActorEditor {
     if(state.animation?.model?.ref){
       preview.onclick=()=>this.game?.enterModelEditor?.();
       const canvas=el('canvas','actor-editor-preview-image');canvas.width=192;canvas.height=192;preview.appendChild(canvas);
-      const timerIndex=this.previewTimers.length;const started=Date.now();const render=()=>{if(!preview.isConnected)return;const image=modelSprites.image(state.animation.model,(Date.now()-started)/1000,{width:192,height:192});const ctx=canvas.getContext('2d');ctx.clearRect(0,0,192,192);if(image)ctx.drawImage(image,0,0);this.previewTimers[timerIndex]=setTimeout(render,50);};
+      const timerIndex=this.previewTimers.length;const started=Date.now();const render=()=>{if(!preview.isConnected)return;const image=modelSprites.image(state.animation.model,(Date.now()-started)/1000,{width:192,height:192,equipment:this.actor.equipment});const ctx=canvas.getContext('2d');ctx.clearRect(0,0,192,192);if(image)ctx.drawImage(image,0,0);this.previewTimers[timerIndex]=setTimeout(render,50);};
       this.previewTimers.push(setTimeout(render,0));preview.appendChild(el('span','actor-editor-preview-label',state.animation.model.ref));return preview;
     }
     const frames = this.getAnimationPreviewFrames(state.animation || {});
@@ -3371,7 +3382,7 @@ export default class ActorEditor {
     modelButton.onclick=async()=>{try{const binding=await pickModelBinding(state.animation?.model);if(!binding)return;const next=clone(this.actor);const target=next.states.find(s=>s.id===state.id);target.animation.model=binding;target.animation.updatedAt=Date.now();this.setActor(next);}catch(error){this.game?.showSystemToast?.(error.message);}};
     section.appendChild(modelButton);
     if(state.animation?.model?.ref){const animation=el('button','actor-editor-btn','Model Animation');animation.onclick=async()=>{try{const binding=await pickModelAnimation(state.animation.model);if(binding){const next=clone(this.actor);next.states.find(s=>s.id===state.id).animation.model=binding;this.setActor(next);}}catch(error){this.game?.showSystemToast?.(error.message);}};section.appendChild(animation);}
-    if(state.animation?.model?.ref){const clear=el('button','actor-editor-btn','Use 2D Animation');clear.onclick=()=>{const next=clone(this.actor);delete next.states.find(s=>s.id===state.id).animation.model;this.setActor(next);};section.appendChild(clear);}
+    if(state.animation?.model?.ref){const clear=el('button','actor-editor-btn','Use 2D Animation');clear.onclick=()=>{const next=clone(this.actor);delete next.states.find(s=>s.id===state.id).animation.model;next.states.find(s=>s.id===state.id).animation.use2D=true;this.setActor(next);};section.appendChild(clear);}
 
     const zoneRow = el('div', 'actor-editor-inline-actions');
     const inheritedZones = !Array.isArray(state.collisionZones);
@@ -4325,8 +4336,53 @@ export default class ActorEditor {
     });
   }
 
+  async assignSavedCharacter() {
+    try{
+      const picked=await openProjectBrowser({mode:'open',fixedFolder:'models',title:'Link Character',filterEntries:(_folder,entries)=>entries.filter(entry=>entry.editableCharacter)});
+      if(!picked?.name)return;
+      const model=await modelAssets.prepare(picked.name);
+      const fields=this.actor.states.map((state,i)=>({id:`state${i}`,label:state.name,value:suggestedCharacterClip(model,state),options:[{value:'',label:'Bind pose'},...model.animations.map(c=>({value:stableModelClipReference(model,c.id),label:c.name||c.id}))]}));
+      const result=await openEditorForm('Character Animations',fields);if(!result)return;
+      const mapping=Object.fromEntries(this.actor.states.map((state,i)=>[state.id,result[`state${i}`]]));
+      this.setActor(bindActorCharacter(this.actor,picked.name,model,mapping));
+      this.game?.showSystemToast?.('Character linked. Save character edits to update this actor automatically.');
+    }catch(error){this.game?.showSystemToast?.(error.message);}
+  }
+
+  async assignGameplayCharacter() {
+    const result=await openEditorForm('Gameplay Character',[{id:'ref',label:'Character',value:this.actor.id==='companion'?'Cait Classic':'Rob Lab Coat',options:['Rob Lab Coat','Cait Classic'].map(value=>({value,label:value}))}]);
+    if(!result)return;
+    const next=clone(this.actor);next.equipment=structuredClone(DEFAULT_ACTOR_EQUIPMENT);
+    for(const id of Object.keys(GAMEPLAY_CLIPS))if(!next.states.some(s=>s.id===id)){const state=createDefaultState(id);state.id=id;state.transitions=[];next.states.push(state);}
+    for(const state of next.states){const clip=({duck:'crouch',attack:'chainsaw'})[state.id]||state.id;if(GAMEPLAY_CLIPS[clip])state.animation={...state.animation,use2D:false,model:{ref:result.ref,clip,speed:1}};}
+    next.advanced={...next.advanced,visualScale:2.5};this.setActor(next);
+  }
+
+  async editHeldItem(index=-1) {
+    const slots=normalizeActorEquipment(this.actor.equipment),slot=slots[index]||normalizeActorEquipment([{itemRef:'Flame Saw'}])[0];
+    const items=await itemLibrary.list(),names=[...new Set([slot.itemRef,...items.map(i=>i.name)])];
+    const fields=[{id:'itemRef',label:'Item',value:slot.itemRef,options:names.map(value=>({value,label:value}))},
+      {id:'socket',label:'Attachment socket',value:slot.socket,options:EQUIPMENT_SOCKETS.map(value=>({value,label:value}))},
+      {id:'mode',label:'Preview mode',value:slot.modes[0]||'chainsaw',options:['chainsaw','flamethrower','ignitir'].map(value=>({value,label:value}))},
+      {id:'modes',label:'Show in modes (comma separated)',type:'text',value:slot.modes.join(', ')}];
+    for(const key of ['position','rotation','scale'])for(let i=0;i<3;i++)fields.push({id:key+i,label:key+' '+['X','Y','Z'][i]+(key==='rotation'?' (degrees)':''),type:'number',value:slot[key][i]*(key==='rotation'?180/Math.PI:1)});
+    const draft=values=>normalizeActorEquipment([{...slot,itemRef:values.itemRef,socket:values.socket,modes:values.modes.split(',').map(m=>m.trim()),...Object.fromEntries(['position','rotation','scale'].map(key=>[key,[0,1,2].map(i=>Number(values[key+i])*(key==='rotation'?Math.PI/180:1))]))}])[0];
+    const model=this.actor.states.find(s=>s.animation?.model)?.animation.model;
+    if(model)fields.unshift({type:'preview',label:'Held item preview',animated:true,height:240,render:(canvas,values)=>{const image=modelSprites.image({...model,clip:values.mode},performance.now()/1000,{width:320,height:240,equipment:[draft(values)]});const ctx=canvas.getContext('2d');ctx.clearRect(0,0,320,240);if(image)ctx.drawImage(image,0,0,320,240);}});
+    const result=await openEditorForm('Held Item Attachment',fields);if(!result)return;
+    const next=clone(this.actor);next.equipment=slots;if(index<0)next.equipment.push({...draft(result),id:'held-'+Date.now()});else next.equipment[index]=draft(result);this.setActor(next);
+  }
+
   renderLinkedParts(actor) {
     const section = el('section', 'actor-editor-card');
+    const shipButton=el('button','actor-editor-btn','Enemy Spaceship');
+    shipButton.onclick=async()=>{const shooter=await editShooterActor(this.actor);if(shooter)this.setActor({...clone(this.actor),shooter});};section.appendChild(shipButton);
+    this.appendSectionHeading(section, 'Held Items');
+    for(const [index,slot] of normalizeActorEquipment(actor.equipment).entries()){
+      const row=el('div','actor-editor-inline-actions'),edit=el('button','actor-editor-btn',slot.itemRef+' → '+slot.socket),remove=el('button','actor-editor-btn small','Remove');
+      edit.onclick=()=>this.editHeldItem(index);remove.onclick=()=>{const next=clone(actor);next.equipment.splice(index,1);this.setActor(next);};row.append(edit,remove);section.appendChild(row);
+    }
+    const addHeld=el('button','actor-editor-btn','Attach Item');addHeld.onclick=()=>this.editHeldItem();section.appendChild(addHeld);
     this.appendSectionHeading(section, 'Linked parts');
     section.appendChild(el('div', 'actor-editor-note', 'Only root actors are placeable in Level Editor. Linked child parts spawn with the root.'));
     const list = el('div', 'actor-editor-list');

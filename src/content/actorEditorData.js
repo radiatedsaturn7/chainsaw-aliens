@@ -1,3 +1,4 @@
+import {normalizeShooterActor} from '../shooter/shooterData.js';
 import {applyEnemyModelBindings} from '../characters/EnemyModelCatalog.js';
 import {normalizeActorEquipment} from '../characters/ActorEquipment.js';
 import {normalizeModelBinding} from '../model3d/ModelBinding.js';
@@ -132,6 +133,7 @@ export function ensureActorDefinition(actor) {
       .filter(Boolean);
     return Array.from(new Set(list));
   };
+  merged.shooter=actor?.shooter?normalizeShooterActor(actor.shooter):null;
   merged.equipment = normalizeActorEquipment(actor?.equipment);
   merged.id = slugify(merged.name || merged.id);
   const parsedWidth = Number(merged?.size?.width);

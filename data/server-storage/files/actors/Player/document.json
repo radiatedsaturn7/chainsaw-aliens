@@ -38,10 +38,31 @@
       "name": "Idle",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 32,
         "updatedAt": 1781156662754,
-        "artRef": "player-idle-art"
+        "artRef": "player-idle-art",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "idle",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -75,10 +96,31 @@
       "name": "Walk",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 21,
         "updatedAt": 1785471043021,
-        "artRef": "player-walk-art2"
+        "artRef": "player-walk-art2",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "walk",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -112,10 +154,31 @@
       "name": "Run",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 21,
         "updatedAt": 1785471142274,
-        "artRef": "player-walk-art2"
+        "artRef": "player-walk-art2",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "run",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -149,10 +212,31 @@
       "name": "Jump",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 9,
         "updatedAt": 1785641263821,
-        "artRef": "player-jump"
+        "artRef": "player-jump",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "jump",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -186,10 +270,31 @@
       "name": "Fall",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 9,
         "updatedAt": 1785642789619,
-        "artRef": "player-fall"
+        "artRef": "player-fall",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "fall",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -223,10 +328,31 @@
       "name": "Duck",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 8,
         "updatedAt": 0,
-        "artRef": ""
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "crouch",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -260,10 +386,31 @@
       "name": "Crouch",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 8,
         "updatedAt": 0,
-        "artRef": ""
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "crouch",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -297,10 +444,31 @@
       "name": "Dash",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 8,
         "updatedAt": 0,
-        "artRef": ""
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "dash",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -334,10 +502,31 @@
       "name": "Attack",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 32,
         "updatedAt": 1785644550095,
-        "artRef": "player-attack"
+        "artRef": "player-attack",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "chainsaw",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -371,10 +560,31 @@
       "name": "Hurt",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 8,
         "updatedAt": 0,
-        "artRef": ""
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "hurt",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -408,10 +618,263 @@
       "name": "Dead",
       "animation": {
         "imageDataUrl": "",
+        "use2D": false,
         "frames": [],
         "fps": 8,
         "updatedAt": 0,
-        "artRef": ""
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "dead",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "movement": {
+        "type": "none",
+        "params": {}
+      },
+      "overrides": {
+        "bodyDamageEnabled": null,
+        "contactDamage": null,
+        "invulnerable": null
+      },
+      "disableHealthTint": false,
+      "transitions": [
+        {
+          "id": "transition-1",
+          "name": "Transition 1",
+          "conditionMode": "all",
+          "conditions": [
+            {
+              "id": "always",
+              "type": "always",
+              "params": {}
+            }
+          ],
+          "actions": []
+        }
+      ],
+      "collisionZones": null
+    },
+    {
+      "id": "land",
+      "name": "Land",
+      "animation": {
+        "imageDataUrl": "",
+        "use2D": false,
+        "frames": [],
+        "fps": 8,
+        "updatedAt": 0,
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "land",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "movement": {
+        "type": "none",
+        "params": {}
+      },
+      "overrides": {
+        "bodyDamageEnabled": null,
+        "contactDamage": null,
+        "invulnerable": null
+      },
+      "disableHealthTint": false,
+      "transitions": [
+        {
+          "id": "transition-1",
+          "name": "Transition 1",
+          "conditionMode": "all",
+          "conditions": [
+            {
+              "id": "always",
+              "type": "always",
+              "params": {}
+            }
+          ],
+          "actions": []
+        }
+      ],
+      "collisionZones": null
+    },
+    {
+      "id": "chainsaw",
+      "name": "Chainsaw",
+      "animation": {
+        "imageDataUrl": "",
+        "use2D": false,
+        "frames": [],
+        "fps": 8,
+        "updatedAt": 0,
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "chainsaw",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "movement": {
+        "type": "none",
+        "params": {}
+      },
+      "overrides": {
+        "bodyDamageEnabled": null,
+        "contactDamage": null,
+        "invulnerable": null
+      },
+      "disableHealthTint": false,
+      "transitions": [
+        {
+          "id": "transition-1",
+          "name": "Transition 1",
+          "conditionMode": "all",
+          "conditions": [
+            {
+              "id": "always",
+              "type": "always",
+              "params": {}
+            }
+          ],
+          "actions": []
+        }
+      ],
+      "collisionZones": null
+    },
+    {
+      "id": "flamethrower",
+      "name": "Flamethrower",
+      "animation": {
+        "imageDataUrl": "",
+        "use2D": false,
+        "frames": [],
+        "fps": 8,
+        "updatedAt": 0,
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "flamethrower",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
+      },
+      "movement": {
+        "type": "none",
+        "params": {}
+      },
+      "overrides": {
+        "bodyDamageEnabled": null,
+        "contactDamage": null,
+        "invulnerable": null
+      },
+      "disableHealthTint": false,
+      "transitions": [
+        {
+          "id": "transition-1",
+          "name": "Transition 1",
+          "conditionMode": "all",
+          "conditions": [
+            {
+              "id": "always",
+              "type": "always",
+              "params": {}
+            }
+          ],
+          "actions": []
+        }
+      ],
+      "collisionZones": null
+    },
+    {
+      "id": "ignitir",
+      "name": "Ignitir",
+      "animation": {
+        "imageDataUrl": "",
+        "use2D": false,
+        "frames": [],
+        "fps": 8,
+        "updatedAt": 0,
+        "artRef": "",
+        "model": {
+          "ref": "Rob Lab Coat",
+          "clip": "ignitir",
+          "speed": 1,
+          "position": [
+            0,
+            0,
+            0
+          ],
+          "rotation": [
+            0,
+            0,
+            0
+          ],
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        }
       },
       "movement": {
         "type": "none",
@@ -449,7 +912,57 @@
   "advanced": {
     "assetRefs": {},
     "notes": "Visual override for hardcoded gameplay actor. Movement, combat, and AI remain hardcoded.",
+    "visualScale": 2.5,
     "builtInActor": "player",
     "reserved": true
-  }
+  },
+  "equipment": [
+    {
+      "id": "flame-saw",
+      "itemRef": "Flame Saw",
+      "socket": "wrist_R",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "modes": [
+        "chainsaw",
+        "flamethrower"
+      ]
+    },
+    {
+      "id": "ignitir",
+      "itemRef": "Ignitir",
+      "socket": "wrist_R",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "modes": [
+        "ignitir"
+      ]
+    }
+  ]
 }
