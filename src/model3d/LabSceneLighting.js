@@ -170,7 +170,31 @@ export class LabSceneLighting {
    return {x,color,visible:group.visible};
   });
   const nearest=locations.filter(l=>l.visible).sort((a,b)=>Math.abs(a.x-c.x)-Math.abs(b.x-c.x));
+  // Light reflected from the ice lane, below the dark ceiling. Use the
+  // existing point-light pool: no extra fixtures or draw calls, and lights
+  // stay at fixed locations as the camera scrolls. Adjacent pools overlap
+  // while the entrance remains dark on the service-yard side.
+  const cave=rooms.find(r=>r.id==='ice-cave'&&c.x>=r.minX&&c.x<r.maxX);
+  const ice=[];
+  const reach=8*size;
+  if(cave){
+   for(let x=cave.minX+reach;x<=cave.maxX-reach;x+=10*size){
+    const dx=Math.abs(x-c.x);
+    if(dx<reach)ice.push({x,dx});
+   }
+   ice.sort((a,b)=>a.dx-b.dx);
+  }
   for(const [i,lamp] of this.bounces.entries()){
+   lamp.distance=cave?reach:330;
+   if(cave){
+    const loc=ice[i];
+    if(!loc){lamp.intensity=0;continue;}
+    lamp.color.set(0xb8daeb);
+    lamp.position.set(loc.x,-(cave.floorY??floor)+1.75*size,settings.tileDepth*.48);
+    const t=Math.max(0,Math.min(1,(reach-loc.dx)/(size*2)));
+    lamp.intensity=16500*(size/32)**2*settings.light*t*t*(3-2*t);
+    continue;
+   }
    const loc=nearest[i];
    if(!loc){lamp.intensity=0;continue;}
    lamp.color.set(loc.color);lamp.position.set(loc.x,-floor+size*(fixtureHeight-.22),-settings.tileDepth*.29);

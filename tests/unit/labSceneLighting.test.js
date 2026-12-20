@@ -130,3 +130,21 @@ test('incline tread and leading edge follow both ramp profiles without changing 
  }
  terrain.dispose();
 });
+
+test('ice bounce is low, fixed in world coordinates, fades out and reuses the industrial pool',()=>{
+ const scene=new T.Scene(),ambient=new T.HemisphereLight(),key=new T.DirectionalLight(),l=new LabSceneLighting(scene);
+ const read=x=>{l.update({x,distance:600},settings,ambient,key);return l.bounces.filter(p=>p.intensity>0).map(p=>({position:p.position.toArray(),intensity:p.intensity,distance:p.distance}));};
+ const yard=read(768),entrance=read(1024),faint=read(1032),full=read(1250),next=read(1305);
+ assert.equal(l.bounces.length,2);
+ assert(yard.every(p=>p.distance===330));
+ assert.deepEqual(entrance,[]);
+ assert.equal(faint.length,1);
+ assert(faint[0].intensity<full[0].intensity/10);
+ assert.deepEqual(full[0].position,next[0].position);
+ assert.deepEqual(full[0].position.slice(0,2),[1280,-616]);
+ assert(Math.abs(full[0].position[2]-76.8)<1e-8);
+ assert.equal(full[0].distance,256);
+ assert(read(1440).length===2);
+ assert.deepEqual(read(768),yard);
+ l.dispose();
+});
