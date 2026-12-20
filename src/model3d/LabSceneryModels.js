@@ -3,7 +3,7 @@ import {industrialSceneryModel} from './IndustrialSceneryDetail.js';
 import {sceneryBuilder as builder} from './SceneryGeometry.js';
 import {skinVertices,sampleAnimation} from './ModelRig.js';
 import {creatureInspectionModel} from '../creatures/CreatureModels.js';
-export const LAB_SCENERY={core:'Blue Lab — Reactor core',mound:'Blue Lab — Robot scrap mound',wall:'Blue Lab — Wall bay',pipe:'Blue Lab — Foreground pipe'};
+export const LAB_SCENERY={core:'Blue Lab — Reactor core',mound:'Blue Lab — Robot scrap mound',wall:'Blue Lab — Wall bay',pipe:'Blue Lab — Foreground pipe',containment:'Blue Lab — Containment bay',transfer:'Blue Lab — Transfer bay',maintenance:'Blue Lab — Maintenance bay'};
 const cache=new Map();
 function core(){
  const b=builder(LAB_SCENERY.core),{add,box,ring}=b;
@@ -49,5 +49,60 @@ function mound(){
  for(let i=0;i<12;i++)b.add(new T.TorusGeometry(.15+(i%3)*.025,.014,5,14,Math.PI*1.4),'dark',[(i%6-2.5)*.65,.08+Math.floor(i/6)*.18,.2+(i%2)*.15],[Math.PI/2,0,i*.6]);
  return industrialSceneryModel(b,'labMound');
 }
-export function labSceneryModel(ref){if(!Object.values(LAB_SCENERY).includes(ref))return null;if(!cache.has(ref))cache.set(ref,(ref===LAB_SCENERY.core?core():ref===LAB_SCENERY.wall?wall():ref===LAB_SCENERY.pipe?pipe():mound()));return cache.get(ref);}
+// Containment gallery modules are shallow architecture behind the play plane.
+function creatureBay(kind){
+ const b=builder(LAB_SCENERY[kind]),{box,add}=b;
+ const B=(w,h,d,x,y,z,m)=>box(w,h,d,[x,y,z],m);
+ const tint={containment:'#3f5055',transfer:'#484a46',maintenance:'#354f50'}[kind];
+ for(const [id,color] of [['bayWall',tint],['bayRim','#626a65'],['bayRust','#91664b']]){
+  b.model.materials.push({id,name:id,color,automotive:{preset:'gltf-pbr',metalness:.32,roughness:.81}});
+ }
+ B(8,5.2,.12,0,0,-.48,'bayWall');
+ b.model.materials.push({id:'bayLamp',name:'Warm status lamp',color:'#d8aa62',
+  automotive:{preset:'gltf-pbr',roughness:.68,emissive:'#db9140',emissiveIntensity:.46}});
+ B(8,.55,.18,0,-2.32,-.36,'dark');
+ B(8,.24,.27,0,2.38,-.26,'bayRim');
+ B(7.95,.10,.18,0,-1.95,-.28,'bayRim');
+ for(const x of [-3.83,3.83]){
+  B(.32,5.18,.30,x,0,-.22,'bayRim');
+  B(.07,4.61,.11,x+.10,.22,-.021,'bayRust');
+ }
+ add(new T.CylinderGeometry(.07,.07,7.65,8),'bayRust',[0,1.92,-.18],[0,0,Math.PI/2]);
+ for(const x of [-3.18,-.70,1.32,3.04])B(.105,.26,.18,x,1.92,-.18,'bayRim');
+ // Low utility conduit provides a continuous visual shelf below the windows.
+ add(new T.CylinderGeometry(.057,.057,7.60,6),'bayRust',[0,-1.57,-.195],[0,0,Math.PI/2]);
+ for(const x of [-2.62,1.04,2.83])B(.09,.20,.12,x,-1.57,-.15,'bayRim');
+ if(kind==='containment'){
+  for(const x of [-1.76,.06,1.88]){
+   B(1.63,2.12,.18,x,-.02,-.30,'bayRim');
+   B(1.45,1.86,.13,x,.06,-.19,'dark');
+   B(1.35,.105,.13,x,-.84,-.095,'bayRust');
+   for(const dx of [-.46,-.23,0,.23,.46])B(.034,1.62,.085,x+dx,.08,-.07,'bayWall');
+  }
+ }else if(kind==='transfer'){
+  B(4.75,2.98,.20,-.35,-.35,-.29,'bayRim');
+  B(4.47,2.70,.13,-.35,-.34,-.16,'dark');
+  for(let j=0;j<12;j++) B(4.27,.072,.12,-.35,-1.55+j*.21,-.064,'bayWall');
+  for(const x of [-2.74,2.04])B(.115,2.95,.19,x,-.38,-.065,'bayRust');
+  B(.31,.58,.16,2.60,-.43,-.10,'bayRim'); B(.12,.095,.04,2.60,-.34,.008,'warning');
+ }else{
+  for(const [x,w,h,y] of [[-2.18,1.62,1.72,-.58],[.16,2.66,1.1,-.20],[2.47,1.30,2.02,-.45]]){
+   B(w,h,.22,x,y,-.23,'bayRim');B(w-.16,h-.16,.08,x,y,-.085,'bayWall');
+   for(let k=0;k<5;k++) B(w-.32,.037,.074,x,y+.26-k*.10,-.025,'dark');
+   B(.16,.08,.071,x+(w-.28)/2,y-h/2+.16,-.022,'warning');
+  }
+ }
+ const x=kind==='transfer'?-2.49:kind==='maintenance'?2.58:-2.62;
+ B(.58,.13,.16,x,1.49,-.085,'dark');B(.40,.045,.05,x,1.43,.025,'bayLamp');
+ B(.22,.30,.08,x,-1.10,-.25,'dark');B(.075,.10,.045,x,-1.08,-.18,'bayLamp');
+ return industrialSceneryModel(b,'labGallery');
+}
+const labRecipes={core,mound,wall,pipe,containment:()=>creatureBay('containment'),
+ transfer:()=>creatureBay('transfer'),maintenance:()=>creatureBay('maintenance')};
+export function labSceneryModel(ref){
+ const key=Object.keys(LAB_SCENERY).find(k=>LAB_SCENERY[k]===ref);
+ if(!key)return null;
+ if(!cache.has(ref))cache.set(ref,labRecipes[key]());
+ return cache.get(ref);
+}
 export function labSceneryPlacement(kind,x,y,w,h,depth){return {id:'lab-'+kind+'-'+x+'-'+y,name:LAB_SCENERY[kind],model:{ref:LAB_SCENERY[kind]},x,y,w,h,baseW:w,baseH:h,anchor:kind==='mound'?'bottom':'center',depth,rotation:0};}

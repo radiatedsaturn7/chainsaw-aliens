@@ -130,3 +130,35 @@ test('old floating tower wiring is retired without deleting a customized placeme
  addAnimationLabRooms(level);assert(level.decals.some(p=>p.id===id));
  assert.deepEqual(level.tiles,tiles);assert.deepEqual(level.regions,regions);
 });
+
+test('stock creature gallery is editable scenery only and does not revive removed or customized placements',async()=>{
+ const {createCombatTestLevel}=await import('../../src/combat/CombatTestArena.js');
+ const {LAB_SCENERY,labSceneryModel}=await import('../../src/model3d/LabSceneryModels.js');
+ const level=createCombatTestLevel();
+ const modules=level.decals.filter(p=>p.id.startsWith('lab-gallery-'));
+ assert.equal(modules.length,12);
+ assert.deepEqual([...new Set(modules.map(p=>p.model.ref))],[LAB_SCENERY.containment,LAB_SCENERY.transfer,LAB_SCENERY.maintenance]);
+ assert.equal(modules.at(0).x,60*32);
+ assert.equal(modules.at(-1).x+modules.at(-1).w,432*32);
+ assert(modules.every((p,i)=>p.depth===-150&&p.y+p.h===672&&(!i||p.x===modules[i-1].x+modules[i-1].w)));
+ for(const ref of new Set(modules.map(p=>p.model.ref))){
+  const m=labSceneryModel(ref);
+  assert(m.faces.length>100&&m.faces.length<640);
+  assert(m.materials.some(x=>x.texture));
+ }
+ const physical=structuredClone({tiles:level.tiles,enemies:level.enemies,regions:level.regions,creatureLab:level.creatureLab});
+ level.decals=level.decals.filter(p=>p.id!==modules[0].id);
+ modules[1].rotation=5;
+ const reopen=structuredClone(level);
+ assert.deepEqual(addAnimationLabRooms(reopen),level);
+ assert.deepEqual({tiles:level.tiles,enemies:level.enemies,regions:level.regions,creatureLab:level.creatureLab},physical);
+ const earlier=structuredClone(level);
+ earlier.decals=earlier.decals.filter(p=>!p.id.startsWith('lab-gallery-'));
+ delete earlier.combatTest.creatureGalleryDressed;
+ earlier.decals.push({id:'custom-background',x:2420,w:100});
+ addAnimationLabRooms(earlier);
+ assert(!earlier.decals.some(p=>p.id.startsWith('lab-gallery-')));
+ earlier.decals.pop();
+ addAnimationLabRooms(earlier);
+ assert.equal(earlier.decals.filter(p=>p.id.startsWith('lab-gallery-')).length,12);
+});

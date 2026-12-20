@@ -1,3 +1,4 @@
+import {LAB_SCENERY} from './LabSceneryModels.js';
 import {ENVIRONMENT_SCENERY as ASSETS} from './EnvironmentSceneryModels.js';
 
 const expedition=[
@@ -100,6 +101,27 @@ function retireStockTowerCable(level){
   (p.alpha===undefined||p.alpha===1));
  if(index!==-1)level.decals.splice(index,1);
 }
+// Dress only the original, otherwise bare creature gallery. A save with
+// custom art in this range is left alone; edited or removed new modules stay
+// the way the author saved them. No tiles, encounters or zones are added.
+function fitStockCreatureGallery(level,size){
+ const lab=level.combatTest,rooms=lab?.rooms??[];
+ const reactor=rooms.find(r=>r.id==='reactor'),dock=rooms.find(r=>r.id==='dock');
+ if(size!==32||lab?.creatureGalleryDressed||lab?.enabled!==true||level.creatureLab?.enabled!==true||
+    reactor?.maxX!==48*size||dock?.minX!==435*size||dock?.floorY!==21*size||
+    !Array.isArray(level.decals))return;
+ const start=60*size,end=dock.minX-3*size;
+ if(level.decals.some(p=>p.x+p.w>start&&p.x<end))return;
+ const types=['containment','transfer','maintenance','containment','maintenance','transfer',
+  'containment','maintenance','transfer','containment','transfer','maintenance'];
+ const h=(end-start)/types.length*5.2/8,y=dock.floorY-h;
+ for(const [i,key] of types.entries()){
+  const x=start+(end-start)*i/types.length,w=(end-start)/types.length,ref=LAB_SCENERY[key];
+  level.decals.push({id:'lab-gallery-'+i,name:ref,model:{ref},x,y,w,h,baseW:w,baseH:h,
+   depth:-150,rotation:0,anchor:'bottom',labTheme:true});
+ }
+ lab.creatureGalleryDressed=true;
+}
 // Append scenery rooms beyond the established creature bays. Existing encounter
 // coordinates, destructible terrain, and the flat finisher arena stay intact.
 export function addAnimationLabRooms(level) {
@@ -108,7 +130,7 @@ export function addAnimationLabRooms(level) {
  fitStockIndustrialWalls(level);
  fitStockServiceYard(level);
  retireStockTowerCable(level);
- if(level.combatTest?.rooms?.some(r=>r.id==='tundra'))return upgradeGeneratedVistas(level,size);
+ if(level.combatTest?.rooms?.some(r=>r.id==='tundra')){fitStockCreatureGallery(level,size);return upgradeGeneratedVistas(level,size);}
  const existing=level.combatTest?.rooms?.some(r=>r.id==='dock');
  const originalStops=existing?0:4;
  const start=level.width-1,roomWidth=32;
@@ -168,5 +190,6 @@ export function addAnimationLabRooms(level) {
  level.tiles=rows.map(row=>row.join(''));
  fitStockIndustrialWalls(level);
  fitStockServiceYard(level);
+ fitStockCreatureGallery(level,size);
  return level;
 }
