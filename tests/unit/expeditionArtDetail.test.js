@@ -120,3 +120,16 @@ test('Tundra wind apron has a continuous grounded toe behind the playing lane',(
  assert.ok(Math.max(...p.map(a=>a[1]))>.46);
  assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.iceCave).materials.some(q=>q.id==='linenSnowWindApron'));
 });
+
+test('destroyed city storefront stays human scale and set back from the walkway',()=>{
+ const model=validateModelDocument(environmentSceneryModel(ENVIRONMENT_SCENERY.destroyedCity));
+ const points=new Map(model.vertices.map(v=>[v.id,v.position]));
+ const trim=model.faces.filter(f=>['paintCityCanopy','concreteCityBrick'].includes(f.material));
+ assert.ok(trim.length>40&&trim.length<100);
+ const p=trim.flatMap(f=>f.vertices.map(v=>points.get(v)));
+ assert.ok(p.every(([x,y,z])=>x>-2&&x<1.6&&y>=-.02&&y<.85&&z<-.34));
+ assert.ok(Math.max(...p.map(v=>v[2]))-Math.min(...p.map(v=>v[2]))>.075);
+ for(const zone of ['iceCave','interstate','rooftopSkyline','tundra']){
+  assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY[zone]).materials.some(m=>m.id==='paintCityCanopy'));
+ }
+});

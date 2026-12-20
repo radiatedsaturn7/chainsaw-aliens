@@ -224,8 +224,38 @@ function towers(b,ruined){
   }
  }
 }
+// Human-scale remnants in the midground, where the building silhouettes
+// would otherwise meet the walkway as a continuous blank wall.
+function ruinedStreetFront(b){
+ const z=-2.78;
+ mat(b,'concreteCityBrick','Soot-stained storefront masonry','#735b4e');
+ mat(b,'paintCityCanopy','Faded transit canopy','#52676a',.25,.74);
+ // Keep the entrance recessed between real jambs. No new scenery placement
+ // or collision: the sidewalk and canopy live entirely behind the lane.
+ box(b,2.48,.12,.65,-.61,-.043,z,'concreteRubble');
+ box(b,2.24,.68,.12,-.61,.33,z-.23,'dark');
+ box(b,.43,.70,.28,-1.55,.33,z-.11,'concreteCityBrick');
+ box(b,.19,.69,.29,-.54,.34,z-.10,'concreteCityBrick');
+ box(b,.27,.67,.29,.42,.32,z-.10,'concreteCityBrick');
+ box(b,2.12,.13,.31,-.61,.73,z-.10,'concreteCityBrick');
+ box(b,.71,.43,.026,-1.04,.38,z-.105,'glassNight');
+ box(b,.024,.45,.027,-1.07,.38,z-.082,'steel');
+ box(b,.76,.045,.21,-1.04,.15,z-.036,'concreteExposedFloor');
+ // Two remaining shutter sections, one hanging out of square.
+ for(let i=0;i<5;i++)box(b,.65,.023,.018,-.09,.43+i*.043,z-.055,'steel');
+ b.add(new T.BoxGeometry(.41,.068,.025),'rust',[-.10,.38,z-.036],[0,0,-.26]);
+ // The damaged awning breaks before the door; exposed struts carry it.
+ b.add(new T.BoxGeometry(1.12,.071,.42),'paintCityCanopy',[-1.06,.72,z+.12],[-.21,0,.055]);
+ b.add(new T.BoxGeometry(.54,.066,.38),'rust',[-.25,.67,z+.13],[-.24,0,-.24]);
+ for(const x of [-1.48,-.68])b.add(new T.BoxGeometry(.03,.31,.032),'rust',[x,.56,z+.13],[.62,0,0]);
+ // A scraped utility cabinet and knocked-down railing on the far side.
+ box(b,.28,.39,.20,1.25,.21,z+.14,'steel');
+ box(b,.21,.045,.022,1.25,.33,z+.25,'paintCityCanopy');
+ box(b,.035,.41,.031,1.61,.19,z+.32,'steel');
+ b.add(new T.BoxGeometry(.62,.044,.035),'rust',[1.88,.21,z+.32],[0,0,-.48]);
+}
 function city(b){
- terrain(b);mat(b,'concreteExposedFloor','Exposed unpainted concrete','#697078');shelf(b);towers(b,true);
+ terrain(b);mat(b,'concreteExposedFloor','Exposed unpainted concrete','#697078');shelf(b);towers(b,true);ruinedStreetFront(b);
  // Burnt-out overpass terminates at the bombed gap, without continuing behind
  // the central break. Asymmetric snow piles and foundations hide repetitions.
  for(const [x,w,a] of [[-5.5,3.1,.11],[-3.8,1.0,-.66],[5.7,1.9,-.20]]){
