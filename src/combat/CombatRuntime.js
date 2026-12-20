@@ -28,7 +28,7 @@ export function tickModelDeath(enemy,dt,game){
 }
 export function tryFinisher(game,enemy,requested){
  const p=game.player;if(game.combatFinisher||p.dead||p.onGround===false||p.flameMode||game.sawAnchor?.active||game.getActiveWeapon?.()?.id!=='chainsaw')return false;
- if(!enemy||(!enemy.creatureState&&game.enemyUsesCustomDeathState?.(enemy))||enemy.dead||enemy.training||enemy.invulnerable||enemy.destructible===false||(enemy.creatureState?creatureFinisherHealth(enemy):enemy.health)>1||(!enemy.creatureState&&!combatEnemyKind(enemy)))return false;
+ if(!enemy||enemy.finisherLocked||(!enemy.creatureState&&game.enemyUsesCustomDeathState?.(enemy))||enemy.dead||enemy.training||enemy.invulnerable||enemy.destructible===false||(enemy.creatureState?creatureFinisherHealth(enemy):enemy.health)>1||(!enemy.creatureState&&!combatEnemyKind(enemy)))return false;
  const dx=enemy.x-p.x;if(Math.abs(dx)>100||Math.abs(enemy.y-p.y)>65||Math.sign(dx)!==p.facing)return false;
  if(game.canPlayerDamageEnemyByZones?.(enemy,{x:p.x-100,y:p.y-65,w:200,h:130})===false||game.canEnemySeePlayer?.(enemy,160)===false)return false;
  const kind=combatEnemyKind(enemy),creaturePlans=enemy.creatureState?{boot:planGroundedCreatureBoot(game,enemy),'overhead-slash':planGroundedCreatureCut(game,enemy)}:null;
@@ -52,40 +52,41 @@ export function tryFinisher(game,enemy,requested){
 }
 // A kill can precede the blade exit or landing. Protect that essential motion;
 // held controls can interrupt the cosmetic recovery after the authored release.
-function interruptRecovery(game){
- const f=game.combatFinisher;
+function interruptRecovery(game,f=game.combatFinisher){
+ if(f?.detached)return false;
  if(!f?.hit||f.time+1e-8<(finisherById(f.id)?.releaseAt??Infinity))return false;
  const input=game.input;
  if(!['left','right','up','down','jump','dash','attack','rev','throw','drop','interact'].some(action=>input?.isDown?.(action)||input?.wasPressed?.(action)))return false;
- cancelFinisher(game);return true;
+ finishSequence(game,f);return true;
 }
-export function tickFinisher(game,dt){
- const f=game.combatFinisher;if(!f)return false;const p=game.player,e=f.enemy,clip=finisherById(f.id);
- if(p.dead||!game.enemies.includes(e)||e.dead&&!f.hit){cancelFinisher(game);return false;}
- if(interruptRecovery(game))return false;
+function tickSequence(game,f,dt){
+ if(!f)return false;const p=f.detached?f.anchor:game.player,e=f.enemy,clip=finisherById(f.id);
+ if(game.player.dead||!game.enemies.includes(e)||e.dead&&!f.hit){finishSequence(game,f);return false;}
+ if(interruptRecovery(game,f))return false;
  const grounded=f.creatureBoot||f.creatureCut;
- if(grounded&&!f.hit&&(Math.abs(e.x-grounded.enemyX)>.1||Math.abs(e.y-grounded.enemyY)>.1)){cancelFinisher(game);return false;}
+ if(grounded&&!f.hit&&(Math.abs(e.x-grounded.enemyX)>.1||Math.abs(e.y-grounded.enemyY)>.1)){finishSequence(game,f);return false;}
  f.time=Math.min(clip.duration,f.time+Math.max(0,dt));const pose=sampleFinisher(f.id,f.time);
- if(!tickTeamPartner(game,f)){cancelFinisher(game);return false;}
+ if(!tickTeamPartner(game,f)){finishSequence(game,f);return false;}
  while(f.eventIndex<(clip.events?.length||0)&&f.time>=clip.events[f.eventIndex].time){const event=clip.events[f.eventIndex++];if(event.kind==='cut')spawnEnemyImpact(game,e);if(event.kind==='win')game.showSystemToast?.('Rob wins. Paper beats rock.',1.2);if(event.kind!=='count')game.audio?.execute?.();else game.audio?.hit?.();}
- if(grounded&&!creatureBootWorldPathClear(grounded,Object.assign(Object.create(game),{player:{...p,x:f.originX,y:f.originY}}))){cancelFinisher(game);return false;}
+ if(grounded&&!creatureBootWorldPathClear(grounded,Object.assign(Object.create(game),{player:{...p,x:f.originX,y:f.originY}}))){finishSequence(game,f);return false;}
  const nextPlayerX=f.originX+(f.creatureCut?groundedCutAdvance(f.creatureCut,f.time):f.creatureBoot?creatureBootApproach(f.creatureBoot,f.time):f.facing*pose.travel*85);
- if(!grounded&&!finisherStepClear(game,e,{px:nextPlayerX,py:f.originY,ex:nextPlayerX+f.facing*pose.enemy[0]*85,ey:f.enemyY-pose.enemy[1]*85},{checkEnemy:!f.hit,floorY:f.enemyY})){cancelFinisher(game);return false;}
+ if(f.detached&&!f.hit&&game.isEnemyPositionClear?.(e,nextPlayerX+f.facing*pose.enemy[0]*85,f.enemyY-pose.enemy[1]*85)===false){finishSequence(game,f);return false;}
+ if(!f.detached&&!grounded&&!finisherStepClear(game,e,{px:nextPlayerX,py:f.originY,ex:nextPlayerX+f.facing*pose.enemy[0]*85,ey:f.enemyY-pose.enemy[1]*85},{checkEnemy:!f.hit,floorY:f.enemyY})){finishSequence(game,f);return false;}
  p.x=nextPlayerX;p.y=f.originY;p.vx=p.vy=0;p.facing=f.facing;p.combatAnimation={id:f.id,time:f.time};p.attackTimer=.1;
- if(f.creatureCut){if(!currentGroundedCutBladeClear(game)){cancelFinisher(game);return false;}if(!f.hit)e.groundedCutReaction={time:f.time};}
- if(!f.hit&&!grounded){e.x=p.x+f.facing*pose.enemy[0]*85;e.y=f.enemyY-pose.enemy[1]*85;e.facing=pose.blind?f.facing:-f.facing;e.combatReaction={id:f.id,time:f.time,flail:f.id==='carry',partner:p};e.vx=e.vy=0;}
+ if(f.creatureCut){if(!currentGroundedCutBladeClear(game)){finishSequence(game,f);return false;}if(!f.hit)e.groundedCutReaction={time:f.time};}
+ if(!f.hit&&!grounded){e.x=p.x+f.facing*pose.enemy[0]*85;e.y=f.enemyY-pose.enemy[1]*85;e.facing=pose.blind?f.facing:-f.facing;e.combatReaction={id:f.id,time:f.time,flail:f.id==='carry',partner:f.player,companion:f.companion};e.vx=e.vy=0;}
  if(f.id==='carry'&&f.secondary&&!f.secondary.dead){
   const pulses=[1.18,2.06];while(f.secondaryHits<pulses.length&&f.time>=pulses[f.secondaryHits]){const target=f.secondary;if(!target.dead&&target.health>0&&!target.finisherLocked){target.damage?.(1,'chainsaw');target.vx=(target.vx||0)+f.facing*95;target.hurtTimer=Math.max(target.hurtTimer||0,.2);spawnEnemyImpact(game,target);game.audio?.execute?.();}f.secondaryHits++;}
  }
  if(!f.hit&&f.time+1e-8>=clip.impact){
   e.finisherLocked=false;
   if(e.creatureState){
-   if((f.creatureBoot&&!groundedCreatureBootContact(game,e))||(f.creatureCut&&!groundedCreatureCutContact(game,e))||!applyCreatureFinisherImpact(e,f.id)){cancelFinisher(game);return false;}
+   if((f.creatureBoot&&!groundedCreatureBootContact(game,e))||(f.creatureCut&&!groundedCreatureCutContact(game,e))||!applyCreatureFinisherImpact(e,f.id)){finishSequence(game,f);return false;}
    f.hit=true;e.combatReaction=null;delete e.groundedCutReaction;if(f.creatureBoot)beginCreatureBootKnockback(e,f.facing);
   }else{
   f.hit=true;e.combatReaction=null;beginModelDeath(e,clip.death);beginCaitFinish(e,f);
   if(f.id==='shoulder-throw'&&e.combatDeath){e.combatDeath.time=.32;e.deathTimer=Math.max(0,e.combatDeath.duration-e.combatDeath.time);}
-  if(['sweep-impale','own-arm','impale-snap-boot','cait-handoff-snap'].includes(f.id))e.combatDeath.extendedPose={id:f.id,time:f.time};
+  if(['sweep-impale','own-arm','impale-snap-boot','cait-handoff-snap'].includes(f.id))e.combatDeath.extendedPose={id:f.id,time:f.time,partner:f.companion,rob:f.player};
   if(f.id==='throw-kick-retrieve')e.combatDeath.finisherPose={id:f.id,time:f.time,partner:p};
   if(f.id==='ddt')e.combatDeath.partner=p;
   e.combatDeath.rotation=pose.enemy[2]*(e.facing<0?-1:1);
@@ -94,10 +95,34 @@ export function tickFinisher(game,dt){
   }
   game.awardLoot?.(e,true);game.audio?.execute?.();spawnEnemyImpact(game,e,{death:true});game.recordFeedback?.('execute','visual');
  }
- if(interruptRecovery(game))return false;
- if(f.time+1e-8>=clip.duration){cancelFinisher(game);return false;}return true;
+ // The authored transfer is complete before Cait's independent action starts.
+ if(!f.detached&&f.companion&&f.id!=='cait-vault'&&f.id.startsWith('cait-')&&f.time>= (f.id.startsWith('cait-handoff-')?1.8:1.5)&&f.time<clip.duration){
+  f.detached=true;f.anchor={x:p.x,y:p.y,vx:0,vy:0,facing:f.facing};
+  game.companionFinisher=f;game.combatFinisher=null;releasePlayer(game);return false;
+ }
+ if(interruptRecovery(game,f))return false;
+ if(f.time+1e-8>=clip.duration){finishSequence(game,f);return false;}return true;
 }
-export function cancelFinisher(game){const f=game.combatFinisher;releaseTeamPartner(f);if(f){f.enemy.finisherLocked=false;f.enemy.combatReaction=null;delete f.enemy.groundedCutReaction;}if(game.player){game.player.teamFinisherCompanion=null;game.player.combatAnimation=null;game.player.attackTimer=0;if(f)game.player.invulnTimer=Math.min(game.player.invulnTimer||0,.2);}game.combatFinisher=null;}
+// Cait's sequence advances independently of Rob's current attack and input.
+export function tickFinisher(game,dt){
+ if(game.companionFinisher)tickSequence(game,game.companionFinisher,dt);
+ return tickSequence(game,game.combatFinisher,dt);
+}
+function releasePlayer(game){
+ const p=game.player;if(!p)return;
+ p.teamFinisherCompanion=null;p.combatAnimation=null;p.attackTimer=0;
+ p.invulnTimer=Math.min(p.invulnTimer||0,.2);
+}
+function finishSequence(game,f){
+ if(!f)return;
+ releaseTeamPartner(f);f.enemy.finisherLocked=false;f.enemy.combatReaction=null;delete f.enemy.groundedCutReaction;
+ if(game.companionFinisher===f)game.companionFinisher=null;
+ if(game.combatFinisher===f){game.combatFinisher=null;releasePlayer(game);}
+}
+export function cancelFinisher(game){
+ finishSequence(game,game.companionFinisher);finishSequence(game,game.combatFinisher);
+ releasePlayer(game);game.combatFinisher=null;game.companionFinisher=null;
+}
 export function combatEnemyVisual(enemy,visual){
  if(!visual)return visual;
  if(enemy.combatDeath){const d=enemy.combatDeath,m=d.motion,flightTime=m?Math.max(0,d.time-(m.delay||0)):0,airborne=m&&d.time>=(m.delay||0)&&flightTime<m.land;
@@ -108,6 +133,6 @@ export function combatEnemyVisual(enemy,visual){
   return {...visual,pairedHead:d.mode==='ddt'?{partner:d.partner,time:1.38+d.time,release:Math.max(0,1-d.time/.2)}:null,flash:false,model:{...visual.model,ref:d.mode==='ragdoll'?visual.model.ref:`rtg-enemy-${d.kind}-death-${d.mode==='launch'?'collapse':d.mode}`,clip:ragdoll?'combat-ragdoll':'combat-death'},time:d.mode==='ddt'?1.38+d.time:ragdoll?d.time:Math.max(0,d.time-(m?.land||0)-(m?.delay||0)),rotation};
  }
 
-  if(enemy.combatReaction){const r=enemy.combatReaction,p=sampleFinisher(r.id,r.time);if(extendedFinisher(r.id))return {...visual,extendedContact:{id:r.id,time:r.time,partner:r.partner,companion:r.partner?.teamFinisherCompanion},flash:false,model:{...visual.model,clip:'combat-'+r.id},time:r.time,rotation:0};return {...visual,liftSaw:r.id==='lift-split'?{partner:r.partner,time:r.time}:null,thrownSaw:r.id==='throw-kick-retrieve'?{partner:r.partner,time:r.time}:null,pairedHead:r.id==='ddt'?{partner:r.partner,time:r.time,release:1}:null,flash:false,model:{...visual.model,clip:r.id==='throw-kick-retrieve'?'combat-throw-kick':r.id==='punch-decap'?'combat-punch-slump':r.id==='stuck-boot'?'combat-stuck-saw':r.flail?'combat-carry-flail':r.id==='ddt'?'combat-ddt':r.id==='lift-split'?'combat-lift-split':p.stomach?'combat-stomach':p.blind?'combat-blind':'combat-react'},time:r.time,rotation:p.enemy[2]*(enemy.facing<0?-1:1)+ (r.flail?Math.sin(r.time*31)*12:0)};}
+  if(enemy.combatReaction){const r=enemy.combatReaction,p=sampleFinisher(r.id,r.time);if(extendedFinisher(r.id))return {...visual,extendedContact:{id:r.id,time:r.time,partner:r.partner,companion:r.companion||r.partner?.teamFinisherCompanion},flash:false,model:{...visual.model,clip:'combat-'+r.id},time:r.time,rotation:0};return {...visual,liftSaw:r.id==='lift-split'?{partner:r.partner,time:r.time}:null,thrownSaw:r.id==='throw-kick-retrieve'?{partner:r.partner,time:r.time}:null,pairedHead:r.id==='ddt'?{partner:r.partner,time:r.time,release:1}:null,flash:false,model:{...visual.model,clip:r.id==='throw-kick-retrieve'?'combat-throw-kick':r.id==='punch-decap'?'combat-punch-slump':r.id==='stuck-boot'?'combat-stuck-saw':r.flail?'combat-carry-flail':r.id==='ddt'?'combat-ddt':r.id==='lift-split'?'combat-lift-split':p.stomach?'combat-stomach':p.blind?'combat-blind':'combat-react'},time:r.time,rotation:p.enemy[2]*(enemy.facing<0?-1:1)+ (r.flail?Math.sin(r.time*31)*12:0)};}
  return visual;
 }

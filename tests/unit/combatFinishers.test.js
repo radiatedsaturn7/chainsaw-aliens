@@ -214,7 +214,7 @@ test('lift-split sways the saw while the throw finisher has a grounded running a
 });
 
 test('every finisher protects its required follow-through then releases held movement and attacks',()=>{
- for(const clip of FINISHERS)for(const action of ['left','right','jump','dash','attack','rev','throw']){
+ for(const clip of FINISHERS.filter(f=>!f.companion||f.id==='cait-vault'))for(const action of ['left','right','jump','dash','attack','rev','throw']){
   const {game,enemy}=fixture('husk',clip.id==='carry');game.input={isDown:key=>key===action};
   assert(tryFinisher(game,enemy,clip.id));tickFinisher(game,clip.impact-.01);
   assert(game.combatFinisher,`${clip.id}: must finish contact first`);assert(!enemy.dead);
@@ -240,7 +240,7 @@ test('roundhouse has a short accelerating descent after contact and lands by .82
  assert.equal(sampleFinisher('roundhouse',.82).hip,0);assert.equal(sampleFinisher('roundhouse',.82).kick,0);
 });
 test('safe release boundaries are honored at 30, 60 and 144 FPS without delaying the kill',()=>{
- for(const clip of FINISHERS)for(const fps of [30,60,144]){
+ for(const clip of FINISHERS.filter(f=>!f.companion||f.id==='cait-vault'))for(const fps of [30,60,144]){
   assert(clip.releaseAt>clip.impact&&clip.releaseAt<=clip.duration,clip.id);
   const {game,enemy}=fixture('husk',clip.id==='carry');game.input={isDown:key=>key==='right'};tryFinisher(game,enemy,clip.id);
   let time=0;

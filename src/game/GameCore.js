@@ -6356,7 +6356,7 @@ export default class Game {
   executeEnemy(enemy, variant) {
     // Component creatures cannot bypass their defeat conditions through the
     // legacy one-hit execution fallback. Their damage adapter owns neutralization.
-    if(enemy?.creatureState||enemy?.preventGenericExecution)return;
+    if(enemy?.finisherLocked||enemy?.creatureState||enemy?.preventGenericExecution)return;
     if(this.combatFinisher||tryFinisher(this,enemy))return;
     this.testHarness.recordExecution(variant);
     if (!enemy.training) {
@@ -6749,6 +6749,7 @@ export default class Game {
   }
 
   canPlayerDamageEnemyByZones(enemy, hitRect = null, {handheldSaw=false} = {}) {
+    if(enemy?.finisherLocked)return false;
     if (handheldSaw && enemy?.canReceiveSawSegment && enemy.creatureState?.physical !== false) {
       // A restrained or airborne swing still needs blade contact. Remote saw
       // impacts use their own rectangle, never the weapon remaining in Rob's hand.

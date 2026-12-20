@@ -40,3 +40,9 @@ On the gameplay lab page, select **Room: …** in **Bay**, then **Visit bay** to
 Room metadata lives under `combatTest.rooms`, which survives the normal level save path. New regions identify the four room areas. Existing encounter coordinates and destructible terrain are unchanged; no additional enemies are spawned in the scenery rooms. Props remain decorative. The three standalone tile/ramp meshes in the service yard are display pieces; walkable ramps use tile collision.
 
 Validation: 22 focused tests pass, including all-assets coverage, room-region lookup, serialization, and walking through every bulkhead in both directions. Live room captures and installation report are in `artifacts/lab-environment/room-*.png` and `installed-rooms.json`. `tools/combat/review-lab-room-shortcuts.mjs` exercises the page's actual room selector and Visit button.
+
+## Independent Cait handoffs
+
+Rob regains movement and attacks once the zombie reaches Cait (1.8 seconds for the original punch/neck-snap handoffs; 1.5 seconds for the other throws). Cait retains her own sequence and reserved target, so Rob can start another finisher without moving her victim or interrupting her animation. The shoulder vault remains synchronized. Reset, player death, loss of Cait, or removal of the victim clears the appropriate locks.
+
+`tests/unit/companionHandoff.test.js` covers every handoff, concurrent attacks, cancellation, and 30/60/144 FPS timing. `node tools/combat/runtime-companion-handoff.mjs` checks movement, target protection, and two simultaneous kills through the live game update loop (server on 8000; CDP defaults to 9239).
