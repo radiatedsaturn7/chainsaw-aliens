@@ -18,7 +18,7 @@ export const FROZEN_CORE_REGIONS=Object.freeze([
 ]);
 
 export function createFrozenCoreCampaign(){
- const tileSize=32,width=318,height=36;
+ const tileSize=32,width=318,height=44;
  const grid=Array.from({length:height},(_,y)=>Array.from({length:width},(_,x)=>
   y===0||y>=27||x===0||x===width-1?'#':'.'));
  const fill=(x0,x1,y0,y1,c='#')=>{
@@ -49,13 +49,34 @@ export function createFrozenCoreCampaign(){
  fill(278,281,10,20);fill(283,314,9,12);
  // Service-station gates cannot be bypassed above the arena.
  for(const x of [284,313])fill(x,x+1,1,23);
+ // Existing Level Editor tiles only. Down+Jump drops through either grate;
+ // the bank ladders are one-way step tiles, not a new traversal mechanic.
+ fill(222,226,27,41,'.');fill(264,269,29,41,'.');
+ fill(222,269,30,41,'.');
+ fill(222,226,27,28,'=');fill(264,269,29,30,'=');
+ fill(229,262,38,41,'~');
+ for(const [x0,x1,y] of [[222,225,38],[223,227,36],[222,226,34],[224,228,32],[222,225,30],
+   [264,268,38],[266,269,36],[264,268,34],[265,269,32]])fill(x0,x1,y,y+1,'=');
+ // Top ledge drops into the decontamination vault. The solid baffle forces
+ // traversal under it rather than a direct jump into the reward alcove.
+ fill(1,26,27,40,'.');fill(13,16,1,32,'#');
+ fill(24,26,27,36,'#');
+ fill(20,26,36,40,'#');
+ fill(1,7,35,40,'#');
+ fill(7,20,38,40,'A');
+ fill(16,19,36,37,'=');fill(11,14,36,37,'=');fill(7,10,35,36,'=');
+ fill(3,8,34,35,'=');fill(6,12,32,33,'=');fill(2,9,29,30,'=');
  const S=FROZEN_CORE_SCENERY,decals=[];
  const place=(id,ref,x,w,h,{floor=27,depth=-150}={})=>{
   const W=w*tileSize,H=h*tileSize;
   decals.push({id:'frozen-core-'+id,name:ref,model:{ref},x:x*tileSize,y:floor*tileSize-H,
    w:W,h:H,baseW:W,baseH:H,depth,rotation:0,anchor:'bottom',labTheme:true});
  };
- place('thermal-lab',S.annex,1.4,24,14);
+ place('thermal-lab',S.annex,1.4,24,13,{floor:38});
+ place('decon-catwalk-west','Dark Props — Caged wall lamp',5.3,1,2,{floor:28,depth:-42});
+ place('decon-catwalk-east','Dark Props — Caged wall lamp',21.4,1,2,{floor:33,depth:-42});
+ place('decon-rail','Dark Props — Hanging cables',15.3,2.6,6,{floor:34,depth:-58});
+ place('decon-pump','Dark Props — Cargo crate',21.8,2.4,1.8,{floor:36,depth:-61});
  place('core',S.core,99,37,20);
  place('robot-heap',S.heap,123,8,2,{depth:-43});
  place('operating-table',S.table,117.6,3.8,2.25,{depth:-50});
@@ -75,23 +96,30 @@ export function createFrozenCoreCampaign(){
  place('road','Expedition — Interstate',176,48,21,{floor:26,depth:-180});
  place('roadside-rubble','Expedition — Destroyed city',186,26,14,{floor:26,depth:-350});
  place('cave','Expedition — Ice cave',224,54,24,{floor:29,depth:-110});
+ place('flooded-passage','Expedition — Ice cave',222,47,11,{floor:41,depth:-125});
+ place('flooded-waterline-west','Dark Props — Caged wall lamp',226,1,1.5,{floor:37,depth:-64});
+ place('flooded-waterline-east','Dark Props — Caged wall lamp',263,1,1.5,{floor:37,depth:-64});
  place('gas-station',S.station,279,36,16,{depth:-105});
  place('gas-counter',S.table,300.3,4.2,2.4,{depth:-17});
  place('gas-fixture','Dark Props — Caged wall lamp',294,1,2,{floor:21,depth:-50});
  const markers={
   chainsaw:{x:82,y:25},battery:{x:39,y:12},table:{x:119,y:25},cait:{x:125,y:24},
   sightings:[{x:160,y:24},{x:213,y:23},{x:259,y:26}],gas:{x:298,y:25},
-  hide:{x:302,y:25},gasCheckpoint:{x:296,y:25},flamethrower:{x:12,y:25}
+  hide:{x:302,y:25},gasCheckpoint:{x:296,y:25},flamethrower:{x:5,y:28}
  };
  const gates={exit:{x:136,y:23,w:1,h:4},steel:{x:26,y:23,w:1,h:4},
   arenaWest:{x:284,y:23,w:1,h:4},arenaEast:{x:313,y:23,w:1,h:4}};
  const wave=(...xs)=>xs.map(x=>({x,y:25,type:'husk'}));
  return {
   schemaVersion:1,tileSize,width,height,spawn:{x:115,y:25},tiles:grid.map(row=>row.join('')),
-  regions:FROZEN_CORE_REGIONS.map(({id,name,from,to})=>({id:'frozen-region-'+id,name,rect:[from,1,to-from,26],color:'#264450'})),
+  regions:[
+   ...FROZEN_CORE_REGIONS.map(({id,name,from,to})=>({id:'frozen-region-'+id,name,rect:[from,1,to-from,26],color:'#264450'})),
+   {id:'frozen-region-flooded-caves',name:'Flooded Maintenance Tunnel',rect:[222,30,47,11],color:'#1f455a'},
+   {id:'frozen-region-thermal-vault',name:'Thermal Decontamination Vault',rect:[1,27,25,13],color:'#534359'}
+  ],
   decals,triggers:[],elevators:[],elevatorPaths:[],musicZones:[],midiTracks:[],pixelArt:{tiles:{}},radioEnabled:false,
   enemies:[{type:'husk',x:74,y:25,respawnOnRoomEntry:false},{type:'husk',x:170,y:25,respawnOnRoomEntry:false},
-   {type:'husk',x:210,y:24,respawnOnRoomEntry:false},{type:'husk',x:267,y:27,respawnOnRoomEntry:false}],
+   {type:'husk',x:210,y:24,respawnOnRoomEntry:false},{type:'husk',x:273,y:25,respawnOnRoomEntry:false}],
   scene3d:{enabled:true,fullColor:true,showTiles:true,perspective:true,tileStyle:'lab-blue',tileDepth:160,light:.88,background:'#0b1928'},
   frozenCoreCampaign:{
    version:1,points:markers,gates,waves:[wave(290,306),wave(290,303,307),wave(289,293,304,307)],

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFrozenCoreCampaign,FROZEN_CORE_REGIONS,FROZEN_CORE_SCENERY} from '../../src/model3d/FrozenCoreCampaign.js';
+import {DEFAULT_TILE_TYPES} from '../../src/content/tileDefinitions.js';
 import {builtinSceneryModel,EDITOR_SCENERY_MODEL_NAMES} from '../../src/model3d/SceneryCatalog.js';
 
 test('Frozen Core is an editable standalone stock level across four art biomes',()=>{
@@ -9,7 +10,7 @@ test('Frozen Core is an editable standalone stock level across four art biomes',
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,8);
+ assert.equal(l.regions.length,10);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -46,4 +47,21 @@ test('all stock scenery resolves to editable art with valid face materials',()=>
   assert.ok(model.faces.length<=1800,ref+' needs a scenery budget review');
   assert.ok(model.materials.some(m=>m.texture?.pixels?.length),ref+' is untextured');
  }
+});
+
+test('flooded tunnel has two native platform entrances and the lab uses native acid',()=>{
+ const l=createFrozenCoreCampaign(),tiles=l.tiles;
+ const water=DEFAULT_TILE_TYPES.find(x=>x.char==='~'),acid=DEFAULT_TILE_TYPES.find(x=>x.char==='A'),platform=DEFAULT_TILE_TYPES.find(x=>x.char==='=');
+ assert.equal(water.liquid,'water');assert.equal(acid.hazardDamage,1);assert.equal(platform.oneWay,true);
+ assert.equal(tiles[27].slice(222,226),'====');
+ assert.equal(tiles[29].slice(264,269),'=====');
+ for(let y=38;y<41;y++)assert.equal(tiles[y].slice(229,262),'~'.repeat(33));
+ assert.equal(tiles[41].slice(222,269),'#'.repeat(47));
+ assert.equal(tiles[38].slice(7,20),'A'.repeat(13));
+ assert.equal(tiles[36].slice(16,19),'===');
+ assert.equal(tiles[36].slice(11,14),'===');
+ assert.ok(tiles.slice(1,32).every(row=>row.slice(13,16)==='###'));
+ assert.equal(tiles[32][13],'.');
+ const reward=l.frozenCoreCampaign.points.flamethrower;
+ assert.equal(tiles[reward.y+1][reward.x],'=');
 });
