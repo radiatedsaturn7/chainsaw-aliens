@@ -292,7 +292,7 @@ export const EDITOR_MENU_SPECS = {
       triggers: section('triggers', 'Triggers', ['trigger-draw', 'spawn']),
       powerups: section('powerups', 'Powerups', ['powerup-place']),
       structures: section('structures', 'Structures', ['prefab-mode']),
-      graphics: section('graphics', 'Graphics', ['open-graphics', 'graphics-take-screenshot', 'graphics-apply-decal', 'graphics-model', 'graphics-scene3d', 'graphics-lab-blue', 'graphics-ramp-up', 'graphics-ramp-down', 'graphics-lab-core', 'graphics-lab-mound', 'graphics-lab-wall', 'graphics-lab-pipe', 'graphics-foreground3d', 'graphics-background3d', 'graphics-model-placement', 'graphics-doodad', 'graphics-mix-tape']),
+      graphics: section('graphics', 'Graphics', ['open-graphics', 'graphics-take-screenshot', 'graphics-apply-decal', 'graphics-model', 'graphics-scene3d', 'graphics-expedition-doors', 'graphics-lab-blue', 'graphics-ramp-up', 'graphics-ramp-down', 'graphics-lab-core', 'graphics-lab-mound', 'graphics-lab-wall', 'graphics-lab-pipe', 'graphics-foreground3d', 'graphics-background3d', 'graphics-model-placement', 'graphics-doodad', 'graphics-mix-tape']),
       music: section('music', 'Music', ['open-music', 'music-trigger', 'music-paint', 'music-erase', 'open-midi-composer']),
       settings: section('settings', 'Settings', ['resize-level', 'crop-level', 'spawn-point', 'start-everything', 'random-level', 'midi']),
       playtest: section('playtest', 'Playtest', ['playtest'])

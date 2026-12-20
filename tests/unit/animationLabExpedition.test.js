@@ -12,7 +12,11 @@ test('expedition appends five 64-tile stops and keeps the route continuous',()=>
  const l=addAnimationLabRooms(levelFixture());
  const rooms=l.combatTest.rooms.slice(5);
  assert.deepEqual(rooms.map(r=>r.id),['ice-cave','destroyed-city','interstate','rooftop-skyline','tundra']);
- assert.equal(l.width,608);assert.equal(l.tiles[20].slice(159,-1),'.'.repeat(448));
+ assert.equal(l.width,608);
+ const towerStart=l.combatTest.rooms.find(r=>r.id==='tower').minX/32;
+ assert.equal(l.tiles[20].slice(159,towerStart+21),'.'.repeat(towerStart+21-159));
+ assert.equal(l.tiles[20].slice(towerStart+21,towerStart+26),'^###v');
+ assert.equal(l.tiles[20].slice(towerStart+26,-1),'.'.repeat(l.width-1-(towerStart+26)));
  assert.equal(l.tiles[21].slice(159),'#'.repeat(449));
  for(const room of rooms){
   assert.equal(room.maxX-room.minX,2048);

@@ -1,3 +1,4 @@
+import {LabDoorScene3D} from './LabDoorScene3D.js';
 import {LevelTerrain3D} from './LevelTerrain3D.js';
 import {hideCaitVisuals,disposeCaitVisuals} from '../combat/CaitFinisherVisuals.js';
 import {alignExtendedContact} from '../combat/ExtendedFinisherContacts.js';
@@ -43,7 +44,7 @@ export class LevelScene3D {
   try{
    this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(1);
    this.renderer.outputColorSpace=T.SRGBColorSpace;
-   this.scene=new T.Scene();this.terrain=new LevelTerrain3D(this.scene);this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
+   this.scene=new T.Scene();this.terrain=new LevelTerrain3D(this.scene);this.labDoorScene=new LabDoorScene3D(this.scene);this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
   }catch(error){this.failed=true;console.warn('3D level rendering unavailable; using artwork fallback',error);}
   return Boolean(this.renderer);
  }
@@ -57,6 +58,7 @@ export class LevelScene3D {
   this.scene.background=new T.Color(settings.background);
   this.key.color.set(settings.tileStyle==='lab-blue'?0xc2e8ff:0xfff0da);
   this.terrain.update(settings.world,view,settings);
+  this.labDoorScene.update(settings.world,view,settings);
   for(const p of placements){
    if(!creaturePlacementInView(p,view,settings.perspective)){drawn.add(p.key??p);continue;}
    const binding=normalizeModelBinding(p.model);if(!binding)continue;
@@ -106,7 +108,7 @@ export class LevelScene3D {
   for(const p of placements){if(p.thrownSaw){const victim=this.entries.get(p.key??p),attacker=this.entries.get(p.thrownSaw.partner);alignThrowKickLanding(victim,attacker,p.thrownSaw,p.time);alignThrownSaw(victim,attacker,p.thrownSaw,p.time);}}
   for(const p of placements){if(p.liftSaw)alignLiftChest(this.entries.get(p.key??p),this.entries.get(p.liftSaw.partner),p.liftSaw,p.time);}
   for(const key of this.entries.keys())if(!active.has(key))this.release(key);
-  this.renderer.render(this.scene,camera);ctx.drawImage(this.renderer.domElement,view.x,view.y,c.width,c.height);return drawn;
+  this.renderer.render(this.scene,camera);ctx.drawImage(this.renderer.domElement,view.x,view.y,c.width,c.height);ctx.labDoors3D=settings.showDoors!==false;return drawn;
  }
  // Bound inactive GPU variants globally, not per actor. Keep only recently
  // switched visible creatures; leaving the view releases every variant.
@@ -123,5 +125,5 @@ export class LevelScene3D {
   const e=this.entries.get(key);if(e){disposeCaitVisuals(e);this.scene.remove(e.group);if(e.native)e.native.dispose();else disposeModelObject(e.root);this.entries.delete(key);}
   for(const [entry,owner]of this.creatureVariants)if(owner===key){this.creatureVariants.delete(entry);disposeModelObject(entry.root);}
  }
- dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.terrain?.dispose();this.terrain=null;this.renderer?.dispose();this.renderer=null;}
+ dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.labDoorScene?.dispose();this.labDoorScene=null;this.terrain?.dispose();this.terrain=null;this.renderer?.dispose();this.renderer=null;}
 }

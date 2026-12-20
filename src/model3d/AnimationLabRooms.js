@@ -32,13 +32,45 @@ function upgradeGeneratedVistas(level,size){
 }
 
 
+// These are gameplay tiles, not 3D scenery placed behind the playable
+// plane. The renderer and movement use the same ^ / v tile profile.
+const TOWER_RAMP_OFFSET=21,TOWER_RAMP_PROFILE='^###v';
+function paintTowerRamp(rows,room,size){
+ const x=room.minX/size+TOWER_RAMP_OFFSET,y=room.floorY/size-1;
+ if(!Number.isInteger(x)||!Number.isInteger(y)||!rows[y-2]||!rows[y+1])return false;
+ for(let i=x-1;i<=x+TOWER_RAMP_PROFILE.length;i++){
+  if(rows[y-2][i]!=='.'||rows[y-1][i]!=='.'||rows[y][i]!=='.'||rows[y+1][i]!=='#')return false;
+ }
+ for(let i=0;i<TOWER_RAMP_PROFILE.length;i++)rows[y][x+i]=TOWER_RAMP_PROFILE[i];
+ return true;
+}
+function upgradeGeneratedTowerRamp(level,size){
+ const room=level.combatTest?.rooms?.find(r=>r.id==='tower');
+ if(!room||!level.tiles||!level.decals)return;
+ const props=[['rampUp',685],['tile',745],['rampDown',805]];
+ const indices=props.map(([key,offset])=>level.decals.findIndex(p=>
+  p.id==='lab-room-tower-'+key+'-'+offset&&p.name===ASSETS[key]&&p.model?.ref===ASSETS[key]&&
+  p.x===room.minX+offset&&p.y===room.floorY-65&&p.w===65&&p.h===65&&p.baseW===65&&p.baseH===65&&
+  p.depth===-50&&p.rotation===0&&p.anchor==='bottom'&&p.labTheme===true&&
+  !p.model.clip&&(!p.model.position||p.model.position.every(x=>x===0))&&
+  (!p.model.rotation||p.model.rotation.every(x=>x===0))&&(!p.model.scale||p.model.scale.every(x=>x===1))));
+ // Leave custom tiles and changed/missing display props alone.
+ if(indices.some(i=>i<0))return;
+ const rows=level.tiles.map(row=>[...row]);
+ if(!paintTowerRamp(rows,room,size))return;
+ for(const i of indices.sort((a,b)=>b-a))level.decals.splice(i,1);
+ level.tiles=rows.map(row=>row.join(''));
+}
+
 // Append scenery rooms beyond the established creature bays. Existing encounter
 // coordinates, destructible terrain, and the flat finisher arena stay intact.
 export function addAnimationLabRooms(level) {
- if(level.combatTest?.rooms?.some(r=>r.id==='tundra'))return upgradeGeneratedVistas(level,level.tileSize||32);
+ const size=level.tileSize||32;
+ upgradeGeneratedTowerRamp(level,size);
+ if(level.combatTest?.rooms?.some(r=>r.id==='tundra'))return upgradeGeneratedVistas(level,size);
  const existing=level.combatTest?.rooms?.some(r=>r.id==='dock');
  const originalStops=existing?0:4;
- const start=level.width-1,roomWidth=32,size=level.tileSize||32;
+ const start=level.width-1,roomWidth=32;
 
  const rows=level.tiles.map(row=>[...row]);
  level.width=start+roomWidth*(originalStops+expedition.length*2)+1;
@@ -77,7 +109,7 @@ export function addAnimationLabRooms(level) {
  place(hospital,'trolley',935,80,100,100,720);
  place(tower,'tower',220,480,580,-210);
  place(tower,'locker',90,100,160);place(tower,'cables',830,130,220,-90,320);
- place(tower,'tile',745,65,65,-50);place(tower,'rampUp',685,65,65,-50);place(tower,'rampDown',805,65,65,-50);
+ paintTowerRamp(rows,tower,size);
  place(tower,'crate',925,85,85,100,714);
  }
  // The expedition keeps all existing bays in place. Each stop is two

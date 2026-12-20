@@ -1162,7 +1162,10 @@ test('Level shared menu spec uses stable runtime command ids instead of placehol
   assert.deepEqual(getEditorMenuSection('level', 'graphics').actions, [
     'open-graphics',
     'graphics-take-screenshot',
-    'graphics-apply-decal', 'graphics-model', 'graphics-doodad', 'graphics-mix-tape'
+    'graphics-apply-decal', 'graphics-model', 'graphics-scene3d', 'graphics-expedition-doors',
+    'graphics-lab-blue', 'graphics-ramp-up', 'graphics-ramp-down', 'graphics-lab-core', 'graphics-lab-mound',
+    'graphics-lab-wall', 'graphics-lab-pipe', 'graphics-foreground3d', 'graphics-background3d',
+    'graphics-model-placement', 'graphics-doodad', 'graphics-mix-tape'
   ]);
   assert.deepEqual(getEditorMenuSection('level', 'settings').actions, [
     'resize-level',

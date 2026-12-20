@@ -9914,7 +9914,7 @@ export default class Game {
     }
     if(this.friendlyCompanion)this.friendlyCompanion.visualTime=time;
     const scene3d=normalizeLevelScene3D(this.world.scene3d);
-    let sceneDrawn=new Set();ctx.levelSceneActors=new Set();
+    let sceneDrawn=new Set();ctx.levelSceneActors=new Set();ctx.labDoors3D=false;
     if(scene3d.enabled){
       this.levelScene3D ||= new LevelScene3D();
       const placements=(this.world.decals||[]).filter(d=>d.model?.ref && (this.state==='editor'||((!isItemPickup(d)||!this.items?.isCollected(itemPlacementId(d)))&&(!isMixTape(d)||!this.mixTapePickupState?.mixTapeCollected?.has(d.id))))).map(d=>({...d,key:d,alpha:(d.alpha??1)*decalAlphaMultiplier}));
@@ -9931,10 +9931,10 @@ export default class Game {
         for(const [entity,id] of [[this.player,'player'],[this.friendlyCompanion,'companion']]){const p=getBuiltInActorModelVisual(entity,id);if(p)placements.push(p);}
         if(this.boss&&!this.boss.dead){const p=this.boss.getModelSceneVisual?.();if(p)placements.push(p);}
       }
-      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight},{...scene3d,world:this.world,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
+      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight},{...scene3d,world:this.world,showDoors,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
       ctx.levelSceneActors=sceneDrawn;
     }else if(this.levelScene3D){this.levelScene3D.dispose();this.levelScene3D=null;}
-    if(showDoors)drawLabDoors(ctx,this.world,minTileX,maxTileX);
+    if(showDoors&&!ctx.labDoors3D)drawLabDoors(ctx,this.world,minTileX,maxTileX);
     const hasModelGraphics=(this.world.decals||[]).some(d=>d.model?.ref)
       || Object.values(this.world.pixelArt?.tileProperties||{}).some(t=>t.model?.ref);
     if (activeCamera?.fastEditorRender && !hasModelGraphics && !scene3d.enabled) {
