@@ -3,6 +3,7 @@ import * as T from '../vendorBridge/three.js';
 // Small fixed light pool. Fixtures are tied to world coordinates, never to
 // the camera, so scrolling doesn't drag the light across the set.
 const ZONES={
+ tower:[0xb9d6ea,0x404955,0xc6d7e2,0x87a8c3],
  'ice-cave':[0xa3d9ff,0x34445e,0x9ddfff,0x6ca9ff],
  'destroyed-city':[0xf6d6b7,0x514238,0xffb372,0xd09266],
  interstate:[0xd3dff2,0x403e40,0xfac783,0xe1a14f],
@@ -11,6 +12,7 @@ const ZONES={
 };
 const LAB=[0xd2e5ed,0x4c3f38,0xffce9b,0x60c5e4];
 const SKY={
+ tower:0x495f73,
  'ice-cave':0x15283b, 'destroyed-city':0x605654, interstate:0x4b6477,
  'rooftop-skyline':0x344b69, tundra:0x638397
 };

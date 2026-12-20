@@ -57,6 +57,92 @@ function shellPanel(b,x,y,z,w,h,m='serviceCladding',angle=0){
  b.add(new T.BoxGeometry(w-.075,h-.075,.064),m,[x,y,z+.08],[0,0,angle]);
  b.add(new T.BoxGeometry(w-.11,.032,.078),'serviceTrim',[x,y+h*.5-.063,z+.092],[0,0,angle]);
 }
+// Room-volume details are architecturally separated into a back wall,
+// projecting ceiling, and low hatch edge. All meshes remain visual-only.
+function profileMember(b,poly,z,depth,material){
+ const shape=new T.Shape();
+ for(const [i,[x,y]] of poly.entries())if(i===0)shape.moveTo(x,y);else shape.lineTo(x,y);
+ shape.closePath();
+ b.add(new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:false}),material,[0,0,z]);
+}
+function insetCatwalk(b,gaps=[]){
+ // The near lip is under the actor's feet, not a foreground fence across control space.
+ box(b,5.88,.086,.33,0,-.115,.56,'serviceTrim');
+ box(b,5.82,.039,.34,0,-.078,.56,'serviceInset');
+ for(const [x,w] of [[-2.49,.54],[-1.69,.74],[-.76,.82],[.17,.93],[1.30,1.11],[2.31,.78]]){
+  if(gaps.some(y=>Math.abs(y-x)<.38))continue;
+  box(b,w,.023,.185,x,-.043,.60,'serviceOxide');
+  for(let i=0;i<5;i++)box(b,.036,.016,.15,x+(i-2)*w*.19,-.025,.595,'serviceInset');
+ }
+ for(const x of [-2.64,-2.26,2.43,2.70])box(b,.105,.047,.094,x,-.020,.734,'serviceSafety');
+}
+function vault(b,{y=3.31,span=2.90,z=.43,postY=2.17,rg=[.16,.18],stops=[-2.29,-.95,.54,1.91],surface='serviceInset'}={}){
+ // Cross sections in the near plane silhouette and rear lugs catch different lights.
+ for(const sign of [-1,1]){
+  const arm=[[span,postY],[span-.16,postY],[span-.18,y-.34],[span-.58,y-.075],[span-.63,y+.08],[span-.28,y+.20],[span,y+.17]];
+  profileMember(b,arm.map(([x,h])=>[sign*x,h]),z-.14,.265,'serviceTrim');
+  profileMember(b,[[span-.10,postY+.08],[span-.23,postY+.08],[span-.23,y-.39],[span-.51,y-.17],[span-.50,y-.07],[span-.12,y-.24]].map(([x,h])=>[sign*x,h]),z+.128,.032,'serviceOxide');
+ }
+ box(b,span*2-.07,.16,.51,0,y+.13,z-.20,surface);
+ box(b,span*2-.22,.06,.15,0,y+.031,z+.066,'serviceTrim');
+ for(const [i,x] of stops.entries()){
+  const w=rg[i%rg.length];
+  profileMember(b,[[x-w,y+.15],[x+w,y+.15],[x+w+.07,y-.06],[x+w*.54,y-.156],[x-w*.55,y-.156],[x-w-.05,y-.049]],z-.28,.51,i%3===1?'serviceInset':'serviceOxide');
+  box(b,w*.96,.036,.112,x,y-.136,z+.19,'serviceSafety');
+ }
+}
+function dockVolume(b){
+ vault(b,{postY:.48,stops:[-2.08,-.84,.27,1.77],rg:[.13,.24,.16]});
+ // A split crane track and suspended hardware mark the bay as a work area.
+ box(b,3.58,.077,.16,-.22,3.114,.31,'serviceTrim');
+ box(b,3.52,.048,.22,-.22,3.074,.32,'serviceInset');
+ box(b,.55,.16,.34,-.79,3.003,.39,'serviceOxide');
+ profileMember(b,[[-.91,2.99],[-.67,2.99],[-.75,2.81],[-.75,2.70],[-.87,2.70],[-.87,2.86]],.42,.11,'serviceSafety');
+ for(const [x,w] of [[-2.49,.59],[2.48,.51]]){
+  box(b,w,.26,.19,x,.17,.31,'serviceInset');
+  box(b,w*.91,.072,.205,x,.27,.35,'serviceOxide');
+  caution(b,x,.193,.42,w*.72);
+ }
+ insetCatwalk(b,[-.76]);
+}
+function officeVolume(b){
+ vault(b,{postY:2.40,y:3.355,z:.46,stops:[-2.17,-.64,1.07,2.10],rg:[.14,.24],surface:'serviceUndercoat'});
+ // Hung acoustic ceiling has a broken end and different masses than the dock.
+ profileMember(b,[[-2.74,3.37],[-1.92,3.43],[-.49,3.43],[-.49,3.24],[-.81,3.22],[-1.06,3.30],[-2.56,3.27]],.08,.31,'serviceUndercoat');
+ profileMember(b,[[.39,3.43],[2.76,3.43],[2.65,3.29],[1.86,3.235],[1.56,3.28],[.68,3.28],[.45,3.21]],.04,.34,'serviceCladding');
+ box(b,1.21,.054,.22,1.47,3.28,.384,'serviceInset');
+ box(b,1.04,.028,.17,1.47,3.253,.392,'serviceLabel');
+ profileMember(b,[[-2.81,.05],[-2.54,.05],[-2.48,1.18],[-2.62,1.46],[-2.81,1.42]],.195,.19,'serviceUndercoat');
+ profileMember(b,[[2.53,.08],[2.81,.08],[2.81,1.27],[2.68,1.37],[2.54,1.20]],.17,.20,'serviceCladding');
+ for(const x of [-2.40,-1.43,.98,2.46])box(b,.32,.026,.19,x,-.018,.58,'serviceInset');
+}
+function hospitalVolume(b){
+ vault(b,{postY:1.99,y:3.345,z:.46,stops:[-1.81,-.29,1.33],rg:[.19,.13],surface:'serviceWard'});
+ // An overhead enclosed service chase and two operating lights set a different rhythm.
+ box(b,3.04,.205,.33,-.28,3.24,.18,'serviceWard');
+ box(b,3.01,.048,.28,-.28,3.11,.205,'serviceTrim');
+ for(const [x,w] of [[-1.65,.79],[.98,1.11]]){
+  profileMember(b,[[x-w*.53,3.17],[x+w*.53,3.17],[x+w*.39,3.015],[x-w*.39,3.015]],.34,.23,'serviceCladding');
+  box(b,w*.67,.036,.205,x,3.022,.42,'serviceLabel');
+ }
+ for(const x of [-2.60,2.60]){
+  box(b,.19,1.43,.23,x,.89,.20,'serviceWard');
+  box(b,.22,.058,.25,x,1.08,.21,'serviceTrim');
+ }
+ for(const [x,w] of [[-2.2,.93],[1.92,1.29]])box(b,w,.042,.190,x,-.027,.61,'serviceWard');
+}
+function labVolume(b){
+ // Reactor wall bays repeat with a true depth return; the actor lane does not.
+ for(const [x,w,y] of [[-1.61,1.22,2.04],[-.26,1.20,2.11],[1.12,1.06,2.04],[2.00,.53,2.08]]){
+  profileMember(b,[[x-w*.50,y+.24],[x+w*.50,y+.24],[x+w*.43,y+.025],[x+w*.32,y-.101],[x-w*.39,y-.075],[x-w*.45,y+.032]],.09,.247,'serviceTrim');
+  box(b,w*.70,.038,.032,x,y-.06,.32,'serviceSafety');
+ }
+ for(const [x,h] of [[-2.22,1.87],[.055,1.21],[2.19,1.53]]){
+  profileMember(b,[[x-.13,-2.15],[x+.12,-2.15],[x+.135,-2.03+h],[x+.031,-1.77+h],[x-.11,-1.85+h]],.032,.21,'serviceInset');
+  box(b,.21,.054,.16,x,-1.97,.22,'serviceOxide');
+ }
+}
+
 function dock(b){
  backbone(b,'dock');
  shellPanel(b,-2.37,1.97,-.525,.77,1.55,'serviceCladding');
@@ -198,7 +284,7 @@ function finishTextures(model,key){
  const salt=[...key].reduce((n,c)=>n+c.charCodeAt(0),0);
  for(const material of model.materials){
   const t=material.texture;
-  if(t?.sampling!=='linear-mipmap'||!t.pixels)continue;
+  if(t?.sampling!=='linear-mipmap'||!t.pixels||t.authoredAtlas)continue;
   const emissive=/glow|energy|optic|red|emiss/i.test(material.id), size=t.width;
   t.pixels=t.pixels.map((pixel,i)=>{
    if(!pixel||pixel.length!==7)return pixel;
@@ -215,5 +301,7 @@ function finishTextures(model,key){
 export function industrialSceneryModel(builder,key){
  const detail=geometric[key]??group[key];
  if(detail){materials(builder);detail(builder,key);}
+ const volume={dock:dockVolume,office:officeVolume,hospital:hospitalVolume,labWall:labVolume}[key];
+ if(volume)volume(builder);
  return finishTextures(textureSceneryModel(builder.model),key);
 }

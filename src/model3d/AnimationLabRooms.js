@@ -75,12 +75,27 @@ function fitStockIndustrialWalls(level){
   if(original){original.x=room.minX+31;original.y=room.floorY-620;original.w=original.baseW=962;original.h=original.baseH=620;}
  }
 }
+// Preserve edited/deleted stock props while filling the original outdoor
+// radio yard with an editable distant background. A migration marker permits
+// a deliberate deletion to remain deleted on reopen.
+function fitStockServiceYard(level){
+ if(level.combatTest?.serviceYardDressed)return;
+ const room=level.combatTest?.rooms?.find(r=>r.id==='tower');if(!room||!level.decals)return;
+ const tower=level.decals.find(p=>p.id==='lab-room-tower-tower-220'&&p.model?.ref===ASSETS.tower&&
+  p.x===room.minX+220&&p.w===480&&p.h===580&&p.y===room.floorY-580&&p.depth===-210&&p.rotation===0);
+ if(!tower)return;
+ if(level.decals.some(p=>p.x>=room.minX&&p.x<room.maxX&&!p.id?.startsWith('lab-room-tower-')))return;
+ level.decals.push({id:'lab-room-tower-yard',name:ASSETS.yard,model:{ref:ASSETS.yard},
+  x:room.minX+32,y:room.floorY-330,w:960,h:330,baseW:960,baseH:330,depth:-290,rotation:0,anchor:'bottom',labTheme:true});
+ level.combatTest.serviceYardDressed=true;
+}
 // Append scenery rooms beyond the established creature bays. Existing encounter
 // coordinates, destructible terrain, and the flat finisher arena stay intact.
 export function addAnimationLabRooms(level) {
  const size=level.tileSize||32;
  upgradeGeneratedTowerRamp(level,size);
  fitStockIndustrialWalls(level);
+ fitStockServiceYard(level);
  if(level.combatTest?.rooms?.some(r=>r.id==='tundra'))return upgradeGeneratedVistas(level,size);
  const existing=level.combatTest?.rooms?.some(r=>r.id==='dock');
  const originalStops=existing?0:4;
@@ -140,5 +155,6 @@ export function addAnimationLabRooms(level) {
  }
  level.tiles=rows.map(row=>row.join(''));
  fitStockIndustrialWalls(level);
+ fitStockServiceYard(level);
  return level;
 }

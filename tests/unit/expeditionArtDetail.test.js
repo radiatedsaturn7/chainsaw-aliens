@@ -16,7 +16,7 @@ test('expedition scenery remains editable, relief textured and bounded at the or
   const textured=m.materials.filter(x=>used.has(x.id)&&x.automotive?.normal);
   assert(textured.length>=3,key);
   for(const x of textured){
-   assert.equal(x.texture.width,64);assert.equal(x.automotive.normal.pixels.length,4096);
+   assert.equal(x.texture.width,128);assert.equal(x.automotive.normal.pixels.length,4096);
    assert(new Set(x.texture.pixels).size>30);assert(new Set(x.automotive.normal.pixels).size>20);
   }
   const root=buildModelObject(m);let normals=0;

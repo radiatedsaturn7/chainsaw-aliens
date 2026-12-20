@@ -9,7 +9,7 @@ export function gameplayWalkCycleTime(gaitTime){const cycle=((gaitTime%WALK_CYCL
 // The ordinary grounded loops use different rates but share a stride phase.
 export function gameplayGroundPeriod(locomotion){
  if(locomotion==='walk')return WALK_CYCLE_SECONDS;
- if(locomotion==='run')return RUN_CYCLE_SECONDS/SPRINT_ANIMATION_RATE;
+ if(locomotion==='run'||locomotion==='landRun')return RUN_CYCLE_SECONDS/SPRINT_ANIMATION_RATE;
  if(locomotion==='dash')return DASH_CYCLE_SECONDS/SPRINT_ANIMATION_RATE;
  return null;
 }
@@ -114,6 +114,22 @@ export function sampleSprintFoot(step,front,back,lift){
  const swing=phase-1;
  return {z:-back+(front+back)*smooth(swing),y:lift*Math.sin(Math.PI*swing)**1.35};
 }
+// A gameplay run is not a loop played against a stationary reference:
+// each foot moves backward under the moving actor during its brief support
+// phase. Compute the support window from actual rig-units-per-second so
+// it can shorten on faster surfaces without overextending the leg.
+export function sampleTravelRunFoot(step,speed,period,unarmed=false){
+ const phase=((step/(2*Math.PI)%1)+1)%1;
+ const front=unarmed?.37:.40,back=unarmed?.58:.64,span=front+back,ease=.15;
+ const duty=clamp(span/((1-ease)*Math.max(.01,speed)*period),.095,.44);
+ if(phase<duty){
+  const u=phase/duty,rate=1/(1-ease);
+  const travel=u<ease?rate*u*u/(2*ease):u>1-ease?1-rate*(1-u)**2/(2*ease):rate*(u-ease/2);
+  return {z:front-span*travel,y:0,planted:true};
+ }
+ const u=(phase-duty)/(1-duty);
+ return {z:-back+span*smooth(u),y:(unarmed?.20:.25)*Math.sin(Math.PI*u)**1.35,planted:false};
+}
 // A backward collapse, not a rigid rotation about the ankles. These beats
 // are in seconds in the published one-shot death clip: buckle, drop, settle.
 const DEATH_BEATS=[
@@ -209,7 +225,7 @@ function applyGameplayDeath(rig,time,facing){
  return {pitch:0,yaw:0,roll:0,recoil:0,crouch:Math.max(0,hip-pelvis.position.y)};
 }
 const recoveryPoseCache=new WeakMap();
-export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,turnWeight=0,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
+export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,travelRunSpeed=0,turnWeight=0,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
  // Blend against the real underlying stance so recovery releases cleanly to
  // movement/weapon use. The controller keeps jump and other interruptions live.
  if(creatureReaction?.id==='ground-recovery'&&state!=='dead'&&!combatAnimation){
@@ -290,6 +306,7 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
   rotate('spine02',breath*.018);
  }
  const sprint=locomotion==='run'||dragging||locomotion==='dash'||runningLanding;
+ const travelRun=weightPass&&(locomotion==='run'||locomotion==='landRun')&&travelRunSpeed>0&&velocityX*facing>0;
  const cycleTime=groundCycleTime??gaitTime,sprintTime=gameplaySprintTime(cycleTime),sprintPhase=sprintTime*Math.PI*2/(locomotion==='dash'?DASH_CYCLE_SECONDS:RUN_CYCLE_SECONDS);
  if(sprint){
   const cutStride=1-.75*lowCut;
@@ -299,7 +316,8 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
   rotate('root',((unarmed?(dash?.35:.18):dragging?.72:dash?.68:.48)+impact*.18)*cutStride,Math.sin(sprintPhase)*.045*cutStride);
   for(const foot of feet){
    const step=phase+(foot.side==='L'?0:Math.PI);
-   const track=sampleSprintFoot(step,unarmed?.45:dash?.40:.42,unarmed?.65:1.08,dash?.40:.30);
+   const track=travelRun?sampleTravelRunFoot(step,travelRunSpeed,gameplayGroundPeriod('run'),unarmed):
+    sampleSprintFoot(step,unarmed?.45:dash?.40:.42,unarmed?.65:1.08,dash?.40:.30);
    foot.p.z+=track.z*cutStride;
    foot.p.y+=track.y*cutStride;
   }
@@ -390,7 +408,7 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  const carrying=sprint&&(['run','dragRun','dash','landRun','landRoll'].includes(state)||dashSaw);
  const lowReady=held&&heavy&&(state==='idle'&&locomotion==='idle'||braking);
  const bracedGrip=held&&ready;
- const weaponPhase=gameplaySprintTime(gaitTime)*Math.PI*2/(locomotion==='dash'?.28:.36),pump=Math.cos(weaponPhase),carryPump=pump<-.82?-.82+.18*smooth((pump+1)/.18):pump;
+ const weaponPhase=gameplaySprintTime(cycleTime)*Math.PI*2/(locomotion==='dash'?.28:.36),pump=Math.cos(weaponPhase),carryPump=pump<-.82?-.82+.18*smooth((pump+1)/.18):pump;
  let basePitch=lowReady?-.12:carrying?.30-.48*pump:clamp(Math.atan2(aimY,Math.max(.05,Math.abs(aimX)))-(heavy&&state==='chainsaw'?chainsawCutAngle(t):0),-1.45,1.15);
  let baseYaw=lowReady?0:carrying&&held&&heavy?Math.sin(sprintPhase)*.32:0;
  let baseRoll=lowReady?-.04:carrying&&held&&heavy?Math.sin(sprintPhase)*.12:0;

@@ -9,7 +9,7 @@ import {archiveModel} from '../../src/model3d/ModelArchive.js';
 
 test('every scenery asset is listed and opens as editable geometry through the modeller file API',async()=>{
  const files=listProjectFiles('models',{allowSyncFetch:false});
- assert.equal(SCENERY_MODEL_NAMES.length,30);
+ assert.equal(SCENERY_MODEL_NAMES.length,31);
  assert.deepEqual(SCENERY_MODEL_NAMES.filter(name=>name.startsWith('Expedition —')).sort(),[
   'Expedition — Destroyed city','Expedition — Ice cave','Expedition — Interstate','Expedition — Rooftop skyline','Expedition — Tundra'
  ]);

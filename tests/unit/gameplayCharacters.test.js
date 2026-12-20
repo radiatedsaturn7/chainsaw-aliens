@@ -1045,3 +1045,50 @@ test('rapid mirrored turn shows a planted body weight transfer without delaying 
  draw(c,.42,1,'hurt');assert.equal(c.turnAt,null);
  c.dispose();reference.dispose();
 });
+
+test('native travel run cancels horizontal world drift in the load-bearing part of both stance legs',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ const period=gameplayGroundPeriod('run'),modelHeight=1.82;
+ for(const [j,{url,actor}] of Object.values(GAMEPLAY_CHARACTERS).entries())for(const facing of [-1,1]){
+  const h=32+j*2,scale=h/modelHeight;
+  const character=new NativeGameplayCharacter({
+   descriptor:{actor},bounds:{min:{y:0},max:{y:modelHeight}},
+   gltf:{scene:rigFromGLB(url).root,animations:[]}
+  });
+  for(const speed of [120,240]){
+   const fresh=speed===120?1:0,dt=1/240,range=actor==='companion'?.95:1.04;
+   const duty=Math.min(.44,Math.max(.095,range/(.85*(speed/scale)*period)));
+   const pos=(time,side)=>time*speed*facing+character.rig.root.worldToLocal(character.rig.bones.get('foot_'+side).getWorldPosition(new T.Vector3())).z*scale*facing;
+   const draw=time=>character.update({h,time,facing,velocityX:facing*speed,animationState:'run',locomotion:'run'},()=>null);
+   draw(fresh);draw(0); // Reset native phase and history independently for each controlled speed.
+   for(const side of ['L','R']){
+    const phase=side==='L'?0:.5;
+    const start=(2+phase+.42*duty)*period,end=start+dt;
+    draw(start);const first=pos(start,side);
+    draw(end);assert.ok(Math.abs(pos(end,side)-first)<.01,`stance skated for ${actor} at ${speed}px/s, facing ${facing}, ${side} boot`);
+   }
+  }
+  character.dispose();
+ }
+});
+
+test('native running landing continues its foot phase into normal travel and attacks opt out',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ const character=new NativeGameplayCharacter({
+  descriptor:{actor:'player'},bounds:{min:{y:0},max:{y:1.82}},
+  gltf:{scene:rigFromGLB(GAMEPLAY_CHARACTERS['Rob Lab Coat'].url).root,animations:[]}
+ });
+ const draw=(time,state,locomotion=state)=>character.update({h:34,time,facing:1,velocityX:240,velocityY:locomotion==='fall'?300:0,animationState:state,locomotion},()=>null);
+ draw(0,'jump');draw(.10,'fall');draw(.20,'run');
+ assert.equal(character.groundStride.motion,'landRun');
+ assert.equal(character.groundStride.phase,0,'landing starts on a new supporting contact');
+ draw(.61,'run');
+ const before=character.rig.bones.get('foot_L').getWorldPosition(new T.Vector3());
+ draw(.63,'run');
+ assert.equal(character.groundStride.motion,'run');
+ assert.ok(Math.abs(character.groundStride.phase-(.63-.20)/gameplayGroundPeriod('run'))<1e-10);
+ assert.ok(character.rig.bones.get('foot_L').getWorldPosition(new T.Vector3()).distanceTo(before)<1e-8);
+ draw(.65,'chainsaw','run');
+ assert.equal(character.groundStride,null,'weapon overlay remains authoritative');
+ character.dispose();
+});

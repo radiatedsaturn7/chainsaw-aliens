@@ -1,15 +1,23 @@
 import * as T from '../vendorBridge/three.js';
+import {AUTHORED_ATLAS_SIZE,authoredAtlasRGBA} from './AuthoredSceneryAtlas.js';
 
 // Door housing and rails share terrain's world coordinates and tile depth.
 // Leaves retract into the housing rather than sliding as a screen-space overlay.
 export class LabDoorScene3D {
- constructor(scene){this.scene=scene;this.entries=new Map();}
+ constructor(scene){this.scene=scene;this.entries=new Map();this.maps=new Map();}
+ surface(profile){
+  if(!this.maps.has(profile)){
+   const tex=new T.DataTexture(authoredAtlasRGBA(profile),AUTHORED_ATLAS_SIZE,AUTHORED_ATLAS_SIZE,T.RGBAFormat);
+   tex.colorSpace=T.SRGBColorSpace;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;
+   tex.generateMipmaps=true;tex.needsUpdate=true;this.maps.set(profile,tex);
+  }return this.maps.get(profile);
+ }
  create(size,depth,h){
   const group=new T.Group(), meshes=[], materials=[];
-  const material=(color,roughness=.7,metalness=.22)=>{
-   const m=new T.MeshStandardMaterial({color,roughness,metalness});materials.push(m);return m;
+  const material=(color,roughness=.7,metalness=.22,profile=null)=>{
+   const m=new T.MeshStandardMaterial({color,roughness,metalness,...(profile?{map:this.surface(profile)}:{})});materials.push(m);return m;
   };
-  const shell=material('#343b3e',.83,.18), face=material('#59605a',.72,.32), seam=material('#141b1e');
+  const shell=material('#343b3e',.83,.18,'paintSteel'), face=material('#59605a',.72,.32,'rustIron'), seam=material('#141b1e',.86,.08,'rubber');
   const accent=material('#68d9fa',.5,.05);
   const box=(parent,m,w,height,d,x,y,z)=>{
    const mesh=new T.Mesh(new T.BoxGeometry(w,height,d),m);
@@ -73,5 +81,5 @@ export class LabDoorScene3D {
   for(const material of e.materials)material.dispose();
   this.entries.delete(id);
  }
- dispose(){for(const id of this.entries.keys())this.release(id);}
+ dispose(){for(const id of this.entries.keys())this.release(id);for(const t of this.maps.values())t.dispose();this.maps.clear();}
 }

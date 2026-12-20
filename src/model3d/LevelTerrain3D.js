@@ -1,4 +1,5 @@
 import * as T from '../vendorBridge/three.js';
+import {AUTHORED_ATLAS_SIZE,authoredAtlasRGBA} from './AuthoredSceneryAtlas.js';
 export const LAB_TERRAIN_TILES=new Set(['#','^','v']);
 export function levelTileProfile(tile,size=32){return tile==='^'?[[0,-size],[size,-size],[size,0]]:tile==='v'?[[0,0],[0,-size],[size,-size]]:[[0,0],[0,-size],[size,-size],[size,0]];}
 // Surface appearance follows the authored room; collision remains the tile profile.
@@ -10,7 +11,14 @@ const BIOME_SURFACES={
  tundra:{colors:[0x4e5861,0x778795,0xe2eff7,0xb6ccd8],detail:'snow'}
 };
 function terrainDetail(profile){
- const n=32,pixels=new Uint8Array(n*n*4);
+ const key=({steel:'paintSteel',concrete:'concrete',asphalt:'asphalt',ice:'ice',snow:'snow',rock:'rock'})[profile],pixels=authoredAtlasRGBA(key);
+ if(pixels){
+  const tex=new T.DataTexture(pixels,AUTHORED_ATLAS_SIZE,AUTHORED_ATLAS_SIZE,T.RGBAFormat);
+  tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;
+  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
+  return tex;
+ }
+ const n=32,fallbackPixels=new Uint8Array(n*n*4);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
   const k=(y*n+x)*4,noise=((Math.imul(x+11,73428767)^Math.imul(y+17,912931))>>>4)%23-11;
   let v=226+noise;
@@ -23,9 +31,9 @@ function terrainDetail(profile){
    v=210+grain+noise*.9-pit+(edge===1?10:edge===0?-32:0)-(slots?72:0);
   }
   if(profile==='concrete')v-=Math.abs(x-15-2*Math.sin(y*.31))<.55?27:0;
-  pixels[k]=pixels[k+1]=pixels[k+2]=Math.max(0,Math.min(255,v));pixels[k+3]=255;
+  fallbackPixels[k]=fallbackPixels[k+1]=fallbackPixels[k+2]=Math.max(0,Math.min(255,v));fallbackPixels[k+3]=255;
  }
- const tex=new T.DataTexture(pixels,n,n,T.RGBAFormat);tex.colorSpace=T.SRGBColorSpace;
+ const tex=new T.DataTexture(fallbackPixels,n,n,T.RGBAFormat);tex.colorSpace=T.SRGBColorSpace;
  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
  return tex;
 }
@@ -61,7 +69,7 @@ export class LevelTerrain3D{
   this.biomes=new Map(Object.entries(BIOME_SURFACES).map(([id,{colors,detail}])=>{
    const materials=colors.map(color=>new T.MeshStandardMaterial({color,roughness:.91,metalness:0}));
    materials[1].map=terrainDetail(detail);
-   if(id==='ice-cave'||id==='tundra'){materials[3].flatShading=true;materials[3].map=terrainDetail(detail);materials[3].map.wrapS=materials[3].map.wrapT=T.RepeatWrapping;}
+   if(id==='ice-cave'||id==='tundra'){materials[3].flatShading=true;materials[3].map=terrainDetail(id==='tundra'?'rock':detail);materials[3].map.wrapS=materials[3].map.wrapT=T.RepeatWrapping;}
    return [id,materials];
   }));
   this.shell=new T.MeshStandardMaterial({color:0x2d3f47,metalness:.34,roughness:.73});this.panel=new T.MeshStandardMaterial({color:0x596567,metalness:.24,roughness:.76,map:terrainDetail('steel')});this.trim=new T.MeshStandardMaterial({color:0x8c8e7f,metalness:.38,roughness:.59});this.light=new T.MeshStandardMaterial({color:0xffcd93,emissive:0xf29d56,emissiveIntensity:.92,roughness:.35});
@@ -69,6 +77,16 @@ export class LevelTerrain3D{
  clear(){for(const e of this.entries.values())this.group.remove(e);this.entries.clear();for(const g of this.geometries.values())g.dispose();this.geometries.clear();}
  geometry(tile,size,depth){const key=tile+':'+size+':'+depth;if(!this.geometries.has(key)){const shape=new T.Shape();levelTileProfile(tile,size).forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:1,bevelThickness:.68,bevelSize:.68,curveSegments:1});g.translate(0,0,-depth/2);this.geometries.set(key,g);}return this.geometries.get(key);}
  box(w,h,d){const key=[w,h,d].join(':');if(!this.geometries.has(key))this.geometries.set(key,new T.BoxGeometry(w,h,d));return this.geometries.get(key);}
+ // A texture spans four world tiles on the face, producing larger
+ // nonrepetitive chips/stone strata without changing a tile's profile.
+ panelGeometry(w,h,d,x,y){
+  const ox=((x%4)+4)%4,oy=((y%4)+4)%4,key='authored-panel:'+w+':'+h+':'+d+':'+ox+':'+oy;
+  if(!this.geometries.has(key)){
+   const g=new T.BoxGeometry(w,h,d),uv=g.attributes.uv;
+   for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)+ox)/4,(uv.getY(i)+3-oy)/4);
+   this.geometries.set(key,g);
+  }return this.geometries.get(key);
+ }
  update(world,view,settings){
   const enabled=settings.tileStyle==='lab-blue'&&world;this.group.visible=Boolean(enabled);if(!enabled){if(this.entries.size)this.clear();return;}
   const size=world.tileSize||32,depth=settings.tileDepth||80,signature=size+':'+depth;if(this.signature!==signature){this.clear();this.signature=signature;}
@@ -84,7 +102,7 @@ export class LevelTerrain3D{
    const group=new T.Group();group.position.set(x*size,-y*size,0);group.add(new T.Mesh(this.geometry(tile,size,depth),biome?.[0]??this.shell));
    if(tile==='#'){
     const natural=room?.id==='ice-cave'||room?.id==='tundra'||room?.id==='interstate';
-    const panel=new T.Mesh(this.box(natural?size-.05:size-3,natural?size-.05:size-3,.6),biome?.[1]??this.panel);panel.position.set(size/2,-size/2,depth/2+.8);group.add(panel);
+    const panel=new T.Mesh(this.panelGeometry(natural?size-.05:size-3,natural?size-.05:size-3,.6,x,y),biome?.[1]??this.panel);panel.position.set(size/2,-size/2,depth/2+.8);group.add(panel);
     // A welded frame and bolt pads break the industrial panel grid. Only
     // the silhouette row gets the extra geometry; surrounding bulk tiles
     // keep the textured face alone for inexpensive scrolling.
@@ -97,6 +115,10 @@ export class LevelTerrain3D{
      const lipHeight=snow?5+(x%3)*1:1.5;
      const lip=new T.Mesh(this.box(size-1,lipHeight,depth-1),highway?biome[0]:biome?.[2]??this.trim);
      lip.position.set(size/2,-lipHeight/2,0);group.add(lip);
+     // Keep the top face in the exact existing floor plane and add surface
+     // character to the visible deck behind the leading lip.
+     const deck=new T.Mesh(this.panelGeometry(size-1,.35,Math.max(1,depth-5),x,0),biome?.[1]??this.panel);
+     deck.position.set(size/2,.12,0);group.add(deck);
      if(snow){const bank=new T.Mesh(this.box(size-.05,lipHeight,1.2),biome[2]);bank.position.set(size/2,-lipHeight/2,depth/2+1.3);group.add(bank);}
      if(highway&&x%4!==0){const stripe=new T.Mesh(this.box(size-2,2,1.2),biome[2]);stripe.position.set(size/2,-6,depth/2+1.25);group.add(stripe);}
      if(!biome&&x%4===1){const light=new T.Mesh(this.box(size*.5,1.5,1),this.light);light.position.set(size/2,-4,depth/2+1.4);group.add(light);}

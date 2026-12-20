@@ -1,3 +1,4 @@
+import {AUTHORED_ATLAS_SIZE,authoredAtlasPixels,authoredAtlasNormalPixels} from './AuthoredSceneryAtlas.js';
 // Small deterministic detail maps for editable scenery. Native pixel textures
 // are kept on the material (not baked per room), so save/reopen and painting
 // use the same data as the model and level renderers.
@@ -127,6 +128,39 @@ function applyExpeditionMaterialDetail(model){
  }
 }
 
+// Map original semantic material IDs, not vertex positions. Authored
+// paint colors and original character/robot maps are retained.
+function rasterProfile(id,modelName){
+ const key=id.toLowerCase(),name=modelName.toLowerCase();
+ if(/Glow|Energy|Light|Warning|Lens|Label|Optic|Red|emiss|glassnight|blind|wood|cloth|fabric/.test(id)||/glow|energy|light|warning|lens|label|optic|^red$|emiss|glassnight|blind|wood|cloth|fabric/.test(key))return null;
+ if(/glassice/.test(key))return 'ice';
+ if(/icecap|snow|windcrust|salt/.test(key))return 'snow';
+ if(/asphalt|roadtar/.test(key))return 'asphalt';
+ if(/slate|quartz|gneiss|glacial|concreterubble/.test(key))return 'rock';
+ if(/concrete/.test(key))return /ice cave|tundra/.test(name)?'rock':'concrete';
+ if(/plaster|undercoat/.test(key))return 'plaster';
+ if(/rust|oxide|steel|shutter|duct|servicetrim/.test(key))return 'rustIron';
+ if(/shell/.test(key))return 'paintSteel';
+ if(/paint|servicecladding|serviceward|enamel/.test(key))return 'enamel';
+ if(/rubber|seal/.test(key)||key==='dark'&&!name.startsWith('expedition'))return 'rubber';
+ if(/linen/.test(key))return null;
+ return null;
+}
+function authoredRasterDetail(model){
+ const used=new Set(model.faces.map(f=>f.material));
+ for(const m of model.materials){
+  if(!used.has(m.id)||!m.texture?.pixels||m.texture.sampling!=='linear-mipmap')continue;
+  const profile=rasterProfile(m.id,model.name||'');if(!profile)continue;
+  const pixels=authoredAtlasPixels(profile);if(!pixels)continue;
+  m.texture={width:AUTHORED_ATLAS_SIZE,height:AUTHORED_ATLAS_SIZE,pixels,sampling:'linear-mipmap',authoredAtlas:profile,wrap:'repeat'};
+  const structural=/Scenery|Expedition|Blue Lab — (Wall|Reactor|Solid|Ramp)/.test(model.name||'');
+  if(structural&&!m.surfaceMaps?.normalMap){
+   const normal=authoredAtlasNormalPixels(profile);
+   m.automotive={preset:'gltf-pbr',doubleSided:true,...m.automotive,
+    normalStrength:.65,normal:{width:64,height:64,pixels:normal,sampling:'linear-mipmap',wrap:'repeat'}};
+  }
+ }
+}
 export function textureSceneryModel(model){
  const used=new Set(model.faces.map(f=>f.material));
  for(const material of model.materials){
@@ -136,5 +170,6 @@ export function textureSceneryModel(model){
   material.texture={width:SIZE,height:SIZE,pixels:[...pixelsFor(profile)],sampling:'linear-mipmap'};
  }
  applyExpeditionMaterialDetail(model);
+ authoredRasterDetail(model);
  return model;
 }

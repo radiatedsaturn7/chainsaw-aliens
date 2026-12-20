@@ -9,6 +9,7 @@ export const ENVIRONMENT_SCENERY = {
  ...EXPEDITION_SCENERY,
  dock: 'Dark Scenery — Loading dock', office: 'Dark Scenery — Office',
  hospital: 'Dark Scenery — Hospital ward', tower: 'Dark Scenery — Radio tower',
+ yard: 'Dark Scenery — Snowbound service yard',
  chair: 'Dark Props — Office chair', desk: 'Dark Props — Desk and terminal',
  bench: 'Dark Props — Waiting bench', locker: 'Dark Props — Locker bank',
  cabinet: 'Dark Props — Filing cabinet', crate: 'Dark Props — Cargo crate',
@@ -218,12 +219,49 @@ function tower(b) {
  for(const y of [4.5,6.2]){rod(b,[0,y,0],[.8,y,0]);b.add(new T.SphereGeometry(.38,16,10,0,Math.PI*2,0,Math.PI*.43),'steel',[.8,y,0],[0,0,-Math.PI/2]);}
  for(const x of [-1,1]){b.box(.5,.2,.5,[x*.8,.1,.8],'concrete');rod(b,[x*.22,7,0],[x*2,0,1],.009,'dark');}
 }
+function yard(b){
+ // A weathered utilities yard behind the existing tower and the physical
+ // ramp. Keep all shapes on the distant scenery plane, away from the player.
+ b.model.materials.push({id:'linenSnow',name:'Wind-packed snow',color:'#adbcc8',automotive:{metalness:0,roughness:.95}});
+ b.model.materials.push({id:'concreteDistant',name:'Cold distant rock',color:'#536578',automotive:{metalness:0,roughness:.96}});
+ const hills=[[-4.8,.22],[-3.7,1.22],[-3.05,1.06],[-2.46,1.62],[-1.8,1.12],[-.75,.83],[.24,1.14],[1.28,1.58],[2.05,1.21],[3.02,1.48],[4.8,.62]];
+ const silhouette=new T.Shape();silhouette.moveTo(-4.8,-.12);
+ for(const [x,y] of hills)silhouette.lineTo(x,y);
+ silhouette.lineTo(4.8,-.12);silhouette.closePath();
+ b.add(new T.ShapeGeometry(silhouette),'concreteDistant',[0,0,-.84]);
+ // Uneven chain-link enclosure sections and storm-buckled panel.
+ b.box(9.5,.15,.34,[0,-.075,.20],'concrete');
+ for(const x of [-4.47,-3.19,-1.72,-.24,1.3,2.9,4.42]){
+  const tilt=x===2.9?.14:0;
+  b.add(new T.BoxGeometry(.047,1.20,.055),'rust',[x,.60,-.23],[0,0,tilt]);
+  b.box(.115,.095,.12,[x,.045,-.23],'concrete');
+ }
+ const bays=[[-4.47,-3.19],[-3.19,-1.72],[-1.72,-.24],[.22,1.3],[1.3,2.9],[2.9,4.42]];
+ for(const [i,[a,c]] of bays.entries()){
+  const w=c-a,top=i===4?.89:1.10;
+  rod(b,[a,.12,-.23],[c,.12,-.23],.019,'rust');
+  rod(b,[a,top,-.23],[c,top-(i===4?.20:0),-.23],.019,'steel');
+  for(let j=1;j<=6;j++){const x=a+j*w/7;rod(b,[x,.14,-.24],[Math.min(c,x+.29),top-.06,-.24],.008,'dark');}
+ }
+ // Two dissimilar sealed utility cabinets with vented bases, bent conduit.
+ for(const [x,w,h] of [[-3.50,1.12,1.15],[3.55,.87,.82]]){
+  b.box(w,h,.48,[x,h/2,-.41],'paint');
+  b.box(w+.055,.10,.52,[x,h+.055,-.41],'steel');
+  for(let i=0;i<6;i++)b.box(w*.63,.025,.02,[x,h*.28+i*.06,-.154],'dark');
+  b.box(.13,.07,.028,[x+w*.24,h*.77,-.142],'red');
+  rod(b,[x-w*.32,h,-.41],[x-w*.32,h+.34,-.41],.036,'rust');
+  rod(b,[x-w*.32,h+.34,-.41],[x+w*.36,h+.39,-.41],.032,'rust');
+ }
+ for(const [x,r] of [[-4.4,.21],[-2.1,.23],[-.5,.27],[1.05,.19],[2.5,.28],[4.34,.20]]){
+  b.add(new T.DodecahedronGeometry(r,1).scale(1.5,.34,.50),'linenSnow',[x,.018,-.05],[.1,x*.36,.06]);
+ }
+}
 function tile(b,char) {
  const shape=new T.Shape();levelTileProfile(char,1).forEach(([x,y],i)=>i?shape.lineTo(x,y+1):shape.moveTo(x,y+1));shape.closePath();
  b.add(new T.ExtrudeGeometry(shape,{depth:1.5,steps:1,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:1}),'shell',[-.5,0,-.75]);
  if(char==='#'){b.box(.9,.9,.025,[0,.5,.78],'shell');b.box(.5,.035,.03,[0,.87,.8],'glow');}
 }
-const recipes={...expeditionRecipes,dock,office,hospital,tower,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,callBox,
+const recipes={...expeditionRecipes,dock,office,hospital,tower,yard,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,callBox,
  tile:b=>tile(b,'#'),rampUp:b=>tile(b,'^'),rampDown:b=>tile(b,'v')};
 export function environmentSceneryModel(ref) {
  const key=Object.keys(ENVIRONMENT_SCENERY).find(k=>ENVIRONMENT_SCENERY[k]===ref);

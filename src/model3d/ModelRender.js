@@ -50,6 +50,7 @@ function materialTexture(source, dataMap=false){
   }
   const texture=new THREE.DataTexture(data,width,height,THREE.RGBAFormat);
   texture.colorSpace=dataMap?THREE.NoColorSpace:THREE.SRGBColorSpace;
+  if(source.wrap==='repeat')texture.wrapS=texture.wrapT=THREE.RepeatWrapping;
   const smooth=source.sampling==='linear-mipmap';
   texture.flipY=true;texture.magFilter=dataMap||smooth?THREE.LinearFilter:THREE.NearestFilter;
   const mip=(dataMap||smooth)&&THREE.MathUtils.isPowerOfTwo(width)&&THREE.MathUtils.isPowerOfTwo(height);

@@ -37,9 +37,14 @@ function terrain(b){
 function shelf(b,m='linenSnow'){box(b,WIDTH,.28,1.8,0,-.15,-1.55,m);}
 function strip(b,rows,m){
  const faces=[],uv=[];
+ // Broad natural landforms use material-scale UVs, not a single texture
+ // stretched over sixteen metres. The relief atlas repeats at ~2.5m.
+ const raster=/^(concrete|linenSnow|linenIceCap|glassIce|linenWindCrust|linenSalt)/.test(m);
+ const pts=rows.flat(),yspan=Math.max(...pts.map(p=>p[1]))-Math.min(...pts.map(p=>p[1]));
  for(let r=1;r<rows.length;r++)for(let i=1;i<rows[0].length;i++){
   for(const [j,k] of [[r-1,i-1],[r,i],[r,i-1],[r-1,i-1],[r-1,i],[r,i]]){
-   faces.push(...rows[j][k]);uv.push(k/(rows[0].length-1),j/(rows.length-1));
+   faces.push(...rows[j][k]);const [x,y,z]=rows[j][k];
+   if(raster)uv.push(x/2.5,(yspan>.4?y:z)/2.5);else uv.push(k/(rows[0].length-1),j/(rows.length-1));
   }
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(faces,3));
@@ -82,22 +87,50 @@ const damaged=[
 function towers(b,ruined){
  for(const [i,[x,w,h,z]] of (ruined?damaged:intact).entries()){
   const side=.4+(i%3)*.18, front=z+side/2,wall=i%3===0?'concreteRubble':'concreteDistant';
-  box(b,w,h,side,x,h/2-.09,z,wall);
+  const torn=ruined&&[1,2,5,7,9,10].includes(i), tiered=!ruined&&[0,2,4,7,9,10].includes(i);
+  const core=h*(torn?[.66,.74,.60][i%3]:tiered?[.74,.80,.68][i%3]:1);
+  box(b,w,core,side,x,core/2-.09,z,wall);
   if(ruined){
-   for(const [j,rise] of [.25,.63,.18,.38].entries())box(b,w*.23,rise,side*.88,x+(j-1.5)*w*.243,h-.11+rise*.49,z,wall);
-   if(i===2||i===7)for(let j=0;j<4;j++)box(b,.018,.48+(j%2)*.22,.016,x+(j-1.5)*.13,h+.37,z,'rust');
+   if(torn){
+    const drift=i%2===0?1:-1, top=h-.09, cw=w*(.29+i%3*.075);
+    box(b,cw,h-core,side*.88,x+drift*(w-cw)*.45,(h+core)/2-.09,z,wall);
+    for(const [j,f] of [.15,.42,.71,.92].entries()){
+     if((i+j)%4===0)continue;
+     const ch=(h-core)*(.28+.20*((i+j*3)%4));
+     b.add(new T.BoxGeometry(.033+i%2*.014,ch,.049),'rust',[x+w*(f-.5),core-.08+ch*.47,front-.015],[0,0,.12*Math.sin(i+j*3)]);
+    }
+    for(const [j,f] of [.23,.56,.82].entries()){
+     if((i+j)%3===1)continue;
+     const span=w*(.62-.16*j), sx=x+drift*(w-span)*.46, sy=core-.09+(h-core)*f;
+     b.add(new T.BoxGeometry(span,.06,side*.82),'concreteRubble',[sx,sy,z],[0,0,drift*(.10+j*.10)]);
+    }
+    if(i===2||i===7)box(b,.022,.29,.02,x+drift*w*.36,top+.12,z,'rust');
+   }else{
+    const h2=.16+.10*(i%4),w2=w*(.42+i%3*.12),sign=i%2?1:-1;
+    b.add(new T.BoxGeometry(w2,h2,side*.88),wall,[x+sign*(w-w2)*.46,h-.09+h2*.43,z],[0,0,sign*.17]);
+   }
   }else{
-   box(b,w+.12,.10,side+.11,x,h-.066,z,'steel');
-   if(i===2||i===4||i===9){box(b,w*.68,.32,side*.72,x+.06,h+.10,z,'concreteDistant');
-    box(b,.031,.54+(i%2)*.21,.03,x+.18,h+.49,z,'steel');}
-   if(i===5)box(b,.72,.27,.28,x,h+.08,z,'steel');
+   if(tiered){
+    const tw=w*(.56+.10*(i%3)), th=h-core, tx=x+(i%2?1:-1)*(w-tw)*.18;
+    box(b,w+.075,.065,side+.06,x,core-.082,z,'steel');
+    box(b,tw,th,side*.75,tx,(core+h)/2-.09,z,wall);
+    box(b,tw+.05,.068,side*.80,tx,h-.063,z,'steel');
+    for(let j=0;j<2;j++)box(b,.042,th*.83,.021,tx+(j?1:-1)*tw*.26,(core+h)/2-.09,z+side*.38,'glassNight');
+   }else{
+    box(b,w+.06,.075,side+.07,x,h-.06,z,'steel');
+    for(const d of [-1,1])box(b,.043,.11,side,x+d*w*.46,h-.019,z,'concreteRubble');
+   }
+   if(i===2||i===4||i===9){box(b,w*.38,.21,side*.46,x+.04,h+.052,z,'concreteDistant');
+    box(b,.028,.43+(i%2)*.18,.027,x+.13,h+.336,z,'steel');}
+   if(i===5)box(b,.60,.23,.27,x,h+.061,z,'steel');
   }
   // Façades have structural returns, deeper floor bands, partial spandrels,
   // and broken column stubs. Each building has its own damage pattern.
-  const columns=w>.98?4:3,floors=Math.ceil(h/.48)-1;
+  const residential=i%4===1||i%4===3;
+  const columns=residential?(w>.98?3:2):(w>.98?4:3), floors=Math.max(0,Math.floor((core-.25)/.48));
   const sideRail=ruined?'concreteRubble':'steel';
   for(const sideSign of [-1,1]){
-   const height=ruined?h*(sideSign===1?.58+.09*(i%4):.77+.055*(i%3)):h-.16;
+   const height=ruined?core*(sideSign===1?.58+.09*(i%4):.77+.055*(i%3)):core-.16;
    box(b,w*.055,height,.05,x+sideSign*w*.455,height/2-.06,front+.022,sideRail);
   }
   for(let floor=1;floor<floors;floor++){
@@ -108,8 +141,9 @@ function towers(b,ruined){
   for(let r=0;r<floors;r++)for(let c=0;c<columns;c++){
    if(ruined&&((r*5+i*7+c)%9<3||i===2&&c===columns-1&&r>2))continue;
    const m=ruined?'dark':(i*3+r*7+c)%4?'glassNight':'steel';
-   const cx=x+w*((c+.5)/columns-.5),cy=.24+r*.48,ww=w*(i%3===1?.14:.125);
-   box(b,ww,.19,.016,cx,cy,front+.009,m);
+   const cx=x+w*((c+.5)/columns-.5),cy=.24+r*.48,ww=w*(residential?.16:.143);
+   box(b,ww,residential?.20:.29,.016,cx,cy,front+.009,m);
+   if(!ruined&&residential&&(r+i)%2===0){box(b,ww*1.45,.048,.108,cx,cy-.15,front+.051,'concreteRubble');box(b,ww*1.35,.055,.013,cx,cy-.103,front+.102,'steel');}
    if((i+r+c)%3===0){
     box(b,ww+.02,.024,.035,cx,cy-.104,front+.028,sideRail);
     if(!ruined)box(b,.018,.17,.022,cx,cy,front+.023,sideRail);
@@ -186,8 +220,30 @@ function roof(b){
  }
  box(b,.35,1.03,.40,4.2,.50,-1.62,'rust');box(b,.49,.12,.55,4.2,1.04,-1.62,'steel');
 }
+// Branching silhouette: quiet clustered rows, not evenly spaced triangular cones.
+function spruce(b,x,scale,z,seed){
+ const stem=0.036*scale, lean=scale*.09*Math.sin(seed*3.6), h=1.15*scale;
+ b.add(new T.BoxGeometry(stem,h*.91,stem),'wood',[x+lean*.45,h*.45,z],[0,0,-lean/h]);
+ for(const [i,height,length,bend] of [[0,.26,.31,.09],[1,.45,.27,.11],[2,.64,.23,.064],[3,.80,.16,.052],[4,.94,.09,.036]]){
+  for(const dir of [-1,1]){
+   const f=1+.14*Math.sin(seed*4.7+i*2.3+dir), w=scale*length*f;
+   const y=(height+.032*Math.cos(seed+i*.86+dir))*scale, sx=x+lean*height;
+   const tipY=y-bend*scale,z0=z+dir*.025+i*.006;
+   let points=[[sx-dir*.029*scale,y,z0],[sx+dir*w*.47,y-.02*scale,z0+.05],[sx+dir*w,tipY,z0-.034]];
+   let base=points.map(([a,yy,d],j)=>[a,yy-scale*[.088,.083,.006][j],d-.043]);
+   if(dir<0){points=points.reverse();base=base.reverse();}
+   strip(b,[base,points], 'evergreen');
+   if((i+dir+(seed<0?1:0)+8)%3!==0){
+    const snow=points.map(([a,yy,d],j)=>[a,yy+.021*scale,d+.014+(j%2)*.032]);
+    strip(b,[points,snow], 'linenSnow');
+   }
+  }
+ }
+ const tip=[[x+lean-.055*scale,h*.83,z],[x+lean,h,z+.023],[x+lean+.041*scale,h*.83,z]];
+ strip(b,[tip.map(([a,y,d])=>[a,y-.046*scale,d+.014]),tip],'evergreen');
+}
 function tundra(b){
- terrain(b);shelf(b);
+ terrain(b);mat(b,'evergreen','Cold evergreen foliage','#334b43',0,.97);shelf(b);
  // Long overlapping ranges, a central saddle, and drifting tongues instead of
  // an evenly spaced string of identical boulders.
  ridge(b,[1.38,1.9,2.78,3.55,2.94,2.25,1.68,1.28,1.38,1.54,2.14,2.91,3.42,3.08,2.32,1.63,1.48],-4.12,'concreteDistant');
@@ -196,9 +252,7 @@ function tundra(b){
  for(const [x,r] of [[-6.8,.63],[-4.59,.40],[-2.84,.46],[-.64,.36],[1.94,.44],[5.26,.71],[6.96,.54]])
   block(b,r,x,.035,-1.28,[1.8,.42,.99],'linenSnow',r*x);
  for(const [x,s] of [[-6.31,1],[-5.84,.65],[-4.8,.82],[-4.48,.58],[3.98,.64],[5.71,1.10],[6.30,.77],[7.05,.69]]){
-  box(b,.045*s,.52*s,.05*s,x,.26*s,-1.68,'wood');
-  for(let j=0;j<3;j++)b.add(new T.ConeGeometry((.30-j*.06)*s,.44*s,6),'paint',[x,(.42+j*.22)*s,-1.68]);
-  b.add(new T.ConeGeometry(.114*s,.24*s,6),'linenSnow',[x,.965*s,-1.68]);
+  spruce(b,x,s,-1.78-.079*Math.sin(x*5),x);
  }
 }
 // Wide models are scaled up to fill a 64-tile chamber. Limit their z depth so
@@ -225,6 +279,11 @@ function polishCave(b){
  mat(b,'concreteDeepSlate','Wet slate fissure','#242c3b');
  mat(b,'concreteQuartz','Mineral seam','#8aa5b5');
  mat(b,'glassIceEdge','Fresh fractured ice edge','#9cd6df',.16,.28);
+ // Uneven grounded cave pillars and ledges, with a hollow between them.
+ for(const [x,z,levels] of [[-6.9,-1.22,[[-.66,.04,.92],[-.51,.47,.72],[-.37,.94,.52],[-.48,1.54,.4],[-.31,2.11,.31]]],[6.85,-1.32,[[.34,.02,.92],[.45,.51,.82],[.16,.93,.55],[.39,1.57,.48],[.45,2.37,.23]]]]){
+  const rows=levels.map(([dx,y,w])=>[[x+dx-w*.43,y,z-.23],[x+dx-w*.11,y+.085,z+.14],[x+dx+w*.19,y-.03,z+.23],[x+dx+w*.55,y,z-.14]]);
+  strip(b,rows,'concreteRubble');
+ }
  const pts=[[-7.4,1.52],[-6.52,2.46],[-5.85,2.97],[-4.9,3.21],[-3.55,3.62],[-2.74,3.56],[-1.85,3.26],[-.64,2.97],[.43,3.51],[1.55,3.96],[2.62,4.58],[3.13,4.65],[4.08,4.55],[5.77,3.92],[6.85,2.94],[7.62,1.72]];
  for(const [off,w,z,m] of [[.0,.13,-1.51,'concreteDeepSlate'],[.26,.045,-1.48,'concreteQuartz'],[-.14,.08,-1.44,'concreteDeepSlate']])
   fracture(b,pts.map(([x,y],i)=>[x,y+off+.045*Math.sin(i*3.2+off*19),z+(i%3)*.055]),w,m);
@@ -243,8 +302,8 @@ function polishCity(b){
   box(b,w,h,.18,x,h/2-.17,-4.97,'concreteHaze');
  for(const [i,[x,w,h,z]] of damaged.entries()){
   const front=z+(.4+(i%3)*.18)/2+.023;
-  if(i!==1&&i!==8)for(const y of [h*.34,h*.62])oldWindowBand(b,x,y,w*.84,front,'concreteScorch',i%2?.68:.27);
-  if(i===2||i===4||i===7||i===9){const a=x-w*.31;fracture(b,[[a,h*.14,front],[a+w*.07,h*.37,front],[a-w*.10,h*.51,front],[a+w*.21,h*.79,front],[a+w*.13,h*.98,front]],.067,'concreteScorch');}
+  if(i!==1&&i!==8)for(const y of [h*.29,h*.53])oldWindowBand(b,x,y,w*.84,front,'concreteScorch',i%2?.68:.27);
+  if(i===2||i===4||i===7||i===9){const a=x-w*.31;fracture(b,[[a,h*.14,front],[a+w*.07,h*.37,front],[a-w*.10,h*.51,front],[a+w*.21,h*.53,front],[a+w*.13,h*.57,front]],.067,'concreteScorch');}
  }
  for(const [x,h,w,rot] of [[-6.7,.79,.85,-.21],[-5.34,.60,1.65,.07],[-4.3,.52,1.2,-.47],[5.07,.47,1.72,.16]]){
   b.add(new T.BoxGeometry(w,.082,.32),'rustBridge',[x,h,-1.61],[0,0,rot]);
@@ -257,7 +316,14 @@ function polishInterstate(b){
  mat(b,'concretePier','Overpass shadowed concrete','#414851');
  for(const [x,y,w,tilt] of [[-5.18,2.63,4.88,.014],[-1.92,2.52,1.75,-.12],[5.91,2.57,3.8,-.044]]){
   b.add(new T.BoxGeometry(w,.28,.41),'concretePier',[x,y,-4.05],[0,0,tilt]);
-  box(b,.28,y-.14,.31,x-w*.22,(y-.14)/2,-4.08,'concretePier');
+  const pierX=x-w*.22, top=y-.14, stem=.095+(x>0?.055:0);
+  box(b,.59,.13,.51,pierX,.04,-4.08,'concretePier');
+  box(b,.52,.145,.42,pierX,top-.06,-4.08,'concretePier');
+  const pierRows=[[.255,.08],[.209,.36],[.165,top*.56],[stem,top*.81],[.19,top-.048]].map(([half,yy],i)=>{
+   const n=i%3===1?.036:0;return [[pierX-half,yy,-4.06],[pierX+n,yy,-3.846],[pierX+half,yy,-4.06]];
+  });
+  strip(b,pierRows,'concretePier');
+  if(x<0)fracture(b,[[pierX-.13,.20,-3.84],[pierX-.043,.47,-3.84],[pierX-.02,.82,-3.84],[pierX+.10,1.23,-3.84]],.038,'concreteRoadTar');
   b.add(new T.BoxGeometry(w,.045,.29),'linenSalt',[x,y+.156,-4.03],[0,0,tilt]);
  }
  for(const [x,z,p] of [[-6.32,-1.44,.69],[-3.60,-1.26,1.08],[-.20,-1.31,.82],[2.78,-1.28,.84],[6.59,-1.40,.54]]){
@@ -276,7 +342,7 @@ function polishRooftop(b){
  }
  for(const [i,[x,w,h,z]] of intact.entries())if(i%3!==1){
   const front=z+(.4+(i%3)*.18)/2+.022;
-  oldWindowBand(b,x,h*.64,w*.94,front,'steelDuctBright',.62);
+  oldWindowBand(b,x,h*.57,w*.94,front,'steelDuctBright',.62);
   box(b,w*.13,.18,.015,x+w*.25,h*.54,front,'glassOfficeWarm');
  }
  box(b,2.57,.115,.24,-.21,.19,-1.55,'steelDuctBright');
@@ -288,6 +354,12 @@ function polishTundra(b){
  mat(b,'concreteGlacialHaze','Far cool glacial ridge','#697d93');
  mat(b,'linenWindCrust','Sunlit wind-formed snow crust','#c3d6e5');
  ridge(b,[1.87,2.61,3.75,3.47,2.98,2.92,3.10,3.67,4.29,4.02,3.44,3.10,2.80,3.41,3.63,2.81,2.16],-5.10,'concreteGlacialHaze');
+ // Erased wind terraces expose little ledges of dark stone beneath snow.
+ for(const [z,pts] of [[-2.41,[[-7.9,.31],[-7.41,.39],[-6.73,.51],[-6.58,.73],[-5.91,.74],[-5.40,.53],[-4.88,.39],[-3.75,.29],[-3.11,.27]]],[-2.58,[[.90,.21],[1.58,.36],[2.12,.31],[2.79,.57],[3.34,.60],[3.55,.77],[4.41,.75],[4.67,.52],[5.67,.35],[6.95,.36],[7.81,.30]]]]){
+  const cap=pts.map(([a,y],i)=>[a,y,z+.062*Math.sin(i*.97)]);
+  strip(b,[cap.map(([a,y,d],i)=>[a,y-.11-.035*(i%3),d+.073]),cap],'concreteRubble');
+  strip(b,[cap,cap.map(([a,y,d],i)=>[a,y+.035+.025*Math.cos(i),d-.069])],'linenWindCrust');
+ }
  // Exposed mountain bands are rendered via layered relief and mineral textures instead of floating dark graphic strokes.
  for(const [x,w,z] of [[-6.2,1.3,-.98],[-3.6,.91,-.83],[-.31,2.16,-.99],[3.28,1.42,-1.02],[6.45,.81,-.97]]){
   const edge=[[x-w*.5,.016,z],[x-w*.12,.092,z-.125],[x+w*.21,.095,z-.16],[x+w*.5,.029,z]];

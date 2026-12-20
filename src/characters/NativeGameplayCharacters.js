@@ -140,7 +140,11 @@ export class NativeGameplayCharacter {
   else if(this.lastFacing&&this.lastFacing!==facing)this.turnAt=absolute;
   this.lastFacing=visual.preview?null:facing;
   const turnWeight=this.turnAt!=null?groundTurnWeight(absolute-this.turnAt):0;
-  const smoothGround=unarmed&&!visual.preview&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
+  const modelHeight=this.asset.bounds?.max.y-this.asset.bounds?.min.y;
+  const travelRunSpeed=!visual.preview&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
+   state===locomotion&&['run','landRun'].includes(locomotion)&&visual.h>0&&modelHeight>0&&Number(visual.velocityX)*facing>0?
+   Math.abs(Number(visual.velocityX)||0)*modelHeight/visual.h:0;
+  const smoothGround=(unarmed||travelRunSpeed>0)&&!visual.preview&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
    flipTime===null&&state===locomotion&&(state==='idle'||state==='brake'||gameplayGroundPeriod(state)!==null);
   if(smoothGround){
    const changed=this.groundStride?.motion!==locomotion;
@@ -153,11 +157,11 @@ export class NativeGameplayCharacter {
   }
   const groundPeriod=smoothGround&&gameplayGroundPeriod(locomotion);
   const groundCycleTime=groundPeriod?(this.groundStride.phase*groundPeriod+absolute-this.groundStride.anchor)%groundPeriod:undefined;
-  const pose=applyGameplayPose(this.rig,{state,weaponMode:mode,locomotion:flipTime!==null?'somersault':locomotion,time:state==='dead'?stateTime:contactDriven?absolute:flipTime??stateTime,gaitTime:absolute,groundCycleTime,turnWeight,aimX:visual.aimX??1,aimY:visual.aimY??0,held:active.length>0,facing:visual.facing,velocityX:visual.velocityX,velocityY:visual.velocityY,mechanicalThrustWeight:visual.mechanicalThrustWeight,mechanicalCutWeight:visual.mechanicalCutWeight,mechanicalDownwardWeight:visual.mechanicalDownwardWeight,mechanicalOverheadWeight:visual.mechanicalOverheadWeight,mechanicalSustainedWeight:visual.mechanicalSustainedWeight,mechanicalSustainedHeight:visual.mechanicalSustainedHeight,creatureReaction:visual.creatureReaction,restraintWeight:visual.restraintWeight,combatAnimation:visual.combatAnimation||(state.startsWith('finisher-')?{id:state.slice(9),time:stateTime}:null)});
+  const pose=applyGameplayPose(this.rig,{state,weaponMode:mode,locomotion:flipTime!==null?'somersault':locomotion,time:state==='dead'?stateTime:contactDriven?absolute:flipTime??stateTime,gaitTime:absolute,groundCycleTime,travelRunSpeed,turnWeight,aimX:visual.aimX??1,aimY:visual.aimY??0,held:active.length>0,facing:visual.facing,velocityX:visual.velocityX,velocityY:visual.velocityY,mechanicalThrustWeight:visual.mechanicalThrustWeight,mechanicalCutWeight:visual.mechanicalCutWeight,mechanicalDownwardWeight:visual.mechanicalDownwardWeight,mechanicalOverheadWeight:visual.mechanicalOverheadWeight,mechanicalSustainedWeight:visual.mechanicalSustainedWeight,mechanicalSustainedHeight:visual.mechanicalSustainedHeight,creatureReaction:visual.creatureReaction,restraintWeight:visual.restraintWeight,combatAnimation:visual.combatAnimation||(state.startsWith('finisher-')?{id:state.slice(9),time:stateTime}:null)});
   // Mechanical stance weights already blend in simulation. Firing aim is also
   // authoritative for the stream. A second render-only lag separates visible
   // hands/weapon from the current-pose damage segment or flame origin.
-  // Only damp an actual change of ordinary unarmed ground gait. Filtering
+  // Only damp an actual change of ordinary ground gait. Filtering
   // every frame of the steady loop delayed and muted the real footfalls.
   if(this.groundFade&&absolute-this.groundFade.start>=GROUND_BLEND_SECONDS)this.groundFade=null;
   if(this.deathFrom&&stateTime>=.16)this.deathFrom=null;

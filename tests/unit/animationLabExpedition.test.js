@@ -103,3 +103,16 @@ test('stock enclosed rooms fill their bay without overwriting adjusted authored 
  }
  const saved=structuredClone(l);assert.deepEqual(addAnimationLabRooms(l),saved);
 });
+
+test('stock radio tower yard gains an editable distant backdrop without recreating a deleted placement',()=>{
+ const l=addAnimationLabRooms(levelFixture());
+ const yard=l.decals.find(p=>p.id==='lab-room-tower-yard');
+ assert(yard&&yard.depth< -210&&yard.model.ref.includes('Snowbound service yard'));
+ assert(l.combatTest.serviceYardDressed);
+ l.decals=l.decals.filter(p=>p.id!==yard.id);addAnimationLabRooms(l);
+ assert(!l.decals.some(p=>p.id===yard.id));
+ // Existing saved stock labs migrate once, but a hand-shifted radio tower stays untouched.
+ delete l.combatTest.serviceYardDressed;const tower=l.decals.find(p=>p.id==='lab-room-tower-tower-220');
+ tower.x+=1;addAnimationLabRooms(l);assert(!l.decals.some(p=>p.id===yard.id));
+ tower.x-=1;addAnimationLabRooms(l);assert(l.decals.some(p=>p.id===yard.id));
+});

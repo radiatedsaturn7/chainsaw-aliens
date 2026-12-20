@@ -31,7 +31,7 @@ test('worn material and trim keep the original ramp collision profile',()=>{
  const scene=new T.Scene(),terrain=new LevelTerrain3D(scene);
  terrain.update(world,{x:32,y:560,width:420,height:200},settings);
  const map=terrain.panel.map;
- assert.equal(map.image.width,32);
+ assert.equal(map.image.width,128);
  assert.ok(new Set(map.image.data).size>18);
  assert.ok([...terrain.entries.values()].some(x=>x.children.length>=4));
  assert.deepEqual(levelTileProfile('^'),[[0,-32],[32,-32],[32,0]]);
