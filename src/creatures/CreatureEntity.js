@@ -1,3 +1,5 @@
+import {mechanicalIdleVisual} from './MechanicalIdleVisual.js';
+import {watcherScanVisual} from './WatcherScanVisual.js';
 import {captureRobotShutdown,robotShutdownBlend} from './RobotShutdownBlend.js';
 import {groundedCutReaction} from './GroundedCutReaction.js';
 import {captureTurnEntry,turnEntryPose} from './CreatureTurnEntry.js';
@@ -214,7 +216,7 @@ export default class CreatureEntity extends EnemyBase {
   visual.pose=turnEntryPose(this,visual.pose);
   visual.pose=mechanicalCatchPose(this,clip,poseTime,creatureContactReactionPose(this,clip,poseTime,visual.pose));if(this.groundedCutReaction)visual.pose=groundedCutReaction(this.inspectionModel,visual.pose,{creatureId:this.creatureId,time:this.groundedCutReaction.time,dead:this.dead});visual.pose=robotShutdownBlend(this,visual.pose,clip,poseTime);return visual;
  }
- getRenderModelSceneVisual(screenScale=1){return creatureRenderVisual(this,this.getModelSceneVisual(),this.height*screenScale);}
+ getRenderModelSceneVisual(screenScale=1){return creatureRenderVisual(this,mechanicalIdleVisual(this,watcherScanVisual(this,this.getModelSceneVisual())),this.height*screenScale);}
  draw(ctx){
   drawCreatureRepair(ctx,this);drawSensoryPulse(ctx,this);drawCreatureSpray(ctx,this);drawCreatureElectricity(ctx,this);
   if(this.restrainingPlayer&&this.lastPlayer?.creatureRestraint?.owner===this){const p=this.lastPlayer,r=this.componentRects().find(r=>p.creatureRestraint.contactJoint?r.joint===p.creatureRestraint.contactJoint:r.component===p.creatureRestraint.componentId);if(r){ctx.save();ctx.strokeStyle='#b8b3a1';ctx.lineWidth=2;ctx.beginPath();const targetY=p.y-p.height*.8;ctx.moveTo(Math.max(r.x,Math.min(r.x+r.w,p.x)),Math.max(r.y,Math.min(r.y+r.h,targetY)));ctx.lineTo(p.x,targetY);ctx.stroke();ctx.restore();}}

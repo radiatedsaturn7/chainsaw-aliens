@@ -61,6 +61,72 @@ const fallbackProfile=id=>/glass|optic|lamp|light|screen/.test(id)?'lens':
  /cloth|fiber|linen|strap/.test(id)?'cloth':
  /dark|rubber|seal/.test(id)?'rubber':
  /rust|wear/.test(id)?'rust':/shell|paint|plate/.test(id)?'enamel':'brushed';
+// Expedition materials are generated from a stable seed: no extra image
+// payload or per-level texture copies. Variation represents surface
+// construction (mineral lamination, asphalt aggregate, masonry runoff, frost).
+const BIOME_SIZE=64,biomeDetailCache=new Map();
+function biomeProfile(id){
+ if(/asphalt|roadtar/.test(id))return 'asphalt';
+ if(/snow|icecap|windcrust|salt/.test(id))return 'snow';
+ if(/glassice/.test(id))return 'ice';
+ if(/slate|quartz|rubble|gneiss|glacial/.test(id))return 'rock';
+ if(/concrete/.test(id))return 'masonry';
+ return null;
+}
+function terrainTexel(profile,x,y){
+ const a=noise(x,y,47),b=noise(x>>2,y>>2,81),c=noise(x>>3,y>>3,119);
+ const coarse=(b-.5)*.65+(c-.5)*.35;
+ switch(profile){
+  case 'rock':{
+   const layer=Math.sin(y*.36+Math.sin(x*.13)*2.4+.5*Math.sin(x*.41)+.6*Math.sin(y*.12));
+   const vein=Math.max(0,1-Math.abs(Math.sin(y*.22+x*.06+.7*Math.sin(x*.21)))*5);
+   return [225+layer*17+coarse*40+(a-.5)*19-vein*25, layer*.35+coarse*.7+(a-.5)*.14, 2, 8];
+  }
+  case 'snow':{
+   const drift=Math.sin(y*.26+1.8*Math.sin(x*.10));
+   return [242+drift*6+coarse*18+(a-.5)*8,drift*.18+coarse*.35,-2,4];
+  }
+  case 'ice':{
+   const seam=Math.max(0,1-6*Math.abs(Math.sin(x*.13+y*.21+.7*Math.sin(y*.18))));
+   return [227+seam*18+coarse*26+(a-.5)*15,seam*.24+coarse*.4,-4,8];
+  }
+  case 'asphalt':{
+   const patch=Math.sin(x*.12+y*.036)*Math.cos(y*.13);
+   return [209+coarse*23+patch*12+(a-.5)*38-(a>.95?16:0),coarse*.2+(a-.5)*.8,1,2];
+  }
+  case 'masonry':{
+   const streak=noise(x>>1,1,23),runoff=Math.max(0,streak-.6)*(1-y/BIOME_SIZE)*90;
+   const chips=noise(x,y,18)>.96?25:0;
+   return [230+coarse*35+(a-.5)*18-runoff-chips,coarse*.3+(a-.5)*.3-chips*.012,1,-3];
+  }
+ }
+}
+function biomeMaps(profile){
+ if(!biomeDetailCache.has(profile)){
+  const n=BIOME_SIZE,p=Array.from({length:n*n},(_,i)=>terrainTexel(profile,i%n,Math.floor(i/n)));
+  const get=(x,y)=>p[((y+n)%n)*n+((x+n)%n)][1];
+  const color=p.map(([v,h,r,b])=>'#'+hex(v+r)+hex(v)+hex(v+b));
+  const normals=p.map((_,i)=>{
+   const x=i%n,y=Math.floor(i/n),dx=(get(x+1,y)-get(x-1,y))*.42,dy=(get(x,y+1)-get(x,y-1))*.42;
+   const length=Math.hypot(dx,dy,1);
+   return '#'+hex(127.5*(1-dx/length))+hex(127.5*(1+dy/length))+hex(127.5*(1+1/length));
+  });
+  biomeDetailCache.set(profile,{color,normals});
+ }
+ return biomeDetailCache.get(profile);
+}
+function applyExpeditionMaterialDetail(model){
+ if(!model.name?.startsWith('Expedition —'))return;
+ const used=new Set(model.faces.map(f=>f.material));
+ for(const m of model.materials){
+  if(!used.has(m.id))continue;
+  const profile=biomeProfile(m.id.toLowerCase());if(!profile)continue;
+  const {color,normals}=biomeMaps(profile);
+  m.texture={width:BIOME_SIZE,height:BIOME_SIZE,pixels:[...color],sampling:'linear-mipmap'};
+  if(!m.automotive?.normal&&!m.surfaceMaps?.normalMap)m.automotive={preset:'gltf-pbr',doubleSided:true,normalStrength:.72,...m.automotive,normal:{width:BIOME_SIZE,height:BIOME_SIZE,pixels:[...normals],sampling:'linear-mipmap'}};
+ }
+}
+
 export function textureSceneryModel(model){
  const used=new Set(model.faces.map(f=>f.material));
  for(const material of model.materials){
@@ -69,5 +135,6 @@ export function textureSceneryModel(model){
   // Do not share a mutable pixel array between stock models or material slots.
   material.texture={width:SIZE,height:SIZE,pixels:[...pixelsFor(profile)],sampling:'linear-mipmap'};
  }
+ applyExpeditionMaterialDetail(model);
  return model;
 }

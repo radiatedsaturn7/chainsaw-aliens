@@ -1,3 +1,4 @@
+import {LabSceneLighting} from './LabSceneLighting.js';
 import {LabDoorScene3D} from './LabDoorScene3D.js';
 import {LevelTerrain3D} from './LevelTerrain3D.js';
 import {hideCaitVisuals,disposeCaitVisuals} from '../combat/CaitFinisherVisuals.js';
@@ -37,6 +38,16 @@ export function creaturePlacementInView(p,view,perspective=false){
  const r=projectLevelSceneRect(p,view,perspective),margin=Math.max(160,r.w,r.h);
  return r.x+r.w+margin>=view.x&&r.x-margin<=view.x+view.width&&r.y+r.h+margin>=view.y&&r.y-margin<=view.y+view.height;
 }
+// Static generated lab scenery is authored in known bounds. Keep distant
+// bays out of the live scene instead of building all 884 tiles of props
+// at once. A generous margin covers near-plane depth and camera changes;
+// hand-positioned/scaled or animated placements retain the normal path.
+export function generatedLabSceneryInView(p,view,perspective=false){
+ if(p.labTheme!==true||p.actor||p.pose||p.model?.clip||p.rotation||
+    p.model?.position?.some(x=>x!==0)||p.model?.rotation?.some(x=>x!==0)||p.model?.scale?.some(x=>x!==1))return true;
+ const r=projectLevelSceneRect(p,view,perspective),margin=Math.max(256,r.w*.26,r.h*.26);
+ return r.x+r.w+margin>=view.x&&r.x-margin<=view.x+view.width&&r.y+r.h+margin>=view.y&&r.y-margin<=view.y+view.height;
+}
 export class LevelScene3D {
  constructor({library=modelAssets}={}){this.library=library;this.entries=new Map();this.creatureVariants=new Map();this.creatureTexturePool=new ModelTexturePool();this.renderer=null;this.failed=false;}
  init(){
@@ -44,7 +55,7 @@ export class LevelScene3D {
   try{
    this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(1);
    this.renderer.outputColorSpace=T.SRGBColorSpace;
-   this.scene=new T.Scene();this.terrain=new LevelTerrain3D(this.scene);this.labDoorScene=new LabDoorScene3D(this.scene);this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
+   this.scene=new T.Scene();this.labLighting=new LabSceneLighting(this.scene);this.terrain=new LevelTerrain3D(this.scene);this.labDoorScene=new LabDoorScene3D(this.scene);this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
   }catch(error){this.failed=true;console.warn('3D level rendering unavailable; using artwork fallback',error);}
   return Boolean(this.renderer);
  }
@@ -57,10 +68,11 @@ export class LevelScene3D {
   this.ambient.intensity=2*settings.light;this.key.intensity=2.5*settings.light;this.key.position.set(c.x-300,-c.y+700,500);
   this.scene.background=new T.Color(settings.background);
   this.key.color.set(settings.tileStyle==='lab-blue'?0xc2e8ff:0xfff0da);
+  this.labLighting?.update(c,settings,this.ambient,this.key);
   this.terrain.update(settings.world,view,settings);
   this.labDoorScene.update(settings.world,view,settings);
   for(const p of placements){
-   if(!creaturePlacementInView(p,view,settings.perspective)){drawn.add(p.key??p);continue;}
+   if(!creaturePlacementInView(p,view,settings.perspective)||!generatedLabSceneryInView(p,view,settings.perspective)){drawn.add(p.key??p);continue;}
    const binding=normalizeModelBinding(p.model);if(!binding)continue;
    const model=this.library.get(binding.ref);if(!model)continue;
    if(model.kind==='rtg-native-character'){
@@ -125,5 +137,5 @@ export class LevelScene3D {
   const e=this.entries.get(key);if(e){disposeCaitVisuals(e);this.scene.remove(e.group);if(e.native)e.native.dispose();else disposeModelObject(e.root);this.entries.delete(key);}
   for(const [entry,owner]of this.creatureVariants)if(owner===key){this.creatureVariants.delete(entry);disposeModelObject(entry.root);}
  }
- dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.labDoorScene?.dispose();this.labDoorScene=null;this.terrain?.dispose();this.terrain=null;this.renderer?.dispose();this.renderer=null;}
+ dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.labLighting?.dispose();this.labLighting=null;this.labDoorScene?.dispose();this.labDoorScene=null;this.terrain?.dispose();this.terrain=null;this.renderer?.dispose();this.renderer=null;}
 }

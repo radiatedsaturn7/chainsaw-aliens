@@ -83,6 +83,23 @@ export function chainsawCutAngle(time){
 // Screen-space velocity is negative upward. Start releasing the jump pose
 // before the apex and finish as the descent gains speed.
 export function airborneFallWeight(velocityY){return smooth((velocityY+180)/440);}
+// Deliberate contact beats: brisk compression from the ground, a short
+// load-bearing hold, then a slower recovery. Time is local to the action.
+export function landingCompression(time,running=false){
+ const peak=running?.075:.15,hold=running?.105:.23,end=running?.42:.56;
+ return smooth(time/peak)*(1-smooth((time-hold)/(end-hold)));
+}
+// Not an airborne run cycle: the lead knee lifts and then both boots reach
+// back towards the floor as descent gathers speed. The same continuous
+// velocity envelope is used on both sides of the jump/fall state boundary.
+export function sampleAirborneLeg(lead,descent,tuck,travel){
+ const reach=smooth((descent-.32)/.68);
+ return lead?
+  {lift:tuck+.21*(1-reach)+.05*reach,stride:(.34-.08*reach)*travel}:
+  {lift:tuck*.68+.05*(1-reach),stride:(-.58+.42*reach)*travel};
+}
+export function groundTurnWeight(time){return smooth(time/.055)*(1-smooth((time-.055)/.145));}
+function recoilBeat(time){return smooth(time/.065)*(1-smooth((time-.075)/.245));}
 // Ease the foot into and out of ground contact, but keep its rearward
 // travel nearly uniform while bearing weight. Uneven contact velocity
 // looks like a skid against the stage even when the ankle stays low.
@@ -192,7 +209,7 @@ function applyGameplayDeath(rig,time,facing){
  return {pitch:0,yaw:0,roll:0,recoil:0,crouch:Math.max(0,hip-pelvis.position.y)};
 }
 const recoveryPoseCache=new WeakMap();
-export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
+export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,turnWeight=0,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
  // Blend against the real underlying stance so recovery releases cleanly to
  // movement/weapon use. The controller keeps jump and other interruptions live.
  if(creatureReaction?.id==='ground-recovery'&&state!=='dead'&&!combatAnimation){
@@ -248,10 +265,16 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  const crouch=Math.max(lowCut*.48,['crouch','crouchWalk'].includes(locomotion)?.34:locomotion==='land'?.17*Math.sin(Math.PI*clamp(t/.24,0,1)):0);
  pelvis.position.y-=crouch;pelvis.position.x+=Math.sin(gaitTime*.7)*.003;
  const landing=locomotion==='landBrace',runningLanding=['landRun','landRoll'].includes(locomotion);
- const landingWeight=landing?Math.sin(Math.PI*clamp(t/.56,0,1)):0;
- const impact=runningLanding?1-smooth(t/.42):0;
- const braking=locomotion==='brake',brakeWeight=braking?1-smooth(t/.26):0;
+ // Preserve exact legacy stances for aimed/contact actions, restraints,
+ // and authored injury reactions. Ordinary moves get the weight pass.
+ const weightPass=['idle','walk','run','dash','brake','land','landBrace','landRun','jump','fall','hurt'].includes(state)&&
+  cutWeight===0&&reaction.weight<=0&&brace===0;
+ const landingWeight=landing?(weightPass?landingCompression(t):Math.sin(Math.PI*clamp(t/.56,0,1))):0;
+ const impact=runningLanding?(weightPass?landingCompression(t,true):1-smooth(t/.42)):0;
+ const braking=locomotion==='brake',brakeWeight=braking?(weightPass?smooth(t/.055)*(1-smooth((t-.065)/.195)):1-smooth(t/.26)):0;
  const relaxed=(state==='idle'&&locomotion==='idle')||braking;
+ const pivotWeight=weightPass&&!airborne?clamp(turnWeight,0,1):0;
+ const injury=state==='hurt'&&weightPass&&!airborne?recoilBeat(t):0;
  const stationaryHeavyAttack=['chainsaw','flamethrower'].includes(state)&&['idle',state].includes(locomotion);
  const unarmed=!held&&weaponMode==='unarmed';
  const ready=held&&(relaxed||stationaryHeavyAttack)&&['chainsaw','flamethrower'].includes(weaponMode);
@@ -271,7 +294,8 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  if(sprint){
   const cutStride=1-.75*lowCut;
   const dash=locomotion==='dash',phase=sprintPhase;
-  pelvis.position.y-=((dash?.19:.10)+impact*.10-.025*Math.sin(phase*2))*(1-lowCut);
+  const load=(1-Math.cos(phase*2))*.5;
+  pelvis.position.y-=((weightPass?(dash?.162:.072)+.047*load:(dash?.19:.10)-.025*Math.sin(phase*2))+impact*.10)*(1-lowCut);
   rotate('root',((unarmed?(dash?.35:.18):dragging?.72:dash?.68:.48)+impact*.18)*cutStride,Math.sin(sprintPhase)*.045*cutStride);
   for(const foot of feet){
    const step=phase+(foot.side==='L'?0:Math.PI);
@@ -302,13 +326,20 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  }
  const jumpRun=Math.abs(velocityX)>90,jumpPose=locomotion==='jump'&&!jumpRun,fallPose=locomotion==='fall';
  if(locomotion==='jump'||locomotion==='fall'){
-  const tuck=(motionDriven?.22:.22*smooth(t/.16))*(1-airMix)+.09*airMix,runPhase=Math.sin(gaitTime*Math.PI*2/.34);
+  const tuck=(motionDriven?.22:.22*smooth(t/.16))*(1-airMix)+.09*airMix;
   for(const foot of feet){
    if(jumpPose){const trailing=foot.side===(facing<0?'R':'L');foot.p.y+=tuck+(trailing?-.18:.06);foot.p.z+=trailing?-1.08:.18;}
    else{foot.p.y+=tuck;foot.p.z+=foot.side==='L'&&!jumpRun?-1.08:foot.side==='R'&&!jumpRun?0.18:0;}
-   if(jumpRun){const swing=runPhase*(foot.side==='L'?1:-1);if(swing>0){foot.p.z+=.82*swing;foot.p.y+=.48*swing;}else{foot.p.z+=1.12*swing;foot.p.y+=.08*swing;}}
+   if(jumpRun&&weightPass){
+    const forward=(velocityX*facing)<0?-1:1,lead=foot.side===(forward<0?'R':'L');
+    const boot=sampleAirborneLeg(lead,airMix,tuck,smooth(Math.abs(velocityX)/180));
+    foot.p.y+=boot.lift-tuck;foot.p.z+=boot.stride*forward;
+   }else if(jumpRun){
+    const swing=Math.sin(gaitTime*Math.PI*2/.34)*(foot.side==='L'?1:-1);
+    if(swing>0){foot.p.z+=.82*swing;foot.p.y+=.48*swing;}else{foot.p.z+=1.12*swing;foot.p.y+=.08*swing;}
+   }
   }
-  rotate('spine03',jumpRun?.3:-.06+.13*airMix);
+  rotate('spine03',jumpRun?(weightPass?.27-.22*airMix:.3):-.06+.13*airMix);
  }
  if(flipping){
   const tuck=smooth(flipTime/.12)*(1-smooth((flipTime-.42)/.18));
@@ -328,6 +359,8 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
    foot.p.lerp(new T.Vector3(neutral.x,neutral.y+(foot.side==='L'?.24:.14),neutral.z+.18),reaction.weight);
   }
  }
+ if(pivotWeight){pelvis.position.y-=pivotWeight*.027;rotate('root',-.046*pivotWeight,facing*.065*pivotWeight);}
+ if(injury){pelvis.position.y-=injury*.035;pelvis.position.z-=injury*.035;}
  if(locomotion!=='walk'&&locomotion!=='dead')for(const foot of feet){
   foot.p.x=(foot.side==='L'?1:-1)*(ready?.105:relaxed?.16:.10);
   limb(rig,'upperleg01_'+foot.side,'lowerleg01_'+foot.side,'foot_'+foot.side,foot.p,ready&&foot.side===(facing<0?'L':'R')?new T.Vector3(facing<0?1:-1,0,1):new T.Vector3(0,0,1));
@@ -347,7 +380,9 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
   rotate('head',0,-towardCamera*(ready?Math.PI/4:.28)*(1-fallWeight));
  }
  if(brace>0){rotate('spine03',(-.20+pull*.035)*brace);rotate('spine02',0,Math.sin(gaitTime*4.5)*.035*brace);rotate('head',.10*brace);}
- if(state==='hurt')rotate('spine03',-.14*Math.sin(Math.PI*clamp(t/.32,0,1)),.08);
+ if(pivotWeight){rotate('spine03',.055*pivotWeight,-facing*.12*pivotWeight);rotate('head',0,facing*.12*pivotWeight);}
+ if(injury){rotate('spine03',-.23*injury,.12*injury);rotate('spine02',-.12*injury);rotate('head',.18*injury,-.08*injury);}
+ else if(state==='hurt'&&!weightPass)rotate('spine03',-.14*Math.sin(Math.PI*clamp(t/.32,0,1)),.08);
  const heavy=weaponMode==='chainsaw'||weaponMode==='flamethrower';
  const aimedFlame=held&&weaponMode==='flamethrower'&&['flamethrower','attack'].includes(state);
  // Dash attacks keep the stride-driven two-handed carry instead of the cut overlay.

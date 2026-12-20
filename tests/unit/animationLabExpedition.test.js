@@ -86,3 +86,20 @@ test('reopening stock repeated backgrounds joins them without replacing hand-edi
  assert.deepEqual(l.tiles,originalTiles);assert.deepEqual(l.regions,originalDoors);
  const reopened=structuredClone(l);assert.deepEqual(addAnimationLabRooms(l),reopened);
 });
+
+test('stock enclosed rooms fill their bay without overwriting adjusted authored placements',()=>{
+ const l=addAnimationLabRooms(levelFixture());
+ for(const room of l.combatTest.rooms.filter(r=>['dock','office','hospital'].includes(r.id))){
+  const p=l.decals.find(p=>p.id==='lab-room-'+room.id+'-'+room.id+'-62');
+  assert.equal(p.x,room.minX+31);assert.equal(p.w,962);assert.equal(p.h,620);
+  // An exact old generated wall upgrades, but an edited one does not.
+  Object.assign(p,{x:room.minX+62,y:room.floorY-560,w:900,h:560,baseW:900,baseH:560});
+  if(room.id==='office')p.rotation=2;
+ }
+ addAnimationLabRooms(l);
+ for(const room of l.combatTest.rooms.filter(r=>['dock','office','hospital'].includes(r.id))){
+  const p=l.decals.find(p=>p.id==='lab-room-'+room.id+'-'+room.id+'-62');
+  assert.equal(p.w,room.id==='office'?900:962);
+ }
+ const saved=structuredClone(l);assert.deepEqual(addAnimationLabRooms(l),saved);
+});

@@ -62,11 +62,25 @@ function upgradeGeneratedTowerRamp(level,size){
  level.tiles=rows.map(row=>row.join(''));
 }
 
+// Give the stock enclosed rooms a full wall instead of an isolated diorama.
+function fitStockIndustrialWalls(level){
+ for(const room of level.combatTest?.rooms??[]){
+  if(!['dock','office','hospital'].includes(room.id))continue;
+  const ref=ASSETS[room.id],id='lab-room-'+room.id+'-'+room.id+'-62';
+  const original=level.decals?.find(p=>p.id===id&&p.name===ref&&p.model?.ref===ref&&
+   p.x===room.minX+62&&p.y===room.floorY-560&&p.w===900&&p.h===560&&p.baseW===900&&p.baseH===560&&
+   p.depth===-140&&p.rotation===0&&p.anchor==='bottom'&&p.labTheme===true&&
+   !p.model.clip&&(!p.model.position||p.model.position.every(x=>x===0))&&
+   (!p.model.rotation||p.model.rotation.every(x=>x===0))&&(!p.model.scale||p.model.scale.every(x=>x===1)));
+  if(original){original.x=room.minX+31;original.y=room.floorY-620;original.w=original.baseW=962;original.h=original.baseH=620;}
+ }
+}
 // Append scenery rooms beyond the established creature bays. Existing encounter
 // coordinates, destructible terrain, and the flat finisher arena stay intact.
 export function addAnimationLabRooms(level) {
  const size=level.tileSize||32;
  upgradeGeneratedTowerRamp(level,size);
+ fitStockIndustrialWalls(level);
  if(level.combatTest?.rooms?.some(r=>r.id==='tundra'))return upgradeGeneratedVistas(level,size);
  const existing=level.combatTest?.rooms?.some(r=>r.id==='dock');
  const originalStops=existing?0:4;
@@ -125,5 +139,6 @@ export function addAnimationLabRooms(level) {
   level.decals.push(vista(room,ref,size));
  }
  level.tiles=rows.map(row=>row.join(''));
+ fitStockIndustrialWalls(level);
  return level;
 }

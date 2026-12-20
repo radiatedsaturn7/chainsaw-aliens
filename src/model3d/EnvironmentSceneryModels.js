@@ -1,5 +1,6 @@
 import * as T from '../vendorBridge/three.js';
 import {EXPEDITION_SCENERY,expeditionRecipes} from './ExpeditionScenery.js';
+import {industrialSceneryModel} from './IndustrialSceneryDetail.js';
 import {textureSceneryModel} from './ScenerySurfaceTextures.js';
 import {sceneryBuilder} from './SceneryGeometry.js';
 import {levelTileProfile} from './LevelTerrain3D.js';
@@ -227,6 +228,6 @@ const recipes={...expeditionRecipes,dock,office,hospital,tower,chair,desk,bench,
 export function environmentSceneryModel(ref) {
  const key=Object.keys(ENVIRONMENT_SCENERY).find(k=>ENVIRONMENT_SCENERY[k]===ref);
  if(!key)return null;
- if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,textureSceneryModel(b.model));}
+ if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,Object.hasOwn(expeditionRecipes,key)?textureSceneryModel(b.model):industrialSceneryModel(b,key));}
  return cache.get(ref);
 }

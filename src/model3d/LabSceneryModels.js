@@ -1,5 +1,5 @@
 import * as T from '../vendorBridge/three.js';
-import {textureSceneryModel} from './ScenerySurfaceTextures.js';
+import {industrialSceneryModel} from './IndustrialSceneryDetail.js';
 import {sceneryBuilder as builder} from './SceneryGeometry.js';
 import {skinVertices,sampleAnimation} from './ModelRig.js';
 import {creatureInspectionModel} from '../creatures/CreatureModels.js';
@@ -19,7 +19,7 @@ function core(){
  }
  for(const sign of [-1,1]){box(.28,1.05,.38,[sign*.9,-1.91,-.15]);box(.1,.5,.42,[sign*.9,-1.9,.05],'glow');}
  box(3.5,.28,.85,[0,-2.3,-.12]);box(1.1,.3,.2,[0,1.98,.02],'dark');box(.75,.07,.22,[0,1.98,.03],'warning');
- return b.model;
+ return industrialSceneryModel(b,'labCore');
 }
 function wall(){
  const b=builder(LAB_SCENERY.wall),{box,add}=b;
@@ -29,9 +29,9 @@ function wall(){
  box(4.8,.17,.3,[0,-2.2,0],'steel');
  for(let x=-1.7;x<1.8;x+=.18)box(.07,.38,.06,[x,-1.75,.02],'dark');
  for(const y of [1.65,1.88])add(new T.CylinderGeometry(.06,.06,4.7,10),'steel',[0,y,.05],[0,0,Math.PI/2]);
- return b.model;
+ return industrialSceneryModel(b,'labWall');
 }
-function pipe(){const b=builder(LAB_SCENERY.pipe);b.add(new T.CylinderGeometry(.12,.12,5,16),'shell',[0,0,0],[0,0,Math.PI/2]);for(const x of [-2,-1,0,1,2]){b.add(new T.CylinderGeometry(.17,.17,.1,16),'steel',[x,0,0],[0,0,Math.PI/2]);b.box(.14,.45,.12,[x,-.18,-.08],'dark');}return b.model;}
+function pipe(){const b=builder(LAB_SCENERY.pipe);b.add(new T.CylinderGeometry(.12,.12,5,16),'shell',[0,0,0],[0,0,Math.PI/2]);for(const x of [-2,-1,0,1,2]){b.add(new T.CylinderGeometry(.17,.17,.1,16),'steel',[x,0,0],[0,0,Math.PI/2]);b.box(.14,.45,.12,[x,-.18,-.08],'dark');}return industrialSceneryModel(b,'labPipe');}
 function mound(){
  const b=builder(LAB_SCENERY.mound),source=creatureInspectionModel('display',1);
  // Bake the existing articulated humanoid machine into varied inert poses.
@@ -47,7 +47,7 @@ function mound(){
  }
  // Broken cables, detached plating and chassis fragments bind the pile together.
  for(let i=0;i<12;i++)b.add(new T.TorusGeometry(.15+(i%3)*.025,.014,5,14,Math.PI*1.4),'dark',[(i%6-2.5)*.65,.08+Math.floor(i/6)*.18,.2+(i%2)*.15],[Math.PI/2,0,i*.6]);
- return b.model;
+ return industrialSceneryModel(b,'labMound');
 }
-export function labSceneryModel(ref){if(!Object.values(LAB_SCENERY).includes(ref))return null;if(!cache.has(ref))cache.set(ref,textureSceneryModel(ref===LAB_SCENERY.core?core():ref===LAB_SCENERY.wall?wall():ref===LAB_SCENERY.pipe?pipe():mound()));return cache.get(ref);}
+export function labSceneryModel(ref){if(!Object.values(LAB_SCENERY).includes(ref))return null;if(!cache.has(ref))cache.set(ref,(ref===LAB_SCENERY.core?core():ref===LAB_SCENERY.wall?wall():ref===LAB_SCENERY.pipe?pipe():mound()));return cache.get(ref);}
 export function labSceneryPlacement(kind,x,y,w,h,depth){return {id:'lab-'+kind+'-'+x+'-'+y,name:LAB_SCENERY[kind],model:{ref:LAB_SCENERY[kind]},x,y,w,h,baseW:w,baseH:h,anchor:kind==='mound'?'bottom':'center',depth,rotation:0};}

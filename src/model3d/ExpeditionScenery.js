@@ -7,7 +7,25 @@ export const EXPEDITION_SCENERY={
 const WIDTH=16;
 function mat(b,id,name,color,metalness=0,roughness=.90){b.model.materials.push({id,name,color,automotive:{metalness,roughness}});}
 function box(b,w,h,d,x,y,z,m){b.box(w,h,d,[x,y,z],m);}
-function block(b,r,x,y,z,s,m,rot=0){b.add(new T.DodecahedronGeometry(r,0).scale(...s),m,[x,y,z],[.17,rot,.12]);}
+function block(b,r,x,y,z,s,m,rot=0){
+ // Distorted fractured blocks: deterministic, differently worn silhouettes.
+ const g=new T.DodecahedronGeometry(r,1),a=g.attributes.position;
+ for(let i=0;i<a.count;i++){
+  const px=a.getX(i)/r,py=a.getY(i)/r,pz=a.getZ(i)/r;
+  const f=1+.12*Math.sin(px*4.8+py*3.3+x*7.1)+.07*Math.cos(pz*5.7-py*2.2+z*8.3);
+  a.setXYZ(i,px*r*f,py*r*f,pz*r*f);
+ }
+ g.computeVertexNormals();b.add(g.scale(...s),m,[x,y,z],[.17,rot,.12]);
+}
+function iceSpike(r,h,seed){
+ const g=new T.CylinderGeometry(.012*r,r,h,9,3),a=g.attributes.position;
+ for(let i=0;i<a.count;i++){
+  const t=(a.getY(i)+h/2)/h,px=a.getX(i),pz=a.getZ(i),angle=Math.atan2(pz,px);
+  const skew=Math.sin(seed*1.7)*r*.42*t*t,f=1+.18*Math.sin(angle*3+seed)+.08*Math.cos(t*6+angle);
+  a.setXYZ(i,px*f+skew,a.getY(i),pz*f+Math.cos(seed)*r*.18*t*t);
+ }
+ g.computeVertexNormals();return g;
+}
 function terrain(b){
  mat(b,'concreteDistant','Blue-gray stone and concrete','#313e4d');
  mat(b,'concreteRubble','Fractured slate and rubble','#536676');
@@ -40,11 +58,11 @@ function cave(b){
    arch.map((y,i)=>[i-8,y+.61,-4.0])],'concreteDistant');
  for(const i of [1,2,4,6,7,10,12,13,15]){
   const h=.36+((i*7)%11)*.068;
-  b.add(new T.ConeGeometry(.12+(i%4)*.038,h,6),'glassIce',[i-8+.23,arch[i]-.33-h*.5,-1.74],[Math.PI,0,.14*Math.sin(i)]);
+  b.add(iceSpike(.12+(i%4)*.038,h,i),'glassIce',[i-8+.23,arch[i]-.33-h*.5,-1.74],[Math.PI,0,.14*Math.sin(i)]);
  }
- for(const [x,h] of [[-7.25,1.32],[-5.7,.48],[-2.8,.68],[2.18,.48],[3.78,1.28],[6.5,1.74],[7.45,2.52]]){
+ for(const [x,h] of [[-7.25,1.32],[-5.7,.48],[-2.8,.68],[2.18,.48],[3.78,1.28],[6.5,1.74],[7.38,2.52]]){
   block(b,.50,x,.23,-1.69,[1.44,.73,1],'concreteRubble',x);
-  for(let j=0;j<3;j++)b.add(new T.ConeGeometry(h*(.12-j*.024),h*(1-j*.22),5),'glassIce',[x+j*.27-.21,h*(1-j*.22)*.50,-1.31+j*.075],[0,x,.17*(j-1)]);
+  for(let j=0;j<3;j++)b.add(iceSpike(h*(.12-j*.024),h*(1-j*.22),x*3+j),'glassIce',[x+j*.27-.21,h*(1-j*.22)*.50,-1.31+j*.075],[0,x,.17*(j-1)]);
  }
  for(const [x,y] of [[-6.7,.17],[-5.18,.0],[-3.2,.08],[.4,.01],[2.9,.1],[5.71,.08],[7.54,.09]])
   block(b,.34,x,y,-1.03,[1.52,.46,.79],'linenSnow',x);
@@ -74,11 +92,31 @@ function towers(b,ruined){
     box(b,.031,.54+(i%2)*.21,.03,x+.18,h+.49,z,'steel');}
    if(i===5)box(b,.72,.27,.28,x,h+.08,z,'steel');
   }
+  // Façades have structural returns, deeper floor bands, partial spandrels,
+  // and broken column stubs. Each building has its own damage pattern.
   const columns=w>.98?4:3,floors=Math.ceil(h/.48)-1;
+  const sideRail=ruined?'concreteRubble':'steel';
+  for(const sideSign of [-1,1]){
+   const height=ruined?h*(sideSign===1?.58+.09*(i%4):.77+.055*(i%3)):h-.16;
+   box(b,w*.055,height,.05,x+sideSign*w*.455,height/2-.06,front+.022,sideRail);
+  }
+  for(let floor=1;floor<floors;floor++){
+   if(ruined&&(floor+i)%4===0)continue;
+   const span=ruined?w*(.56+.11*((floor+i)%4)):w*.96;
+   box(b,span,.039,.055,x+(ruined?Math.sin(floor+i)*w*.095:0),floor*.48-.03,front+.026,sideRail);
+  }
   for(let r=0;r<floors;r++)for(let c=0;c<columns;c++){
    if(ruined&&((r*5+i*7+c)%9<3||i===2&&c===columns-1&&r>2))continue;
    const m=ruined?'dark':(i*3+r*7+c)%4?'glassNight':'steel';
-   box(b,w*.125,.19,.016,x+w*((c+.5)/columns-.5),.24+r*.48,front+.009,m);
+   const cx=x+w*((c+.5)/columns-.5),cy=.24+r*.48,ww=w*(i%3===1?.14:.125);
+   box(b,ww,.19,.016,cx,cy,front+.009,m);
+   if((i+r+c)%3===0){
+    box(b,ww+.02,.024,.035,cx,cy-.104,front+.028,sideRail);
+    if(!ruined)box(b,.018,.17,.022,cx,cy,front+.023,sideRail);
+   }
+   if(ruined&&(i*3+r+c)%11===0){
+    b.add(new T.BoxGeometry(ww*.98,.030,.045),'rust',[cx,cy,front+.036],[0,0,.31*((i+c)%3-1)]);
+   }
   }
  }
 }
@@ -96,8 +134,22 @@ function city(b){
  }
 }
 function ridge(b,levels,z,m){
- const upper=levels.map((y,i)=>[-8+16*i/(levels.length-1),y,z+.26*Math.sin(i*1.54)]);
- strip(b,[upper.map(([x,y,d])=>[x,-.24,d+.32]),upper.map(([x,y,d],i)=>[x,y*.49,d+.19+.13*Math.cos(i)]),upper],m);
+ const steps=3,upper=[];
+ for(let i=0;i<levels.length-1;i++)for(let k=0;k<steps;k++){
+  const t=k/steps,f=i+t,x=-8+16*f/(levels.length-1),base=levels[i]*(1-t)+levels[i+1]*t;
+  upper.push([x,base+.085*Math.sin(Math.PI*t)*Math.sin(f*7.3+z),z+.22*Math.sin(f*1.54)+.07*Math.sin(f*5.3)]);
+ }
+ upper.push([8,levels.at(-1),z+.22*Math.sin((levels.length-1)*1.54)]);
+ const rows=[0,.27,.52,.76,1].map((t,r)=>upper.map(([x,y,d],i)=>{
+  const interior=Math.sin(Math.PI*t);
+  return [x,-.24+(y+.24)*t+.105*interior*Math.sin(i*1.62+r*2.3+z),d+.32*(1-t)+.16*interior*Math.cos(i*.91+r*2.5)];
+ }));
+ const start=b.model.vertices.length;strip(b,rows,m);
+ // Height and exposure gently tint strata; never a high-contrast painted stripe.
+ for(const v of b.model.vertices.slice(start)){
+  const [x,y,d]=v.position,light=.80+.12*Math.min(1,Math.max(0,y)/3)+.04*Math.sin(x*1.3+d*3);
+  v.color=[light,light,Math.min(1,light+.025)];
+ }
 }
 function road(b){
  terrain(b);mat(b,'concreteAsphalt','Salt-worn asphalt','#293139');
@@ -164,7 +216,86 @@ function shallowVista(recipe){
   }
  };
 }
+// Flat fracture ribbons carry material seams along irregular source geometry.
+function fracture(b,pts,width,m){
+ const back=pts.map(([x,y,z])=>[x,y-width,z-.007]);
+ strip(b,[back,pts],m);
+}
+function polishCave(b){
+ mat(b,'concreteDeepSlate','Wet slate fissure','#242c3b');
+ mat(b,'concreteQuartz','Mineral seam','#8aa5b5');
+ mat(b,'glassIceEdge','Fresh fractured ice edge','#9cd6df',.16,.28);
+ const pts=[[-7.4,1.52],[-6.52,2.46],[-5.85,2.97],[-4.9,3.21],[-3.55,3.62],[-2.74,3.56],[-1.85,3.26],[-.64,2.97],[.43,3.51],[1.55,3.96],[2.62,4.58],[3.13,4.65],[4.08,4.55],[5.77,3.92],[6.85,2.94],[7.62,1.72]];
+ for(const [off,w,z,m] of [[.0,.13,-1.51,'concreteDeepSlate'],[.26,.045,-1.48,'concreteQuartz'],[-.14,.08,-1.44,'concreteDeepSlate']])
+  fracture(b,pts.map(([x,y],i)=>[x,y+off+.045*Math.sin(i*3.2+off*19),z+(i%3)*.055]),w,m);
+ ridge(b,[.93,.76,.43,.37,.16,.17,.24,.11,.08,.08,.11,.13,.28,.41,.53,.64,.94],-1.25,'concreteRubble');
+ fracture(b,[[3.4,.24,-1.16],[3.72,.28,-1.15],[4.35,.19,-1.12],[4.87,.21,-1.10],[5.86,.13,-1.11],[6.37,.31,-1.14],[7.08,.37,-1.13]],.042,'glassIceEdge');
+}
+function oldWindowBand(b,x,y,w,z,id,breakAt){
+ const a=x-w*.5,c=x+w*.5,cut=a+w*breakAt;
+ fracture(b,[[a,y,z],[cut,y-.022,z],[c,y+.030,z]],.032,id);
+}
+function polishCity(b){
+ mat(b,'concreteHaze','Cold hazy distant masonry','#49525e');
+ mat(b,'concreteScorch','Burnt façade','#322d30');
+ mat(b,'rustBridge','Oxidized bridge frame','#67423b',.25,.8);
+ for(const [x,w,h] of [[-6.88,1.08,3.21],[-5.14,.71,4.49],[-3.32,.91,3.80],[-1.22,1.46,3.90],[.56,.64,3.19],[2.04,1.25,4.6],[5.24,.98,4.01],[6.86,.83,3.71]])
+  box(b,w,h,.18,x,h/2-.17,-4.97,'concreteHaze');
+ for(const [i,[x,w,h,z]] of damaged.entries()){
+  const front=z+(.4+(i%3)*.18)/2+.023;
+  if(i!==1&&i!==8)for(const y of [h*.34,h*.62])oldWindowBand(b,x,y,w*.84,front,'concreteScorch',i%2?.68:.27);
+  if(i===2||i===4||i===7||i===9){const a=x-w*.31;fracture(b,[[a,h*.14,front],[a+w*.07,h*.37,front],[a-w*.10,h*.51,front],[a+w*.21,h*.79,front],[a+w*.13,h*.98,front]],.067,'concreteScorch');}
+ }
+ for(const [x,h,w,rot] of [[-6.7,.79,.85,-.21],[-5.34,.60,1.65,.07],[-4.3,.52,1.2,-.47],[5.07,.47,1.72,.16]]){
+  b.add(new T.BoxGeometry(w,.082,.32),'rustBridge',[x,h,-1.61],[0,0,rot]);
+  b.add(new T.BoxGeometry(.080,h,.095),'rustBridge',[x-w*.17,h*.48,-1.53],[0,0,rot+.45]);
+ }
+}
+function polishInterstate(b){
+ mat(b,'concreteRoadTar','Dark asphalt fracture repair','#171f27');
+ mat(b,'linenSalt','Grayed road salt','#859296');
+ mat(b,'concretePier','Overpass shadowed concrete','#414851');
+ for(const [x,y,w,tilt] of [[-5.18,2.63,4.88,.014],[-1.92,2.52,1.75,-.12],[5.91,2.57,3.8,-.044]]){
+  b.add(new T.BoxGeometry(w,.28,.41),'concretePier',[x,y,-4.05],[0,0,tilt]);
+  box(b,.28,y-.14,.31,x-w*.22,(y-.14)/2,-4.08,'concretePier');
+  b.add(new T.BoxGeometry(w,.045,.29),'linenSalt',[x,y+.156,-4.03],[0,0,tilt]);
+ }
+ for(const [x,z,p] of [[-6.32,-1.44,.69],[-3.60,-1.26,1.08],[-.20,-1.31,.82],[2.78,-1.28,.84],[6.59,-1.40,.54]]){
+  const pts=[[x-p,.0,z],[x-p*.25,.003,z+.14],[x,.001,z-.05],[x+p*.36,.003,z+.18],[x+p,.001,z+.05]];
+  strip(b,[pts.map(([a,y,d])=>[a,y+.001,d+.055]),pts],'concreteRoadTar');
+ }
+ for(const [x,w] of [[-6.0,.73],[-3.14,.38],[1.1,1.54],[3.64,.58],[6.15,.81]])box(b,w,.012,.17,x,-.005,-.91,'linenSalt');
+}
+function polishRooftop(b){
+ mat(b,'concreteFacadeHaze','Distant cold skyline','#404f61');
+ mat(b,'glassOfficeWarm','Emergency penthouse window','#756854',.19,.47);
+ mat(b,'steelDuctBright','Galvanized duct and cable trays','#69747b',.55,.61);
+ for(const [x,w,h] of [[-6.78,.95,3.86],[-4.32,.68,4.56],[-2.8,1.43,4.21],[-.92,.73,4.04],[.88,1.03,3.55],[3.4,.89,4.33],[6.69,1.16,4.49]]){
+  box(b,w,h,.14,x,h/2-.07,-4.94,'concreteFacadeHaze');
+  box(b,w*.70,.11,.12,x+w*.06,h+.01,-4.95,'concreteFacadeHaze');
+ }
+ for(const [i,[x,w,h,z]] of intact.entries())if(i%3!==1){
+  const front=z+(.4+(i%3)*.18)/2+.022;
+  oldWindowBand(b,x,h*.64,w*.94,front,'steelDuctBright',.62);
+  box(b,w*.13,.18,.015,x+w*.25,h*.54,front,'glassOfficeWarm');
+ }
+ box(b,2.57,.115,.24,-.21,.19,-1.55,'steelDuctBright');
+ box(b,.25,.47,.25,1.03,.33,-1.55,'steelDuctBright');
+ box(b,.275,.075,.28,1.03,.58,-1.55,'linenSnow');
+ fracture(b,[[-6.79,.43,-1.77],[-5.6,.43,-1.77],[-5.33,.26,-1.76],[-4.4,.26,-1.71],[-4.16,.52,-1.71]],.064,'steelDuctBright');
+}
+function polishTundra(b){
+ mat(b,'concreteGlacialHaze','Far cool glacial ridge','#697d93');
+ mat(b,'linenWindCrust','Sunlit wind-formed snow crust','#c3d6e5');
+ ridge(b,[1.87,2.61,3.75,3.47,2.98,2.92,3.10,3.67,4.29,4.02,3.44,3.10,2.80,3.41,3.63,2.81,2.16],-5.10,'concreteGlacialHaze');
+ // Exposed mountain bands are rendered via layered relief and mineral textures instead of floating dark graphic strokes.
+ for(const [x,w,z] of [[-6.2,1.3,-.98],[-3.6,.91,-.83],[-.31,2.16,-.99],[3.28,1.42,-1.02],[6.45,.81,-.97]]){
+  const edge=[[x-w*.5,.016,z],[x-w*.12,.092,z-.125],[x+w*.21,.095,z-.16],[x+w*.5,.029,z]];
+  strip(b,[edge.map(([a,y,d])=>[a,y-.024,d+.19]),edge],'linenWindCrust');
+ }
+}
+const layered=(base,details)=>shallowVista(b=>{base(b);details(b);});
 export const expeditionRecipes={
- iceCave:shallowVista(cave),destroyedCity:shallowVista(city),interstate:shallowVista(road),
- rooftopSkyline:shallowVista(roof),tundra:shallowVista(tundra)
+ iceCave:layered(cave,polishCave),destroyedCity:layered(city,polishCity),interstate:layered(road,polishInterstate),
+ rooftopSkyline:layered(roof,polishRooftop),tundra:layered(tundra,polishTundra)
 };

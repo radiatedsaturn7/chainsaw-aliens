@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as T from '../../src/vendorBridge/three.js';
-import {createGameplayRig,applyGameplayPose,chainsawCutAngle,gameplayWalkCycleTime,gameplaySprintTime,reachGameplayFoot,alignHeadKickFoot,sampleSprintFoot,gameplayGroundPeriod} from '../../src/characters/GameplayCharacterAnimation.js';
+import {createGameplayRig,applyGameplayPose,chainsawCutAngle,gameplayWalkCycleTime,gameplaySprintTime,reachGameplayFoot,alignHeadKickFoot,sampleSprintFoot,gameplayGroundPeriod,landingCompression,groundTurnWeight} from '../../src/characters/GameplayCharacterAnimation.js';
 import {gameplayLocomotion,gameplayVisualState,GAMEPLAY_CLIPS,GAMEPLAY_CHARACTERS} from '../../src/characters/GameplayCharacterCatalog.js';
 import {sampleFinisher} from '../../src/combat/CombatChoreography.js';
 import {normalizeActorEquipment,DEFAULT_ACTOR_EQUIPMENT} from '../../src/characters/ActorEquipment.js';
@@ -1007,4 +1007,41 @@ test('Cait high head kick keeps the toes raised through contact in either facing
    assert([...rig.bones.values()].every(b=>b.matrixWorld.elements.every(Number.isFinite)));
   }
  }
+});
+
+test('weight transfer peaks before mid-clip and releases at the original action duration',()=>{
+ for(const [running,peak,late,end] of [[false,.15,.4,.56],[true,.075,.26,.42]]){
+  const c=t=>landingCompression(t,running);
+  assert.equal(c(0),0);assert.equal(c(peak),1);assert.ok(c(late)<.6);assert.equal(c(end),0);
+ }
+ assert.equal(groundTurnWeight(0),0);assert.equal(groundTurnWeight(.055),1);
+ assert.equal(groundTurnWeight(.21),0);
+});
+
+test('travel jump stops cycling boots in midair; both sides of the apex preserve the same leg pose',()=>{
+ for(const {url} of Object.values(GAMEPLAY_CHARACTERS))for(const facing of [-1,1]){
+  const rig=rigFromGLB(url);
+  const sample=(velocityY,gaitTime)=>{
+   applyGameplayPose(rig,{state:velocityY<0?'jump':'fall',velocityX:facing*220,velocityY,gaitTime,facing});
+   return ['foot_L','foot_R'].map(name=>rig.root.worldToLocal(rig.bones.get(name).getWorldPosition(new T.Vector3())));
+  };
+  const lift=sample(-170,.12),same=sample(-170,.29),pre=sample(-.01,.29),post=sample(.01,.29),settle=sample(300,.44);
+  lift.forEach((p,i)=>assert.ok(p.distanceTo(same[i])<.006,'ordinary travel phase does not pump the boots'));
+  pre.forEach((p,i)=>assert.ok(p.distanceTo(post[i])<.002,'no leg-swap at the apex'));
+  assert.ok(settle[0].distanceTo(lift[0])>.10,'the lead boot extends for impact');
+ }
+});
+
+test('rapid mirrored turn shows a planted body weight transfer without delaying input facing',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ const create=()=>new NativeGameplayCharacter({descriptor:{actor:'companion'},gltf:{scene:rigFromGLB(GAMEPLAY_CHARACTERS['Cait Winter'].url).root,animations:[]}});
+ const c=create(),reference=create();
+ const draw=(actor,time,facing,state='idle')=>actor.update({time,facing,animationState:state,locomotion:state},()=>null);
+ const hips=actor=>actor.rig.bones.get('root').position.y;
+ draw(c,0,1);draw(reference,0,-1);draw(c,.17,1);draw(reference,.17,-1);
+ draw(c,.20,-1);draw(reference,.20,-1);assert.equal(c.lastFacing,-1);
+ draw(c,.255,-1);draw(reference,.255,-1);assert.ok(hips(c)<hips(reference)-.02);
+ draw(c,.41,-1);draw(reference,.41,-1);assert.ok(Math.abs(hips(c)-hips(reference))<1e-8);
+ draw(c,.42,1,'hurt');assert.equal(c.turnAt,null);
+ c.dispose();reference.dispose();
 });

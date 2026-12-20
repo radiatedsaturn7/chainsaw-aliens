@@ -9,7 +9,7 @@ export class LabDoorScene3D {
   const material=(color,roughness=.7,metalness=.22)=>{
    const m=new T.MeshStandardMaterial({color,roughness,metalness});materials.push(m);return m;
   };
-  const shell=material('#263746'), face=material('#4a6474'), seam=material('#141c25');
+  const shell=material('#343b3e',.83,.18), face=material('#59605a',.72,.32), seam=material('#141b1e');
   const accent=material('#68d9fa',.5,.05);
   const box=(parent,m,w,height,d,x,y,z)=>{
    const mesh=new T.Mesh(new T.BoxGeometry(w,height,d),m);
@@ -25,6 +25,13 @@ export class LabDoorScene3D {
    box(group,face,4,h,3,x,-h/2,z);
    box(group,accent,1.1,h-12,1,x,-h/2,z+2);
   }
+  const hazard=material('#a17e46',.81,.09);
+  box(group,seam,size-5,5,1.4,0,2,z+1.7);
+  for(let k=-1;k<=1;k++){
+   const stripe=box(group,hazard,4.5,2,1,k*6,2,z+2.65);stripe.rotation.z=Math.PI/6;
+  }
+  for(const sign of [-1,1])for(const t of [.16,.85])
+   box(group,seam,2.6,3,1,sign*(size/2-.9),-h*t,z+1.65);
   const leaves=[0,1].map(i=>{
    const leaf=new T.Group();group.add(leaf);
    leaf.position.set(0,i?-h:0,z-12);

@@ -4,7 +4,7 @@ import {throwKickSawState} from '../combat/CombatChoreography.js';
 import * as T from '../vendorBridge/three.js';
 import {GLTFLoader} from '../../vendor/three-addons/loaders/GLTFLoader.js';
 import {nativeCharacterDescriptor,updateJumpVariant} from './GameplayCharacterCatalog.js';
-import {createGameplayRig,applyGameplayPose,gameplayGroundPeriod} from './GameplayCharacterAnimation.js';
+import {createGameplayRig,applyGameplayPose,gameplayGroundPeriod,groundTurnWeight} from './GameplayCharacterAnimation.js';
 import {DEFAULT_ACTOR_EQUIPMENT,normalizeActorEquipment} from './ActorEquipment.js';
 import {builtinWeaponModel} from './WeaponModels.js';
 import {buildModelObject,disposeModelObject} from '../model3d/ModelRender.js';
@@ -131,6 +131,15 @@ export class NativeGameplayCharacter {
   const mode=unarmed?'unarmed':visual.weaponMode||(['ignitir','flamethrower'].includes(state)?state:'chainsaw');
   const equipment=normalizeActorEquipment(unarmed?[]:visual.equipment??DEFAULT_ACTOR_EQUIPMENT),active=equipment.filter(e=>state!=='dead'&&e.modes.includes(mode)&&!(visual.sawDeployed&&mode!=='ignitir'));
   const cuttingContact=hasMechanicalContactPose(visual),firingFlame=mode==='flamethrower'&&['flamethrower','attack'].includes(state),contactDriven=cuttingContact||firingFlame;
+  // Facing responds on the input frame; only a brief planted weight shift
+  // follows the mirrored turn. Never apply this to an authoritative contact.
+  const canPivot=!visual.preview&&!backwards&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
+   ['idle','walk','run','brake'].includes(state)&&state===locomotion;
+  const facing=visual.facing<0?-1:1;
+  if(!canPivot)this.turnAt=null;
+  else if(this.lastFacing&&this.lastFacing!==facing)this.turnAt=absolute;
+  this.lastFacing=visual.preview?null:facing;
+  const turnWeight=this.turnAt!=null?groundTurnWeight(absolute-this.turnAt):0;
   const smoothGround=unarmed&&!visual.preview&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
    flipTime===null&&state===locomotion&&(state==='idle'||state==='brake'||gameplayGroundPeriod(state)!==null);
   if(smoothGround){
@@ -144,7 +153,7 @@ export class NativeGameplayCharacter {
   }
   const groundPeriod=smoothGround&&gameplayGroundPeriod(locomotion);
   const groundCycleTime=groundPeriod?(this.groundStride.phase*groundPeriod+absolute-this.groundStride.anchor)%groundPeriod:undefined;
-  const pose=applyGameplayPose(this.rig,{state,weaponMode:mode,locomotion:flipTime!==null?'somersault':locomotion,time:state==='dead'?stateTime:contactDriven?absolute:flipTime??stateTime,gaitTime:absolute,groundCycleTime,aimX:visual.aimX??1,aimY:visual.aimY??0,held:active.length>0,facing:visual.facing,velocityX:visual.velocityX,velocityY:visual.velocityY,mechanicalThrustWeight:visual.mechanicalThrustWeight,mechanicalCutWeight:visual.mechanicalCutWeight,mechanicalDownwardWeight:visual.mechanicalDownwardWeight,mechanicalOverheadWeight:visual.mechanicalOverheadWeight,mechanicalSustainedWeight:visual.mechanicalSustainedWeight,mechanicalSustainedHeight:visual.mechanicalSustainedHeight,creatureReaction:visual.creatureReaction,restraintWeight:visual.restraintWeight,combatAnimation:visual.combatAnimation||(state.startsWith('finisher-')?{id:state.slice(9),time:stateTime}:null)});
+  const pose=applyGameplayPose(this.rig,{state,weaponMode:mode,locomotion:flipTime!==null?'somersault':locomotion,time:state==='dead'?stateTime:contactDriven?absolute:flipTime??stateTime,gaitTime:absolute,groundCycleTime,turnWeight,aimX:visual.aimX??1,aimY:visual.aimY??0,held:active.length>0,facing:visual.facing,velocityX:visual.velocityX,velocityY:visual.velocityY,mechanicalThrustWeight:visual.mechanicalThrustWeight,mechanicalCutWeight:visual.mechanicalCutWeight,mechanicalDownwardWeight:visual.mechanicalDownwardWeight,mechanicalOverheadWeight:visual.mechanicalOverheadWeight,mechanicalSustainedWeight:visual.mechanicalSustainedWeight,mechanicalSustainedHeight:visual.mechanicalSustainedHeight,creatureReaction:visual.creatureReaction,restraintWeight:visual.restraintWeight,combatAnimation:visual.combatAnimation||(state.startsWith('finisher-')?{id:state.slice(9),time:stateTime}:null)});
   // Mechanical stance weights already blend in simulation. Firing aim is also
   // authoritative for the stream. A second render-only lag separates visible
   // hands/weapon from the current-pose damage segment or flame origin.

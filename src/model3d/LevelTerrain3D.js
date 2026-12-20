@@ -17,6 +17,11 @@ function terrainDetail(profile){
   if(profile==='ice')v+=12*Math.sin((x+y)*.45)+7*Math.sin(y*.8);
   if(profile==='snow')v=242+noise*.55;
   if(profile==='asphalt')v=205+noise*2-(noise>8?21:0);
+  if(profile==='steel'){
+   const grain=((x+3)*17)%11-5, pit=(x*13+y*29)%167===0?54:0;
+   const edge=Math.min(x,y,n-1-x,n-1-y), slots=(x%7<=2&&y>=7&&y<=22);
+   v=210+grain+noise*.9-pit+(edge===1?10:edge===0?-32:0)-(slots?72:0);
+  }
   if(profile==='concrete')v-=Math.abs(x-15-2*Math.sin(y*.31))<.55?27:0;
   pixels[k]=pixels[k+1]=pixels[k+2]=Math.max(0,Math.min(255,v));pixels[k+3]=255;
  }
@@ -24,17 +29,45 @@ function terrainDetail(profile){
  tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;
  return tex;
 }
+// Adjacent slices share contour samples: one fitted escarpment, not a
+// vertical stack of unrelated rocks. Hard ridges taper above the doorway.
+function cliffSlice(row,size,depth){
+ const positions=[], triangles=[],uv=[];
+ for(let i=0;i<=3;i++){
+  const y=row+i/3, taper=Math.min(1,Math.max(0,(16-y)/2.5));
+  const drift=.17*Math.sin(y*.58)+.08*Math.cos(y*1.39);
+  const width=(.85+taper*(.56+.42*Math.sin(y*.43+.6)+.13*Math.sin(y*2.6)))*size;
+  const front=depth/2+size*.10;
+  const ridge=[
+   [-.28,front-size*.50],
+   [-.04+drift,front+size*(.34+.09*Math.sin(y*1.8))],
+   [.31+drift,front+size*(.17+.12*Math.cos(y*1.2))],
+   [.64+drift,front+size*(.22+.14*Math.sin(y*.8+.8))],
+   [width/size,front-size*.13],
+   [width/size+.27*taper,-depth*.20]
+  ];
+  for(const [x,z] of ridge){positions.push(x*size,-i*size/3,z);uv.push(x*.65,y*.25);}
+  if(i>0)for(let k=0;k<ridge.length-1;k++){
+   const a=(i-1)*ridge.length+k,b=i*ridge.length+k;
+   triangles.push(a,b,a+1,a+1,b,b+1);
+  }
+ }
+ const geometry=new T.BufferGeometry();
+ geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setIndex(triangles);geometry.computeVertexNormals();
+ return geometry;
+}
 export class LevelTerrain3D{
  constructor(scene){this.scene=scene;this.group=new T.Group();scene.add(this.group);this.entries=new Map();this.geometries=new Map();
   this.biomes=new Map(Object.entries(BIOME_SURFACES).map(([id,{colors,detail}])=>{
    const materials=colors.map(color=>new T.MeshStandardMaterial({color,roughness:.91,metalness:0}));
    materials[1].map=terrainDetail(detail);
+   if(id==='ice-cave'||id==='tundra'){materials[3].flatShading=true;materials[3].map=terrainDetail(detail);materials[3].map.wrapS=materials[3].map.wrapT=T.RepeatWrapping;}
    return [id,materials];
   }));
-  this.shell=new T.MeshStandardMaterial({color:0x28536d,metalness:.6,roughness:.43});this.panel=new T.MeshStandardMaterial({color:0x356880,metalness:.5,roughness:.5});this.trim=new T.MeshStandardMaterial({color:0x76b4c4,metalness:.7,roughness:.3});this.light=new T.MeshStandardMaterial({color:0x9edfeb,emissive:0x237b97,emissiveIntensity:.7,roughness:.35});
+  this.shell=new T.MeshStandardMaterial({color:0x2d3f47,metalness:.34,roughness:.73});this.panel=new T.MeshStandardMaterial({color:0x596567,metalness:.24,roughness:.76,map:terrainDetail('steel')});this.trim=new T.MeshStandardMaterial({color:0x8c8e7f,metalness:.38,roughness:.59});this.light=new T.MeshStandardMaterial({color:0xffcd93,emissive:0xf29d56,emissiveIntensity:.92,roughness:.35});
  }
  clear(){for(const e of this.entries.values())this.group.remove(e);this.entries.clear();for(const g of this.geometries.values())g.dispose();this.geometries.clear();}
- geometry(tile,size,depth){const key=tile+':'+size+':'+depth;if(!this.geometries.has(key)){const shape=new T.Shape();levelTileProfile(tile,size).forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:1,bevelThickness:.45,bevelSize:.45,curveSegments:1});g.translate(0,0,-depth/2);this.geometries.set(key,g);}return this.geometries.get(key);}
+ geometry(tile,size,depth){const key=tile+':'+size+':'+depth;if(!this.geometries.has(key)){const shape=new T.Shape();levelTileProfile(tile,size).forEach(([x,y],i)=>i?shape.lineTo(x,y):shape.moveTo(x,y));shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:true,bevelSegments:1,bevelThickness:.68,bevelSize:.68,curveSegments:1});g.translate(0,0,-depth/2);this.geometries.set(key,g);}return this.geometries.get(key);}
  box(w,h,d){const key=[w,h,d].join(':');if(!this.geometries.has(key))this.geometries.set(key,new T.BoxGeometry(w,h,d));return this.geometries.get(key);}
  update(world,view,settings){
   const enabled=settings.tileStyle==='lab-blue'&&world;this.group.visible=Boolean(enabled);if(!enabled){if(this.entries.size)this.clear();return;}
@@ -52,6 +85,13 @@ export class LevelTerrain3D{
    if(tile==='#'){
     const natural=room?.id==='ice-cave'||room?.id==='tundra'||room?.id==='interstate';
     const panel=new T.Mesh(this.box(natural?size-.05:size-3,natural?size-.05:size-3,.6),biome?.[1]??this.panel);panel.position.set(size/2,-size/2,depth/2+.8);group.add(panel);
+    // A welded frame and bolt pads break the industrial panel grid. Only
+    // the silhouette row gets the extra geometry; surrounding bulk tiles
+    // keep the textured face alone for inexpensive scrolling.
+    if(!biome&&!LAB_TERRAIN_TILES.has(world.getTile(x,y-1))){
+     const frame=new T.Mesh(this.box(size-3,2.4,3.3),this.trim);frame.position.set(size/2,-2,depth/2+1.4);group.add(frame);
+     const bolt=new T.Mesh(this.box(2.5,2.5,1.6),this.shell);bolt.position.set(x%2?5:size-5,-size+5,depth/2+1.85);group.add(bolt);
+    }
     if(!LAB_TERRAIN_TILES.has(world.getTile(x,y-1))){
      const snow=room?.id==='ice-cave'||room?.id==='tundra', highway=room?.id==='interstate';
      const lipHeight=snow?5+(x%3)*1:1.5;
@@ -65,16 +105,9 @@ export class LevelTerrain3D{
    // Low-relief rocky ice face stays above the door clearance. The collision
    // wall is unchanged and the door jamb uses its original tile depth.
    if(biome&&edge&&(room.id==='ice-cave'||room.id==='tundra')){
-    const k='expedition-crag:'+size;
-    if(!this.geometries.has(k))this.geometries.set(k,new T.DodecahedronGeometry(size*.55,0));
-    const rock=new T.Mesh(this.geometries.get(k),biome[3]);
-    rock.position.set(size*(y%2?.35:.7),-size*.5,depth/2+size*.03);
-    rock.rotation.set(y*.57,y*.41,y*.19);rock.scale.set(1.35+y%3*.18,1.65,.85);group.add(rock);
-    // A second, deeper rock face carries the left cliff into the vista
-    // without invading the player's route or the lower door opening.
-    const shoulder=new T.Mesh(this.geometries.get(k),biome[0]);
-    shoulder.position.set(size*1.42,-size*.5,-depth*.20);
-    shoulder.rotation.set(y*.39,y*.47,-.51);shoulder.scale.set(1.6+y%4*.12,1.6,.95);group.add(shoulder);
+    const k='expedition-cliff:'+size+':'+depth+':'+y;
+    if(!this.geometries.has(k))this.geometries.set(k,cliffSlice(y,size,depth));
+    const cliff=new T.Mesh(this.geometries.get(k),biome[3]);cliff.userData.expeditionCliff=true;group.add(cliff);
    }
    this.group.add(group);this.entries.set(key,group);
   }
