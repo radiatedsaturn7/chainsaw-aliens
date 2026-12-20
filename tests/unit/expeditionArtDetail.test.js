@@ -80,3 +80,16 @@ test('destroyed skyline exposes snapped floors behind the collision lane',()=>{
  assert.ok(model.materials.find(m=>m.id==='concreteExposedFloor').automotive.normal);
  assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.rooftopSkyline).materials.some(m=>m.id==='concreteExposedFloor'));
 });
+
+test('Interstate viaduct exposes open space between three girders without entering the play lane',()=>{
+ const model=validateModelDocument(environmentSceneryModel(ENVIRONMENT_SCENERY.interstate));
+ const byId=new Map(model.vertices.map(v=>[v.id,v.position]));
+ const girders=model.faces.filter(f=>f.material==='steelOverpass');
+ assert.equal(girders.length,288,'three separate flange and web pairs plus two cross-braces per span');
+ const points=f=>f.vertices.map(i=>byId.get(i));
+ const longFaces=girders.map(points).filter(v=>Math.max(...v.map(p=>p[0]))-Math.min(...v.map(p=>p[0]))>.5);
+ assert.equal(longFaces.length,144);
+ for(const gap of [-.5964,-.5572])assert.ok(longFaces.every(v=>v.every(p=>p[2]<gap)||v.every(p=>p[2]>gap)));
+ assert.ok(girders.every(f=>f.vertices.every(i=>byId.get(i)[2]<-.525)));
+ assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.destroyedCity).materials.some(m=>m.id==='steelOverpass'));
+});

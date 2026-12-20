@@ -388,17 +388,54 @@ function polishInterstate(b){
  mat(b,'concreteRoadTar','Dark asphalt fracture repair','#171f27');
  mat(b,'linenSalt','Grayed road salt','#859296');
  mat(b,'concretePier','Overpass shadowed concrete','#414851');
- for(const [x,y,w,tilt] of [[-5.18,2.63,4.88,.014],[-1.92,2.52,1.75,-.12],[5.91,2.57,3.8,-.044]]){
-  b.add(new T.BoxGeometry(w,.28,.41),'concretePier',[x,y,-4.05],[0,0,tilt]);
-  const pierX=x-w*.22, top=y-.14, stem=.095+(x>0?.055:0);
+ mat(b,'steelOverpass','Dark painted overpass girders','#495766',.16,.78);
+ // Use a common deck datum so pitched spans keep their girders and frost attached.
+ for(const [x,y,w,tilt,fractured] of [[-5.38,2.63,4.48,.014,false],[-1.71,2.52,1.51,-.12,true],[5.91,2.57,3.8,-.044,true]]){
+  const c=Math.cos(tilt),sn=Math.sin(tilt);
+  const point=(u,v,z)=>[x+u*c-v*sn,y+u*sn+v*c,-4.10+z];
+  const piece=(l,h,d,u,v,z,m)=>b.add(new T.BoxGeometry(l,h,d),m,point(u,v,z),[0,0,tilt]);
+  const end=x<0?1:-1;
+  if(fractured){
+   // Closed deck thickness at the fracture, leaving open space beneath the lip.
+   const a=-end*w*.5,bx=end*w*.5,back=-.41,front=.41;
+   const edge=[[bx-end*.10,back],[bx+end*.038,-.18],[bx-end*.105,.06],[bx+end*.012,.26],[bx-end*.065,front]];
+   // Orient each skin outwards before converting to world coordinates.
+   const skin=(rows,axis,dir)=>{
+    const [origin,diagonal,next]=[rows[0][0],rows[1][1],rows[1][0]];
+    const u=new T.Vector3(...diagonal).sub(new T.Vector3(...origin));
+    const v=new T.Vector3(...next).sub(new T.Vector3(...origin));
+    if(u.cross(v).getComponent(axis)*dir<0)rows.reverse();
+    strip(b,rows.map(row=>row.map(p=>point(...p))),'concretePier');
+   };
+   const row=(u,y)=>edge.map(([,z])=>[u,y,z]);
+   const sample=y=>edge.map(([u,z])=>[u,y,z]);
+   skin([sample(.015),sample(.135)],0,end);
+   skin([row(a,.135),sample(.135)],1,1);
+   skin([row(a,.015),sample(.015)],1,-1);
+   for(const [i,z] of [back,front].entries()){
+    const [u]=edge[i===0?0:edge.length-1];
+    skin([[[a,.015,z],[u,.015,z]],[[a,.135,z],[u,.135,z]]],2,i===0?-1:1);
+   }
+   skin([[[a,.015,back],[a,.015,front]],[[a,.135,back],[a,.135,front]]],0,-end);
+  }else piece(w,.12,.82,0,.075,0,'concretePier');
+  for(const [i,z] of [-.31,-.025,.265].entries()){
+   const loss=fractured?[.36,.22,.48][i]:.06;
+   piece(w-loss,.185,.043,-end*loss*.46,-.077,z,'steelOverpass');
+   piece(w-loss,.035,.111,-end*loss*.46,-.179,z,'steelOverpass');
+  }
+  const spanLoss=fractured?.40:.03;
+  piece(w-spanLoss,.078,.067,-end*spanLoss*.46,.172,.334,'concretePier');
+  piece(w-spanLoss,.025,.056,-end*spanLoss*.46,.218,.334,'linenSalt');
+  for(const u of [-.33*w,.1*w])piece(.052,.086,.64,u,-.113,-.025,'steelOverpass');
+  const [pierX,top]=point(-w*.22,-.186,0);
+  const stem=.095+(x>0?.055:0);
   box(b,.59,.13,.51,pierX,.04,-4.08,'concretePier');
-  box(b,.52,.145,.42,pierX,top-.06,-4.08,'concretePier');
+  box(b,.57,.155,.79,pierX,top-.065,-4.10,'concretePier');
   const pierRows=[[.255,.08],[.209,.36],[.165,top*.56],[stem,top*.81],[.19,top-.048]].map(([half,yy],i)=>{
    const n=i%3===1?.036:0;return [[pierX-half,yy,-4.06],[pierX+n,yy,-3.846],[pierX+half,yy,-4.06]];
   });
   strip(b,pierRows,'concretePier');
   if(x<0)fracture(b,[[pierX-.13,.20,-3.84],[pierX-.043,.47,-3.84],[pierX-.02,.82,-3.84],[pierX+.10,1.23,-3.84]],.038,'concreteRoadTar');
-  b.add(new T.BoxGeometry(w,.045,.29),'linenSalt',[x,y+.156,-4.03],[0,0,tilt]);
  }
  for(const [x,z,p] of [[-6.32,-1.44,.69],[-3.60,-1.26,1.08],[-.20,-1.31,.82],[2.78,-1.28,.84],[6.59,-1.40,.54]]){
   const pts=[[x-p,.0,z],[x-p*.25,.003,z+.14],[x,.001,z-.05],[x+p*.36,.003,z+.18],[x+p,.001,z+.05]];
