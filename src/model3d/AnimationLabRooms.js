@@ -89,6 +89,17 @@ function fitStockServiceYard(level){
   x:room.minX+32,y:room.floorY-330,w:960,h:330,baseW:960,baseH:330,depth:-290,rotation:0,anchor:'bottom',labTheme:true});
  level.combatTest.serviceYardDressed=true;
 }
+// The outdoor yard has no overhead harness. Retire only the old untouched
+// placeholder, leaving placed or customized cable meshes completely alone.
+function retireStockTowerCable(level){
+ const room=level.combatTest?.rooms?.find(r=>r.id==='tower');if(!room||!level.decals)return;
+ const index=level.decals.findIndex(p=>p.id==='lab-room-tower-cables-830'&&p.labTheme===true&&p.name===ASSETS.cables&&
+  p.x===room.minX+830&&p.y===100&&p.w===130&&p.h===220&&p.baseW===130&&p.baseH===220&&p.depth===-90&&p.rotation===0&&
+  p.anchor==='bottom'&&p.model?.ref===ASSETS.cables&&!p.model.clip&&
+  !(p.model.position?.some(v=>v!==0)||p.model.rotation?.some(v=>v!==0)||p.model.scale?.some(v=>v!==1))&&
+  (p.alpha===undefined||p.alpha===1));
+ if(index!==-1)level.decals.splice(index,1);
+}
 // Append scenery rooms beyond the established creature bays. Existing encounter
 // coordinates, destructible terrain, and the flat finisher arena stay intact.
 export function addAnimationLabRooms(level) {
@@ -96,6 +107,7 @@ export function addAnimationLabRooms(level) {
  upgradeGeneratedTowerRamp(level,size);
  fitStockIndustrialWalls(level);
  fitStockServiceYard(level);
+ retireStockTowerCable(level);
  if(level.combatTest?.rooms?.some(r=>r.id==='tundra'))return upgradeGeneratedVistas(level,size);
  const existing=level.combatTest?.rooms?.some(r=>r.id==='dock');
  const originalStops=existing?0:4;
@@ -137,7 +149,7 @@ export function addAnimationLabRooms(level) {
  place(hospital,'lamp',470,35,70,-70,405);
  place(hospital,'trolley',935,80,100,100,720);
  place(tower,'tower',220,480,580,-210);
- place(tower,'locker',90,100,160);place(tower,'cables',830,130,220,-90,320);
+ place(tower,'locker',90,100,160);
  paintTowerRamp(rows,tower,size);
  place(tower,'crate',925,85,85,100,714);
  }

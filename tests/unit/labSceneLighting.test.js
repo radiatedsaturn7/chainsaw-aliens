@@ -106,11 +106,27 @@ test('grated deck is restricted to stock reactor and dock flat floors',()=>{
  terrain.update(w,{x:0,y:520,width:1360,height:210},{...settings,world:w});
  const deck=(x,tile)=>[...terrain.entries].find(([k])=>k.startsWith(x+':21:'+tile+':'))?.[1];
  assert(deck(4,'#').children.some(x=>x.material===terrain.serviceDeck));
- assert(deck(5,'^').children.every(x=>x.material!==terrain.serviceDeck));
+ assert(deck(5,'^').children.filter(x=>x.material===terrain.serviceDeck).every(x=>x.userData.labRampTread));
  assert(deck(33,'#').children.every(x=>x.material!==terrain.serviceDeck));
  const map=terrain.serviceDeck.map;
  assert.equal(map.image.width,64);
  assert(new Set(map.image.data).size>55);
  terrain.dispose();
  assert.equal(scene.children.length,0);
+});
+
+test('incline tread and leading edge follow both ramp profiles without changing tiles',()=>{
+ const s=new T.Scene(), terrain=new LevelTerrain3D(s);
+ const w={...world,getTile:(x,y)=>y===21?(['#','^','v'][x]??'#'):'.'};
+ terrain.update(w,{x:0,y:600,width:256,height:120},{...settings,world:w});
+ for(const [x,tile,sign] of [[1,'^',1],[2,'v',-1]]){
+  const group=[...terrain.entries].find(([k])=>k.startsWith(x+':21:'+tile+':'))[1];
+  const tread=group.children.find(c=>c.userData.labRampTread),edge=group.children.find(c=>c.userData.labRampEdge);
+  assert.equal(tread.rotation.z,sign*Math.PI/4);
+  assert.equal(edge.rotation.z,tread.rotation.z);
+  assert.equal(tread.position.y,-16+.91);
+  assert(edge.position.z>settings.tileDepth/2);
+  assert.equal(w.getTile(x,21),tile);
+ }
+ terrain.dispose();
 });

@@ -116,3 +116,17 @@ test('stock radio tower yard gains an editable distant backdrop without recreati
  tower.x+=1;addAnimationLabRooms(l);assert(!l.decals.some(p=>p.id===yard.id));
  tower.x-=1;addAnimationLabRooms(l);assert(l.decals.some(p=>p.id===yard.id));
 });
+
+test('old floating tower wiring is retired without deleting a customized placement or changing tiles',()=>{
+ const level=addAnimationLabRooms(levelFixture());
+ const tower=level.combatTest.rooms.find(r=>r.id==='tower'),name='Dark Props — Hanging cables';
+ const id='lab-room-tower-cables-830';
+ const old={id,name,model:{ref:name},x:tower.minX+830,y:100,w:130,h:220,baseW:130,baseH:220,depth:-90,rotation:0,anchor:'bottom',labTheme:true};
+ const tiles=structuredClone(level.tiles),regions=structuredClone(level.regions);
+ assert(!level.decals.some(p=>p.id===id));
+ level.decals.push(structuredClone(old));addAnimationLabRooms(level);
+ assert(!level.decals.some(p=>p.id===id));
+ level.decals.push({...old,model:{ref:name,position:[1,0,0]}});
+ addAnimationLabRooms(level);assert(level.decals.some(p=>p.id===id));
+ assert.deepEqual(level.tiles,tiles);assert.deepEqual(level.regions,regions);
+});

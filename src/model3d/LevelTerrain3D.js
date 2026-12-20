@@ -143,6 +143,17 @@ export class LevelTerrain3D{
      if(!biome&&x%4===1){const light=new T.Mesh(this.box(size*.5,1.5,1),this.light);light.position.set(size/2,-4,depth/2+1.4);group.add(light);}
     }
    }
+   // A texture cap and low edge strip follow the same slope as collision.
+   // Keep the strip at the front face, never in the character's walk plane.
+   if(tile==='^'||tile==='v'){
+    const angle=(tile==='^'?1:-1)*Math.PI/4, length=Math.SQRT2*size;
+    const tread=new T.Mesh(this.box(length-.5,.34,Math.max(1,depth-5)),biome?.[1]??this.serviceDeck);
+    tread.rotation.z=angle;tread.position.set(size/2,-size/2+.91,0);
+    tread.userData.labRampTread=true;group.add(tread);
+    const edge=new T.Mesh(this.box(length-.7,1.55,2.2),biome?.[2]??this.trim);
+    edge.rotation.z=angle;edge.position.set(size/2,-size/2-1.8,depth/2+.65);
+    edge.userData.labRampEdge=true;group.add(edge);
+   }
    // Low-relief rocky ice face stays above the door clearance. The collision
    // wall is unchanged and the door jamb uses its original tile depth.
    if(biome&&edge&&(room.id==='ice-cave'||room.id==='tundra')){
