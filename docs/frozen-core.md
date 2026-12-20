@@ -11,8 +11,14 @@ A standalone editable story chapter for Chainsaw Aliens. From the Level Editor, 
 - **Gas station:** Cait is behind the table. Survive three waves; then Cait joins and the return gates reopen. Defeat restarts the encounter at the station, rather than replaying the opening.
 - **Thermal lab:** return west with Cait. She breaks the steel seal. Drop down into decontamination, cross the acid on the existing one-way platforms, and climb back up the far side to pick up the flamethrower.
 
+## East Works
+
+The flamethrower finishes the opening chapter, not the whole run. Use the right-side ledges to climb out of the decontamination vault, retrace the route east through the station, then melt the packed-snow plug just beyond the station. The chainsaw cannot open it.
+
+In the Freight Concourse, the upper route crosses the Busbar Gantry and Switchgear Gallery. Down + Jump through the grate takes you into the Coolant Pump Hall and Filter Tunnels, then up the Spillway Riser. Both lanes join at Relay Control. Approach the counterweight control and use Interact to lift the heavy debris from the East Lookout passage. That lookout is the current eastern end, not the full-map finale. See [campaign scale and design targets](frozen-core-campaign-plan.md).
+
 ## Editing and testing
 
 The level is generated as a native v1 Level Editor document, including regular terrain, regions, enemies and model decals. The six new art modules show up in the Model Editor through the stock scenery catalog. The authored quantities and pacing are in `src/model3d/FrozenCoreCampaign.js`. The `frozenCoreCampaign` field is preserved on editor save; it separately tracks tile-coordinate story points, gates and wave spawn positions. If moving rooms far enough to change their beats, update those coordinates too. Use native Playtest to check the dry and flooded routes, the acid crossing, and both return gates; playtest starts the chapter over and does not write story progress to the ordinary campaign.
 
-Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is a first chapter through the flamethrower, not a full commercial-length campaign.
+Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and its first expansion wing, not the completed full campaign.

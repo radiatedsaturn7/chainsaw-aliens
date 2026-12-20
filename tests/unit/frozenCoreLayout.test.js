@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFrozenCoreCampaign,FROZEN_CORE_REGIONS,FROZEN_CORE_SCENERY} from '../../src/model3d/FrozenCoreCampaign.js';
+import World from '../../src/world/World.js';
+import {OBSTACLES} from '../../src/world/Obstacles.js';
+import {EAST_WORKS_SPACES} from '../../src/model3d/FrozenCoreEastWorks.js';
 import {DEFAULT_TILE_TYPES} from '../../src/content/tileDefinitions.js';
 import {builtinSceneryModel,EDITOR_SCENERY_MODEL_NAMES} from '../../src/model3d/SceneryCatalog.js';
 
@@ -10,7 +13,7 @@ test('Frozen Core is an editable standalone stock level across four art biomes',
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,10);
+ assert.equal(l.regions.length,20);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -64,4 +67,27 @@ test('flooded tunnel has two native platform entrances and the lab uses native a
  assert.equal(tiles[32][13],'.');
  const reward=l.frozenCoreCampaign.points.flamethrower;
  assert.equal(tiles[reward.y+1][reward.x],'=');
+});
+
+test('East Works contains ten separate native playable room IDs, not ten décor labels',()=>{
+ const l=createFrozenCoreCampaign(),world=new World();
+ world.applyData(l);
+ const stops=[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]];
+ assert.equal(stops.length,EAST_WORKS_SPACES.length);
+ const nativeRooms=stops.map(([x,y])=>world.roomAtTile(x,y));
+ assert.ok(nativeRooms.every(Number.isInteger));
+ assert.equal(new Set(nativeRooms).size,10);
+});
+test('East Works uses stock frost and counterweight locks and leaves room to return from the vault',()=>{
+ const l=createFrozenCoreCampaign();
+ for(let y=23;y<27;y++){assert.equal(l.tiles[y][317],'N');assert.equal(l.tiles[y][470],'U');}
+ assert.ok(l.tiles.slice(1,23).every(row=>row[317]==='#'&&row[470]==='#'));
+ assert.equal(l.tiles[26][466],'T');
+ assert.equal(OBSTACLES.N.interactions.chainsaw,undefined);
+ assert.equal(OBSTACLES.N.interactions.flamethrower.verb,'melt');
+ assert.equal(OBSTACLES.U.interactions.switch.verb,'lift');
+ assert.equal(l.tiles[33].slice(20,24),'====');
+ assert.equal(l.tiles[30].slice(19,23),'====');
+ assert.equal(l.tiles[27].slice(355,360),'=====');
+ assert.equal(l.tiles[27].slice(423,431),'========');
 });

@@ -1,0 +1,45 @@
+# Frozen Core: world scale and visual target
+
+**Size benchmark:** the original SNES Super Metroid. **Art benchmark:** the PS2 version of BlowOut. This is an original map and original or existing project art, not a recreation of either game.
+
+## Room and lock counts
+
+Count a room once when it is a bounded, playable space separated from its neighbors by a doorway, traversable threshold, shaft, or comparable connection. Count a long room that occupies several map squares as one. Don't count void above scenery, labeled backgrounds, or repeated decoration. Count a gate once per requirement at one crossing in our game; record boss and story gates, equipment gates, and local encounter locks separately. An optional cache door is not a required progression gate.
+
+The reference census below counts non-debug NTSC room headers and authored door lock objects, not mandatory challenges. A representative connection between rooms can have different locks at each end or across state variants. The count intentionally does not add wall passages, heat barriers, environmental blocks, or decorations to the door tally. The distinct-room totals come from the [original room bank disassembly](https://github.com/InsaneFirebat/sm_disassembly/blob/7af131ebc328359e852e923603163a329c7aa7af/src/bank_8F.asm), cross-checked with the [room data project](https://github.com/vg-json-data/sm-json-data). The [Nintendo SNES manual](https://www.nintendo.com/es-es/games/oms/snes-classic/manuals/super-metroid/manual.pdf#page=7) explains the main hatch requirements. Ceres contributes six additional prologue rooms but no entries in these five lock categories.
+
+| Zebes reference area | Rooms | Red | Green | Yellow | Grey | Eye | Our world target, not built count |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Crateria | 34 | 3 | 2 | 6 | 20 | 0 | Frozen outskirts and entry works, about 34 |
+| Brinstar | 54 | 10 | 11 | 4 | 15 | 1 | Urban infrastructure and service works, about 54 |
+| Norfair | 76 | 7 | 6 | 3 | 7 | 1 | Industrial core and thermal plants, about 76 |
+| Wrecked Ship | 16 | 1 | 1 | 0 | 9 | 1 | Isolated high-rise complex, about 16 |
+| Maridia | 56 | 7 | 5 | 0 | 7 | 1 | Submerged tunnels, caves and spillways, about 56 |
+| Tourian | 19 | 2 | 0 | 0 | 10 | 1 | Late-game machine complex, about 19 |
+| Zebes subtotal | 255 | 30 | 25 | 13 | 68 | 5 | About 255 regional rooms |
+| With prologue | 261 | 30 | 25 | 13 | 68 | 5 | About 260 including opening rooms |
+
+Room-header dimensions also give a size proxy separately from the number of rooms. Sum each room's width × height in SNES screens, excluding the same debug and unused headers; this is **rectangular footprint**, not discovered squares or navigable area. Use relative area sizes and long-versus-small room mix rather than copying pixel dimensions into a different camera.
+
+| Area | Header footprint (screens) |
+| --- | ---: |
+| Crateria | 320 |
+| Brinstar | 410 |
+| Norfair | 502 |
+| Wrecked Ship | 107 |
+| Maridia | 328 |
+| Tourian | 78 |
+| Zebes total | 1,745 |
+| Ceres prologue | 12 |
+
+The **68 equipment-colored door objects** set a scale marker for access checks, not a quota to reproduce literally. The **68 grey objects and five eye-door entries** are conditional locks and authored variants, not 73 separate bosses. Early new abilities should first open a legible main connection and change access to at least one previously seen space. Reward rescans and alternate paths; don't require the same barrier interaction repeatedly in the same corridor. Region plans should show ordinary links and use counterweights, destructible terrain, water, one-ways, elevators, native doors and encounters before requesting a new editor tool.
+
+## Currently built
+
+The Frozen Core opening contains ten named destinations and subsections, some of which are parts of one connected native room. Do not add all ten to the room census. East Works adds ten actual distinct, playable native room IDs, verified with the World room partitioner. It has one permanent equipment gate (the meltable snow plug) and one local mechanism (the counterweight), an upper and a lower route, and a high lookout marking the current boundary. The original story seals and gas-station fight are retained.
+
+## Art acceptance
+
+Review actual Playtest camera views for each room, not just isolated asset closeups. Every main route room needs a recognizable silhouette, a clear gameplay plane and a legible source of light. Use concrete depth, metal panels, contrast through recesses, grated floors or service catwalks where appropriate, and a few larger structural forms before adding trim. Check a clean opening shot, a moving floor or doorway shot, and one close-up of the signature feature. Preserve stock controller/editor workflow. Existing stock model placements and new editable art are allowed; avoid changing editor features to build content.
+
+Build and verify a connected wing at a time from the shared run. Preserve the user's earlier staged checkpoint and compare end-to-end gameplay when room links or ability gates change. The room-count target is not met by naming empty rooms.

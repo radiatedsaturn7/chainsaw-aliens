@@ -170,7 +170,50 @@ function gantry(b){
   }
  }
 }
-const recipes={core,table,heap,annex,station,gantry};
+function regulator(b){
+ // Larger, readable forms: offset compressor drums, curved bronze returns,
+ // recessed grates and an amber indicator band, not a front-facing texture plane.
+ block(b,4.95,.22,1.42,0,.11,0,'concreteCore');
+ block(b,4.74,2.63,.24,0,1.50,-.37,'paintSteelCore');
+ block(b,4.82,.16,.71,0,2.88,-.21,'steelTeal');
+ for(const [i,x] of [-1.63,0,1.63].entries()){
+  const h=i===1?2.07:1.66;
+  b.add(new T.CylinderGeometry(.49,.61,h,12),'paintSteelCore',[x,.23+h/2,.08]);
+  for(const y of [.46,.26+h])b.add(new T.CylinderGeometry(.59,.59,.09,12),'rustCore',[x,y,.09]);
+  block(b,.29,.18,.045,x,1.48,.573,'offCore');
+  block(b,.19,.044,.026,x,1.52,.607,i===1?'coldCore':'amberCore');
+ }
+ for(const [x,end] of [[-1.63,-2.12],[1.63,2.11]]){
+  const p=[[x,2.01,.08],[x,2.38,.08],[x*.99,2.50,.08],[end*.93,2.56,.08],[end,2.56,.08]];
+  b.add(new T.TubeGeometry(new T.CatmullRomCurve3(p.map(q=>new T.Vector3(...q))),10,.076,7,false),'rustCore');
+  pipe(b,[end,2.56,.08],[end,.39,.08],.076);
+ }
+ for(const x of [-2.25,2.25])brace(b,x,1.49,-.09,2.79);
+ for(let j=0;j<10;j++)block(b,.10,.095,.31,-1.13+j*.25,.365,.67,j%2?'warning':'dark');
+}
+function bulkhead(b){
+ // Full bay with a deck return in Z, cutbacks, projecting ribs and a mounted
+ // warm practical. Use low, wide masses so the player silhouette stays clear.
+ block(b,8.45,4.83,.24,0,2.42,-.42,'concreteCore');
+ block(b,7.76,3.65,.12,0,2.10,-.22,'dark');
+ for(const [x,w] of [[-2.68,2.08],[-.23,2.49],[2.68,1.90]]){
+  block(b,w,2.94,.09,x,1.94,-.095,'concreteFrozen');
+  block(b,w-.14,1.33,.08,x,1.45,.035,'paintSteelCore');
+  block(b,w-.16,.095,.11,x,.82,.087,'rustCore');
+ }
+ for(const x of [-4.11,-1.54,1.47,4.11]){
+  brace(b,x,2.40,-.025,4.70);
+  b.add(new T.BoxGeometry(.21,.65,1.60),'paintSteelCore',[x,4.41,.63],[.37,0,0]);
+  block(b,.27,.105,1.60,x,4.00,.72,'rustCore');
+ }
+ block(b,8.37,.22,2.27,0,4.70,.28,'paintSteelCore');
+ block(b,8.28,.10,.15,0,4.49,1.36,'rustCore');
+ for(const x of [-2.57,.12,2.73]){
+  block(b,.71,.21,.37,x,3.69,.22,'dark');block(b,.57,.053,.033,x,3.70,.427,'amberCore');
+ }
+ for(const y of [3.16,3.48])pipe(b,[-4.13,y,.24],[4.13,y,.24],.064,y>3.2?'rustCore':'steelTeal');
+}
+const recipes={core,table,heap,annex,station,gantry,regulator,bulkhead};
 export const frozenCoreSceneryRecipes=Object.fromEntries(Object.entries(FROZEN_CORE_SCENERY).map(([key])=>[key,b=>{
  b.model.materials.push(...palette.map(m=>({...m,automotive:{...m.automotive}})));
  recipes[key](b);

@@ -1,10 +1,12 @@
+import {addFrozenCoreEastWorks} from './FrozenCoreEastWorks.js';
+
 // Editable stock Level Editor document. Scene markers and tile rectangles are
 // in tile units; decal dimensions and runtime-independent bounds are pixels.
 export const FROZEN_CORE_NAME='Frozen Core';
 export const FROZEN_CORE_SCENERY=Object.freeze({
  core:'Frozen Core — Discard chamber', heap:'Frozen Core — Discarded robots',
  table:'Frozen Core — Operating table', station:'Frozen Core — Snowbound service station',
- annex:'Frozen Core — Thermal research lab', gantry:'Frozen Core — Service gantry'
+ annex:'Frozen Core — Thermal research lab', gantry:'Frozen Core — Service gantry', regulator:'Frozen Core — Copper relay stack', bulkhead:'Frozen Core — Ribbed switchgear bay'
 });
 export const FROZEN_CORE_REGIONS=Object.freeze([
  {id:'thermal-lab',name:'Thermal Research Lab',biome:'labs',terrain:'industrial-lab',from:1,to:27, floor:27},
@@ -66,6 +68,8 @@ export function createFrozenCoreCampaign(){
  fill(7,20,38,40,'A');
  fill(16,19,36,37,'=');fill(11,14,36,37,'=');fill(7,10,35,36,'=');
  fill(3,8,34,35,'=');fill(6,12,32,33,'=');fill(2,9,29,30,'=');
+ // The reward is now mid-campaign; climb back out with the new weapon.
+ fill(20,24,33,34,'=');fill(19,23,30,31,'=');
  const S=FROZEN_CORE_SCENERY,decals=[];
  const place=(id,ref,x,w,h,{floor=27,depth=-150}={})=>{
   const W=w*tileSize,H=h*tileSize;
@@ -110,7 +114,7 @@ export function createFrozenCoreCampaign(){
  const gates={exit:{x:136,y:23,w:1,h:4},steel:{x:26,y:23,w:1,h:4},
   arenaWest:{x:284,y:23,w:1,h:4},arenaEast:{x:313,y:23,w:1,h:4}};
  const wave=(...xs)=>xs.map(x=>({x,y:25,type:'husk'}));
- return {
+ return addFrozenCoreEastWorks({
   schemaVersion:1,tileSize,width,height,spawn:{x:115,y:25},tiles:grid.map(row=>row.join('')),
   regions:[
    ...FROZEN_CORE_REGIONS.map(({id,name,from,to})=>({id:'frozen-region-'+id,name,rect:[from,1,to-from,26],color:'#264450'})),
@@ -127,5 +131,5 @@ export function createFrozenCoreCampaign(){
     id:terrain,section:id,name,biome,minX:from*tileSize,maxX:to*tileSize,floorY:floor*tileSize
    }))
   }
- };
+ });
 }
