@@ -128,7 +128,7 @@ export function sampleTravelRunFoot(step,speed,period,unarmed=false){
   return {z:front-span*travel,y:0,planted:true};
  }
  const u=(phase-duty)/(1-duty);
- return {z:-back+span*smooth(u),y:(unarmed?.20:.25)*Math.sin(Math.PI*u)**1.35,planted:false};
+ return {z:-back+span*smooth(u),y:(unarmed?.20:.25)*Math.sin(Math.PI*u)**1.35,planted:false,swing:u};
 }
 // A backward collapse, not a rigid rotation about the ankles. These beats
 // are in seconds in the published one-shot death clip: buckle, drop, settle.
@@ -311,6 +311,9 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  if(sprint){
   const cutStride=1-.75*lowCut;
   const dash=locomotion==='dash',phase=sprintPhase;
+  // Translate the support path without compressing its velocity. Shorten
+  // the rear reach only during swing, leaving the plant/lift transitions continuous.
+  const uphillLead=travelRun&&state==='run' ? .22*(terrainFootDelta?.uphillLead??0) : 0;
   const load=(1-Math.cos(phase*2))*.5;
   pelvis.position.y-=((weightPass?(dash?.162:.072)+.047*load:(dash?.19:.10)-.025*Math.sin(phase*2))+impact*.10)*(1-lowCut);
   rotate('root',((unarmed?(dash?.35:.18):dragging?.72:dash?.68:.48)+impact*.18)*cutStride,Math.sin(sprintPhase)*.045*cutStride);
@@ -318,7 +321,9 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
    const step=phase+(foot.side==='L'?0:Math.PI);
    const track=travelRun?sampleTravelRunFoot(step,travelRunSpeed,gameplayGroundPeriod('run'),unarmed):
     sampleSprintFoot(step,unarmed?.45:dash?.40:.42,unarmed?.65:1.08,dash?.40:.30);
-   foot.p.z+=track.z*cutStride;
+   const swing=track.swing??0;
+   const reach=uphillLead*(.58+.58*smooth(swing/.19)*(1-smooth((swing-.25)/.63)));
+   foot.p.z+=(track.z+reach)*cutStride;
    foot.p.y+=track.y*cutStride;
    // Preserve the intended swing clearance while matching the local
    // contact height. Only a dedicated native Lab run supplies this sampler.

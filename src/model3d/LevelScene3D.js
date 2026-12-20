@@ -87,7 +87,7 @@ export class LevelScene3D {
     e.group.scale.setScalar(scale);e.group.rotation.y=p.facing<0?-Math.PI/2:Math.PI/2;
     e.group.position.set(p.x+p.w/2,-p.y-p.h-asset.bounds.min.y*scale,Number(p.depth)||0);
     const footSupport=p.labFootPlant&&p.locomotion==='run'&&p.animationState==='run'?
-     labFootSupport(settings.world,p.x+p.w/2,p.y+p.h):null;
+     labFootSupport(settings.world,p.x+p.w/2,p.y+p.h,p.facing<0?-1:1):null;
     e.native.update(footSupport?{...p,footSupport}:p,ref=>this.library.get(ref));drawn.add(key);continue;
    }
    const key=p.key??p;active.add(key);let entry=this.entries.get(key);

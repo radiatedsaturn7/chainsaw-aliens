@@ -24,3 +24,21 @@ test('flat rooms and other nearby slabs do not request a foot adjustment',()=>{
  assert.equal(labFootSupport(world,240,64),null);
  assert.equal(labFootSupport(world,73,53)(Number.NaN),0);
 });
+test('uphill anticipation grows before contact, eases before the crest, and eases out',()=>{
+ const isolated={tileSize:32,getTile:(x,y)=>y===1&&x===2?'^':y===2?'#':'.'};
+ const at=(x,feet=64)=>labFootSupport(isolated,x,feet,1)?.uphillLead??0;
+ assert.equal(at(-42),0);
+ assert.ok(at(15)>at(-15)&&at(15)<1);
+ assert.equal(at(58),1);
+ assert.ok(at(96,32)>.7&&at(96,32)<at(84,44));
+ assert.ok(at(128,32)>0&&at(128,32)<1);
+ assert.equal(at(160,32),0);
+ assert.ok(Math.abs(at(56-.005)-at(56+.005))<.001);
+});
+test('uphill lead is mirrored, direction-aware, and filters out upper-story ramps',()=>{
+ const mirrored={tileSize:32,getTile:(x,y)=>y===1&&x===2?'v':y===2?'#':'.'};
+ assert.equal(labFootSupport(mirrored,102,64,-1).uphillLead,1);
+ assert.equal(labFootSupport(mirrored,100,64,1).uphillLead,0);
+ assert.equal(labFootSupport(mirrored,102,94,-1)?.uphillLead??0,0);
+ assert.ok(labFootSupport(mirrored,60,32,-1).uphillLead>.65);
+});
