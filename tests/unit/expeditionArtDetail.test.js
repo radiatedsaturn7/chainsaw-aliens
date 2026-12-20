@@ -106,3 +106,17 @@ test('rooftop mechanical equipment remains behind the actor with a rounded, step
  assert.ok(Math.max(...elbow.map(p=>p[2]))-Math.min(...elbow.map(p=>p[2]))>.03,'bend has depth');
  assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.interstate).materials.some(m=>m.id==='steelRooftopDuct'));
 });
+
+test('Tundra wind apron has a continuous grounded toe behind the playing lane',()=>{
+ const m=validateModelDocument(environmentSceneryModel(ENVIRONMENT_SCENERY.tundra));
+ const v=new Map(m.vertices.map(x=>[x.id,x.position]));
+ const apron=m.faces.filter(f=>f.material==='linenSnowWindApron');
+ assert.equal(apron.length,640);
+ const p=apron.flatMap(f=>f.vertices.map(id=>v.get(id)));
+ const toe=p.filter(a=>Math.abs(a[1]+.12)<1e-5);
+ const x=new Set(toe.map(a=>a[0]));
+ assert.equal(x.size,65);assert.equal(Math.min(...x),-8);assert.equal(Math.max(...x),8);
+ assert.ok(p.every(a=>a[2]<-.09));
+ assert.ok(Math.max(...p.map(a=>a[1]))>.46);
+ assert.ok(!environmentSceneryModel(ENVIRONMENT_SCENERY.iceCave).materials.some(q=>q.id==='linenSnowWindApron'));
+});

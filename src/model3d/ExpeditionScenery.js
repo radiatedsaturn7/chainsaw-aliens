@@ -349,8 +349,22 @@ function tundra(b){
  ridge(b,[1.38,1.9,2.78,3.55,2.94,2.25,1.68,1.28,1.38,1.54,2.14,2.91,3.42,3.08,2.32,1.63,1.48],-4.12,'concreteDistant');
  ridge(b,[.73,1.22,1.96,2.42,1.84,1.50,1.12,.77,.48,.87,1.41,1.75,2.18,2.01,1.53,1.1,.76],-3.47,'linenSnow');
  ridge(b,[.21,.41,.49,.62,.82,.65,.51,.40,.23,.18,.41,.70,.85,.59,.52,.41,.26],-2.63,'linenIceCap');
- for(const [x,r] of [[-6.8,.63],[-4.59,.40],[-2.84,.46],[-.64,.36],[1.94,.44],[5.26,.71],[6.96,.54]])
-  block(b,r,x,.035,-1.28,[1.8,.42,.99],'linenSnow',r*x);
+ // Rolling wind slab replaces the seven discrete faceted chunks. Its
+ // toe meets the existing shelf, and frost texture stays at world scale.
+ mat(b,'linenSnowWindApron','Wind-packed foreground snow','#a3b8ca',.03,.91);
+ const mounds=[[-7,.38,.93],[-4.9,.42,1.31],[-2.3,.29,1.05],[-.28,.33,.84],[1.58,.42,1.25],[4.55,.40,1.13],[7.03,.31,.94]];
+ const rise=(x)=>.08+mounds.reduce((h,[m,a,w])=>h+a*Math.exp(-(((x-m)/w)**2)),0);
+ const rows=Array.from({length:6},()=>[]);
+ for(let i=0;i<=64;i++){
+  const x=-8+i*.25, wave=Math.sin(x*.96)+.29*Math.sin(x*2.31+.3),crest=rise(x);
+  const sections=[[-.12,-.72],[-.013,-.93], [crest*.38,-1.13],[crest*.83,-1.43],[crest,-1.77],[crest*.77,-2.14]];
+  sections.forEach(([y,z],j)=>rows[j].push([x,y,z+.07*wave*Math.sin(j*Math.PI/6)]));
+ }
+ strip(b,rows,'linenSnowWindApron');
+ // Sparse low stones sink below the lip instead of sitting on top.
+ for(const [x,r,z] of [[-6.03,.12,-1.06],[-3.66,.15,-1.10],[.84,.11,-1.07],[2.64,.16,-1.11],[6.12,.13,-1.09]]){
+  block(b,r,x,-.006,z,[1.18,.80,.84],'concreteRubble',x*.55);
+ }
  for(const [x,s] of [[-6.31,1],[-5.84,.65],[-4.8,.82],[-4.48,.58],[3.98,.64],[5.71,1.10],[6.30,.77],[7.05,.69]]){
   spruce(b,x,s,-1.78-.079*Math.sin(x*5),x);
  }
