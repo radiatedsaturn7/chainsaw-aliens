@@ -39,7 +39,7 @@ function strip(b,rows,m){
  const faces=[],uv=[];
  // Broad natural landforms use material-scale UVs, not a single texture
  // stretched over sixteen metres. The relief atlas repeats at ~2.5m.
- const raster=/^(concrete|linenSnow|linenIceCap|glassIce|linenWindCrust|linenSalt)/.test(m);
+ const raster=/^(concrete|linenSnow|linenIceCap|linenBankSnow|glassIce|linenWindCrust|linenSalt)/.test(m);
  const pts=rows.flat(),yspan=Math.max(...pts.map(p=>p[1]))-Math.min(...pts.map(p=>p[1]));
  for(let r=1;r<rows.length;r++)for(let i=1;i<rows[0].length;i++){
   for(const [j,k] of [[r-1,i-1],[r,i],[r,i-1],[r-1,i-1],[r-1,i],[r,i]]){
@@ -50,8 +50,34 @@ function strip(b,rows,m){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(faces,3));
  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.computeVertexNormals();b.add(g,m);
 }
+function caveIceBank(b){
+ // One grounded bank replaces the rectangular shelf and the white
+ // ellipsoids on top of it. Variable cut lines conceal the floor junction
+ // while the bank stays in the scenery plane, behind the collision lane.
+ mat(b,'concreteBankSlate','Cave bank exposed slate','#3c505e');
+ mat(b,'linenBankSnow','Cave bank compacted frost','#778f9e');
+ const crests=[.07,.17,.37,.48,.35,.20,.11,.18,.35,.38,.22,.15,.26,.45,.32,.14,.17,.29,.53,.62,.48,.27,.12,.07,.07,.18,.43,.56,.48,.27,.16,.11,.06];
+ const rows=Array.from({length:5},()=>[]);
+ for(let i=0;i<crests.length;i++){
+  const x=i*.5-8,y=crests[i];
+  const advance=.20*Math.sin(i*.76)+.12*Math.sin(i*1.95);
+  rows[0].push([x,-.29,-.71+advance*.16]);
+  rows[1].push([x,-.05+y*.28,-.94+advance]);
+  rows[2].push([x,y*.74,-1.15+advance]);
+  rows[3].push([x,y,-1.86+advance*.67]);
+  rows[4].push([x,y*.69-.055,-2.34+advance*.54]);
+ }
+ strip(b,rows.slice(0,4),'concreteBankSlate');
+ // Frost clings on the broad pockets, with bare wet slate between them.
+ // These patches share the cap mesh, so they cannot z-fight or float.
+ for(const [from,to,frost] of [[0,2,false],[2,7,true],[7,9,false],[9,11,true],[11,13,false],
+  [13,17,true],[17,18,false],[18,22,true],[22,25,false],[25,28,true],[28,32,false]]){
+  strip(b,rows.slice(3).map(row=>row.slice(from,to+1)),frost?'linenBankSnow':'concreteBankSlate');
+ }
+}
 function cave(b){
- terrain(b);shelf(b,'concreteRubble');
+ terrain(b);
+ caveIceBank(b);
  // Draw continuous ceiling mass rather than putting two strips on a
  // diagonal facade. Densify only the vault; retain large rock planes.
  const arch=[2.46,2.96,3.29,3.58,3.71,3.77,3.55,3.22,3.37,3.98,4.53,4.82,4.61,4.24,3.86,3.26,2.81];
@@ -83,10 +109,9 @@ function cave(b){
  }
  for(const [x,h] of [[-7.25,1.32],[-5.7,.48],[-2.8,.68],[2.18,.48],[3.78,1.28],[6.5,1.74],[7.38,2.52]]){
   block(b,.50,x,.23,-1.69,[1.44,.73,1],'concreteRubble',x);
-  for(let j=0;j<3;j++)b.add(iceSpike(h*(.12-j*.024),h*(1-j*.22),x*3+j),'glassIce',[x+j*.27-.21,h*(1-j*.22)*.50,-1.31+j*.075],[0,x,.17*(j-1)]);
+  for(let j=0;j<3;j++)b.add(iceSpike(h*(.12-j*.024),h*(1-j*.22),x*3+j),'glassIce',[x+j*.27-.21,h*(1-j*.22)*.50+.10,-1.84+j*.075],[0,x,.17*(j-1)]);
  }
- for(const [x,y] of [[-6.7,.17],[-5.18,.0],[-3.2,.08],[.4,.01],[2.9,.1],[5.71,.08],[7.54,.09]])
-  block(b,.34,x,y,-1.03,[1.52,.46,.79],'linenSnow',x);
+
 }
 const intact=[
  [-7.32,.94,3.27,-3.30],[-5.94,1.30,2.54,-4.35],[-4.93,1.12,4.02,-3.21],
@@ -298,7 +323,7 @@ function polishCave(b){
   const rows=levels.map(([dx,y,w])=>[[x+dx-w*.43,y,z-.23],[x+dx-w*.11,y+.085,z+.14],[x+dx+w*.19,y-.03,z+.23],[x+dx+w*.55,y,z-.14]]);
   strip(b,rows,'concreteRubble');
  }
- ridge(b,[.93,.76,.43,.37,.16,.17,.24,.11,.08,.08,.11,.13,.28,.41,.53,.64,.94],-1.25,'concreteRubble');
+ ridge(b,[.93,.76,.43,.37,.16,.17,.24,.11,.08,.08,.11,.13,.28,.41,.53,.64,.94],-2.51,'concreteRubble');
  fracture(b,[[3.4,.24,-1.16],[3.72,.28,-1.15],[4.35,.19,-1.12],[4.87,.21,-1.10],[5.86,.13,-1.11],[6.37,.31,-1.14],[7.08,.37,-1.13]],.042,'glassIceEdge');
 }
 function oldWindowBand(b,x,y,w,z,id,breakAt){

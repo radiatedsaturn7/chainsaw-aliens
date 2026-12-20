@@ -52,3 +52,18 @@ test('ice cave has a closed-over vault with editable, shared strata across the e
  assert(model.children.length>0);
  disposeModelObject(model);
 });
+
+test('cave drift is grounded behind the play plane with a continuous frost and slate join',()=>{
+ const model=validateModelDocument(environmentSceneryModel(ENVIRONMENT_SCENERY.iceCave));
+ const byId=new Map(model.vertices.map(v=>[v.id,v.position]));
+ const points=id=>model.faces.filter(f=>f.material===id).flatMap(f=>f.vertices.map(v=>byId.get(v)));
+ const slate=points('concreteBankSlate'),frost=points('linenBankSnow');
+ assert(slate.length&&frost.length);
+ const low=slate.filter(v=>Math.abs(v[1]+.29)<1e-5);
+ assert.equal(new Set(low.map(v=>v[0])).size,33,'foundation spans the original cave width');
+ const slatePositions=new Set(slate.map(v=>v.join(',')));
+ const shared=new Set(frost.filter(v=>slatePositions.has(v.join(','))).map(v=>v[0]));
+ assert(shared.size>=20&&shared.size<33,'natural frost pockets share a flush edge with the slate');
+ assert([...slate,...frost].every(v=>v[2]<-.08),'scenery stays behind the actor plane');
+ assert(Math.max(...frost.map(v=>v[1]))-Math.min(...frost.map(v=>v[1]))>.4,'no straight shelf crest');
+});
