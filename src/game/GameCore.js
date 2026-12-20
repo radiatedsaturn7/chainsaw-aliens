@@ -168,6 +168,7 @@ import {
 } from '../ui/projectFiles.js';
 import { bootstrapServerStorage, flushServerStorage, isServerStorageEnabled, setServerStorageEnabled, syncServerSnapshotToGitHub } from '../ui/serverStorage.js';
 import { drawSharedPlayStopButton } from '../ui/uiSuite.js';
+import { animationLabPortraitTools, animationLabPortraitToolAt, drawAnimationLabPortraitTools } from '../ui/AnimationLabPortraitTools.js';
 import { getLandscapeHandheldLayout, getPortraitHandheldLayout, mapPortraitHandheldPoint } from '../ui/shared/canvasViewportLayout.js';
 import { DEFAULT_DISPLAY_MODE, getDisplayModeForAction, normalizeDisplayMode } from '../ui/shared/displayModes.js';
 import { createMenuRepeatState, getMenuRepeatDirection, resetMenuRepeatState } from '../ui/shared/menuRepeat.js';
@@ -9383,6 +9384,11 @@ export default class Game {
       ctx.restore();
     }
 
+    const weapons = this.getWeaponSlots();
+    const portraitLabTools = this.playtestActive && this.animationLabFraming && this.state === 'playing'
+      && !this.modalPrompt && !this.cutscenePlayer?.active
+      ? animationLabPortraitTools(portraitHandheldLayout, weapons) : null;
+    this.portraitLabTools = portraitLabTools;
     const sawUsing = this.player.attackTimer > 0 || this.sawAnchor.active;
     const sawBuzzing = this.revActive;
     this.hud.draw(ctx, this.player, this.objective, {
@@ -9393,7 +9399,7 @@ export default class Game {
       sawBuzzing,
       sawHeld: this.player.chainsawHeld || this.sawAnchor.active,
       flameMode: this.player.flameMode && this.abilities.flame,
-      weapons: this.getWeaponSlots(),
+      weapons: portraitLabTools ? [] : weapons,
       activeWeaponIndex: this.activeWeaponIndex,
       ignitirCharge: this.ignitirCharge,
       ignitirReady: this.ignitirReady,
@@ -9409,7 +9415,7 @@ export default class Game {
       showLegend: this.checklist.active
     });
     this.minimapBounds = { x: minimapX, y: minimapY, w: minimapW, h: minimapH };
-    if (this.playtestActive && this.state === 'playing') {
+    if (this.playtestActive && this.state === 'playing' && !portraitLabTools) {
       const buttonWidth = 92;
       const buttonHeight = 36;
       const buttonX = Math.round((renderWidth - buttonWidth) / 2);
@@ -9555,6 +9561,7 @@ export default class Game {
 
     if(!(this.world.scene3d?.enabled&&this.world.scene3d?.fullColor))this.drawDisplayModeFilter(ctx, renderWidth, renderHeight);
     if (handheldDrawLayout || scaledMobileGameplay) ctx.restore();
+    if (portraitLabTools) drawAnimationLabPortraitTools(ctx, portraitLabTools, this.activeWeaponIndex, portraitHandheldLayout.screen, this.getPlaytestFpsLabel());
     if (this.cutscenePlayer?.active) {
       // Cutscenes are modal and own the screen until finished or skipped.
     } else if (handheldLayout) {
@@ -11389,6 +11396,20 @@ export default class Game {
     }
     if (this._callEditorStateTarget('handlePointerDown', delegate, payload)) {
       return;
+    }
+    if (this.playtestActive && this.animationLabFraming && this.state === 'playing' &&
+        !this.modalPrompt && !this.cutscenePlayer?.active) {
+      const tools = animationLabPortraitTools(this.getPortraitHandheldLayout(), this.getWeaponSlots());
+      const tool = animationLabPortraitToolAt(tools, payload?.x, payload?.y);
+      if (tool) {
+        if (tool.id === 'stop') this.returnToEditorFromPlaytest();
+        else {
+          this.selectWeapon(tool.index);
+          this.recordFeedback('weapon select', 'audio');
+          this.recordFeedback('weapon select', 'visual');
+        }
+        return;
+      }
     }
     const hitPayload = this.mapPortraitHandheldPointerPayload(payload);
     if (!hitPayload && this.mobileControls.handlePointerDown(payload, this.state)) {
