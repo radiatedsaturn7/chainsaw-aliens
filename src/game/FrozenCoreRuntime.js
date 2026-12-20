@@ -1,0 +1,360 @@
+import actors from '../content/combat-test-actors.json' with {type:'json'};
+
+const clip=(v,min,max)=>Math.min(max,Math.max(min,v));
+const point=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
+const xy=(game,p)=>({x:(p.x+.5)*game.world.tileSize,y:(p.y+.5)*game.world.tileSize});
+const near=(game,p,width=1.2,height=1.25)=>point(p)&&
+ Math.abs(game.player.x-xy(game,p).x)<width*game.world.tileSize&&
+ Math.abs(game.player.y-xy(game,p).y)<height*game.world.tileSize;
+const rectValues=g=>[g.x,g.y,g.w,g.h];
+const validRect=g=>g&&rectValues(g).every(Number.isInteger)&&g.w>0&&g.h>0;
+const objective=(game,text)=>{game.objective=text;};
+function cue(game,speaker,text,seconds=3){
+ game.frozenCore.subtitle={speaker,text,seconds};
+}
+function setGate(game,id,closed){
+ const s=game.frozenCore,g=s.config.gates[id];
+ if(!validRect(g)||s.closed[id]===closed)return;
+ game.world.setSolidZone(rectValues(g),closed);
+ s.closed[id]=closed;
+}
+function splitGate(game,id){
+ const g=game.frozenCore.config.gates[id];
+ setGate(game,id,false);
+ if(!validRect(g))return;
+ const size=game.world.tileSize;
+ for(let i=0;i<6;i++)game.spawnEffect?.('interact',(g.x+g.w*.5)*size,(g.y+(i+.5)*g.h/6)*size);
+ game.shakeTimer=Math.max(game.shakeTimer||0,.32);
+ game.shakeMagnitude=Math.max(game.shakeMagnitude||0,7);
+ game.audio?.hit?.();
+}
+function loadOut(game){
+ const s=game.frozenCore;
+ Object.assign(game.abilities,{anchor:false,flame:false,ignitir:false,magboots:false,resonance:false,flamethrower:s.flame});
+ game.ensureActiveWeaponAvailable?.();
+}
+export function frozenCoreWeaponAvailable(game,id){
+ const s=game.frozenCore;
+ if(!s)return true;
+ return id==='chainsaw'?s.saw:id==='flamethrower'?s.flame:false;
+}
+export function prepareFrozenCoreActors(game){
+ if(game.world?.data?.frozenCoreCampaign?.version!==1)return;
+ for(const definition of actors.slice(0,2))game.registerRuntimeActorDefinition(definition);
+}
+export function resetFrozenCore(game){
+ const cfg=game.world?.data?.frozenCoreCampaign;
+ game.frozenCore=null;
+ if(cfg?.version!==1||!cfg.points||!cfg.gates||
+ !['chainsaw','battery','table','cait','gas','flamethrower'].every(k=>point(cfg.points[k]))||
+ !['exit','steel'].every(k=>validRect(cfg.gates[k]))||
+ !Array.isArray(cfg.waves)||!cfg.waves.length||cfg.waves.some(w=>!Array.isArray(w)||!w.length||w.some(p=>!point(p))))return;
+ game.frozenCore={config:cfg,saw:false,battery:false,flame:false,breached:false,recruited:false,
+  finished:false,closed:{},scene:0,acting:false,steelBreak:0,seen:new Set(),sighting:null,
+  wave:-1,foes:[],wavePause:0,subtitle:null};
+ game.player.gameplayModelRef='Rob Lab Coat';
+ game.player.ignoreSavedDamageCheat=true;
+ game.removeFriendlyCompanion?.();
+ game.player.oilLevel=1;
+ loadOut(game);
+ setGate(game,'exit',true);
+ setGate(game,'steel',true);
+ setGate(game,'arenaWest',false);
+ setGate(game,'arenaEast',false);
+ objective(game,'Go left into the office and find a chainsaw.');
+}
+function checkpoint(game,p=null){
+ game.lastSave=p?xy(game,p):{x:game.player.x,y:game.player.y};
+}
+function wave(game){
+ const s=game.frozenCore,g=s.config;
+ s.wave++;
+ const authored=g.waves[s.wave];
+ if(!authored){
+  s.wave=g.waves.length;
+  s.recruited=true;
+  s.foes=[];
+  setGate(game,'arenaWest',false);setGate(game,'arenaEast',false);
+  const hide=xy(game,g.points.hide||g.points.gas);
+  game.spawnFriendlyCompanion(hide.x,hide.y,{modelRef:'Cait Winter',assistEnabled:false});
+  game.player.health=game.player.maxHealth;
+  checkpoint(game,g.points.gasCheckpoint||g.points.gas);
+  cue(game,'CAIT','I can get through steel. Take me back to the lab.',4);
+  objective(game,'Return to the lab. Cait can breach the steel barrier.');
+  return;
+ }
+ s.foes=authored.map(p=>{
+  const {x,y}=xy(game,p);
+  const type=p.type==='husk-fast'?'husk-fast':'husk';
+  const enemy=game.spawnEnemyByType('custom:'+type,x,y,{preferRuntimeDefinition:true,spawnLinkedParts:false});
+  if(enemy){enemy.frozenCoreHorde=true;enemy.noLootDrops=true;enemy.health=Number.isFinite(p.hp)?clip(p.hp,1,6):(s.wave===g.waves.length-1?2:1);enemy.maxHealth=enemy.health;enemy.facing=x<game.player.x?1:-1;}
+  return enemy;
+ }).filter(Boolean);
+ s.wavePause=.8;
+ cue(game,'GAS STATION','Horde '+(s.wave+1)+' / '+g.waves.length,1.8);
+}
+function beginHorde(game){
+ const s=game.frozenCore;
+ checkpoint(game,s.config.points.gasCheckpoint||s.config.points.gas);
+ s.foes=[];
+ setGate(game,'arenaWest',true);setGate(game,'arenaEast',true);
+ game.player.health=game.player.maxHealth;game.player.oilLevel=1;
+ prepareFrozenCoreActors(game);
+ wave(game);
+ objective(game,'Survive the gas station horde.');
+}
+export function respawnFrozenCore(game){
+ const s=game.frozenCore;
+ if(!s)return;
+ game.player.oilLevel=1;
+ if(s.wave>=0&&!s.recruited){
+  game.enemies=game.enemies.filter(e=>!e.frozenCoreHorde);
+  s.wave=-1;
+  beginHorde(game);
+ }else if(s.recruited&&game.friendlyCompanion){
+  game.friendlyCompanion.x=game.player.x+32;
+  game.friendlyCompanion.y=game.player.y;
+ }
+}
+export function frozenCoreAction(game){
+ const s=game.frozenCore;
+ if(!s)return false;
+ const p=s.config.points;
+ if(s.battery&&s.saw&&!s.breached&&!s.acting&&near(game,p.table,2,1.8)){
+  s.scene=0;s.acting=true;
+  game.player.vx=0;game.player.vy=0;game.player.facing=1;
+  game.player.x=xy(game,p.table).x-game.world.tileSize*1.35;
+  cue(game,'OPERATING TABLE','Power restored.',.8);
+  return true;
+ }
+ return false;
+}
+export function tickFrozenCore(game,dt){
+ const s=game.frozenCore;
+ if(!s||game.player.dead)return;
+ const {points:p,gates:g,waves}=s.config;
+ if(s.subtitle){s.subtitle.seconds-=dt;if(s.subtitle.seconds<=0)s.subtitle=null;}
+ if(s.acting){
+  const old=s.scene;s.scene+=dt;
+  if(old<.75&&s.scene>=.75)cue(game,'ROBOT','i understand how you feel',1.8);
+  for(const hit of [2.55,3.03,3.48,3.92,4.4])if(old<hit&&s.scene>=hit){
+   const body=xy(game,p.table);game.audio?.hit?.();game.spawnEffect?.('interact',body.x,body.y-13);
+   game.shakeTimer=Math.max(game.shakeTimer||0,.17);game.shakeMagnitude=Math.max(game.shakeMagnitude||0,4);
+  }
+  if(old<3.96&&s.scene>=3.96){
+   const head=xy(game,p.cait);
+   game.audio?.hit?.();game.spawnEffect?.('interact',head.x-24,head.y-16);
+   cue(game,'CAIT','…',1.2);
+  }
+  if(old<4.68&&s.scene>=4.68)cue(game,'ROB','...Cait?',1);
+
+  if(s.scene>=7){
+   s.acting=false;s.breached=true;
+   splitGate(game,'exit');checkpoint(game,p.cait);
+   objective(game,'Follow Cait east into the frozen wasteland.');
+  }
+  return;
+ }
+ if(!s.saw&&near(game,p.chainsaw)){
+  s.saw=true;game.player.oilLevel=1;loadOut(game);checkpoint(game);
+  cue(game,'ACQUIRED','Chainsaw');
+  objective(game,'Climb the high-rise radio tower for a battery pack.');
+ }
+ if(s.saw&&!s.battery&&near(game,p.battery,1.15,.80)){
+  s.battery=true;checkpoint(game);
+  cue(game,'ACQUIRED','Battery pack');
+  objective(game,'Return to the core. Interact with the robot on the operating table.');
+ }
+ if(s.breached&&!s.recruited){
+  if(s.sighting){s.sighting.time+=dt;if(s.sighting.time>=1.5)s.sighting=null;}
+  if(s.wave<0){
+   (Array.isArray(p.sightings)?p.sightings:[]).forEach((site,i)=>{
+    if(!s.seen.has(i)&&near(game,site,5,2)){
+     s.seen.add(i);s.sighting={site,time:0};
+    }
+   });
+   if(near(game,p.gas,2.75,2))beginHorde(game);
+  }else if(s.wave<waves.length){
+   s.wavePause=Math.max(0,s.wavePause-dt);
+   if(!s.wavePause&&s.foes.every(e=>e.dead||e.health<=0))wave(game);
+  }
+ }
+ if(s.recruited&&s.closed.steel){
+  const size=game.world.tileSize;
+  const edge=(g.steel.x+g.steel.w)*size;
+  const canReach=game.player.x>=edge-size*.25&&game.player.x<=edge+size*2.7
+   &&game.player.y>=g.steel.y*size&&game.player.y<=(g.steel.y+g.steel.h)*size;
+  if(canReach){
+   if(!s.steelBreak){
+    game.spawnFriendlyCompanion(edge+size*.72,game.player.y,{modelRef:'Cait Winter',assistEnabled:false});
+    cue(game,'CAIT','Stand back.',1);
+   }
+   s.steelBreak+=dt;
+   if(s.steelBreak>=.7){
+    splitGate(game,'steel');
+    objective(game,'Claim the flamethrower in the sealed lab.');
+   }
+  }else s.steelBreak=0;
+ }
+ if(s.recruited&&!s.closed.steel&&!s.flame&&near(game,p.flamethrower)){
+  s.flame=true;s.finished=true;loadOut(game);
+  game.player.oilLevel=1;game.selectWeapon?.(game.weaponSlots.findIndex(slot=>slot.id==='flamethrower'));
+  checkpoint(game);
+  cue(game,'CHAPTER COMPLETE','Flamethrower recovered. Cait is on your team.',7);
+  objective(game,'Chapter complete. Flamethrower recovered; Cait is on your team.');
+ }
+}
+
+function bar(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+function line(ctx,color,width,points){
+ ctx.strokeStyle=color;ctx.lineWidth=width;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+}
+function android(ctx,x,y,{cait=false,lay=0,run=0,lean=0,powered=false,fade=1,missing=false,armed=false}={}){
+ ctx.save();ctx.translate(x,y);ctx.rotate(lay);ctx.scale(1,1);ctx.globalAlpha=fade;
+ const shell=cait?'#c3d3e0':'#677482',light=cait?'#64e9f2':'#fcab65';
+ const swing=Math.sin(run)*13;
+ ctx.rotate(lean);
+ line(ctx,'#14212b',11,[[1,-2],[swing*.55,12],[-swing+1,28]]);
+ line(ctx,shell,6,[[1,-2],[swing*.55,12],[-swing+1,27]]);
+ line(ctx,'#14212b',11,[[-4,-1],[-swing*.48,14],[swing-5,28]]);
+ line(ctx,shell,6,[[-4,-1],[-swing*.48,14],[swing-5,27]]);
+ bar(ctx,-10,-23,20,24,'#15212b');bar(ctx,-7,-21,14,20,shell);bar(ctx,-7,-11,14,5,'#273945');
+ if(!missing){
+  line(ctx,'#13232d',8,[[-9,-20],[-14+swing*.52,-9],[-11+swing*.7,2]]);
+  line(ctx,shell,4,[[-9,-20],[-14+swing*.52,-9],[-11+swing*.7,2]]);
+  const arm=armed?[[9,-20],[16,-24],[25,-25]]:[[9,-20],[14-swing*.48,-9],[11-swing*.55,2]];
+  line(ctx,'#13232d',8,arm);line(ctx,shell,4,arm);
+  if(armed)line(ctx,'#ccbca5',4,[[24,-25],[39,-35],[42,-41]]);
+ }
+ bar(ctx,-7,-38,14,16,'#15212b');bar(ctx,-4,-36,10,12,shell);
+ if(cait)bar(ctx,-8,-38,4,17,'#924f39');
+ bar(ctx,1,-32,5,2,powered?light:'#333e45');
+ if(powered)bar(ctx,-2,-18,4,4,light);
+ ctx.restore();
+}
+function gate(ctx,rect,size,id){
+ const x=rect.x*size,y=rect.y*size,w=rect.w*size,h=rect.h*size;
+ const fill=ctx.createLinearGradient(x,y,x+w,y);
+ fill.addColorStop(0,'#18232d');fill.addColorStop(.38,'#697681');fill.addColorStop(1,'#14212d');
+ bar(ctx,x,y,w,h,fill);
+ for(let row=0;row<rect.h;row++){
+  const yy=y+row*size;
+  bar(ctx,x+3,yy+2,w-6,2,'#83929a');bar(ctx,x+3,yy+size-5,w-6,3,'#16232c');
+  bar(ctx,x+w*.45,yy+8,Math.max(3,w*.1),4,id==='steel'?'#e5a949':'#ad4658');
+ }
+ bar(ctx,x,y,3,h,'#171b20');bar(ctx,x+w-3,y,3,h,'#171b20');
+}
+function pickup(ctx,game,p,id,color){
+ const at=xy(game,p),b=Math.sin((game.clock||0)*4.5)*3;
+ ctx.save();ctx.translate(at.x,at.y+b);ctx.shadowColor=color;ctx.shadowBlur=10;
+ ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(-14,-12,28,24);
+ if(id==='chainsaw'){bar(ctx,-10,-4,9,9,color);bar(ctx,-1,-2,11,4,'#d4d9da');}
+ if(id==='battery'){bar(ctx,-6,-6,12,12,color);bar(ctx,-2,-9,4,3,'#f1f0d2');bar(ctx,-2,-4,4,8,'#405650');}
+ if(id==='flamethrower'){bar(ctx,-8,-5,8,11,color);bar(ctx,0,-2,11,5,'#e5bf81');}
+ ctx.restore();
+}
+const FROZEN_CAIT_KEY='frozen-core-scripted-cait';
+function findFoot(game,x,authoredY){
+ const size=game.world.tileSize,tx=Math.floor(x/size);
+ // Support placement following the terrain, but not clipping on closed sequence gates.
+ for(let ty=authoredY;ty<=authoredY+4;ty++){
+  const t=game.world.getTile?.(tx,ty);
+  if(t==='#'||t==='='||t==='^'||t==='v')return ty*size;
+ }
+ return (authoredY+1.6)*size;
+}
+export function frozenCoreCaitPlacements(game){
+ const s=game.frozenCore;
+ if(!s||s.recruited)return [];
+ const {points:p,gates:g}=s.config,t=s.scene,size=game.world.tileSize;
+ let x,feet,roll=0,depth=-2,locomotion='idle',speed=0,clock=0,facing=1;
+ if(!s.breached){
+  const a=xy(game,p.cait),wake=clip((t-3.96)/.65,0,1),flight=clip((t-5)/2,0,1);
+  const exit=(g.exit.x+g.exit.w)*size+8;
+  x=a.x+(exit-a.x)*flight+(1-wake)*20;
+  const startFoot=(p.cait.y+1.22)*size;
+  feet=startFoot+(findFoot(game,x,p.cait.y)-startFoot)*wake;
+  roll=1.44*(1-wake);
+  if(t>=5){locomotion='run';speed=(exit-a.x)/2;}
+  else if(t>=4.66){locomotion='walk';facing=-1;speed=-35;x-=(t-4.66)*16;}
+  else if(t>=3.96){locomotion='crouch';facing=-1;}
+  clock=t<3.96?0:t;
+ }else if(s.wave>=0){
+  const a=xy(game,p.hide||p.gas);x=a.x;feet=findFoot(game,x,(p.hide||p.gas).y);
+  depth=-32;facing=-1;locomotion='crouch';clock=game.worldTime||0;
+ }else if(s.sighting){
+  const sight=s.sighting,time=sight.time;
+  x=xy(game,sight.site).x+time*size*4.5;feet=findFoot(game,x,sight.site.y);
+  depth=-45;locomotion='run';speed=size*4.5;clock=time;
+ }else return [];
+ const w=64,h=61;
+ return [{key:FROZEN_CAIT_KEY,actor:true,model:{ref:'Cait Winter'},nativeRoll:roll,depth,
+  x:x-w/2,y:feet-h,w,h,animationState:locomotion,locomotion,facing,time:clock,velocityX:speed,velocityY:0,weaponMode:'unarmed'}];
+}
+export function drawFrozenCoreWorld(ctx,game){
+ const s=game.frozenCore;
+ if(!s)return;
+ const {points:p,gates:g}=s.config,size=game.world.tileSize;
+ for(const [id,closed] of Object.entries(s.closed))if(closed)gate(ctx,g[id],size,id);
+ const hasNativeCait=ctx.levelSceneActors?.has(FROZEN_CAIT_KEY);
+ const table=xy(game,p.table),cait=xy(game,p.cait);
+ const t=s.scene;
+ if(!s.breached){
+  const upright=clip((t-.55)/.35,0,1),fall=clip((t-2.7)/.39,0,1);
+  android(ctx,table.x,table.y-14-8*(1-upright),{lay:-Math.PI/2*(1-upright+fall),powered:t>.65&&t<3.32,missing:t>3.48});
+  if(t>3.48){
+   for(const [time,d] of [[3.48,1],[3.92,-1]])if(t>=time){
+    const age=clip(t-time,0,.65);
+    line(ctx,'#77838a',6,[[table.x+age*d*96,table.y-19-age*58+age*age*114],[table.x+age*d*96+8,table.y-15-age*58+age*age*114]]);
+   }
+  }
+  const run=clip((t-5.0)/2,0,1);
+  const cross=(g.exit.x+g.exit.w)*size+8;
+  if(!hasNativeCait)android(ctx,cait.x+(cross-cait.x)*run,cait.y-8-clip((t-3.96)/.25,0,1)*7,
+   {cait:true,powered:t>=3.96,lay:-1.52*(1-clip((t-3.96)/.65,0,1)),run:run>0?t*17:0,lean:run>0?.2:0});
+  if(s.acting&&t<4.45){
+   // The loose wrench visibly strikes Cait before she wakes.
+   let x=game.player.x+12,y=game.player.y-6,angle=t<2.35?-.97:Math.sin((t-2.35)*14)*.84;
+   if(t>=3.58){
+    const flight=clip((t-3.58)/.38,0,1);
+    x=table.x+(cait.x-23-table.x)*flight;
+    y=table.y-15-Math.sin(flight*Math.PI)*30+Math.max(0,t-3.96)*25;
+    angle=t*21;
+   }
+   ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+   line(ctx,'#292d31',7,[[0,0],[29,0],[34,-3]]);line(ctx,'#a1a7a9',4,[[0,0],[29,0],[34,-3]]);
+   ctx.restore();
+  }
+ }else{
+  android(ctx,table.x,table.y-19,{lay:-Math.PI/2,missing:true});
+ }
+ if(s.sighting&&!hasNativeCait){
+  const a=xy(game,s.sighting.site),u=s.sighting.time;
+  android(ctx,a.x+u*size*4.5,a.y-10,{cait:true,powered:true,run:u*23,lean:.22,fade:clip((1.46-u)*3,0,1)});
+ }
+ if(s.wave>=0&&!s.recruited&&!hasNativeCait){
+  const a=xy(game,p.hide||p.gas);
+  ctx.save();ctx.translate(a.x,a.y+5);ctx.scale(.9,.62);
+  android(ctx,0,0,{cait:true,powered:true,lean:.32});ctx.restore();
+  bar(ctx,a.x-33,a.y+1,67,6,'#39343c');bar(ctx,a.x-29,a.y+7,5,24,'#26282e');bar(ctx,a.x+24,a.y+7,5,24,'#26282e');
+ }
+ if(!s.saw)pickup(ctx,game,p.chainsaw,'chainsaw','#e7b166');
+ if(s.saw&&!s.battery)pickup(ctx,game,p.battery,'battery','#7be3cf');
+ if(s.recruited&&!s.closed.steel&&!s.flame)pickup(ctx,game,p.flamethrower,'flamethrower','#ffa36f');
+}
+export function drawFrozenCoreHud(ctx,game,width,height){
+ const s=game.frozenCore;
+ if(!s)return;
+ const nearTable=s.battery&&s.saw&&!s.acting&&!s.breached&&near(game,s.config.points.table,2,1.8);
+ if(!s.subtitle&&!nearTable)return;
+ const title=nearTable?'OPERATING TABLE':s.subtitle.speaker;
+ const message=nearTable?'Interact: install battery pack':s.subtitle.text;
+ const w=Math.min(width-16,430),x=(width-w)/2,y=Math.max(14,height*.69-44);
+ ctx.save();
+ bar(ctx,x,y,w,55,'rgba(8,16,25,.91)');bar(ctx,x,y,3,55,'#79d4d6');
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.font='bold 11px monospace';ctx.fillStyle='#8de0dd';ctx.fillText(title,width/2,y+15,w-14);
+ ctx.font='bold 14px sans-serif';ctx.fillStyle='#eff7f7';ctx.fillText(message,width/2,y+35,w-14);
+ ctx.restore();
+}

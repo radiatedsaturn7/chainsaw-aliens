@@ -84,7 +84,10 @@ export class LevelScene3D {
     if(e?.asset!==asset){if(e)this.release(key);const native=new NativeGameplayCharacter(asset);e={native,asset,group:native.object};this.entries.set(key,e);this.scene.add(e.group);}
     const height=asset.bounds.max.y-asset.bounds.min.y,scale=p.h/Math.max(.01,height);
     // Anchor to the gameplay feet, keeping jumping/crouching pose changes from resizing the mesh.
-    e.group.scale.setScalar(scale);e.group.rotation.y=p.facing<0?-Math.PI/2:Math.PI/2;
+    e.group.scale.setScalar(scale);
+    const yaw=p.facing<0?-Math.PI/2:Math.PI/2;
+    if(Number.isFinite(p.nativeRoll))e.group.rotation.set(0,yaw,p.nativeRoll,'ZYX');
+    else e.group.rotation.set(0,yaw,0,'XYZ');
     e.group.position.set(p.x+p.w/2,-p.y-p.h-asset.bounds.min.y*scale,Number(p.depth)||0);
     const footSupport=p.labFootPlant&&p.locomotion==='run'&&p.animationState==='run'?
      labFootSupport(settings.world,p.x+p.w/2,p.y+p.h,p.facing<0?-1:1):null;

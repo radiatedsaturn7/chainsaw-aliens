@@ -4,6 +4,8 @@ export const LAB_TERRAIN_TILES=new Set(['#','^','v']);
 export function levelTileProfile(tile,size=32){return tile==='^'?[[0,-size],[size,-size],[size,0]]:tile==='v'?[[0,0],[0,-size],[size,-size]]:[[0,0],[0,-size],[size,-size],[size,0]];}
 // Surface appearance follows the authored room; collision remains the tile profile.
 const BIOME_SURFACES={
+ 'office-interior':{colors:[0x42423e,0x68645b,0xb7a381,0x73695c],detail:'concrete'},
+ 'industrial-lab':{colors:[0x30393b,0x526164,0xa38458,0x54606a],detail:'steel'},
  'ice-cave':{colors:[0x314657,0x557384,0xbde5ef,0x566c78],detail:'ice'},
  'destroyed-city':{colors:[0x413b37,0x5d554d,0x9c8472,0x665651],detail:'concrete'},
  interstate:{colors:[0x33383c,0x484d4e,0xb79d65,0x696d6b],detail:'asphalt'},
@@ -111,7 +113,7 @@ export class LevelTerrain3D{
   const enabled=settings.tileStyle==='lab-blue'&&world;this.group.visible=Boolean(enabled);if(!enabled){if(this.entries.size)this.clear();return;}
   const size=world.tileSize||32,depth=settings.tileDepth||80,signature=size+':'+depth;if(this.signature!==signature){this.clear();this.signature=signature;}
   const active=new Set(),left=Math.max(0,Math.floor(view.x/size)-3),right=Math.min(world.width-1,Math.ceil((view.x+view.width)/size)+3),top=Math.max(0,Math.floor(view.y/size)-3),bottom=Math.min(world.height-1,Math.ceil((view.y+view.height)/size)+3);
-  const rooms=world.data?.combatTest?.rooms??[];
+  const rooms=world.data?.frozenCoreCampaign?.rooms??world.data?.combatTest?.rooms??[];
   const zoneByColumn=new Map();
   for(let x=left;x<=right;x++){
    const room=rooms.find(r=>x*size>=r.minX&&(x*size<r.maxX||(r===rooms.at(-1)&&x*size===r.maxX)));

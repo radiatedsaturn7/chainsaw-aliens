@@ -1,3 +1,5 @@
+import {FROZEN_CORE_SCENERY} from './FrozenCoreCampaign.js';
+import {frozenCoreSceneryRecipes} from './FrozenCoreScenery.js';
 import * as T from '../vendorBridge/three.js';
 import {EXPEDITION_SCENERY,expeditionRecipes} from './ExpeditionScenery.js';
 import {industrialSceneryModel} from './IndustrialSceneryDetail.js';
@@ -19,6 +21,7 @@ export const ENVIRONMENT_SCENERY = {
  cables: 'Dark Props — Hanging cables', callBox: 'Dark Props — Emergency call box',
  tile: 'Blue Lab — Solid tile', rampUp: 'Blue Lab — Ramp up', rampDown: 'Blue Lab — Ramp down'
 };
+const ALL_ENVIRONMENT_SCENERY={...ENVIRONMENT_SCENERY,...FROZEN_CORE_SCENERY};
 const cache = new Map();
 function builder(name) {
  const b = sceneryBuilder(name);
@@ -261,11 +264,11 @@ function tile(b,char) {
  b.add(new T.ExtrudeGeometry(shape,{depth:1.5,steps:1,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:1}),'shell',[-.5,0,-.75]);
  if(char==='#'){b.box(.9,.9,.025,[0,.5,.78],'shell');b.box(.5,.035,.03,[0,.87,.8],'glow');}
 }
-const recipes={...expeditionRecipes,dock,office,hospital,tower,yard,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,callBox,
+const recipes={...expeditionRecipes,...frozenCoreSceneryRecipes,dock,office,hospital,tower,yard,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,callBox,
  tile:b=>tile(b,'#'),rampUp:b=>tile(b,'^'),rampDown:b=>tile(b,'v')};
 export function environmentSceneryModel(ref) {
- const key=Object.keys(ENVIRONMENT_SCENERY).find(k=>ENVIRONMENT_SCENERY[k]===ref);
+ const key=Object.keys(ALL_ENVIRONMENT_SCENERY).find(k=>ALL_ENVIRONMENT_SCENERY[k]===ref);
  if(!key)return null;
- if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,Object.hasOwn(expeditionRecipes,key)?textureSceneryModel(b.model):industrialSceneryModel(b,key));}
+ if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,(Object.hasOwn(expeditionRecipes,key)||Object.hasOwn(frozenCoreSceneryRecipes,key))?textureSceneryModel(b.model):industrialSceneryModel(b,key));}
  return cache.get(ref);
 }

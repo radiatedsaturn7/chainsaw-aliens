@@ -1,5 +1,6 @@
+import {FROZEN_CORE_NAME,createFrozenCoreCampaign} from '../model3d/FrozenCoreCampaign.js';
 import {addAnimationLabRooms} from '../model3d/AnimationLabRooms.js';
-import {SCENERY_MODEL_NAMES,builtinSceneryModel} from '../model3d/SceneryCatalog.js';
+import {EDITOR_SCENERY_MODEL_NAMES,builtinSceneryModel} from '../model3d/SceneryCatalog.js';
 import {shooterBuiltins,shooterBuiltin} from '../shooter/shooterData.js';
 import {CREATURE_LAB_NAME,createCreatureLabLevel} from '../creatures/CreatureLabLevel.js';
 import {COMBAT_ARENA_NAME,createCombatTestLevel,LAB_SCENERY_TOUR_NAME,createAnimationLabSceneryTour} from '../combat/CombatTestArena.js';
@@ -154,10 +155,10 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
     }
   });
   if(folder==='levels'&&!listed.some(e=>e.name===CREATURE_LAB_NAME))listed.push({name:CREATURE_LAB_NAME,updatedAt:0,size:0,bundled:true});
-  if(folder==='levels')for(const name of [COMBAT_ARENA_NAME,LAB_SCENERY_TOUR_NAME]){
+  if(folder==='levels')for(const name of [COMBAT_ARENA_NAME,LAB_SCENERY_TOUR_NAME,FROZEN_CORE_NAME]){
     if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
   }
-  if(folder==='models')for(const name of SCENERY_MODEL_NAMES)if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
+  if(folder==='models')for(const name of EDITOR_SCENERY_MODEL_NAMES)if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
   if(folder==='models')for(const name of WEAPON_MODEL_NAMES)if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
   if(folder==='models')for(const asset of BUNDLED_CHARACTER_MODELS)if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:asset.size,bundled:true,editableCharacter:true});
   for(const asset of shooterBuiltins(folder))if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:0,bundled:true});
@@ -185,7 +186,7 @@ export function projectFileExists(folder, name) {
   const clean = sanitizeProjectFileName(name);
   if (!clean) return false;
   if(folder==='levels'&&clean===CREATURE_LAB_NAME)return true;
-  if(folder==='levels'&&(clean===COMBAT_ARENA_NAME||clean===LAB_SCENERY_TOUR_NAME))return true;
+  if(folder==='levels'&&(clean===COMBAT_ARENA_NAME||clean===LAB_SCENERY_TOUR_NAME||clean===FROZEN_CORE_NAME))return true;
   const index = ensureProjectFileIndex();
   return Boolean(index?.[folder]?.[clean] && !index[folder][clean].deleted);
 }
@@ -203,6 +204,7 @@ export function loadProjectFile(folder, name, options = {}) {
     if(!raw&&folder==='models'&&builtinSceneryModel(clean))return {folder,name:clean,data:structuredClone(builtinSceneryModel(clean))};
     if(!raw&&folder==='levels'&&clean===CREATURE_LAB_NAME)return {folder,name:clean,data:createCreatureLabLevel()};
     if(!raw&&folder==='levels'&&clean===LAB_SCENERY_TOUR_NAME)return {folder,name:clean,data:createAnimationLabSceneryTour()};
+    if(!raw&&folder==='levels'&&clean===FROZEN_CORE_NAME)return {folder,name:clean,data:createFrozenCoreCampaign()};
     if (!raw) return folder==='levels'&&clean===COMBAT_ARENA_NAME?{folder,name:clean,data:createCombatTestLevel()}:null;
     const cacheKey = `${folder}:${clean}`;
     const cached = parsedPayloadCache.get(cacheKey);
@@ -226,7 +228,7 @@ export async function hydrateProjectFilePayload(folder, name, options = {}) {
     if (cached) return cached;
   }
   if(folder==='levels'&&clean===CREATURE_LAB_NAME)return loadProjectFile(folder,clean,{allowSyncFetch:false});
-  if(folder==='levels'&&(clean===COMBAT_ARENA_NAME||clean===LAB_SCENERY_TOUR_NAME))return loadProjectFile(folder,clean,{allowSyncFetch:false});
+  if(folder==='levels'&&(clean===COMBAT_ARENA_NAME||clean===LAB_SCENERY_TOUR_NAME||clean===FROZEN_CORE_NAME))return loadProjectFile(folder,clean,{allowSyncFetch:false});
   if(folder==='models'&&builtinSceneryModel(clean)&&!ensureProjectFileIndex(folder)[folder]?.[clean])return {folder,name:clean,data:structuredClone(builtinSceneryModel(clean))};
   if(folder==='models'&&builtinWeaponModel(clean))return {folder,name:clean,data:structuredClone(builtinWeaponModel(clean))};
   if(folder==='models'&&findBundledCharacter(clean))return {folder,name:clean,data:await loadBundledCharacter(clean)};

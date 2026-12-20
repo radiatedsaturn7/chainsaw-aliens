@@ -1,0 +1,103 @@
+// Editable stock Level Editor document. Scene markers and tile rectangles are
+// in tile units; decal dimensions and runtime-independent bounds are pixels.
+export const FROZEN_CORE_NAME='Frozen Core';
+export const FROZEN_CORE_SCENERY=Object.freeze({
+ core:'Frozen Core — Discard chamber', heap:'Frozen Core — Discarded robots',
+ table:'Frozen Core — Operating table', station:'Frozen Core — Snowbound service station',
+ annex:'Frozen Core — Thermal research lab', gantry:'Frozen Core — Service gantry'
+});
+export const FROZEN_CORE_REGIONS=Object.freeze([
+ {id:'thermal-lab',name:'Thermal Research Lab',biome:'labs',terrain:'industrial-lab',from:1,to:27, floor:27},
+ {id:'radio-tower',name:'High-Rise Radio Tower',biome:'high-rises',terrain:'rooftop-skyline',from:27,to:63,floor:27},
+ {id:'offices',name:'Old Office Towers',biome:'offices',terrain:'office-interior',from:63,to:99,floor:27},
+ {id:'core',name:'Core Discard Chamber',biome:'labs',terrain:'industrial-lab',from:99,to:137,floor:27},
+ {id:'snowfield',name:'Frozen Wasteland',biome:'tundra',terrain:'tundra',from:137,to:177,floor:27},
+ {id:'interstate',name:'Abandoned Interstate',biome:'tundra',terrain:'interstate',from:177,to:224,floor:26},
+ {id:'ice-cave',name:'Ice Caves',biome:'tundra',terrain:'ice-cave',from:224,to:278,floor:29},
+ {id:'gas-station',name:'Snowbound Gas Station',biome:'tundra',terrain:'interstate',from:278,to:317,floor:27}
+]);
+
+export function createFrozenCoreCampaign(){
+ const tileSize=32,width=318,height=36;
+ const grid=Array.from({length:height},(_,y)=>Array.from({length:width},(_,x)=>
+  y===0||y>=27||x===0||x===width-1?'#':'.'));
+ const fill=(x0,x1,y0,y1,c='#')=>{
+  for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)grid[y][x]=c;
+ };
+ const shelf=(a,b,y)=>fill(a,b,y,y+1);
+ const underpin=(a,b,y)=>fill(a,b,y,height);
+ // The two bulkheads cannot be jumped over. Runtime owns their bottom four rows.
+ for(const x of [26,136])fill(x,x+1,1,23);
+ // Office mezzanine, broken desks, garage crawl space and rooftop stair run.
+ shelf(69,76,22);shelf(79,91,23);
+ shelf(92,97,25);fill(64,66,26,27);
+ grid[26][66]='v';
+ // Switchback tower catwalks. Each upward leap is at most three tiles.
+ shelf(52,59,24);shelf(45,52,21);shelf(39,45,18);
+ shelf(45,52,15);shelf(37,42,13);
+ // The heap is a walkable hump, not a foreground collisionless prop.
+ grid[26][124]='^';shelf(125,130,26);grid[26][130]='v';
+ // A broken fence and a snow drift, then an exposed raised road deck.
+ grid[26][154]='^';shelf(155,162,26);grid[26][162]='v';
+ grid[26][176]='^';underpin(177,220,26);grid[25][193]='^';
+ shelf(194,200,25);grid[25][200]='v';grid[26][220]='v';
+ // Below the overpass, the cave floor descends two ramps and climbs out again.
+ fill(226,271,27,height,'.');underpin(226,227,28);underpin(227,270,29);underpin(270,271,28);
+ grid[27][226]='v';grid[28][227]='v';grid[28][269]='^';grid[27][270]='^';
+ fill(229,238,7,15);fill(238,246,7,13);fill(246,260,7,16);fill(260,271,7,12);
+ shelf(239,245,25);shelf(250,257,24);shelf(259,265,26);
+ fill(278,281,10,20);fill(283,314,9,12);
+ // Service-station gates cannot be bypassed above the arena.
+ for(const x of [284,313])fill(x,x+1,1,23);
+ const S=FROZEN_CORE_SCENERY,decals=[];
+ const place=(id,ref,x,w,h,{floor=27,depth=-150}={})=>{
+  const W=w*tileSize,H=h*tileSize;
+  decals.push({id:'frozen-core-'+id,name:ref,model:{ref},x:x*tileSize,y:floor*tileSize-H,
+   w:W,h:H,baseW:W,baseH:H,depth,rotation:0,anchor:'bottom',labTheme:true});
+ };
+ place('thermal-lab',S.annex,1.4,24,14);
+ place('core',S.core,99,37,20);
+ place('robot-heap',S.heap,123,8,2,{depth:-43});
+ place('operating-table',S.table,117.6,3.8,2.25,{depth:-50});
+ place('core-utility-cabinet','Dark Props — Emergency call box',116.3,1,1.9,{floor:25.7,depth:-85});
+ place('lab-cage-lamp','Dark Props — Caged wall lamp',9,1,1.8,{floor:22,depth:-62});
+ place('tower-backdrop','Expedition — Rooftop skyline',27,36,17,{depth:-210});
+ place('radio-mast','Dark Scenery — Radio tower',38,18,17,{depth:-104});
+ place('service-gantry',S.gantry,36,24,14,{depth:-78});
+ place('utility-yard','Dark Scenery — Snowbound service yard',29,33,8,{depth:-180});
+ place('back-up-power','Dark Props — Cargo crate',37.7,2,1.65,{floor:13,depth:-55});
+ place('offices-west','Dark Scenery — Office',63,18,14,{depth:-130});
+ place('offices-east','Dark Scenery — Office',81,18,17,{depth:-153});
+ place('office-desk','Dark Props — Desk and terminal',75,4.5,3,{depth:-80});
+ place('office-chair','Dark Props — Office chair',79,1.8,2.15,{depth:-70});
+ place('office-lockers','Dark Props — Locker bank',92,4,5.2,{depth:-65});
+ place('snow-shelf','Expedition — Tundra',137,40,17,{depth:-155});
+ place('road','Expedition — Interstate',176,48,21,{floor:26,depth:-180});
+ place('roadside-rubble','Expedition — Destroyed city',186,26,14,{floor:26,depth:-350});
+ place('cave','Expedition — Ice cave',224,54,24,{floor:29,depth:-110});
+ place('gas-station',S.station,279,36,16,{depth:-105});
+ place('gas-counter',S.table,300.3,4.2,2.4,{depth:-17});
+ place('gas-fixture','Dark Props — Caged wall lamp',294,1,2,{floor:21,depth:-50});
+ const markers={
+  chainsaw:{x:82,y:25},battery:{x:39,y:12},table:{x:119,y:25},cait:{x:125,y:24},
+  sightings:[{x:160,y:24},{x:213,y:23},{x:259,y:26}],gas:{x:298,y:25},
+  hide:{x:302,y:25},gasCheckpoint:{x:296,y:25},flamethrower:{x:12,y:25}
+ };
+ const gates={exit:{x:136,y:23,w:1,h:4},steel:{x:26,y:23,w:1,h:4},
+  arenaWest:{x:284,y:23,w:1,h:4},arenaEast:{x:313,y:23,w:1,h:4}};
+ const wave=(...xs)=>xs.map(x=>({x,y:25,type:'husk'}));
+ return {
+  schemaVersion:1,tileSize,width,height,spawn:{x:115,y:25},tiles:grid.map(row=>row.join('')),
+  regions:FROZEN_CORE_REGIONS.map(({id,name,from,to})=>({id:'frozen-region-'+id,name,rect:[from,1,to-from,26],color:'#264450'})),
+  decals,triggers:[],elevators:[],elevatorPaths:[],musicZones:[],midiTracks:[],pixelArt:{tiles:{}},radioEnabled:false,
+  enemies:[{type:'husk',x:74,y:25,respawnOnRoomEntry:false},{type:'husk',x:170,y:25,respawnOnRoomEntry:false},
+   {type:'husk',x:210,y:24,respawnOnRoomEntry:false},{type:'husk',x:267,y:27,respawnOnRoomEntry:false}],
+  scene3d:{enabled:true,fullColor:true,showTiles:true,perspective:true,tileStyle:'lab-blue',tileDepth:160,light:.88,background:'#0b1928'},
+  frozenCoreCampaign:{
+   version:1,points:markers,gates,waves:[wave(290,306),wave(290,303,307),wave(289,293,304,307)],
+   rooms:FROZEN_CORE_REGIONS.map(({id,name,biome,terrain,from,to,floor})=>({
+    id:terrain,section:id,name,biome,minX:from*tileSize,maxX:to*tileSize,floorY:floor*tileSize
+   }))
+  }
+ };
+}
