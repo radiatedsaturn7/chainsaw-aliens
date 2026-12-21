@@ -18,3 +18,12 @@
 - Reuse the shared portrait layout, action rail, hotbar/ribbon, bottom sheet, zoom, and input helpers. Keep menus/settings bottom-first, and ensure controls and their hit targets remain reachable without overlays covering them.
 - A specialized screen may deviate where its workflow needs it. Keep the rest of the UI uniform and record the concrete reason in the existing implementation notes, spec, or PR; convenience or faster implementation is not a reason to substitute a wizard. This does not add a separate approval step.
 - Validate affected portrait screens against Pixel and MIDI with rendered layout and interaction checks: thumbstick, Menu, Undo/Redo, special action, hotbar, and zoom where applicable. These portrait rules do not replace the separate desktop, landscape-touch, or gamepad contracts.
+
+
+## Universal animation library — incremental ongoing project
+
+- Read `projects/universal-animation-library/README.md` and `projects/universal-animation-library/CHECKLIST.md` when working on animation, Character Studio, Model Studio, Actor/Pixel animation, cinematic, driving-character or performance features.
+- In each relevant work session, after prioritizing the user's explicit task, advance one bounded foundation improvement AND one usable animation (or verified improvement to an existing animation). Prefer the next dependency-ready P0 pair; reuse work already delivered by the explicit task. Do not attempt the entire catalog, derail unrelated work, or introduce broad refactors just to satisfy this rule. If unsafe or blocked, record why and the next step instead.
+- Prioritize immediately playable idle, walk, run, transitions and driving clips while evolving shared timing, retargeting, layering and IK. Inspect `src/model3d/ModelRig.js` and existing character gait/idle code before creating new solvers. Audit 2D animation and share compatible abstractions without sacrificing existing 2D behavior.
+- A clip must be registered, previewable, playable in a real consumer and tested; follow the project's definition of done. Update the persistent checklist, individual clip ledger, evidence and next pair every session. Never mark planned or unverified work complete.
+- Preserve the existing UI contracts, branch workflow, CI/Playwright merge gates and generated-data staging restrictions. Do not auto-merge or start unattended bulk work based on this project instruction.
