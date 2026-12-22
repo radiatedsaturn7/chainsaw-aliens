@@ -17,7 +17,7 @@ export const KEYMAP = {
   pause: ['Escape'],
   cancel: ['Backspace'],
   nextWeapon: ['Tab'],
-  interact: ['Space', 'Enter', 'NumpadEnter'],
+  interact: ['KeyG', 'Space', 'Enter', 'NumpadEnter'],
   endless: ['KeyN'],
   test: ['KeyT'],
   validator: ['KeyV'],

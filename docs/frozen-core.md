@@ -1,6 +1,6 @@
 # Frozen Core
 
-A standalone editable story chapter for Chainsaw Aliens. From the Level Editor, load **Frozen Core**, then choose **Playtest**. Use the usual controls. Use **Interact** at the operating table after finding the battery; pickups collect on approach. There is no flamethrower at the start, including with the editor's “Start with Everything” option. The base Animation Lab, campaign maps and player saves are not replaced.
+A standalone editable story chapter for Chainsaw Aliens. From the Level Editor, load **Frozen Core**, then choose **Playtest**. Press **G** to interact near the operating table (after finding the battery), checkpoints and marked switches. Enter still works. Pickups collect on approach. There is no flamethrower at the start, including with the editor's “Start with Everything” option. The base Animation Lab, campaign maps and player saves are not replaced.
 
 ## Authored route
 
@@ -31,7 +31,7 @@ Courier Vestibule leads into the Boiler Return Loop; it is not the full-map fina
 
 ## Boiler Return Loop
 
-Continue east from Courier Vestibule, through the low-roofed Dispatch Gallery and down the grated Boiler Hoist. The grates are one-way platforms: stand on one and use Down + Jump if it catches your descent. At the bottom, turn west through the condenser and control rooms to the Counterweight Vault. Stand on the marked switch pad beside the call box and use Interact. The shutter opens a two-way route into the Storm Drain, where you can climb out through the return grates. You can find that hatch from the Storm Drain before the shutter opens, but the switch is on the boiler side. The shortcut and the checkpoint in Return Control are optional for the main story.
+Continue east from Courier Vestibule, through the low-roofed Dispatch Gallery and down the grated Boiler Hoist. The grates are one-way platforms: stand on one and use Down + Jump if it catches your descent. At the bottom, turn west through the condenser and control rooms to the Counterweight Vault. Stand beside the marked switch pad and press **G**. The shutter opens a two-way route into the Storm Drain, where you can climb out through the return grates. You can find that hatch from the Storm Drain before the shutter opens, but the switch is on the boiler side. The shortcut and the checkpoint in Return Control are optional for the main story.
 
 The level is generated as a native v1 Level Editor document, including regular terrain, regions, enemies and model decals. The six new art modules show up in the Model Editor through the stock scenery catalog. The authored quantities and pacing are in `src/model3d/FrozenCoreCampaign.js`. The `frozenCoreCampaign` field is preserved on editor save; it separately tracks tile-coordinate story points, gates and wave spawn positions. If moving rooms far enough to change their beats, update those coordinates too. Use native Playtest to check the dry and flooded routes, the acid crossing, and both return gates; playtest starts the chapter over and does not write story progress to the ordinary campaign.
 

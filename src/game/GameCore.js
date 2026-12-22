@@ -9029,8 +9029,19 @@ export default class Game {
     const tileSize = this.world.tileSize;
     const tileX = Math.floor(this.player.x / tileSize);
     const tileY = Math.floor(this.player.y / tileSize);
-    if (this.world.getTile(tileX, tileY) !== 'T') return false;
-    const cleared = this.clearHeavyDebris(tileX, tileY);
+    // Let players use a nearby switch without standing on its exact tile.
+    // Only search this row, so a switch on the next floor can't be used.
+    let switchX = null;
+    let nearestDistance = tileSize;
+    for (let x = tileX - 1; x <= tileX + 1; x += 1) {
+      if (this.world.getTile(x, tileY) !== 'T') continue;
+      const distance = Math.abs(this.player.x - (x + 0.5) * tileSize);
+      if (distance > nearestDistance || (distance === nearestDistance && switchX !== null)) continue;
+      switchX = x;
+      nearestDistance = distance;
+    }
+    if (switchX === null) return false;
+    const cleared = this.clearHeavyDebris(switchX, tileY);
     if (cleared) {
       this.audio.interact();
       this.spawnEffect('interact', this.player.x, this.player.y - 16);
