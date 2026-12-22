@@ -17,7 +17,7 @@ export const KEYMAP = {
   pause: ['Escape'],
   cancel: ['Backspace'],
   nextWeapon: ['Tab'],
-  interact: ['KeyG', 'Space', 'Enter', 'NumpadEnter'],
+  interact: ['Space', 'Enter', 'NumpadEnter'],
   endless: ['KeyN'],
   test: ['KeyT'],
   validator: ['KeyV'],
@@ -124,7 +124,11 @@ export default class Input {
   }
 
   wasPressed(action) {
-    return (this.actionKeymap?.[action] || KEYMAP[action] || []).some((code) => this.pressed.has(code)) || this.virtualPressed.has(action);
+    return this.wasKeyboardPressed(action) || this.virtualPressed.has(action);
+  }
+
+  wasKeyboardPressed(action) {
+    return (this.actionKeymap?.[action] || KEYMAP[action] || []).some((code) => this.pressed.has(code));
   }
 
   wasReleased(action) {

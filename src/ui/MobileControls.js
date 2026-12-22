@@ -188,6 +188,7 @@ export default class MobileControls {
       if (hit) {
         if (button.pulse) {
           this.pulseAction(button.action);
+          if (state === 'playing' && button.id === 'jump') this.pulseAction('interact');
           this.pointerButtonMap.set(id, button.action);
           return true;
         }

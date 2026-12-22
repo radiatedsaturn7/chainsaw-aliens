@@ -4318,6 +4318,11 @@ export default class Game {
       this.input.flush();
       return;
     }
+    const { contextual, handled } = this.handleContextInteract();
+    if (this.state === 'shop') {
+      this.input.flush();
+      return;
+    }
     tickFinisher(this,dt*timeScale);
     tickLabDoors(this.world,this.player,dt*timeScale);
     tickCombatTestArena(this,dt*timeScale);
@@ -4500,13 +4505,11 @@ export default class Game {
 
     this.updateFlamethrower(dt * timeScale, usingFlamethrower && !this.combatFinisher);
 
-    let interacted = false;
-    if (this.input.wasPressed('interact')) {
-      interacted = frozenCoreAction(this) || this.checkSavePoints();
-      if (!interacted) {
-        interacted = this.handleSwitchInteraction();
-      }
-    }
+    // Keyboard Enter and other dedicated Interact inputs retain their normal timing.
+    const interactPressed = !handled && (contextual
+      ? this.input.wasKeyboardPressed('interact')
+      : this.input.wasPressed('interact'));
+    const interacted = interactPressed && this.tryNearbyInteraction();
 
     this.updateAmbientSystems(dt * timeScale);
     this.updateEnemies(dt * timeScale);
@@ -4523,8 +4526,8 @@ export default class Game {
     this.checkPlayerDamage();
     this.updateLowHealthWarning(dt * timeScale);
     this.checkPickups();
-    const shopped = this.checkShops();
-    if (this.input.wasPressed('interact') && !interacted && !shopped) {
+    const shopped = interactPressed && !interacted && this.checkShops();
+    if (interactPressed && !interacted && !shopped) {
       this.audio.interact();
       this.spawnEffect('interact', this.player.x, this.player.y - 16);
       this.recordFeedback('interact', 'audio');
@@ -7084,6 +7087,21 @@ export default class Game {
 
   checkPickups() {
     updateLegacyItemPickups(this);
+  }
+
+  tryNearbyInteraction() {
+    return frozenCoreAction(this) || this.checkSavePoints() || this.handleSwitchInteraction();
+  }
+
+  handleContextInteract() {
+    const pressed = this.input.virtualPressed;
+    const contextual = pressed.has('jump') && pressed.has('interact');
+    // Touch G and Xbox A both propose Jump and Interact. Use only one.
+    // Down + Jump must still drop through platforms even beside an object.
+    const handled = contextual && !this.input.isDown('down') &&
+      (this.tryNearbyInteraction() || this.checkShops());
+    if (handled) pressed.delete('jump');
+    return { contextual, handled };
   }
 
   checkSavePoints() {
