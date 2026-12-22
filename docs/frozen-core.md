@@ -25,10 +25,14 @@ In the Freight Concourse, the upper route crosses the Busbar Gantry and Switchge
 
 Past East Lookout, enter through the soot-brick portal and choose the upper tramway or the lower service branch. The upper way climbs the ramp and reuses the flamethrower on a packed-snow drift. For the lower route, press Down + Jump on the Transfer Hall grate. Cross the cable trench on its dry grating, pass through the brake house and storm drain, then climb the one-way platforms at the signal tower to rejoin the upper route. In the brake house, an optional board-covered niche hides a full-heal session checkpoint. Cut or burn the boards and use Interact beside the checkpoint. The signal tower also has an ordinary checkpoint.
 
-Courier Vestibule is the current eastern boundary, not the full-map finale. The original ending banner at the flamethrower still marks the end of the opening chapter.
+Courier Vestibule leads into the Boiler Return Loop; it is not the full-map finale. The original ending banner at the flamethrower still marks the end of the opening chapter.
 
 ## Editing and testing
 
+## Boiler Return Loop
+
+Continue east from Courier Vestibule, through the low-roofed Dispatch Gallery and down the grated Boiler Hoist. The grates are one-way platforms: stand on one and use Down + Jump if it catches your descent. At the bottom, turn west through the condenser and control rooms to the Counterweight Vault. Stand on the marked switch pad beside the call box and use Interact. The shutter opens a two-way route into the Storm Drain, where you can climb out through the return grates. You can find that hatch from the Storm Drain before the shutter opens, but the switch is on the boiler side. The shortcut and the checkpoint in Return Control are optional for the main story.
+
 The level is generated as a native v1 Level Editor document, including regular terrain, regions, enemies and model decals. The six new art modules show up in the Model Editor through the stock scenery catalog. The authored quantities and pacing are in `src/model3d/FrozenCoreCampaign.js`. The `frozenCoreCampaign` field is preserved on editor save; it separately tracks tile-coordinate story points, gates and wave spawn positions. If moving rooms far enough to change their beats, update those coordinates too. Use native Playtest to check the dry and flooded routes, the acid crossing, and both return gates; playtest starts the chapter over and does not write story progress to the ordinary campaign.
 
-Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and the East Works and Urban Viaduct wings, not the completed full campaign.
+Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and the East Works, Urban Viaduct, and Boiler Return Loop wings, not the completed full campaign.

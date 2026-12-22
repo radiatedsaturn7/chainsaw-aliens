@@ -1,3 +1,4 @@
+import {RETURN_SPACES} from '../../src/model3d/FrozenCoreReturn.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createFrozenCoreCampaign,FROZEN_CORE_REGIONS,FROZEN_CORE_SCENERY} from '../../src/model3d/FrozenCoreCampaign.js';
@@ -14,7 +15,7 @@ test('Frozen Core is an editable stock campaign with four opening art biomes',()
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,29);
+ assert.equal(l.regions.length,35);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -137,4 +138,24 @@ test('opening indoor camera rooms have stock ceilings and separate native bounds
   assert.equal(l.tiles[16][x]==='#' && l.tiles[16][x-1]==='#' && l.tiles[16][x+1]==='#',false);
   assert.ok(w.getRoomBounds(w.roomAtTile(x,y)).minY<16);
  }
+});
+
+test('the boiler loop adds six native rooms without merging existing camera or route witnesses',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
+ const opening=[[5,28],[39,12],[82,25],[115,25],[160,24],[248,38],[298,25]];
+ const east=[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]];
+ const previous=[...opening,...east,...VIADUCT_SPACES.map(s=>s.witness)].map(t=>w.roomAtTile(...t));
+ const next=RETURN_SPACES.map(s=>w.roomAtTile(...s[3]));
+ assert.equal(new Set(previous).size,25);
+ assert.ok(next.every(Number.isInteger));
+ assert.equal(new Set([...previous,...next]).size,31);
+});
+test('the boiler counterweight has one local shutter, not a second switch or a checkpoint collision',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
+ assert.equal(l.tiles[41].slice(604,613),'=========');
+ assert.equal(l.tiles[54][617],'T');
+ const nearby=[];
+ for(let y=50;y<=58;y++)for(let x=611;x<=623;x++)if(w.getTile(x,y)==='U')nearby.push([x,y]);
+ assert.deepEqual(nearby,[[613,52],[613,53],[613,54]]);
+ assert.ok(w.savePoints.every(s=>Math.hypot(s.x-617.5*l.tileSize,s.y-54.5*l.tileSize)>=40));
 });

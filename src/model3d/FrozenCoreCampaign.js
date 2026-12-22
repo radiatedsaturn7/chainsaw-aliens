@@ -1,3 +1,4 @@
+import {addFrozenCoreReturn} from './FrozenCoreReturn.js';
 import {addFrozenCoreViaduct} from './FrozenCoreViaduct.js';
 import {addFrozenCoreEastWorks} from './FrozenCoreEastWorks.js';
 
@@ -129,7 +130,7 @@ export function createFrozenCoreCampaign(){
  const gates={exit:{x:136,y:23,w:1,h:4},steel:{x:26,y:23,w:1,h:4},
   arenaWest:{x:284,y:23,w:1,h:4},arenaEast:{x:313,y:23,w:1,h:4}};
  const wave=(...xs)=>xs.map(x=>({x,y:25,type:'husk'}));
- return addFrozenCoreViaduct(addFrozenCoreEastWorks({
+ return addFrozenCoreReturn(addFrozenCoreViaduct(addFrozenCoreEastWorks({
   schemaVersion:1,tileSize,width,height,spawn:{x:115,y:25},tiles:grid.map(row=>row.join('')),
   regions:[
    ...FROZEN_CORE_REGIONS.map(({id,name,from,to})=>({id:'frozen-region-'+id,name,rect:[from,1,to-from,26],color:'#264450'})),
@@ -146,5 +147,5 @@ export function createFrozenCoreCampaign(){
     id:terrain,section:id,name,biome,minX:from*tileSize,maxX:to*tileSize,floorY:floor*tileSize
    }))
   }
- }));
+ })));
 }
