@@ -72,6 +72,19 @@ export function createFrozenCoreCampaign(){
  fill(3,8,34,35,'=');fill(6,12,32,33,'=');fill(2,9,29,30,'=');
  // The reward is now mid-campaign; climb back out with the new weapon.
  fill(20,24,33,34,'=');fill(19,23,30,31,'=');
+ // Camera rooms follow enclosed tile space, not the named region overlays.
+ // Use stock ceiling blocks and doors; don't touch story gates or open rooftops.
+ const enclose=(left,right,ceiling)=>{
+  shelf(left,right+1,ceiling);
+  for(const x of [left,right]){
+   fill(x,x+1,ceiling+1,23);
+   fill(x,x+1,23,27,'D');
+  }
+ };
+ enclose(63,99,16); // offices
+ fill(64,67,26,27,'.'); // clear the threshold's exit tile in both directions
+ enclose(99,137,16); // discard chamber, east door beyond the scripted breach
+ enclose(281,315,16); // station, outside both scripted arena gates
  const S=FROZEN_CORE_SCENERY,decals=[];
  const place=(id,ref,x,w,h,{floor=27,depth=-150}={})=>{
   const W=w*tileSize,H=h*tileSize;

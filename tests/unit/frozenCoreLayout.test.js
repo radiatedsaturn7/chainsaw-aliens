@@ -116,3 +116,25 @@ test('viaduct authored paths use native snow, breakable boards, electricity and 
  assert.ok(world.savePoints.some(p=>p.x===613.5*l.tileSize&&p.y===23.5*l.tileSize));
  assert.equal(l.tiles.flatMap(row=>[...row]).filter(t=>t==='H').length,0,'No persistent reward from this Playtest cache');
 });
+
+test('opening indoor camera rooms have stock ceilings and separate native bounds',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();
+ w.applyData(l);
+ for(const [witness,minX,maxX] of [[[82,25],64,98],[[115,25],100,136],[[298,25],282,314]]){
+  const id=w.roomAtTile(...witness);
+  assert.ok(Number.isInteger(id));
+  assert.deepEqual(w.getRoomBounds(id),{minX,maxX,minY:17,maxY:26});
+  assert.ok(l.tiles[16].slice(minX-1,maxX+2).split('').every(t=>t==='#'));
+  for(const x of [minX-1,maxX+1]){
+   assert.equal(l.tiles[24][x],'D');
+   assert.equal(w.roomAtTile(x,24),null);
+   for(const next of [x-1,x+1]){
+    assert.ok(!w.isSolid(next,26,{}),'Door exit tile must be clear on both sides');
+   }
+  }
+ }
+ for(const [x,y] of [[39,12],[160,24],[210,24]]){
+  assert.equal(l.tiles[16][x]==='#' && l.tiles[16][x-1]==='#' && l.tiles[16][x+1]==='#',false);
+  assert.ok(w.getRoomBounds(w.roomAtTile(x,y)).minY<16);
+ }
+});

@@ -11,6 +11,10 @@ A standalone editable story chapter for Chainsaw Aliens. From the Level Editor, 
 - **Gas station:** Cait is behind the table. Survive three waves; then Cait joins and the return gates reopen. Defeat restarts the encounter at the station, rather than replaying the opening.
 - **Thermal lab:** return west with Cait. She breaks the steel seal. Drop down into decontamination, cross the acid on the existing one-way platforms, and climb back up the far side to pick up the flamethrower.
 
+## Opening camera rooms
+
+The Old Office Towers, Core Discard Chamber, and Snowbound Gas Station use native solid ceilings and doorway tiles to give the camera separate bounds. The radio tower, wasteland and interstate stay open above for outdoor framing. The native doors are in addition to the scripted steel, breach, and horde gates and do not replace them.
+
 ## East Works
 
 The flamethrower finishes the opening chapter, not the whole run. Use the right-side ledges to climb out of the decontamination vault, retrace the route east through the station, then melt the packed-snow plug just beyond the station. The chainsaw cannot open it.
