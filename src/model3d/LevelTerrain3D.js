@@ -1,9 +1,10 @@
 import * as T from '../vendorBridge/three.js';
 import {AUTHORED_ATLAS_SIZE,authoredAtlasRGBA} from './AuthoredSceneryAtlas.js';
-export const LAB_TERRAIN_TILES=new Set(['#','^','v']);
+export const LAB_TERRAIN_TILES=new Set(['#','^','v','=','s']);
 export function levelTileProfile(tile,size=32){return tile==='^'?[[0,-size],[size,-size],[size,0]]:tile==='v'?[[0,0],[0,-size],[size,-size]]:[[0,0],[0,-size],[size,-size],[size,0]];}
 // Surface appearance follows the authored room; collision remains the tile profile.
 const BIOME_SURFACES={
+ 'digital-graveyard':{colors:[0x42555b,0x8da5a8,0xc9eef0,0x6a8891],detail:'steel'},
  'office-interior':{colors:[0x42423e,0x68645b,0xb7a381,0x73695c],detail:'concrete'},
  'industrial-lab':{colors:[0x30393b,0x526164,0xa38458,0x54606a],detail:'steel'},
  'ice-cave':{colors:[0x314657,0x557384,0xbde5ef,0x566c78],detail:'ice'},
@@ -121,18 +122,35 @@ export class LevelTerrain3D{
   }
   for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
    const tile=world.getTile(x,y);if(!LAB_TERRAIN_TILES.has(tile))continue;const room=zoneByColumn.get(x),biome=this.biomes.get(room?.id),edge=room&&x*size===room.minX&&y>=1&&y<=15;const key=x+':'+y+':'+tile+':'+world.getTile(x,y-1)+':'+(room?.id??'')+':'+Boolean(edge);active.add(key);if(this.entries.has(key))continue;
-   const group=new T.Group();group.position.set(x*size,-y*size,0);group.add(new T.Mesh(this.geometry(tile,size,depth),biome?.[0]??this.shell));
+   const group=new T.Group();group.position.set(x*size,-y*size,0);
+   if(tile==='='||tile==='s'){
+    // Thin real deck, top exactly at the one-way collision boundary. The
+    // open underside reads as jump-through rather than a solid wall.
+    const deckDepth=Math.max(size*.8,depth*.58),thickness=size*.14;
+    const piece=(w,h,d,px,py,pz,m)=>{const mesh=new T.Mesh(this.box(w,h,d),m);mesh.position.set(px,py,pz);group.add(mesh);return mesh;};
+    piece(size,thickness,deckDepth,size/2,-thickness/2,0,this.shell);
+    const tread=piece(size-.3,.7,deckDepth-2,size/2,-.35,0,this.serviceDeck);tread.userData.oneWayDeck=true;
+    for(const sign of [-1,1]){
+     const z=sign*(deckDepth/2-1);
+     piece(size,thickness+1,2.2,size/2,-(thickness+1)/2,z,this.trim);
+     for(const bx of [size*.17,size*.83])piece(2.1,1.5,2,bx,-thickness*.5,z+sign,this.shell);
+    }
+    piece(size*.19,size*.12,deckDepth*.85,size/2,-thickness-size*.06,0,this.shell);
+    if(tile==='s')piece(size*.7,1.3,1.4,size/2,-thickness*.5,deckDepth/2+1.2,this.light);
+    this.group.add(group);this.entries.set(key,group);continue;
+   }
+   group.add(new T.Mesh(this.geometry(tile,size,depth),biome?.[0]??this.shell));
    if(tile==='#'){
     const natural=room?.id==='ice-cave'||room?.id==='tundra'||room?.id==='interstate';
     const panel=new T.Mesh(this.panelGeometry(natural?size-.05:size-3,natural?size-.05:size-3,.6,x,y),biome?.[1]??this.panel);panel.position.set(size/2,-size/2,depth/2+.8);group.add(panel);
     // A welded frame and bolt pads break the industrial panel grid. Only
     // the silhouette row gets the extra geometry; surrounding bulk tiles
     // keep the textured face alone for inexpensive scrolling.
-    if(!biome&&!LAB_TERRAIN_TILES.has(world.getTile(x,y-1))){
+    if(!biome&&!['#','^','v'].includes(world.getTile(x,y-1))){
      const frame=new T.Mesh(this.box(size-3,2.4,3.3),this.trim);frame.position.set(size/2,-2,depth/2+1.4);group.add(frame);
      const bolt=new T.Mesh(this.box(2.5,2.5,1.6),this.shell);bolt.position.set(x%2?5:size-5,-size+5,depth/2+1.85);group.add(bolt);
     }
-    if(!LAB_TERRAIN_TILES.has(world.getTile(x,y-1))){
+    if(!['#','^','v'].includes(world.getTile(x,y-1))){
      const snow=room?.id==='ice-cave'||room?.id==='tundra', highway=room?.id==='interstate';
      const lipHeight=snow?5+(x%3)*1:1.5;
      const lip=new T.Mesh(this.box(size-1,lipHeight,depth-1),highway?biome[0]:biome?.[2]??this.trim);

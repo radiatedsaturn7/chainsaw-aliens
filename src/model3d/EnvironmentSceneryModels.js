@@ -12,6 +12,8 @@ export const ENVIRONMENT_SCENERY = {
  dock: 'Dark Scenery — Loading dock', office: 'Dark Scenery — Office',
  hospital: 'Dark Scenery — Hospital ward', tower: 'Dark Scenery — Radio tower',
  yard: 'Dark Scenery — Snowbound service yard',
+ frozenOffice: 'Frozen Core — Human-scale office backdrop', frozenDock: 'Frozen Core — Human-scale loading dock',
+ frozenHospital: 'Frozen Core — Human-scale hospital backdrop',
  chair: 'Dark Props — Office chair', desk: 'Dark Props — Desk and terminal',
  bench: 'Dark Props — Waiting bench', locker: 'Dark Props — Locker bank',
  cabinet: 'Dark Props — Filing cabinet', crate: 'Dark Props — Cargo crate',
@@ -34,11 +36,11 @@ function builder(name) {
   {id:'rust',name:'Oxidized metal',color:'#614536',automotive:{metalness:.35,roughness:.9}},
   {id:'red',name:'Warning beacon',color:'#c54a39',automotive:{emissive:'#8c1008',emissiveIntensity:.8,roughness:.4}}
  );
- if(name===ENVIRONMENT_SCENERY.dock)b.model.materials.push(
+ if((name===ENVIRONMENT_SCENERY.dock||name===ENVIRONMENT_SCENERY.frozenDock))b.model.materials.push(
   {id:'shutter',name:'Dulled galvanized shutter',color:'#47565b',automotive:{metalness:.48,roughness:.77}},
   {id:'shutterLip',name:'Shutter roll edge',color:'#5e6b6c',automotive:{metalness:.42,roughness:.7}}
  );
- if(name===ENVIRONMENT_SCENERY.office)b.model.materials.push(
+ if((name===ENVIRONMENT_SCENERY.office||name===ENVIRONMENT_SCENERY.frozenOffice))b.model.materials.push(
   {id:'blind',name:'Faded office blinds',color:'#657063',automotive:{metalness:.15,roughness:.83}},
   {id:'glassNight',name:'Cold glass behind blinds',color:'#1c2e3d',automotive:{metalness:.1,roughness:.5}}
  );
@@ -156,7 +158,7 @@ function roomShell(b,mat='concrete') {
  // Narrow drip marks and uneven patches are geometry, editable with the wall.
  for(let i=0;i<10;i++)b.box(.025+(i%3)*.015,.2+(i%4)*.18,.015,[-2.5+i*.53,3.2-(i%4)*.1,-.586],'rust');
 }
-function dock(b) {
+function dock(b,compact=false) {
  roomShell(b);b.box(3.3,2.9,.2,[0,1.45,-.5],'dark');
  for(let i=0;i<18;i++){
   const y=.12+i*.145, lower=i<4;
@@ -172,7 +174,8 @@ function dock(b) {
   for(const y of [.25,.71])b.add(new T.CylinderGeometry(.077,.077,.09,8),'dark',[x,y,.4]);
   b.box(.22,.035,.22,[x,.018,.4],'rust');
  }
- pallet(at(b,-2.4,0,.2,.75));crate(at(b,-2.4,.15,.2,.75));barrel(at(b,2.4,0,.1));lamp(at(b,0,3,-.25));
+ const scale=compact ? .55:1;
+ pallet(at(b,-2.4,0,.2,.75*scale));crate(at(b,-2.4,.15*scale,.2,.75*scale));barrel(at(b,2.4,0,.1,scale));lamp(at(b,0,3,-.25,scale));
  // Painted bay number on a separate, editable enamel plate.
  b.box(.58,.24,.048,[0,2.83,-.29],'warning');
  b.box(.51,.18,.012,[0,2.83,-.261],'dark');
@@ -182,7 +185,7 @@ function dock(b) {
  b.box(.014,.053,.005,[.119,2.861,-.25],'linen');
  b.box(.014,.053,.005,[.031,2.799,-.25],'linen');
 }
-function office(b) {
+function office(b,compact=false) {
  roomShell(b,'paint');
  for(const x of [-1.5,1.5]){
   b.box(2.5,1.4,.08,[x,2.05,-.52],'steel');b.box(2.38,1.28,.04,[x,2.05,-.46],'glassNight');
@@ -195,19 +198,21 @@ function office(b) {
   }
   b.box(.017,1.13,.015,[x+.9,2.045,-.362],'dark');
  }
- desk(at(b,-1.3,0,0));chair(at(b,-1.4,0,.55));cabinet(at(b,2.3,0,-.05));
+ const scale=compact ? .5:1;
+ desk(at(b,-1.3,0,0,scale));chair(at(b,-1.4,0,compact ? .28:.55,scale));cabinet(at(b,2.3,0,-.05,scale));
  // Keep the board below the glazing so it does not intersect the blind slats.
  b.box(.8,.73,.04,[.55,.9,-.46],'wood');
  for(let i=0;i<5;i++)b.box(.17,.23,.012,[.3+(i%3)*.23,.76+Math.floor(i/3)*.27,-.427],'linen');
- lamp(at(b,-2.6,2.65,-.3));
+ lamp(at(b,-2.6,2.65,-.3,scale));
 }
-function hospital(b) {
+function hospital(b,compact=false) {
  roomShell(b,'paint');b.box(6,.05,.04,[0,1.3,-.55],'steel');
- for(const x of [-1.7,1.1]){bed(at(b,x,0,.15));b.box(.65,.15,.07,[x,1.5,-.5],'linen');for(const dx of [-.18,0,.18])b.box(.045,.045,.03,[x+dx,1.5,-.45],'dark');}
- iv(at(b,-.85,0,.1));trolley(at(b,2.25,0,.2));
+ const scale=compact ? .5:1;
+ for(const x of [-1.7,1.1]){bed(at(b,x,0,.15,scale));b.box(.65,.15,.07,[x,1.5,-.5],'linen');for(const dx of [-.18,0,.18])b.box(.045,.045,.03,[x+dx,1.5,-.45],'dark');}
+ iv(at(b,-.85,0,.1,scale));trolley(at(b,2.25,0,.2,scale));
  rod(b,[0,2.9,-.5],[0,2.9,1],.025);
  for(let i=0;i<12;i++)b.box(.04,1.8,.07,[.04*Math.sin(i*1.7),1.9,-.45+i*.1],'cloth');
- lamp(at(b,-2.65,2.5,-.3));
+ lamp(at(b,-2.65,2.5,-.3,scale));
 }
 function tower(b) {
  const h=8,levels=8;
@@ -264,11 +269,11 @@ function tile(b,char) {
  b.add(new T.ExtrudeGeometry(shape,{depth:1.5,steps:1,bevelEnabled:true,bevelSize:.014,bevelThickness:.014,bevelSegments:1}),'shell',[-.5,0,-.75]);
  if(char==='#'){b.box(.9,.9,.025,[0,.5,.78],'shell');b.box(.5,.035,.03,[0,.87,.8],'glow');}
 }
-const recipes={...expeditionRecipes,...frozenCoreSceneryRecipes,dock,office,hospital,tower,yard,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,callBox,
+const recipes={...expeditionRecipes,...frozenCoreSceneryRecipes,dock,office,hospital,frozenOffice:b=>office(b,true),frozenDock:b=>dock(b,true),frozenHospital:b=>hospital(b,true),tower,yard,chair,desk,bench,locker,cabinet,crate,pallet,barrel,bed,iv,trolley,lamp,cables,callBox,
  tile:b=>tile(b,'#'),rampUp:b=>tile(b,'^'),rampDown:b=>tile(b,'v')};
 export function environmentSceneryModel(ref) {
  const key=Object.keys(ALL_ENVIRONMENT_SCENERY).find(k=>ALL_ENVIRONMENT_SCENERY[k]===ref);
  if(!key)return null;
- if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,(Object.hasOwn(expeditionRecipes,key)||Object.hasOwn(frozenCoreSceneryRecipes,key))?textureSceneryModel(b.model):industrialSceneryModel(b,key));}
+ if(!cache.has(ref)){const b=builder(ref);recipes[key](b);cache.set(ref,(Object.hasOwn(expeditionRecipes,key)||Object.hasOwn(frozenCoreSceneryRecipes,key))?textureSceneryModel(b.model):industrialSceneryModel(b,({frozenOffice:"office",frozenDock:"dock",frozenHospital:"hospital"})[key]||key));}
  return cache.get(ref);
 }

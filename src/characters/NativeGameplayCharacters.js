@@ -19,12 +19,13 @@ export function cloneCharacterSkeleton(source){
  return root;
 }
 const loaded=new Map(),pending=new Map(),failed=new Map(),items=new Map(),itemPending=new Map();
+const RETRY_DELAY_MS=10000;
 export function prepareNativeCharacter(ref){
  if(loaded.has(ref))return Promise.resolve(loaded.get(ref));if(pending.has(ref))return pending.get(ref);
  const descriptor=nativeCharacterDescriptor(ref);if(!descriptor)return Promise.reject(Error('Unknown gameplay character'));
- const request=new GLTFLoader().loadAsync(descriptor.url.href).then(async gltf=>{if(descriptor.animationSource){const source=await prepareNativeCharacter(descriptor.animationSource);const names=new Set(gltf.animations.map(c=>c.name));gltf.animations.push(...source.gltf.animations.filter(c=>c.name==='walk'&&!names.has(c.name)).map(c=>c.clone()));}gltf.scene.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(gltf.scene);const result={gltf,bounds,descriptor};loaded.set(ref,result);failed.delete(ref);return result;}).catch(error=>{failed.set(ref,error);throw error;}).finally(()=>pending.delete(ref));pending.set(ref,request);return request;
+ const request=new GLTFLoader().loadAsync(descriptor.url.href).then(async gltf=>{if(descriptor.animationSource){const source=await prepareNativeCharacter(descriptor.animationSource);const names=new Set(gltf.animations.map(c=>c.name));gltf.animations.push(...source.gltf.animations.filter(c=>c.name==='walk'&&!names.has(c.name)).map(c=>c.clone()));}gltf.scene.updateMatrixWorld(true);const bounds=new T.Box3().setFromObject(gltf.scene);const result={gltf,bounds,descriptor};loaded.set(ref,result);failed.delete(ref);return result;}).catch(error=>{const attempts=(failed.get(ref)?.attempts||0)+1;failed.set(ref,{error,attempts,retryAt:Date.now()+RETRY_DELAY_MS});throw error;}).finally(()=>pending.delete(ref));pending.set(ref,request);return request;
 }
-export function getNativeCharacter(ref){if(!loaded.has(ref)&&!pending.has(ref)&&!failed.has(ref))void prepareNativeCharacter(ref).catch(error=>console.warn('Character could not load',ref,error));return loaded.get(ref)||null;}
+export function getNativeCharacter(ref){const failure=failed.get(ref);if(!loaded.has(ref)&&!pending.has(ref)&&(!failure||failure.attempts<3&&Date.now()>=failure.retryAt))void prepareNativeCharacter(ref).catch(error=>console.warn('Character could not load',ref,error));return loaded.get(ref)||null;}
 export function invalidateEquipmentItem(ref){items.delete(ref);itemPending.delete(ref);}
 function equipmentItem(ref){
  if(!items.has(ref)&&!itemPending.has(ref)){

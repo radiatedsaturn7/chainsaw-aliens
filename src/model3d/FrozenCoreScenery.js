@@ -309,8 +309,102 @@ function signalGantry(b){
   block(b,.20,.06,.04,x,y+.12,z+.108,'warning');
  }
 }
-const recipes={core,table,heap,annex,station,gantry,regulator,bulkhead,viaductPortal,signalGantry};
+
+// The dead are clothed, seated or slumped naturally; no wounds or gore.
+// A faint surviving console light is deliberately contrasted with a dead client.
+function uploadBooth(b,variant=0){
+ const box=(w,h,d,x,y,z,m)=>block(b,w,h,d,x,y,z,m);
+ const ell=(rx,ry,rz,x,y,z,m,rot=0)=>{const g=new T.SphereGeometry(1,9,6);g.scale(rx,ry,rz);b.add(g,m,[x,y,z],[0,0,rot]);};
+ // Heavy commercial chair, welded console pedestal, power strip.
+ box(.8,.08,.79,-.23,.06,0,'paintSteelCore');
+ box(.14,.44,.25,-.23,.29,0,'steel'); box(.60,.13,.67,-.23,.56,0,'steelTeal');
+ box(.14,.76,.60,-.51,.92,0,'steelTeal');
+ for(const z of [-.29,.29]){box(.46,.055,.065,-.25,.88,z,'steel');box(.05,.28,.05,-.11,.73,z,'paintSteelCore');}
+ // Slumped upper body and head, coat, folded trouser legs; shoe soles touch floor.
+ const pose=[[-.25,1.01,-.16,-.16,1.47,-.34],[-.14,.97,-.43,.03,1.30,-.83],[-.36,1.01,.32,-.45,1.41,.24]][variant];
+ const [tx,ty,tr,hx,hy,hr]=pose;
+ ell(.22,.37,.16,tx,ty,0,'shirtHuman',tr);
+ ell(.145,.18,.128,hx,hy,0,'skinHuman',hr);
+ ell(.145,.09,.127,hx+.105*Math.sin(-hr),hy+.10*Math.cos(hr),0,'hairHuman',hr);
+ pipe(b,[-.18,.79,-.09],[.20,.61,-.09],.09,'trousersHuman');
+ pipe(b,[-.18,.79,.09],[.23,.61,.09],.09,'trousersHuman');
+ for(const z of [-.09,.09]){pipe(b,[.23,.61,z],[.25,.15,z],.071,'trousersHuman');ell(.13,.065,.09,.31,.08,z,'offCore');}
+ for(const z of [-.16,.16]){const dangling=variant===2&&z>0;const elbow=[tx+.12,dangling?.84:.92,z],hand=[dangling?tx+.18:.1,dangling?.56:.86,z];pipe(b,[tx,ty+.19,z],elbow,.063,'shirtHuman');pipe(b,elbow,hand,.053,'shirtHuman');ell(.069,.042,.058,hand[0]+(dangling?0:.05),hand[1]-.02,z,'skinHuman');}
+ if(variant===1){box(.28,.27,.18,-.30,.135,.39,'rustCore');box(.13,.035,.045,-.30,.29,.39,'offCore');}
+ if(variant===2){box(.19,.14,.045,.16,.63,.32,'concreteFrozen');}
+ // Terminal fits standing reach; trailing cable physically runs to a headband.
+ box(.34,1.25,.44,.79,.625,0,'paintSteelCore');box(.58,.48,.12,.79,1.42,.05,'steel');
+ box(.52,.39,.025,.79,1.42,.13,'offCore');box(.34,.045,.025,.79,1.49,.149,'coldCore');
+ for(const x of [.63,.70,.77])box(.039,.025,.027,x,1.36,.15,x===.63?'amberCore':'glassCore');
+ box(.24,.04,.28,.63,.99,.16,'steelTeal');
+ // Head interface and flexible cable suspended from terminal to temple.
+ ell(.153,.042,.139,hx,hy+.06,0,'steelTeal',hr);
+ pipe(b,[hx,hy+.06,.137],[hx-.14,hy+.21,.16],.017,'offCore');
+ pipe(b,[hx-.14,hy+.21,.16],[.05,1.82,.16],.017,'offCore');
+ pipe(b,[.05,1.82,.16],[.69,1.70,.16],.017,'offCore');
+ pipe(b,[.69,1.70,.16],[.79,1.60,.16],.017,'offCore');
+}
+function uploadLobby(b){
+ // Public-facing enamel, recessed terminal numbers, glass and dark trim.
+ wallPanels(b,{w:10,h:3.8,count:5});
+ for(const x of [-3.3,0,3.3]){
+  block(b,2.52,1.33,.08,x,2.36,.20,'glassCore');
+  block(b,2.6,.08,.16,x,3.09,.22,'steelTeal');
+  block(b,1.6,.065,.045,x,2.85,.29,'coldCore');
+  block(b,1.9,.12,.28,x,.86,.38,'rustCore');
+  for(let j=0;j<3;j++)block(b,.22,.035,.06,x-.6+j*.45,1.95,.27,'offCore');
+ }
+ pipe(b,[-4.8,3.25,.36],[4.8,3.25,.36],.044,'steelTeal');
+}
+function uploadBank(b){
+ wallPanels(b,{w:10,h:4.2,count:5});
+ for(const x of [-3.5,-1.75,0,1.75,3.5]){
+  block(b,1.26,2.8,.48,x,1.45,.28,'paintSteelCore');
+  block(b,1.14,2.52,.05,x,1.45,.55,'offCore');
+  for(let j=0;j<8;j++){const y=.4+j*.30;block(b,1.04,.20,.065,x,y,.59,'steel');
+   block(b,.08,.035,.03,x+.39,y,.637,j%4===1?'coldCore':'glassCore');
+  }
+ }
+ pipe(b,[-4.8,3.58,.5],[4.8,3.58,.5],.11,'rustCore');
+}
+const glyphs={
+ B:[[0,0,0,1],[0,1,.44,1],[.44,1,.64,.75],[.64,.75,.44,.5],[.44,.5,.64,.25],[.64,.25,.44,0],[.44,0,0,0],[0,.5,.44,.5]],
+ G:[[.64,.8,.50,1],[.50,1,.16,1],[.16,1,0,.80],[0,.8,0,.18],[0,.18,.16,0],[.16,0,.64,0],[.64,0,.64,.48],[.64,.48,.34,.48]],
+ M:[[0,0,0,1],[0,1,.32,.45],[.32,.45,.64,1],[.64,1,.64,0]],
+ R:[[0,0,0,1],[0,1,.64,1],[.64,1,.64,.5],[.64,.5,0,.5],[.28,.5,.64,0]],
+ S:[[.64,1,.13,1],[.13,1,0,.83],[0,.83,.13,.5],[.13,.5,.51,.5],[.51,.5,.64,.20],[.64,.20,.51,0],[.51,0,0,0]],
+ A:[[0,0,0,.7],[0,.7,.32,1],[.32,1,.64,.7],[.64,.7,.64,0],[0,.43,.64,.43]],
+ D:[[0,0,0,1],[0,1,.45,1],[.45,1,.64,.8],[.64,.8,.64,.2],[.64,.2,.45,0],[.45,0,0,0]],
+ E:[[0,0,0,1],[0,1,.64,1],[0,.5,.54,.5],[0,0,.64,0]],
+ F:[[0,0,0,1],[0,1,.64,1],[0,.5,.54,.5]],
+ H:[[0,0,0,1],[.64,0,.64,1],[0,.5,.64,.5]],
+ I:[[.32,0,.32,1],[0,0,.64,0],[0,1,.64,1]],
+ L:[[0,1,0,0],[0,0,.64,0]],
+ N:[[0,0,0,1],[0,1,.64,0],[.64,0,.64,1]],
+ O:[[.13,0,0,.15],[0,.15,0,.85],[0,.85,.13,1],[.13,1,.51,1],[.51,1,.64,.85],[.64,.85,.64,.15],[.64,.15,.51,0],[.51,0,.13,0]],
+ P:[[0,0,0,1],[0,1,.64,1],[.64,1,.64,.5],[.64,.5,0,.5]],
+ T:[[0,1,.64,1],[.32,1,.32,0]],
+ U:[[0,1,0,.15],[0,.15,.15,0],[.15,0,.49,0],[.49,0,.64,.15],[.64,.15,.64,1]],
+ W:[[0,1,.12,0],[.12,0,.32,.5],[.32,.5,.52,0],[.52,0,.64,1]],
+ Y:[[0,1,.32,.53],[.64,1,.32,.53],[.32,.53,.32,0]],
+};
+function slogan(b,text){
+ const letters=[...text],step=.48,span=letters.length*step+.23;
+ block(b,span+.22,.92,.13,0,.46,0,'paintSteelCore');
+ block(b,span,.75,.075,0,.46,.085,'glassCore');
+ block(b,span,.04,.06,0,.115,.142,'steelTeal');
+ for(const [i,ch] of letters.entries())for(const [x,y,u,v] of glyphs[ch]||[]){
+  const a=-span/2+.21+i*step;
+  const dx=(u-x)*.53,dy=(v-y)*.46;
+  b.add(new T.BoxGeometry(Math.hypot(dx,dy)+.025,.038,.04),'coldCore',[a+(x+u)*.265,.23+(y+v)*.23,.145],[0,0,Math.atan2(dy,dx)]);
+ }
+}
+function uploadAd(b){slogan(b,'UPLOAD TODAY');}
+function uploadFarewell(b){slogan(b,'A LIFE WITHOUT END');}
+function uploadGoodbye(b){slogan(b,'NO MORE GOODBYES');}
+const recipes={core,table,heap,annex,station,gantry,regulator,bulkhead,viaductPortal,signalGantry,uploadBooth,uploadBoothB:b=>uploadBooth(b,1),uploadBoothC:b=>uploadBooth(b,2),uploadLobby,uploadBank,uploadAd,uploadFarewell,uploadGoodbye};
 export const frozenCoreSceneryRecipes=Object.fromEntries(Object.entries(FROZEN_CORE_SCENERY).map(([key])=>[key,b=>{
  b.model.materials.push(...palette.slice(0,key==='viaductPortal'?palette.length:10).map(m=>({...m,automotive:{...m.automotive}})));
+ if(key.startsWith('uploadBooth'))b.model.materials.push(material('skinHuman','Pale weathered skin',key==='uploadBoothB'?'#b3a7a1':key==='uploadBoothC'?'#9a8475':'#ada594',.94,.02),material('shirtHuman','Faded wool overcoat',key==='uploadBoothB'?'#725852':key==='uploadBoothC'?'#5c6070':'#67716e',.95,.02),material('hairHuman','Dark hair','#514d44',.95,.02),material('trousersHuman','Charcoal cloth','#3b3d40',.96,.01));
  recipes[key](b);
 }]));

@@ -83,7 +83,7 @@ import SurfaceStudioState from './state/states/SurfaceStudioState.js';
 import { createDelegatedState } from './state/states/DelegatedState.js';
 import RobterSessionState from './state/states/RobterSessionState.js';
 import Camera from './Camera.js';
-import {animationLabCamera, cameraWorldToScreen} from './AnimationLabCamera.js';
+import {animationLabCamera, cameraWorldToScreen, frozenCoreCinematicCamera} from './AnimationLabCamera.js';
 import AudioSystem from './Audio.js';
 import World from '../world/World.js';
 import Minimap from '../world/Minimap.js';
@@ -1654,6 +1654,8 @@ export default class Game {
       decals: data.decals || []
     };
     this.world.applyData(migrated);
+    // Begin decoding Cait when the level is selected, before Playtest starts.
+    if(migrated.frozenCoreCampaign?.version===1)void Promise.allSettled(['Rob Lab Coat','Cait Winter'].map(prepareNativeCharacter));
     prepareFrozenCoreActors(this);
     this.syncSpawnPoint();
     this.lastSave = { x: this.spawnPoint.x, y: this.spawnPoint.y };
@@ -3169,6 +3171,11 @@ export default class Game {
     this.resetTriggerState();
     this.runStartupTriggers();
     resetFrozenCore(this);
+    // Frozen Core uses the winter model, not the classic companion prewarmed at boot.
+    if(this.frozenCore){
+      const chapter=this.frozenCore;chapter.actorAssetsPending=true;
+      void Promise.allSettled(['Rob Lab Coat','Cait Winter'].map(prepareNativeCharacter)).then(()=>{chapter.actorAssetsPending=false;});
+    }
   }
 
   buildBlankWorldData() {
@@ -4316,7 +4323,9 @@ export default class Game {
       this.updateDoorTransition(dt * timeScale);
       this.updateEffects(dt * timeScale);
       this.updateRoomCameraBounds();
-      this.camera.follow(this.player, dt, this.cameraBounds);
+      if (!this.followDoorCamera(dt)) {
+        this.camera.follow(this.player, dt, this.cameraBounds);
+      }
       this.minimap.update(this.player);
       this.input.flush();
       return;
@@ -4541,7 +4550,7 @@ export default class Game {
 
     this.updateRoomCameraBounds();
     this.updateRoomRespawns(dt * timeScale);
-    this.camera.follow(this.player, dt, this.cameraBounds);
+    if (!this.followDoorCamera(dt)) this.camera.follow(this.player, dt, this.cameraBounds);
     this.minimap.update(this.player);
 
     if (this.shakeTimer > 0) {
@@ -4605,6 +4614,7 @@ export default class Game {
   }
 
   snapCameraToPlayer() {
+    this.roomCameraPassage = null;
     this.updateRoomCameraBounds();
     const desiredX = this.player.x - this.camera.width / 2;
     const desiredY = this.player.y - this.camera.height / 2;
@@ -4649,13 +4659,16 @@ export default class Game {
       this.refreshRoomAmbient(null);
       return;
     }
-    const room = this.world.getRoomBounds(this.activeRoomIndex);
-    if (!room) {
-      this.cameraBounds = null;
-      this.refreshRoomAmbient(null);
-      return;
-    }
-    const roomDoorTiles = this.getRoomDoorTiles(this.activeRoomIndex);
+    this.cameraBounds = this.getRoomCameraBounds(this.activeRoomIndex);
+    if (!this.cameraBounds) this.refreshRoomAmbient(null);
+  }
+
+  getRoomCameraBounds(roomIndex) {
+    if (roomIndex == null) return null;
+    const tileSize = this.world.tileSize;
+    const room = this.world.getRoomBounds(roomIndex);
+    if (!room) return null;
+    const roomDoorTiles = this.getRoomDoorTiles(roomIndex);
     const leftDoor = roomDoorTiles.some(({ x }) => x < room.minX);
     const rightDoor = roomDoorTiles.some(({ x }) => x > room.maxX);
     const topDoor = roomDoorTiles.some(({ y }) => y < room.minY);
@@ -4686,7 +4699,7 @@ export default class Game {
       minY = centerY;
       maxY = centerY;
     }
-    this.cameraBounds = { minX, maxX, minY, maxY };
+    return { minX, maxX, minY, maxY };
   }
 
   hasMissingRoomEnemies(roomIndex) {
@@ -4855,6 +4868,29 @@ export default class Game {
       duration,
       exitDir
     };
+    // Frozen Core uses a continuous, visible camera move across the doorway.
+    // Prepare the destination clamp before crossing so small rooms do not
+    // abruptly re-center only after the player clears the door.
+    if (this.frozenCore) {
+      this.roomCameraPassage = null;
+      const destination = this.getRoomCameraBounds(this.world.roomAtTile(target.x, target.y));
+      if (destination) {
+        const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+        this.doorTransition.cameraPassage = {
+          from: { x: this.camera.x, y: this.camera.y },
+          to: {
+            x: clamp(targetPos.x - this.camera.width / 2, destination.minX, destination.maxX),
+            y: clamp(targetPos.y - this.camera.height / 2, destination.minY, destination.maxY)
+          }
+        };
+        const pan = this.doorTransition.cameraPassage;
+        const panDistance = Math.hypot(pan.to.x - pan.from.x, pan.to.y - pan.from.y);
+        // A small room can shift the view by almost an entire screen.
+        // Give that camera motion enough time instead of whipping across it.
+        this.roomCameraPassage = { ...pan, elapsed: 0,
+          duration: Math.max(duration, .45, Math.min(1.1, panDistance / 1400)) };
+      }
+    }
     this.player.vx = 0;
     this.player.vy = 0;
     this.player.onGround = false;
@@ -4889,6 +4925,18 @@ export default class Game {
       }
       this.doorTransition = null;
     }
+  }
+
+  followDoorCamera(dt) {
+    const passage = this.roomCameraPassage;
+    if (!passage) return false;
+    passage.elapsed = Math.min(passage.duration, passage.elapsed + dt);
+    const t = Math.max(0, Math.min(1, passage.elapsed / passage.duration));
+    const eased = t * t * (3 - 2 * t);
+    this.camera.x = passage.from.x + (passage.to.x - passage.from.x) * eased;
+    this.camera.y = passage.from.y + (passage.to.y - passage.from.y) * eased;
+    if (t >= 1) this.roomCameraPassage = null;
+    return true;
   }
 
   handleMovementFeedback() {
@@ -7733,7 +7781,10 @@ export default class Game {
         touched.add(cluster.key);
         const isLocked = cluster.tiles.some(({ x: doorX, y: doorY }) => this.world.isDoorLocked(doorX, doorY));
         const state = this.getDoorVisualState(cluster.key);
-        const targetOpen = !isLocked && cluster.key === activeKey ? 1 : 0;
+        const native3D=this.world.scene3d?.enabled&&this.world.scene3d?.tileStyle==='lab-blue';
+        const near3D=native3D&&Math.abs(this.player.x-(cluster.minX+cluster.width/2)*tileSize)<=tileSize*1.7+cluster.width*tileSize/2&&
+          Math.abs(this.player.y-(cluster.minY+cluster.height/2)*tileSize)<=tileSize*1.5+cluster.height*tileSize/2;
+        const targetOpen = !isLocked && (cluster.key === activeKey||near3D) ? 1 : 0;
         const speed = targetOpen > state.open ? 8 : 6;
         state.open += (targetOpen - state.open) * Math.min(1, dt * speed);
       }
@@ -9345,22 +9396,7 @@ export default class Game {
     const hordeActive = chapter?.wave >= 0 && !chapter.recruited;
     let view = animationLabCamera(this.camera, this.player,
       this.playtestActive && (this.animationLabFraming || (chapter && !chapter.acting && !hordeActive)));
-    if (chapter?.acting) {
-      // Late in the scene, follow Cait so the wall breach stays on-screen on phones.
-      const size = this.world.tileSize, table = chapter.config.points.table;
-      const cait = chapter.config.points.cait, exit = chapter.config.gates.exit;
-      const smooth = (from,to) => {
-        const k=Math.max(0,Math.min(1,(chapter.scene-from)/(to-from)));
-        return k*k*(3-2*k);
-      };
-      const late=smooth(5,7), attention=smooth(3.7,4.9);
-      const actionCenter=((table.x+.5)*(1-attention)+(cait.x+.5)*attention)*size;
-      const breachCenter=(exit.x+exit.w)*size;
-      const cinematicCenter=(1-late)*actionCenter+late*breachCenter;
-      const focus=this.camera.width<700?1:.50;
-      const cameraX=(1-focus)*this.camera.x+focus*(cinematicCenter-this.camera.width*.5);
-      view={...this.camera,x:Math.max(0,Math.min(this.world.width*size-this.camera.width,cameraX))};
-    }
+    if (chapter?.acting) view=frozenCoreCinematicCamera(this.camera, chapter, this.world);
     ctx.save();
     if (view.opticalZoom) ctx.scale(view.opticalZoom, view.opticalZoom);
     ctx.translate(-view.x + shakeX, -view.y + shakeY);
@@ -9477,6 +9513,9 @@ export default class Game {
       } else {
         fade = 1 - (t - fadeInStart) / (1 - fadeInStart);
       }
+      // Show the physical doorway and scene continuity rather than blacking
+      // out every passage. Keep the legacy wipe for other levels.
+      if (this.doorTransition.cameraPassage) fade = 0.28 * Math.sin(Math.PI * t);
       ctx.save();
       ctx.globalAlpha = fade;
       ctx.fillStyle = '#000';
@@ -10070,7 +10109,21 @@ export default class Game {
         placements.push(...frozenCoreCaitPlacements(this));
         if(this.boss&&!this.boss.dead){const p=this.boss.getModelSceneVisual?.();if(p)placements.push(p);}
       }
-      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight,opticalZoom:activeCamera?.opticalZoom},{...scene3d,world:this.world,showDoors,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
+      // Native D tiles partition camera rooms and use their existing
+      // open/locked state; 3D presentation does not change collision.
+      const nativeDoors=[];
+      if(showDoors&&scene3d.tileStyle==='lab-blue'&&scene3d.showTiles){
+        const seen=new Set();
+        for(let y=minTileY;y<=maxTileY;y++)for(let x=minTileX;x<=maxTileX;x++){
+          if(this.world.getTile(x,y)!=='D')continue;
+          const cluster=this.getDoorClusterAtTile(x,y);
+          if(!cluster||seen.has(cluster.key))continue;
+          seen.add(cluster.key);
+          const locked=cluster.tiles.some(t=>this.world.isDoorLocked(t.x,t.y));
+          nativeDoors.push({...cluster,locked,open:locked?0:this.getDoorVisualState(cluster.key).open||0});
+        }
+      }
+      sceneDrawn=this.levelScene3D.draw(ctx,{x:cameraX,y:cameraY,width:cameraWidth,height:cameraHeight,opticalZoom:activeCamera?.opticalZoom},{...scene3d,world:this.world,showDoors,nativeDoors,perspective:this.state==='editor'?false:scene3d.perspective},placements,time);
       ctx.levelSceneActors=sceneDrawn;
     }else if(this.levelScene3D){this.levelScene3D.dispose();this.levelScene3D=null;}
     if(showDoors&&!ctx.labDoors3D)drawLabDoors(ctx,this.world,minTileX,maxTileX);
@@ -10759,7 +10812,7 @@ export default class Game {
           }
           ctx.stroke();
         }
-        if (tile === 'D' && showDoors) {
+        if (tile === 'D' && showDoors && !(ctx.labDoors3D&&scene3d.tileStyle==='lab-blue')) {
           const cluster = this.getDoorClusterAtTile(x, y);
           if (cluster && !renderedDoorClusters.has(cluster.key)) {
             renderedDoorClusters.add(cluster.key);

@@ -35,8 +35,18 @@ Continue east from Courier Vestibule, through the low-roofed Dispatch Gallery an
 
 After finding the flamethrower, revisit the high-rise tower approach or the snowfield just east of the Core. Drop through either floor grate to reach a thaw-locked maintenance shaft. Melt the frost plugs to open an optional two-way route under the tower, offices, industrial labs and tundra. The archive has a shallow flooded trench, the sterilization gallery has an electrical service channel with a dry grate above it, and the Mail Exchange has a session checkpoint. Both ends can be climbed using the staggered platforms. Permanent stock doors preserve the camera-room boundaries rather than relying on the snow plugs as partitions.
 
+## Digital Graveyard
+
+At the bottom of the Boiler Hoist, continue east through the frozen public entrance to the abandoned Eternity upload center. Use the flamethrower on the ice plug. The eight-room loop passes the reception, farewell lounge, enrollment terminals and the tall Upload Theatre, then climbs into the Last Connection Ward. The bodies in the remaining terminal chairs, surviving connection lights and cheerful upload adverts tell the story of the facility. Continue west through the archive and relay rooms; the marked switch in Maintenance Return opens a shortcut back to the Boiler Hoist. Two session checkpoints are available inside the facility.
+
+## Presentation and room continuity
+
+Native door tiles now render as full-depth pressure hatches with animated leaves and cyan/red status lighting. They remain the same collision and room-partition tiles; crossing a Frozen Core doorway pans toward the destination camera clamp without a full-screen black wipe. Jump-through grates have visible thin metal geometry aligned to the one-way collision plane and retain the same jump/drop behavior.
+
+Indoor passages use physical ceilings. Outdoor rooms keep a high, solid sky boundary so the open-air art remains readable. Road gantries and rock silhouettes foreshadow changing biomes from the approach side. Office, hospital and depot furniture is scaled against the standing character and retains its original floor anchor. The operating-table scene pauses briefly if the native actors are still loading, then uses staged, readable dialogue and movement with a bounded fallback rather than trapping the player.
+
 ## Editing and testing
 
 The level is generated as a native v1 Level Editor document, including regular terrain, regions, enemies and model decals. The six new art modules show up in the Model Editor through the stock scenery catalog. The authored quantities and pacing are in `src/model3d/FrozenCoreCampaign.js`. The `frozenCoreCampaign` field is preserved on editor save; it separately tracks tile-coordinate story points, gates and wave spawn positions. If moving rooms far enough to change their beats, update those coordinates too. Use native Playtest to check the dry and flooded routes, the acid crossing, and both return gates; playtest starts the chapter over and does not write story progress to the ordinary campaign.
 
-Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and the East Works, Urban Viaduct, Boiler Return Loop, and Opening Undercroft wings, not the completed full campaign.
+Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and the East Works, Urban Viaduct, Boiler Return Loop, Opening Undercroft, and Digital Graveyard wings, not the completed full campaign.

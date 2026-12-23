@@ -36,8 +36,8 @@ test('Frozen Core completes the native gated sequence and never grants the flame
  visit(p.battery);assert.equal(game.frozenCore.battery,true);
  visit(p.flamethrower);assert.equal(game.frozenCore.flame,false);
  visit(p.table);assert.equal(frozenCoreAction(game),true);assert.equal(solid('exit'),true);
- step(.9);assert.equal(game.frozenCore.subtitle.text,'i understand how you feel');
- step(5);assert.equal(solid('exit'),true);
+ step(1.5);assert.equal(game.frozenCore.subtitle.text,'i understand how you feel');
+ step(9.5);assert.equal(solid('exit'),true);
  step(1.2);assert.equal(solid('exit'),false);assert.equal(game.friendlyCompanion,null);
  visit(P(159));assert.equal(game.frozenCore.sighting.site.x,p.sightings[0].x);
  visit(p.gas);assert.equal(solid('arenaWest'),true);assert.equal(solid('arenaEast'),true);
@@ -62,7 +62,7 @@ test('Frozen Core completes the native gated sequence and never grants the flame
 test('Gas station defeat restores the checkpoint, reinitializes the horde and retains progress',()=>{
  const {game,points:p,visit,step,solid}=harness();
  resetFrozenCore(game);visit(p.chainsaw);visit(p.battery);visit(p.table);
- frozenCoreAction(game);step(7.1);visit(p.gas);
+ frozenCoreAction(game);step(12.1);visit(p.gas);
  game.frozenCore.foes[0].dead=true;
  game.player.dead=true;game.player.health=0;step(1);
  assert.equal(game.frozenCore.wave,0);assert.equal(game.player.health,0);
@@ -93,12 +93,12 @@ test('scripted Cait uses one native character key from the core through the stat
  assert.ok(corpse.nativeRoll>1.4);
  assert.equal(corpse.weaponMode,'unarmed');
  visit(p.chainsaw);visit(p.battery);visit(p.table);frozenCoreAction(game);
- step(5.5);
+ step(9.5);
  const [runner]=frozenCoreCaitPlacements(game);
  assert.equal(runner.key,corpse.key);
  assert.equal(runner.locomotion,'run');
  assert.equal(runner.nativeRoll,0);
- step(2);
+ step(3);
  assert.deepEqual(frozenCoreCaitPlacements(game),[]);
  visit(p.sightings[0]);
  assert.equal(frozenCoreCaitPlacements(game)[0].locomotion,'run');
@@ -106,4 +106,20 @@ test('scripted Cait uses one native character key from the core through the stat
  const [hidden]=frozenCoreCaitPlacements(game);
  assert.equal(hidden.locomotion,'crouch');
  assert.ok(hidden.depth<-20);
+});
+
+test('opening scene waits for a pending Cait model but does not deadlock on an unavailable asset',()=>{
+ const {game,points:p,visit,step,solid}=harness();
+ resetFrozenCore(game);visit(p.chainsaw);visit(p.battery);visit(p.table);
+ game.frozenCore.actorAssetsPending=true;
+ assert.equal(frozenCoreAction(game),true);step(2);
+ assert.equal(game.frozenCore.scene,0);assert.equal(solid('exit'),true);
+ assert.equal(game.frozenCore.subtitle.text,'Preparing scene…');
+ game.frozenCore.actorAssetsPending=false;step(1.5);
+ assert.equal(game.frozenCore.subtitle.text,'i understand how you feel');
+ step(11);assert.equal(solid('exit'),false);
+ resetFrozenCore(game);visit(p.chainsaw);visit(p.battery);visit(p.table);
+ game.frozenCore.actorAssetsPending=true;frozenCoreAction(game);step(8);step(1.5);
+ assert.equal(game.frozenCore.subtitle.text,'i understand how you feel');
+ step(11);assert.equal(solid('exit'),false);
 });

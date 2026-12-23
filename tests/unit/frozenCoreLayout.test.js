@@ -16,7 +16,7 @@ test('Frozen Core is an editable stock campaign with four opening art biomes',()
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,44);
+ assert.equal(l.regions.length,52);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -143,13 +143,13 @@ test('opening indoor camera rooms have stock ceilings and separate native bounds
 
 test('the boiler loop adds six native rooms without merging existing camera or route witnesses',()=>{
  const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
- const opening=[[5,28],[39,12],[82,25],[115,25],[160,24],[248,38],[298,25]];
+ const opening=[[5,28],[39,12],[82,25],[115,25],[160,24],[210,24],[240,27],[248,38],[298,25]];
  const east=[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]];
  const previous=[...opening,...east,...VIADUCT_SPACES.map(s=>s.witness)].map(t=>w.roomAtTile(...t));
  const next=RETURN_SPACES.map(s=>w.roomAtTile(...s[3]));
- assert.equal(new Set(previous).size,25);
+ assert.equal(new Set(previous).size,28);
  assert.ok(next.every(Number.isInteger));
- assert.equal(new Set([...previous,...next]).size,31);
+ assert.equal(new Set([...previous,...next]).size,34);
 });
 test('the boiler counterweight has one local shutter, not a second switch or a checkpoint collision',()=>{
  const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
@@ -163,13 +163,13 @@ test('the boiler counterweight has one local shutter, not a second switch or a c
 
 test('undercroft adds nine native camera rooms across the opening biomes',()=>{
  const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
- const before=[[5,28],[39,12],[82,25],[115,25],[160,24],[248,38],[298,25],
+ const before=[[5,28],[39,12],[82,25],[115,25],[160,24],[210,24],[240,27],[248,38],[298,25],
   ...[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]],...VIADUCT_SPACES.map(s=>s.witness),...RETURN_SPACES.map(s=>s[3])];
  const prior=new Set(before.map(t=>w.roomAtTile(...t)));
  const newIds=UNDERCROFT_SPACES.map(s=>w.roomAtTile(...s[3]));
- assert.equal(prior.size,31);
+ assert.equal(prior.size,34);
  assert.ok(newIds.every(Number.isInteger));
- assert.equal(new Set([...prior,...newIds]).size,40);
+ assert.equal(new Set([...prior,...newIds]).size,43);
  assert.deepEqual([...new Set(UNDERCROFT_SPACES.map(s=>s[4]))].sort(),['high-rises','labs','offices','tundra']);
 });
 test('undercroft shortcuts require the late flame equipment from both ends and preserve doorway thresholds',()=>{
@@ -192,4 +192,36 @@ test('undercroft shortcuts require the late flame equipment from both ends and p
  const ids=UNDERCROFT_SPACES.map(s=>w.roomAtTile(...s[3]));
  assert.ok(ids.every(Number.isInteger));
  assert.equal(new Set(ids).size,9);
+});
+
+ test('opening exterior camera rooms have bounded sky and physical cave roof, with approach art',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
+ const points=[[5,28],[39,12],[160,24],[210,24],[240,27],[248,38]];
+ const rooms=points.map(p=>w.roomAtTile(...p));
+ assert.equal(new Set(rooms).size,points.length);
+ for(const p of [[39,12],[160,24],[210,24]])assert.equal(w.getRoomBounds(w.roomAtTile(...p)).minY,1);
+ const cave=w.getRoomBounds(w.roomAtTile(240,27));assert.equal(cave.minY,13);
+ assert.ok(l.tiles[12].slice(222,282).split('').every(t=>t==='#'));
+ assert.equal(l.tiles[24][222],'D');
+ assert.equal(l.tiles[24][224],'.','drop entrance must remain outside door auto-traversal');
+ assert.equal(l.tiles[26][224],'.');
+ assert.equal(l.tiles[26][221],'.','west exit must not land on a ramp');
+ assert.equal(l.tiles[26][223],'.','east exit must be clear');
+ assert.equal(l.tiles[27].slice(224,226),'==');
+ assert.ok(l.decals.some(d=>d.id==='frozen-core-cave-approach'&&d.x<224*l.tileSize&&d.x+d.w>224*l.tileSize));
+ });
+
+test('Digital Graveyard has eight new native rooms, thaw-only gate and a convenient one-way unlock',async()=>{
+ const {GRAVEYARD_SPACES}=await import('../../src/model3d/FrozenCoreDigitalGraveyard.js');
+ const level=createFrozenCoreCampaign(),w=new World();w.applyData(level);
+ const old=[[5,28],[39,12],[82,25],[115,25],[160,24],[210,24],[240,27],[248,38],[298,25],
+ ...[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]],...VIADUCT_SPACES.map(s=>s.witness),...RETURN_SPACES.map(s=>s[3]),...UNDERCROFT_SPACES.map(s=>s[3])];
+ const witness=GRAVEYARD_SPACES.map(s=>s[3]);
+ const ids=witness.map(p=>w.roomAtTile(...p));
+ assert.equal(new Set(old.map(p=>w.roomAtTile(...p))).size,43);assert.equal(new Set(ids).size,8);assert.ok(ids.every(i=>i!=null));assert.ok(old.every(p=>!ids.includes(w.roomAtTile(...p))));
+ for(let y=51;y<55;y++){assert.equal(level.tiles[y][688],'D');assert.equal(level.tiles[y][690],'N');}
+ for(let y=34;y<38;y++){assert.equal(level.tiles[y][688],'D');assert.equal(level.tiles[y][690],'U');}
+ assert.equal(level.tiles[37][694],'T');assert.equal(level.tiles[38][687],'#');
+ assert.equal(level.tiles[54][702],'S');assert.equal(level.tiles[37][734],'S');
+ assert.equal(level.decals.filter(d=>d.model.ref.startsWith('Digital Graveyard — Last connection chair')).length,10);
 });

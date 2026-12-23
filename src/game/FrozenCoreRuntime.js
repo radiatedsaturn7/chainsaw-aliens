@@ -91,7 +91,7 @@ function wave(game){
   return enemy;
  }).filter(Boolean);
  s.wavePause=.8;
- cue(game,'GAS STATION','Horde '+(s.wave+1)+' / '+g.waves.length,1.8);
+ cue(game,'GAS STATION',s.wave===0?'Cait is hiding behind the table. Protect her!':'Horde '+(s.wave+1)+' / '+g.waves.length,2.8);
 }
 function beginHorde(game){
  const s=game.frozenCore;
@@ -121,10 +121,10 @@ export function frozenCoreAction(game){
  if(!s)return false;
  const p=s.config.points;
  if(s.battery&&s.saw&&!s.breached&&!s.acting&&near(game,p.table,2,1.8)){
-  s.scene=0;s.acting=true;
+  s.scene=0;s.acting=true;s.sceneWait=0;
   game.player.vx=0;game.player.vy=0;game.player.facing=1;
   game.player.x=xy(game,p.table).x-game.world.tileSize*1.35;
-  cue(game,'OPERATING TABLE','Power restored.',.8);
+  cue(game,'OPERATING TABLE',s.actorAssetsPending?'Preparing scene…':'Battery installed. Power restored.',1.5);
   return true;
  }
  return false;
@@ -135,20 +135,25 @@ export function tickFrozenCore(game,dt){
  const {points:p,gates:g,waves}=s.config;
  if(s.subtitle){s.subtitle.seconds-=dt;if(s.subtitle.seconds<=0)s.subtitle=null;}
  if(s.acting){
+  // Do not race a slow native actor decode; keep a bounded timeout so the story is never stranded.
+  if(s.scene===0&&s.actorAssetsPending&&s.sceneWait<8){
+   s.sceneWait+=dt;cue(game,'OPERATING TABLE','Preparing scene…',1.5);return;
+  }
+  if(s.scene===0&&s.sceneWait>0)cue(game,'OPERATING TABLE','Battery installed. Power restored.',1.5);
   const old=s.scene;s.scene+=dt;
-  if(old<.75&&s.scene>=.75)cue(game,'ROBOT','i understand how you feel',1.8);
-  for(const hit of [2.55,3.03,3.48,3.92,4.4])if(old<hit&&s.scene>=hit){
+  if(old<1.4&&s.scene>=1.4)cue(game,'ROBOT','i understand how you feel',2.8);
+  for(const hit of [4.4,4.95,5.5,6.0,6.4])if(old<hit&&s.scene>=hit){
    const body=xy(game,p.table);game.audio?.hit?.();game.spawnEffect?.('interact',body.x,body.y-13);
    game.shakeTimer=Math.max(game.shakeTimer||0,.17);game.shakeMagnitude=Math.max(game.shakeMagnitude||0,4);
   }
-  if(old<3.96&&s.scene>=3.96){
+  if(old<6.8&&s.scene>=6.8){
    const head=xy(game,p.cait);
    game.audio?.hit?.();game.spawnEffect?.('interact',head.x-24,head.y-16);
-   cue(game,'CAIT','…',1.2);
+   cue(game,'CAIT','…Rob?',1.5);
   }
-  if(old<4.68&&s.scene>=4.68)cue(game,'ROB','...Cait?',1);
+  if(old<8.25&&s.scene>=8.25)cue(game,'ROB','...Cait?',1.8);
 
-  if(s.scene>=7){
+  if(s.scene>=12){
    s.acting=false;s.breached=true;
    splitGate(game,'exit');checkpoint(game,p.cait);
    objective(game,'Follow Cait east into the frozen wasteland.');
@@ -270,16 +275,16 @@ export function frozenCoreCaitPlacements(game){
  const {points:p,gates:g}=s.config,t=s.scene,size=game.world.tileSize;
  let x,feet,roll=0,depth=-2,locomotion='idle',speed=0,clock=0,facing=1;
  if(!s.breached){
-  const a=xy(game,p.cait),wake=clip((t-3.96)/.65,0,1),flight=clip((t-5)/2,0,1);
+  const a=xy(game,p.cait),wake=clip((t-6.8)/1.1,0,1),flight=clip((t-9.0)/3,0,1);
   const exit=(g.exit.x+g.exit.w)*size+8;
   x=a.x+(exit-a.x)*flight+(1-wake)*20;
   const startFoot=(p.cait.y+1.22)*size;
   feet=startFoot+(findFoot(game,x,p.cait.y)-startFoot)*wake;
   roll=1.44*(1-wake);
-  if(t>=5){locomotion='run';speed=(exit-a.x)/2;}
-  else if(t>=4.66){locomotion='walk';facing=-1;speed=-35;x-=(t-4.66)*16;}
-  else if(t>=3.96){locomotion='crouch';facing=-1;}
-  clock=t<3.96?0:t;
+  if(t>=9){locomotion='run';speed=(exit-a.x)/3;}
+  else if(t>=8.0){locomotion='walk';facing=-1;speed=-35;x-=(t-8.0)*16;}
+  else if(t>=6.8){locomotion='crouch';facing=-1;}
+  clock=t<6.8?0:t;
  }else if(s.wave>=0){
   const a=xy(game,p.hide||p.gas);x=a.x;feet=findFoot(game,x,(p.hide||p.gas).y);
   depth=-32;facing=-1;locomotion='crouch';clock=game.worldTime||0;
@@ -300,26 +305,40 @@ export function drawFrozenCoreWorld(ctx,game){
  const hasNativeCait=ctx.levelSceneActors?.has(FROZEN_CAIT_KEY);
  const table=xy(game,p.table),cait=xy(game,p.cait);
  const t=s.scene;
+ // Use authored table dimensions (including edits to prop scale), not a magic offset from its interaction marker.
+ const td=game.world.decals?.find(d=>d.id==='frozen-core-operating-table');
+ const tableTop=td?td.y+td.h-Math.min(td.w/2.25,td.h/.907)*.907:table.y;
+ const bodyX=td?td.x+td.w/2:table.x;
+ const restY=tableTop-10;
  if(!s.breached){
-  const upright=clip((t-.55)/.35,0,1),fall=clip((t-2.7)/.39,0,1);
-  android(ctx,table.x,table.y-14-8*(1-upright),{lay:-Math.PI/2*(1-upright+fall),powered:t>.65&&t<3.32,missing:t>3.48});
-  if(t>3.48){
-   for(const [time,d] of [[3.48,1],[3.92,-1]])if(t>=time){
+  const upright=clip((t-.8)/.6,0,1),fall=clip((t-4.5)/.5,0,1);
+  android(ctx,bodyX,restY-(upright*(1-fall))*8,{lay:-Math.PI/2*(1-upright+fall),powered:t>1.0&&t<5.3,missing:t>5.5});
+  if(t>5.5){
+   for(const [time,d] of [[5.5,1],[6.0,-1]])if(t>=time){
     const age=clip(t-time,0,.65);
     line(ctx,'#77838a',6,[[table.x+age*d*96,table.y-19-age*58+age*age*114],[table.x+age*d*96+8,table.y-15-age*58+age*age*114]]);
    }
   }
-  const run=clip((t-5.0)/2,0,1);
+  const run=clip((t-9.0)/3,0,1);
   const cross=(g.exit.x+g.exit.w)*size+8;
-  if(!hasNativeCait)android(ctx,cait.x+(cross-cait.x)*run,cait.y-8-clip((t-3.96)/.25,0,1)*7,
-   {cait:true,powered:t>=3.96,lay:-1.52*(1-clip((t-3.96)/.65,0,1)),run:run>0?t*17:0,lean:run>0?.2:0});
-  if(s.acting&&t<4.45){
+  if(!hasNativeCait)android(ctx,cait.x+(cross-cait.x)*run,cait.y-8-clip((t-6.8)/.25,0,1)*7,
+   {cait:true,powered:t>=6.8,lay:-1.52*(1-clip((t-6.8)/.65,0,1)),run:run>0?t*17:0,lean:run>0?.2:0});
+  if(s.acting&&t>=4.1&&t<7.5){
    // The loose wrench visibly strikes Cait before she wakes.
-   let x=game.player.x+12,y=game.player.y-6,angle=t<2.35?-.97:Math.sin((t-2.35)*14)*.84;
-   if(t>=3.58){
-    const flight=clip((t-3.58)/.38,0,1);
+   let x=game.player.x+12,y=game.player.y-6,angle=t<4.35?-.97:Math.sin((t-4.35)*14)*.84;
+   if(t<6.35){
+    const shoulder=[game.player.x+6,game.player.y-17];
+    const swing=Math.sin((t-4.35)*14);
+    const elbow=[shoulder[0]+10,shoulder[1]-6-swing*4];
+    x=elbow[0]+9;y=elbow[1]+swing*10;
+    line(ctx,'#424b51',9,[shoulder,elbow,[x,y]]);
+    line(ctx,'#e2e6e5',6,[shoulder,elbow,[x,y]]);
+    line(ctx,'#bc9f88',5,[[x-2,y+1],[x+2,y-1]]);
+   }
+   if(t>=6.35){
+    const flight=clip((t-6.35)/.45,0,1);
     x=table.x+(cait.x-23-table.x)*flight;
-    y=table.y-15-Math.sin(flight*Math.PI)*30+Math.max(0,t-3.96)*25;
+    y=table.y-15-Math.sin(flight*Math.PI)*30+Math.max(0,t-6.8)*25;
     angle=t*21;
    }
    ctx.save();ctx.translate(x,y);ctx.rotate(angle);
@@ -327,7 +346,7 @@ export function drawFrozenCoreWorld(ctx,game){
    ctx.restore();
   }
  }else{
-  android(ctx,table.x,table.y-19,{lay:-Math.PI/2,missing:true});
+  android(ctx,bodyX,restY,{lay:-Math.PI/2,missing:true});
  }
  if(s.sighting&&!hasNativeCait){
   const a=xy(game,s.sighting.site),u=s.sighting.time;
@@ -350,11 +369,13 @@ export function drawFrozenCoreHud(ctx,game,width,height){
  if(!s.subtitle&&!nearTable)return;
  const title=nearTable?'OPERATING TABLE':s.subtitle.speaker;
  const message=nearTable?'Install battery: Enter / Touch R / Xbox B or RT':s.subtitle.text;
- const w=Math.min(width-16,430),x=(width-w)/2,y=Math.max(14,height*.69-44);
+ const w=Math.min(width-16,460),x=(width-w)/2,y=Math.max(14,height*.78-70);
  ctx.save();
- bar(ctx,x,y,w,55,'rgba(8,16,25,.91)');bar(ctx,x,y,3,55,'#79d4d6');
+ bar(ctx,x,y,w,70,'rgba(8,16,25,.95)');bar(ctx,x,y,3,70,'#79d4d6');
  ctx.textAlign='center';ctx.textBaseline='middle';
  ctx.font='bold 11px monospace';ctx.fillStyle='#8de0dd';ctx.fillText(title,width/2,y+15,w-14);
- ctx.font='bold 14px sans-serif';ctx.fillStyle='#eff7f7';ctx.fillText(message,width/2,y+35,w-14);
+ ctx.font='bold 15px sans-serif';ctx.fillStyle='#eff7f7';
+ const lines=[];let row='';for(const word of message.split(' ')){const next=row?row+' '+word:word;if(row&&ctx.measureText(next).width>w-20){lines.push(row);row=word;}else row=next;}if(row)lines.push(row);
+ lines.forEach((line,i)=>ctx.fillText(line,width/2,y+36+i*17,w-14));
  ctx.restore();
 }

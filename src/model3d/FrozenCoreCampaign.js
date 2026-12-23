@@ -1,3 +1,5 @@
+import {addDigitalGraveyard,DIGITAL_GRAVEYARD_SCENERY} from './FrozenCoreDigitalGraveyard.js';
+import {normalizeFrozenCorePropScales} from './FrozenCorePropScale.js';
 import {addFrozenCoreUndercroft} from './FrozenCoreUndercroft.js';
 import {addFrozenCoreReturn} from './FrozenCoreReturn.js';
 import {addFrozenCoreViaduct} from './FrozenCoreViaduct.js';
@@ -10,7 +12,7 @@ export const FROZEN_CORE_SCENERY=Object.freeze({
  core:'Frozen Core — Discard chamber', heap:'Frozen Core — Discarded robots',
  table:'Frozen Core — Operating table', station:'Frozen Core — Snowbound service station',
  annex:'Frozen Core — Thermal research lab', gantry:'Frozen Core — Service gantry', regulator:'Frozen Core — Copper relay stack', bulkhead:'Frozen Core — Ribbed switchgear bay',
- viaductPortal:'Frozen Core — Soot-brick viaduct portal', signalGantry:'Frozen Core — Iron signal gantry'
+ viaductPortal:'Frozen Core — Soot-brick viaduct portal', signalGantry:'Frozen Core — Iron signal gantry', ...DIGITAL_GRAVEYARD_SCENERY
 });
 export const FROZEN_CORE_REGIONS=Object.freeze([
  {id:'thermal-lab',name:'Thermal Research Lab',biome:'labs',terrain:'industrial-lab',from:1,to:27, floor:27},
@@ -87,6 +89,20 @@ export function createFrozenCoreCampaign(){
  fill(64,67,26,27,'.'); // clear the threshold's exit tile in both directions
  enclose(99,137,16); // discard chamber, east door beyond the scripted breach
  enclose(281,315,16); // station, outside both scripted arena gates
+ // The tower's upper sky remains visible; the world top is its solid sky limit.
+ // Partition the thermal vault from the tower after the removable steel seal,
+ // and use roadway structures and a rock threshold to separate outdoor rooms.
+ const threshold=(x,floor,top=1)=>{
+  fill(x,x+1,top,floor-4,'#');fill(x,x+1,floor-4,floor,'D');
+ };
+ threshold(27,27);threshold(177,26);threshold(222,27);
+ for(const x of [63,99,137,281,315])fill(x,x+1,1,16);
+ // The ice cavern now has a continuous real roof, joining the higher approach
+ // rock shoulder to the recessed vault and the station's lower ceiling.
+ shelf(222,282,12);fill(224,229,13,16,'R');fill(271,278,13,16,'R');
+ // Taper the approach above the road: solid, non-playable overburden is well
+ // above the walking line, giving the next room a recognizable silhouette.
+ fill(215,222,10,12,'R');fill(219,222,12,15,'R');
  const S=FROZEN_CORE_SCENERY,decals=[];
  const place=(id,ref,x,w,h,{floor=27,depth=-150}={})=>{
   const W=w*tileSize,H=h*tileSize;
@@ -116,7 +132,16 @@ export function createFrozenCoreCampaign(){
  place('snow-shelf','Expedition — Tundra',137,40,17,{depth:-155});
  place('road','Expedition — Interstate',176,48,21,{floor:26,depth:-180});
  place('roadside-rubble','Expedition — Destroyed city',186,26,14,{floor:26,depth:-350});
+ // Lead-in silhouettes deliberately straddle the theme boundary at x224.
+ place('cave-approach','Expedition — Ice cave',208,21,17,{floor:27,depth:-104});
+ place('cave-entry-portal',S.viaductPortal,216,13,9,{floor:27,depth:-61});
  place('cave','Expedition — Ice cave',224,54,24,{floor:29,depth:-110});
+ place('cave-exit-foreshadow','Expedition — Interstate',265,18,12,{floor:27,depth:-208});
+ place('cave-exit-portal',S.viaductPortal,273,9,9,{floor:27,depth:-65});
+ place('road-transition-gantry',S.signalGantry,170,13,11,{floor:26,depth:-64});
+ place('tower-office-threshold',S.viaductPortal,58,11,10,{floor:27,depth:-75});
+ place('office-tower-foreshadow','Expedition — Rooftop skyline',58,12,12,{floor:27,depth:-240});
+ place('core-snow-threshold','Expedition — Tundra',132,14,10,{floor:27,depth:-230});
  place('flooded-passage','Expedition — Ice cave',222,47,11,{floor:41,depth:-125});
  place('flooded-waterline-west','Dark Props — Caged wall lamp',226,1,1.5,{floor:37,depth:-64});
  place('flooded-waterline-east','Dark Props — Caged wall lamp',263,1,1.5,{floor:37,depth:-64});
@@ -131,7 +156,7 @@ export function createFrozenCoreCampaign(){
  const gates={exit:{x:136,y:23,w:1,h:4},steel:{x:26,y:23,w:1,h:4},
   arenaWest:{x:284,y:23,w:1,h:4},arenaEast:{x:313,y:23,w:1,h:4}};
  const wave=(...xs)=>xs.map(x=>({x,y:25,type:'husk'}));
- return addFrozenCoreUndercroft(addFrozenCoreReturn(addFrozenCoreViaduct(addFrozenCoreEastWorks({
+ const level=addFrozenCoreUndercroft(addFrozenCoreReturn(addFrozenCoreViaduct(addFrozenCoreEastWorks({
   schemaVersion:1,tileSize,width,height,spawn:{x:115,y:25},tiles:grid.map(row=>row.join('')),
   regions:[
    ...FROZEN_CORE_REGIONS.map(({id,name,from,to})=>({id:'frozen-region-'+id,name,rect:[from,1,to-from,26],color:'#264450'})),
@@ -149,4 +174,15 @@ export function createFrozenCoreCampaign(){
    }))
   }
  }))));
+ // Every enclosed upper service hall gets a low, physical ceiling, rather
+ // than sharing the old sky-high world boundary. Leave outdoor vistas and
+ // the tall junction/hoist shafts on their existing high solid sky bound.
+ const finished=level.tiles.map(row=>[...row]);
+ for(const [a,b,y] of [[343,422,16],[431,470,16],[493,546,14],[623,646,14]]){
+  for(let x=a;x<=b;x++)if(finished[y][x]==='.')finished[y][x]='#';
+ }
+ level.tiles=finished.map(row=>row.join(''));
+ const expanded=addDigitalGraveyard(level);
+ normalizeFrozenCorePropScales(expanded.decals);
+ return expanded;
 }

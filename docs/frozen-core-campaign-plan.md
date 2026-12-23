@@ -36,20 +36,21 @@ The **68 equipment-colored door objects** set a scale marker for access checks, 
 
 ## Currently built
 
-The Frozen Core opening contains ten named destinations and subsections, some of which are parts of one connected native room. Do not add all ten to the room census. East Works adds ten actual distinct, playable native room IDs, verified with the World room partitioner. It has one permanent equipment gate (the meltable snow plug) and one local mechanism (the counterweight), an upper and a lower route, and a high lookout linking to the next wing. The original story seals and gas-station fight are retained.
+The Frozen Core opening now has nine separately witnessed native rooms: roofed interior and cave spaces plus individually bounded outdoor areas. The additional thermal-vault, road and cave thresholds divide formerly shared components without adding a story gate. East Works adds ten actual distinct, playable native room IDs, verified with the World room partitioner. It has one permanent equipment gate (the meltable snow plug) and one local mechanism (the counterweight), an upper and a lower route, and a high lookout linking to the next wing. The original story seals and gas-station fight are retained.
 
 Urban Viaduct adds nine separately verified native rooms adjoining the urban infrastructure path. The upper route reuses one equipment gate: snow that can be melted, not cut. The lower route bypasses that gate and can access a boarded recovery niche (one optional tool gate) before rejoining. An electrical trench and shallow drain are terrain, not counted as locks. Headed stone arches, setback rail equipment and a suspended signal gantry distinguish the art from East Works. Count the nine playable witness positions, not backdrop sections or unused collision islands. East Works and Urban Viaduct have 19 verified room witnesses together; this is progress toward the area targets, not a full 19-room count for the opening.
 
 | Built wing | Verified rooms | Required equipment gates | Alternate-route equipment gates | Local mechanisms | Optional reward gates |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Opening | 6 | 1 | 0 | 0 | 0 |
+| Opening | 9 | 1 | 0 | 0 | 0 |
 | East Works | 10 | 1 | 0 | 1 | 0 |
 | Urban Viaduct | 9 | 0 | 1 | 0 | 1 |
 | Boiler Return Loop | 6 | 0 | 0 | 1 | 0 |
 | Opening Undercroft | 9 | 0 | 2 | 0 | 0 |
-| Total witnessed opening-state rooms | 40 | 2 | 3 | 2 | 1 |
+| Digital Graveyard | 8 | 0 | 1 | 1 | 0 |
+| Total witnessed opening-state rooms | 51 | 2 | 4 | 3 | 1 |
 
-The Undercroft reconnects the high-rise tower approach to the frozen wasteland underneath the offices and industrial core. Both access grates are visible earlier, but each has a melt-only frost plug; neither can bypass the scripted opening. A permanent doorway beside each plug preserves the room boundary even if the native room cache is rebuilt after melting. The new wing includes a flooded archive, electrical service channel, three native enemies and a session checkpoint. It occupies existing width/height rather than extending the map. The 40-room count is an authored opening-state witness census, not the full 261-room goal.
+The Undercroft reconnects the high-rise tower approach to the frozen wasteland underneath the offices and industrial core. Both access grates are visible earlier, but each has a melt-only frost plug; neither can bypass the scripted opening. A permanent doorway beside each plug preserves the room boundary even if the native room cache is rebuilt after melting. The new wing includes a flooded archive, electrical service channel, three native enemies and a session checkpoint. It occupies existing width/height rather than extending the map. The Digital Graveyard adds an eight-room public upload campus loop, requiring the flamethrower at the public entrance and a local switch for the returning maintenance shortcut. The 51-room count is an authored opening-state witness census, not the full 261-room goal.
 
 ## Art acceptance
 
