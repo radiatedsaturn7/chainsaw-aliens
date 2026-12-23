@@ -1,3 +1,4 @@
+import {isCaitHoldingDoorCluster} from './FrozenCoreCaitSacrifice.js';
 import {tickLabDoors,drawLabDoors} from '../model3d/AnimationLabDoors.js';
 import {LAB_TERRAIN_TILES} from '../model3d/LevelTerrain3D.js';
 import {spawnEnemyImpact} from '../combat/EnemyImpactFX.js';
@@ -38,6 +39,7 @@ import HangingCable from '../entities/HangingCable.js';
 import {tickZombieVoice,finisherSawIntensity} from '../combat/CombatAudio.js';
 import {beginModelDeath,tickModelDeath,tryFinisher,tickFinisher,cancelFinisher} from '../combat/CombatRuntime.js';
 import {animationLabPlayerModel, tickCombatTestArena} from '../combat/CombatTestArena.js';
+import {configureCaitBoost,cancelInterruptedCaitBoost,tickCaitBoost,drawCaitBoostHud,resetCaitBoost} from './FrozenCoreCaitBoost.js';
 import {prepareFrozenCoreActors, resetFrozenCore, respawnFrozenCore, tickFrozenCore, frozenCoreAction,
   frozenCoreWeaponAvailable, frozenCoreCaitPlacements, drawFrozenCoreWorld, drawFrozenCoreHud} from './FrozenCoreRuntime.js';
 import {visibleFireLevel} from '../audio/FireCrackle.js';
@@ -3171,6 +3173,7 @@ export default class Game {
     this.resetTriggerState();
     this.runStartupTriggers();
     resetFrozenCore(this);
+    configureCaitBoost(this);
     // Frozen Core uses the winter model, not the classic companion prewarmed at boot.
     if(this.frozenCore){
       const chapter=this.frozenCore;chapter.actorAssetsPending=true;
@@ -3785,6 +3788,7 @@ export default class Game {
       const combinedActions = this.input.combineActions(mobileActions, gamepadActions);
       this.input.setVirtual(combinedActions);
     }
+    cancelInterruptedCaitBoost(this);
     if(this.state==='playing'&&this.journey?.busy){this.input.flush();return;}
     this.clock += dt;
     this.worldTime += dt;
@@ -4393,7 +4397,7 @@ export default class Game {
     updateLevelMixTapes(this);
     updateLevelItems(this);
     tickFrozenCore(this,dt*timeScale);
-    if (this.friendlyCompanion) {
+    if (this.friendlyCompanion&&!this.friendlyCompanion.stationed) {
       this.friendlyCompanion.update(dt * timeScale * (this.friendlyCompanion.itemSpeedMultiplier||1), this.world, this.abilities, {
         player: this.player,
         enemies: this.enemies,
@@ -4413,6 +4417,7 @@ export default class Game {
       });
     }
     this.updateElevators(dt * timeScale, prevPlayer, prevCompanion);
+    tickCaitBoost(this,dt*timeScale);
     const tileSize = this.world.tileSize;
     const tileX = Math.floor(this.player.x / tileSize);
     const tileY = Math.floor(this.player.y / tileSize);
@@ -4597,6 +4602,7 @@ export default class Game {
     this.ignitirReady = false;
     this.lowHealthAlarmTimer = 0;
     respawnFrozenCore(this);
+    resetCaitBoost(this,{requireRelease:Boolean(this.input?.isDown('up'))});
   }
 
   startDeathSequence() {
@@ -4913,7 +4919,7 @@ export default class Game {
         this.player.vy = Math.min(this.player.vy, -this.player.jumpPower);
         this.player.onGround = false;
       }
-      if (this.friendlyCompanion && !this.friendlyCompanion.dead) {
+      if (this.friendlyCompanion && !this.friendlyCompanion.dead&&!this.friendlyCompanion.stationed) {
         this.friendlyCompanion.x = this.player.x;
         this.friendlyCompanion.y = this.player.y;
         this.friendlyCompanion.vx = 0;
@@ -7784,7 +7790,7 @@ export default class Game {
         const native3D=this.world.scene3d?.enabled&&this.world.scene3d?.tileStyle==='lab-blue';
         const near3D=native3D&&Math.abs(this.player.x-(cluster.minX+cluster.width/2)*tileSize)<=tileSize*1.7+cluster.width*tileSize/2&&
           Math.abs(this.player.y-(cluster.minY+cluster.height/2)*tileSize)<=tileSize*1.5+cluster.height*tileSize/2;
-        const targetOpen = !isLocked && (cluster.key === activeKey||near3D) ? 1 : 0;
+        const targetOpen = !isLocked && (cluster.key === activeKey||near3D||isCaitHoldingDoorCluster(this,cluster)) ? 1 : 0;
         const speed = targetOpen > state.open ? 8 : 6;
         state.open += (targetOpen - state.open) * Math.min(1, dt * speed);
       }
@@ -9735,6 +9741,7 @@ export default class Game {
     }
     if (handheldViewportScaled) ctx.restore();
     drawFrozenCoreHud(ctx,this,canvas.width,canvas.height);
+    drawCaitBoostHud(ctx,this,canvas.width,canvas.height);
     this.consoleOverlay.draw(ctx, canvas.width, canvas.height);
     this.checklist.draw(ctx, this, canvas.width, canvas.height);
     this.testHarness.draw(ctx, this, canvas.width, canvas.height);
@@ -10102,6 +10109,7 @@ export default class Game {
         for(const [entity,id] of [[this.player,'player'],[this.friendlyCompanion,'companion']]){
           const p=getBuiltInActorModelVisual(entity,id);
           if(p){
+            if(entity.caitHoldingDoor) p.caitHoldingDoor=true;
             if(this.playtestActive&&this.animationLabFraming&&entity.onGround) p.labFootPlant=true;
             placements.push(p);
           }

@@ -20,6 +20,7 @@ export default class Player {
     this.onWall = 0;
     this.coyote = 0;
     this.jumpBuffer = 0;
+    this.caitBoostReplacesAirJump = false;
     this.jumpsRemaining = 1;
     this.dashTimer = 0;
     this.dashCooldown = 0;
@@ -232,7 +233,7 @@ export default class Player {
 
     if (this.onGround) {
       this.coyote = MOVEMENT_MODEL.coyoteTime;
-      this.jumpsRemaining = 1;
+      this.jumpsRemaining = this.caitBoostReplacesAirJump ? 0 : 1;
     } else {
       this.coyote = Math.max(0, this.coyote - dt);
     }
@@ -242,7 +243,7 @@ export default class Player {
     this.magBootsEngaged = abilities.magboots && pressingIntoWall;
 
     const canGroundJump = this.coyote > 0 || this.magBootsEngaged;
-    const canAirJump = !canGroundJump && this.jumpsRemaining > 0;
+    const canAirJump = !canGroundJump && !this.caitBoostReplacesAirJump && this.jumpsRemaining > 0;
     const jumpPower = this.jumpPower * waterJumpScale;
     if ((canGroundJump || canAirJump) && this.jumpBuffer > 0) {
       if (this.magBootsEngaged && this.onWall !== 0) {
@@ -308,7 +309,7 @@ export default class Player {
     }
     if (!wasGrounded && this.onGround) {
       this.justLanded = true;
-      this.jumpsRemaining = 1;
+      this.jumpsRemaining = this.caitBoostReplacesAirJump ? 0 : 1;
     }
     if (this.sawRideActive && !this.onGround) {
       this.sawRideActive = false;

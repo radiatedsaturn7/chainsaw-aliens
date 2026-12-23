@@ -225,7 +225,7 @@ function applyGameplayDeath(rig,time,facing){
  return {pitch:0,yaw:0,roll:0,recoil:0,crouch:Math.max(0,hip-pelvis.position.y)};
 }
 const recoveryPoseCache=new WeakMap();
-export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,travelRunSpeed=0,terrainFootDelta=null,turnWeight=0,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null}={}){
+export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gaitTime=time,groundCycleTime,travelRunSpeed=0,terrainFootDelta=null,turnWeight=0,aimY=0,aimX=1,held=true,weaponMode='chainsaw',facing=1,velocityX=0,velocityY,combatAnimation=null,restraintWeight=0,mechanicalThrustWeight=0,mechanicalCutWeight=0,mechanicalDownwardWeight=0,mechanicalOverheadWeight=0,mechanicalSustainedWeight=0,mechanicalSustainedHeight=1.02,creatureReaction=null,caitBoostPose=null}={}){
  // Blend against the real underlying stance so recovery releases cleanly to
  // movement/weapon use. The controller keeps jump and other interruptions live.
  if(creatureReaction?.id==='ground-recovery'&&state!=='dead'&&!combatAnimation){
@@ -278,7 +278,7 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  root.updateWorldMatrix(true,true);
  const feet=['L','R'].map(side=>({side,p:root.worldToLocal(bones.get('foot_'+side).getWorldPosition(new T.Vector3())),q:bones.get('foot_'+side).getWorldQuaternion(new T.Quaternion())}));
  const pelvis=bones.get('root');
- const crouch=Math.max(lowCut*.48,['crouch','crouchWalk'].includes(locomotion)?.34:locomotion==='land'?.17*Math.sin(Math.PI*clamp(t/.24,0,1)):0);
+ const crouch=Math.max(clamp(caitBoostPose?.compression||0,0,1)*(caitBoostPose?.role==='cait'?.43:.38),lowCut*.48,['crouch','crouchWalk'].includes(locomotion)?.34:locomotion==='land'?.17*Math.sin(Math.PI*clamp(t/.24,0,1)):0);
  pelvis.position.y-=crouch;pelvis.position.x+=Math.sin(gaitTime*.7)*.003;
  const landing=locomotion==='landBrace',runningLanding=['landRun','landRoll'].includes(locomotion);
  // Preserve exact legacy stances for aimed/contact actions, restraints,
@@ -513,6 +513,10 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
   // The right hand keeps its grip on the saw while the left releases its support.
   if(airborne&&['jump','fall'].includes(state)&&held&&heavy)target.y+=1.25*airMix;
   if(fallWeight>0&&!jumpPose&&!(fallPose&&held&&heavy))target.lerp(new T.Vector3(side==='R'?-.32:.32,1.94+Math.sin(gaitTime*5+(side==='R'?0:1))*.025,.10),fallWeight);
+  if(caitBoostPose?.role==='cait'&&unarmed){
+   const lift=clamp(caitBoostPose.extension||0,0,1),load=clamp(caitBoostPose.compression||0,0,1);
+   target.set(side==='R'?-.16:.16,.78-.30*load+1.10*lift,.49+.12*lift);
+  }
   if(reaction.weight>0){if(reaction.sawStruggle){target.z-=.025*reaction.strugglePull*reaction.weight;target.y+=.012*reaction.strugglePull*reaction.weight;}else if(reaction.intangibleMiss){target.z+=.13*reaction.weight;target.y-=.06*reaction.weight;}else if(reaction.sawWithdrawal){target.z-=.22*reaction.weight;target.y+=.07*reaction.weight;}else if(reaction.sawRecoil){target.z-=.24*reaction.weight;target.y+=.08*reaction.weight;}else target.lerp(new T.Vector3(side==='R'?-.32:.48,side==='R'?1.05:reaction.startled?1.60:1.35,side==='R'?.24:reaction.startled?.2:-.04),reaction.weight);}
   if(struggleArms>0)target.lerp(new T.Vector3(side==='R'?-.32:.43,side==='R'?.94:1.52+pull*.025,side==='R'?.25:.16+pull*.055),struggleArms);
   limb(rig,'upperarm01_'+side,'lowerarm01_'+side,'wrist_'+side,target,new T.Vector3(side==='R'?(bracedGrip?-.6:-1.6):(bracedGrip?.35:1.6),bracedGrip?-1.5:carrying&&heavy&&side==='L'?-1.5:sprint?-.1:-.4,carrying&&heavy&&side==='L'?.5:sprint?-1.2:1));

@@ -16,7 +16,7 @@ test('Frozen Core is an editable stock campaign with four opening art biomes',()
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,52);
+ assert.equal(l.regions.length,61);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -224,4 +224,20 @@ test('Digital Graveyard has eight new native rooms, thaw-only gate and a conveni
  assert.equal(level.tiles[37][694],'T');assert.equal(level.tiles[38][687],'#');
  assert.equal(level.tiles[54][702],'S');assert.equal(level.tiles[37][734],'S');
  assert.equal(level.decals.filter(d=>d.model.ref.startsWith('Digital Graveyard — Last connection chair')).length,10);
+});
+
+test('Deepworks adds two tall playable shafts and five new rooms without moving older bounds',async()=>{
+ const {DEEPWORKS_SPACES}=await import('../../src/model3d/FrozenCoreDeepworks.js');
+ const {GRAVEYARD_SPACES}=await import('../../src/model3d/FrozenCoreDigitalGraveyard.js');
+ const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
+ assert.equal(l.width,786);assert.equal(l.height,84);
+ const old=[[5,28],[39,12],[82,25],[115,25],[160,24],[210,24],[240,27],[248,38],[298,25],
+ ...[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]],...VIADUCT_SPACES.map(s=>s.witness),...RETURN_SPACES.map(s=>s[3]),...UNDERCROFT_SPACES.map(s=>s[3]),...GRAVEYARD_SPACES.map(s=>s[3])];
+ const ids=old.map(p=>w.roomAtTile(...p));assert.equal(new Set(ids).size,51);
+ const added=DEEPWORKS_SPACES.map(s=>w.roomAtTile(...s[3]));
+ assert.equal(new Set(added).size,7);assert.ok(added.every(i=>i!=null&&!ids.includes(i)));
+ for(const i of [0,5]){const b=w.getRoomBounds(added[i]);assert.equal(b.maxY-b.minY+1,36);assert.equal(b.maxX-b.minX+1,10);}
+ assert.equal(l.tiles[43].slice(46,51),'DDDDD');assert.equal(l.tiles[43].slice(119,124),'DDDDD');
+ assert.equal(l.tiles[46][48],'=');assert.equal(l.tiles[46][121],'=');
+ assert.equal(l.tiles[63][63],'S');assert.equal(l.tiles[63][108],'S');
 });

@@ -1,3 +1,6 @@
+import {addFrozenCoreBoostRoom} from './FrozenCoreBoostRoom.js';
+import {addFrozenCoreSacrificeRoom} from './FrozenCoreSacrificeRoom.js';
+import {addFrozenCoreDeepworks} from './FrozenCoreDeepworks.js';
 import {addDigitalGraveyard,DIGITAL_GRAVEYARD_SCENERY} from './FrozenCoreDigitalGraveyard.js';
 import {normalizeFrozenCorePropScales} from './FrozenCorePropScale.js';
 import {addFrozenCoreUndercroft} from './FrozenCoreUndercroft.js';
@@ -168,7 +171,7 @@ export function createFrozenCoreCampaign(){
    {type:'husk',x:210,y:24,respawnOnRoomEntry:false},{type:'husk',x:273,y:25,respawnOnRoomEntry:false}],
   scene3d:{enabled:true,fullColor:true,showTiles:true,perspective:true,tileStyle:'lab-blue',tileDepth:160,light:.88,background:'#0b1928'},
   frozenCoreCampaign:{
-   version:1,points:markers,gates,waves:[wave(290,306),wave(290,303,307),wave(289,293,304,307)],
+   version:1,caitBoostReplacesAirJump:true,points:markers,gates,waves:[wave(290,306),wave(290,303,307),wave(289,293,304,307)],
    rooms:FROZEN_CORE_REGIONS.map(({id,name,biome,terrain,from,to,floor})=>({
     id:terrain,section:id,name,biome,minX:from*tileSize,maxX:to*tileSize,floorY:floor*tileSize
    }))
@@ -182,7 +185,8 @@ export function createFrozenCoreCampaign(){
   for(let x=a;x<=b;x++)if(finished[y][x]==='.')finished[y][x]='#';
  }
  level.tiles=finished.map(row=>row.join(''));
- const expanded=addDigitalGraveyard(level);
- normalizeFrozenCorePropScales(expanded.decals);
- return expanded;
+ const expanded=addFrozenCoreSacrificeRoom(addFrozenCoreDeepworks(addDigitalGraveyard(level)));
+ const finishedBoost=addFrozenCoreBoostRoom(expanded);
+ normalizeFrozenCorePropScales(finishedBoost.decals);
+ return finishedBoost;
 }

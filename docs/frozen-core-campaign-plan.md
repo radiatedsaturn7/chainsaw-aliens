@@ -48,12 +48,63 @@ Urban Viaduct adds nine separately verified native rooms adjoining the urban inf
 | Boiler Return Loop | 6 | 0 | 0 | 1 | 0 |
 | Opening Undercroft | 9 | 0 | 2 | 0 | 0 |
 | Digital Graveyard | 8 | 0 | 1 | 1 | 0 |
-| Total witnessed opening-state rooms | 51 | 2 | 4 | 3 | 1 |
+| Deepworks | 7 | 0 | 0 | 0 | 0 |
+| Total witnessed opening-state rooms | 58 | 2 | 4 | 3 | 1 |
 
-The Undercroft reconnects the high-rise tower approach to the frozen wasteland underneath the offices and industrial core. Both access grates are visible earlier, but each has a melt-only frost plug; neither can bypass the scripted opening. A permanent doorway beside each plug preserves the room boundary even if the native room cache is rebuilt after melting. The new wing includes a flooded archive, electrical service channel, three native enemies and a session checkpoint. It occupies existing width/height rather than extending the map. The Digital Graveyard adds an eight-room public upload campus loop, requiring the flamethrower at the public entrance and a local switch for the returning maintenance shortcut. The 51-room count is an authored opening-state witness census, not the full 261-room goal.
+The Undercroft reconnects the high-rise tower approach to the frozen wasteland underneath the offices and industrial core. Both access grates are visible earlier, but each has a melt-only frost plug; neither can bypass the scripted opening. A permanent doorway beside each plug preserves the room boundary even if the native room cache is rebuilt after melting. The new wing includes a flooded archive, electrical service channel, three native enemies and a session checkpoint. It occupies existing width/height rather than extending the map. The Digital Graveyard adds an eight-room public upload campus loop, requiring the flamethrower at the public entrance and a local switch for the returning maintenance shortcut. The seven-room Deepworks connects two existing Undercroft rooms by tall shafts, optional mid-level checkpoint landings, and a lower service tier. The horizontal span stays 786 tiles and height expands from 58 to 84; all 51 existing witness room bounds are unchanged. The 58-room count is an authored opening-state witness census, not the full 261-room goal.
 
 ## Art acceptance
 
 Review actual Playtest camera views for each room, not just isolated asset closeups. Every main route room needs a recognizable silhouette, a clear gameplay plane and a legible source of light. Use concrete depth, metal panels, contrast through recesses, grated floors or service catwalks where appropriate, and a few larger structural forms before adding trim. Check a clean opening shot, a moving floor or doorway shot, and one close-up of the signature feature. Preserve stock controller/editor workflow. Existing stock model placements and new editable art are allowed; avoid changing editor features to build content.
 
 Build and verify a connected wing at a time from the shared run. Preserve the user's earlier staged checkpoint and compare end-to-end gameplay when room links or ability gates change. The room-count target is not met by naming empty rooms.
+
+## Companion-based progression and master floor plan
+
+The target is the checked-in [world blueprint](frozen-core-world-plan.png) and
+[machine-readable room/door manifest](frozen-core-world-plan.json), regenerated
+with `python tools/build_frozen_core_world_plan.py`. Its IDs are stable design
+identities, not current camera room numbers or actual editor coordinates.
+The existing corridor and Deepworks prototype are a source of reusable
+scenery and traversal geometry, not the final spatial arrangement. Do not
+extend the corridor simply to meet the room count.
+
+The plan contains 261 rooms, 336 connections (169 vertical, 167 horizontal),
+and eight biomes. The graph verifies reachable-room totals by milestone:
+18 initially; 100 with chainsaw; 178 after battery/story breach; 212 with
+Cait; 243 with flame; 261 with reinforced arms. These totals include optional
+exploration rather than a mandatory route through every room. The starting
+chamber's only first exit is west toward offices, and returning the battery
+triggers the east breach. The required upgrade path explicitly checks for
+chainsaw, Cait boost, flamethrower, Cait hold-open and reinforced arms without
+an alternate bypass. This is a topology check, not a claim that 261 rooms
+already exist or are playable.
+
+- **Cait Boost:** recruited, available and alive, with grounded Rob; hold Up
+  for three seconds to call her, brace and launch. Author high landing
+  geometry above the solo jump limit with a clear landing and return.
+  Preserve the normal single jump; the reflow must make all pre-recruitment
+  rooms traversable without air jumps. F16 to F15 is the first required boost
+  route into the flame vault; C21/C24, T05/T09 and I24/I36 are optional return
+  routes.
+- **Cait Hold:** use contextual interact (R / Xbox attack mapping / Enter
+  keyboard) near a heavy pressure door. Cait physically holds it while Rob
+  goes alone; she cannot boost or follow while stationed. A far-side relief
+  control lets her rejoin, and the approach side allows cancellation.
+  D19 to D16 is the required pressure hatch in the Digital Graveyard and
+  optional branches use F23/F28 and D22/D29. Check both directions, death
+  recovery, room transitions, and the no-companion period before committing
+  these to a full layout.
+- **Reinforced arms (later upgrade):** recover a reinforced industrial arm
+  assembly in the Last Connection Ward after the hold-open route and reunion.
+  This allows permanent destruction of reinforced pressure doors, including
+  those previously held open, and opens the two Machine Core entrances.
+  The ordinary steel breach after the gas-station boss remains distinct.
+  This upgrade is a planned campaign milestone, not a granted ability in
+  older levels or in the early prototype.
+
+For each authored room, record its blueprint ID, a native room witness,
+allowed entry/exit directions, required ability, usable geometry, scenery
+and actual playtest trace. Preserve existing editor-native walls, floor
+hatches, one-way decks and collision behavior. The master blueprint does
+not prescribe that every room use the same dimensions or puzzle.

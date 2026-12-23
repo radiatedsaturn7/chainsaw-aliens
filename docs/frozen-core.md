@@ -39,6 +39,10 @@ After finding the flamethrower, revisit the high-rise tower approach or the snow
 
 At the bottom of the Boiler Hoist, continue east through the frozen public entrance to the abandoned Eternity upload center. Use the flamethrower on the ice plug. The eight-room loop passes the reception, farewell lounge, enrollment terminals and the tall Upload Theatre, then climbs into the Last Connection Ward. The bodies in the remaining terminal chairs, surviving connection lights and cheerful upload adverts tell the story of the facility. Continue west through the archive and relay rooms; the marked switch in Maintenance Return opens a shortcut back to the Boiler Hoist. Two session checkpoints are available inside the facility.
 
+## Deepworks
+
+The Transformer Gallery and Discard Freight Depot have new floor hatches into a two-tier industrial service loop, accessible from the thawed Undercroft. To stay on the original Undercroft route, jump across each open floor hatch. To explore below, enter a hatch and descend the tall shafts using the existing one-way grates (Down + Jump). Midway down, the Pump Mezzanine and Relay Mezzanine contain optional recovery checkpoints. The lowest deck connects the Coolant Reservoir, Pressure Control and Deep Distribution Gallery. Climb the opposite shaft to return to the recognizable Undercroft, or reverse the route. The new wing extends the map downward, not eastward.
+
 ## Presentation and room continuity
 
 Native door tiles now render as full-depth pressure hatches with animated leaves and cyan/red status lighting. They remain the same collision and room-partition tiles; crossing a Frozen Core doorway pans toward the destination camera clamp without a full-screen black wipe. Jump-through grates have visible thin metal geometry aligned to the one-way collision plane and retain the same jump/drop behavior.
@@ -49,4 +53,45 @@ Indoor passages use physical ceilings. Outdoor rooms keep a high, solid sky boun
 
 The level is generated as a native v1 Level Editor document, including regular terrain, regions, enemies and model decals. The six new art modules show up in the Model Editor through the stock scenery catalog. The authored quantities and pacing are in `src/model3d/FrozenCoreCampaign.js`. The `frozenCoreCampaign` field is preserved on editor save; it separately tracks tile-coordinate story points, gates and wave spawn positions. If moving rooms far enough to change their beats, update those coordinates too. Use native Playtest to check the dry and flooded routes, the acid crossing, and both return gates; playtest starts the chapter over and does not write story progress to the ordinary campaign.
 
-Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and the East Works, Urban Viaduct, Boiler Return Loop, Opening Undercroft, and Digital Graveyard wings, not the completed full campaign.
+Scoped tests: `node --test tests/unit/frozenCore*.test.js`. No external art or music files are needed. The current build is the opening chapter and the East Works, Urban Viaduct, Boiler Return Loop, Opening Undercroft, Digital Graveyard, and Deepworks wings, not the completed full campaign.
+
+### Cait pressure-hatch hold (local Deepworks proof)
+
+The Pressure Relief Annex adds one native chamber off the Pump Mezzanine,
+without changing the existing descent, return-shaft, or service-gallery route.
+A failed hydraulic hatch initially stays locked. Approach the hatch with Cait
+recruited and nearby on the same floor, then press Enter / touch R / Xbox B or RT.
+Cait walks up to the manual actuator, braces both hands and holds the opening
+while Rob can cross. She does not follow through doors or provide a boost while
+assigned to the hold. The same interaction from the approach cancels the
+assignment. The console inside the annex releases the pressure permanently
+for this run, freeing Cait to rejoin through the opening. Returning to a
+checkpoint outside before releasing resets the exercise; an inside checkpoint
+cannot lock the only exit. The stock level's original 58 room bounds are
+preserved. The annex and its optional pressure-hold mechanic are the 59th room
+of this vertical prototype, not a finished 261-room campaign.
+
+Later stronger actuator/arm hardware should be a distinct earned ability
+required by tougher steel doors. This annex grants no arm upgrade.
+
+### Cait boost (companion-traversal prototype)
+
+Frozen Core opts out of Rob's normal free mid-air jump. Other stock levels
+retain their original jump behavior, and Cait retains her follower movement.
+After the gas-station recruitment, while Rob is standing on a dry, clear
+landing, hold Up for three seconds. Cait approaches on the same walkable
+floor, crouches to brace, then launches Rob using ordinary gravity and
+collision; he can land on one-way grates. Release Up before requesting
+another boost. Moving, jumping, an interruption, damage or a companion
+stationed at a pressure door prevent the action. The Deepworks shaft
+provides a post-flame boost test from row 80 to the deck at row 70.
+The future blueprint places a required boost ahead of the flamethrower
+vault; this prototype does not claim that the full reflow has been built.
+
+High Service Access is a distinct small room adjoining the Pressure Relief
+Annex. Its landing is six tiles above the annex floor, with a one-way grated
+deck and a real side-entry D door. A single ground jump cannot reach it;
+Cait's boost can. The return drops safely to the annex. A checkpoint is placed
+in the upper room, not a premature arm-strength unlock. Together with Deepworks
+and the annex this brings the local prototype to 60 verified playable room
+identities (51 on staging before the new vertical work).

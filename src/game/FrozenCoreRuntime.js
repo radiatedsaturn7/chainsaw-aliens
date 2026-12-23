@@ -1,3 +1,4 @@
+import {resetCaitSacrifice,respawnCaitSacrifice,caitSacrificeAction,tickCaitSacrifice,caitSacrificeHint,drawCaitSacrificeSign} from './FrozenCoreCaitSacrifice.js';
 import actors from '../content/combat-test-actors.json' with {type:'json'};
 
 const clip=(v,min,max)=>Math.min(max,Math.max(min,v));
@@ -61,6 +62,7 @@ export function resetFrozenCore(game){
  setGate(game,'steel',true);
  setGate(game,'arenaWest',false);
  setGate(game,'arenaEast',false);
+ resetCaitSacrifice(game);
  objective(game,'Go left into the office and find a chainsaw.');
 }
 function checkpoint(game,p=null){
@@ -115,6 +117,7 @@ export function respawnFrozenCore(game){
   game.friendlyCompanion.x=game.player.x+32;
   game.friendlyCompanion.y=game.player.y;
  }
+ respawnCaitSacrifice(game);
 }
 export function frozenCoreAction(game){
  const s=game.frozenCore;
@@ -127,7 +130,7 @@ export function frozenCoreAction(game){
   cue(game,'OPERATING TABLE',s.actorAssetsPending?'Preparing scene…':'Battery installed. Power restored.',1.5);
   return true;
  }
- return false;
+ return caitSacrificeAction(game);
 }
 export function tickFrozenCore(game,dt){
  const s=game.frozenCore;
@@ -208,6 +211,7 @@ export function tickFrozenCore(game,dt){
   cue(game,'CHAPTER COMPLETE','Flamethrower recovered. Cait is on your team.',7);
   objective(game,'Chapter complete. Flamethrower recovered; Cait is on your team.');
  }
+ tickCaitSacrifice(game,dt);
 }
 
 function bar(ctx,x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
@@ -300,6 +304,7 @@ export function frozenCoreCaitPlacements(game){
 export function drawFrozenCoreWorld(ctx,game){
  const s=game.frozenCore;
  if(!s)return;
+ drawCaitSacrificeSign(ctx,game);
  const {points:p,gates:g}=s.config,size=game.world.tileSize;
  for(const [id,closed] of Object.entries(s.closed))if(closed)gate(ctx,g[id],size,id);
  const hasNativeCait=ctx.levelSceneActors?.has(FROZEN_CAIT_KEY);
@@ -366,9 +371,10 @@ export function drawFrozenCoreHud(ctx,game,width,height){
  const s=game.frozenCore;
  if(!s)return;
  const nearTable=s.battery&&s.saw&&!s.acting&&!s.breached&&near(game,s.config.points.table,2,1.8);
- if(!s.subtitle&&!nearTable)return;
- const title=nearTable?'OPERATING TABLE':s.subtitle.speaker;
- const message=nearTable?'Install battery: Enter / Touch R / Xbox B or RT':s.subtitle.text;
+ const sacrificeHint=caitSacrificeHint(game);
+ if(!s.subtitle&&!nearTable&&!sacrificeHint)return;
+ const title=nearTable?'OPERATING TABLE':s.subtitle?.speaker||(sacrificeHint?'PRESSURE HATCH':'');
+ const message=nearTable?'Install battery: Enter / Touch R / Xbox B or RT':s.subtitle?.text||sacrificeHint;
  const w=Math.min(width-16,460),x=(width-w)/2,y=Math.max(14,height*.78-70);
  ctx.save();
  bar(ctx,x,y,w,70,'rgba(8,16,25,.95)');bar(ctx,x,y,3,70,'#79d4d6');

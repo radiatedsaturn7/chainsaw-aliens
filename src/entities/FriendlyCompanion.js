@@ -1312,6 +1312,18 @@ export default class FriendlyCompanion extends Player {
     if(this.finisherLocked){this.vx=this.vy=0;this.animTime+=dt;this.invulnTimer=Math.max(0,this.invulnTimer-dt);return;}
     const player = context.player;
     if (!player) return;
+    // The Frozen Core assist requests a physically walkable adjacent site,
+    // not a snap to Rob. Normal follow/pathfinding handles all other routes.
+    if (Number.isFinite(this.caitBoostTargetX)&&!this.stationed) {
+      const dx=this.caitBoostTargetX-this.x;
+      const keys=new Set();
+      if(Math.abs(dx)>4)keys.add(dx>0?'right':'left');
+      else this.facing=Math.sign(player.x-this.x)||this.facing;
+      this.aiInput.beginFrame(keys);
+      super.update(dt,this.aiInput,world,abilities);
+      this.revving=false;this.flameMode=false;
+      return;
+    }
     const tileSize = world.tileSize;
     const playerTileX = Math.floor(player.x / tileSize);
     const playerTileY = Math.floor((player.y + player.height / 2 - 1) / tileSize);
