@@ -349,7 +349,7 @@ export function drawFrozenCoreHud(ctx,game,width,height){
  const nearTable=s.battery&&s.saw&&!s.acting&&!s.breached&&near(game,s.config.points.table,2,1.8);
  if(!s.subtitle&&!nearTable)return;
  const title=nearTable?'OPERATING TABLE':s.subtitle.speaker;
- const message=nearTable?'Interact: install battery pack':s.subtitle.text;
+ const message=nearTable?'Install battery: Enter / Touch R / Xbox B or RT':s.subtitle.text;
  const w=Math.min(width-16,430),x=(width-w)/2,y=Math.max(14,height*.69-44);
  ctx.save();
  bar(ctx,x,y,w,55,'rgba(8,16,25,.91)');bar(ctx,x,y,3,55,'#79d4d6');

@@ -3772,7 +3772,10 @@ export default class Game {
       const activeWeaponId = this.getActiveWeapon()?.id;
       this.mobileControls.setFlameToggleEnabled(activeWeaponId === 'chainsaw');
       const mobileActions = this.mobileControls.getActions(this.state, this.player?.facing ?? 1);
-      const combinedActions = this.input.combineActions(mobileActions, this.input.getGamepadActions());
+      const gamepadActions = this.input.getGamepadActions();
+      // A remains the menu confirmation button, but only jumps during gameplay.
+      if (this.state === 'playing') gamepadActions.interact = false;
+      const combinedActions = this.input.combineActions(mobileActions, gamepadActions);
       this.input.setVirtual(combinedActions);
     }
     if(this.state==='playing'&&this.journey?.busy){this.input.flush();return;}
@@ -4318,7 +4321,7 @@ export default class Game {
       this.input.flush();
       return;
     }
-    const { contextual, handled } = this.handleContextInteract();
+    const handled = this.handleContextInteract();
     if (this.state === 'shop') {
       this.input.flush();
       return;
@@ -4506,9 +4509,7 @@ export default class Game {
     this.updateFlamethrower(dt * timeScale, usingFlamethrower && !this.combatFinisher);
 
     // Keyboard Enter and other dedicated Interact inputs retain their normal timing.
-    const interactPressed = !handled && (contextual
-      ? this.input.wasKeyboardPressed('interact')
-      : this.input.wasPressed('interact'));
+    const interactPressed = !handled && this.input.wasPressed('interact');
     const interacted = interactPressed && this.tryNearbyInteraction();
 
     this.updateAmbientSystems(dt * timeScale);
@@ -7094,14 +7095,12 @@ export default class Game {
   }
 
   handleContextInteract() {
-    const pressed = this.input.virtualPressed;
-    const contextual = pressed.has('jump') && pressed.has('interact');
-    // Touch G and Xbox A both propose Jump and Interact. Use only one.
-    // Down + Jump must still drop through platforms even beside an object.
-    const handled = contextual && !this.input.isDown('down') &&
-      (this.tryNearbyInteraction() || this.checkShops());
-    if (handled) pressed.delete('jump');
-    return { contextual, handled };
+    // Touch R and Xbox B/RT use nearby objects before attacking. Consume
+    // the entire press (including its release and any touch hold/rev).
+    if (!this.input.virtualPressed.has('attack') || this.player?.dead) return false;
+    const handled = this.tryNearbyInteraction() || this.checkShops(true);
+    if (handled) this.input.consumeVirtualAttack();
+    return handled;
   }
 
   checkSavePoints() {
@@ -7125,9 +7124,9 @@ export default class Game {
     return saved;
   }
 
-  checkShops() {
+  checkShops(interactPressed = this.input.wasPressed('interact')) {
     const nearShop = this.world.shops.find((shop) => Math.hypot(shop.x - this.player.x, shop.y - this.player.y) < 40);
-    if (nearShop && this.input.wasPressed('interact')) {
+    if (nearShop && interactPressed) {
       this.transitionTo('shop');
       this.audio.interact();
       this.spawnEffect('interact', nearShop.x, nearShop.y - 16);

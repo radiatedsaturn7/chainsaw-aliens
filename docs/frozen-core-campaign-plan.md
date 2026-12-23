@@ -42,8 +42,14 @@ Urban Viaduct adds nine separately verified native rooms adjoining the urban inf
 
 | Built wing | Verified rooms | Required equipment gates | Alternate-route equipment gates | Local mechanisms | Optional reward gates |
 | --- | ---: | ---: | ---: | ---: | ---: |
+| Opening | 6 | 1 | 0 | 0 | 0 |
 | East Works | 10 | 1 | 0 | 1 | 0 |
 | Urban Viaduct | 9 | 0 | 1 | 0 | 1 |
+| Boiler Return Loop | 6 | 0 | 0 | 1 | 0 |
+| Opening Undercroft | 9 | 0 | 2 | 0 | 0 |
+| Total witnessed opening-state rooms | 40 | 2 | 3 | 2 | 1 |
+
+The Undercroft reconnects the high-rise tower approach to the frozen wasteland underneath the offices and industrial core. Both access grates are visible earlier, but each has a melt-only frost plug; neither can bypass the scripted opening. A permanent doorway beside each plug preserves the room boundary even if the native room cache is rebuilt after melting. The new wing includes a flooded archive, electrical service channel, three native enemies and a session checkpoint. It occupies existing width/height rather than extending the map. The 40-room count is an authored opening-state witness census, not the full 261-room goal.
 
 ## Art acceptance
 

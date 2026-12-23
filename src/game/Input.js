@@ -36,6 +36,7 @@ export default class Input {
     this.commandPressed = new Set();
     this.released = new Set();
     this.virtualDown = new Map();
+    this.virtualAttackConsumed = false;
     this.virtualPressed = new Set();
     this.virtualReleased = new Set();
     this.virtualGamepadActions = {};
@@ -349,7 +350,23 @@ export default class Input {
     return combined;
   }
 
+  consumeVirtualAttack() {
+    this.virtualAttackConsumed = true;
+    for (const action of ['attack', 'rev']) {
+      this.virtualDown.set(action, false);
+      this.virtualPressed.delete(action);
+      this.virtualReleased.delete(action);
+    }
+  }
+
   setVirtual(actions = {}) {
+    if (this.virtualAttackConsumed) {
+      if (actions.attack) {
+        actions = { ...actions, attack: false, rev: false };
+      } else {
+        this.virtualAttackConsumed = false;
+      }
+    }
     const allActions = new Set([
       ...Object.keys(KEYMAP),
       ...Object.keys(actions)
@@ -395,6 +412,7 @@ export default class Input {
   }
 
   clearVirtual() {
+    this.virtualAttackConsumed = false;
     this.virtualDown.clear();
     this.virtualPressed.clear();
     this.virtualReleased.clear();

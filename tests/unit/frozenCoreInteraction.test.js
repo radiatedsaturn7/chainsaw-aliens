@@ -60,18 +60,22 @@ test('only a nearby same-row switch opens its own gate in Playtest', () => {
   assert.equal(tiles.get('13,2'), 'U', 'range starts from the switch, not the player');
 });
 
-test('the real on-screen G hit target proposes both Jump and Interact', () => {
+test('on-screen G only jumps and the R hit target proposes Attack', () => {
   const pad = new MobileControls();
   pad.setViewport({ width: 800, height: 450, isMobile: true });
-  const button = pad.buttons.find((candidate) => candidate.label === 'G');
-  assert.equal(pad.handlePointerDown({ x: button.x, y: button.y, id: 1 }, 'playing'), true);
-  const actions = pad.getActions('playing');
-  assert.equal(actions.jump, true);
-  assert.equal(actions.interact, true);
-  assert.equal(Boolean(pad.getActions('playing').interact), false);
+  for (const [label, action] of [['G', 'jump'], ['R', 'attack']]) {
+    const button = pad.buttons.find((candidate) => candidate.label === label);
+    const pointer = { x: button.x, y: button.y, id: 1 };
+    assert.equal(pad.handlePointerDown(pointer, 'playing'), true);
+    const actions = pad.getActions('playing');
+    assert.equal(actions[action], true);
+    assert.equal(Boolean(actions.interact), false);
+    pad.handlePointerUp(pointer, 'playing');
+    pad.getActions('playing');
+  }
 });
 
-test('a contextual press uses a nearby object once, or jumps away from it', () => {
+test('contextual Attack consumes the whole press, including held rev and release', () => {
   const input = new Input();
   let found = true;
   let attempts = 0;
@@ -80,28 +84,61 @@ test('a contextual press uses a nearby object once, or jumps away from it', () =
     tryNearbyInteraction() { attempts++; return found; },
     checkShops() { return false; },
   });
-  const press = (down = false) => {
+  try {
+    input.setVirtual({ jump: true });
+    assert.equal(game.handleContextInteract(), false);
+    assert.equal(attempts, 0);
+    assert.equal(input.wasPressed('jump'), true);
     input.setVirtual({});
     input.flush();
-    input.setVirtual({ jump: true, interact: true, down });
-    return game.handleContextInteract();
-  };
-  try {
-    assert.deepEqual(press(), { contextual: true, handled: true });
-    assert.equal(input.wasPressed('jump'), false);
+    input.setVirtual({ attack: true });
+    assert.equal(game.handleContextInteract(), true);
+    assert.equal(input.wasPressed('attack'), false);
+    assert.equal(Boolean(input.isDown('attack')), false);
     assert.equal(attempts, 1);
     input.flush();
-    input.setVirtual({ jump: true, interact: true });
-    assert.deepEqual(game.handleContextInteract(), { contextual: false, handled: false });
+    input.setVirtual({ attack: true, rev: true, jump: true });
+    assert.equal(game.handleContextInteract(), false);
     assert.equal(attempts, 1);
+    assert.equal(Boolean(input.isDown('attack')), false);
+    assert.equal(Boolean(input.isDown('rev')), false);
+    assert.equal(input.wasPressed('jump'), true);
+    input.flush();
+    input.setVirtual({});
+    assert.equal(input.wasReleased('attack'), false);
+    input.flush();
     found = false;
-    assert.deepEqual(press(), { contextual: true, handled: false });
-    assert.equal(input.wasPressed('jump'), true);
+    input.setVirtual({ attack: true });
+    assert.equal(game.handleContextInteract(), false);
+    assert.equal(input.wasPressed('attack'), true);
+    assert.equal(input.isDown('attack'), true);
+    input.flush();
+    input.setVirtual({});
+    assert.equal(input.wasReleased('attack'), true);
+    input.flush();
     found = true;
-    assert.deepEqual(press(true), { contextual: true, handled: false });
-    assert.equal(input.wasPressed('jump'), true);
-    assert.equal(attempts, 2);
+    key('keydown', 'KeyJ');
+    assert.equal(game.handleContextInteract(), false);
+    assert.equal(input.wasPressed('attack'), true, 'keyboard attack stays dedicated');
+    key('keyup', 'KeyJ');
   } finally {
     input.destroy();
   }
+});
+
+test('contextual Attack can open a shop without a separate Interact press', () => {
+  const input = new Input();
+  const game = Object.assign(Object.create(GameCore.prototype), {
+    input, player: { x: 20, y: 20 },
+    world: { shops: [{ x: 25, y: 20 }] },
+    tryNearbyInteraction() { return false; },
+    transitionTo(state) { this.state = state; },
+    audio: { interact() {} }, spawnEffect() {}, recordFeedback() {},
+  });
+  try {
+    input.setVirtual({ attack: true });
+    assert.equal(game.handleContextInteract(), true);
+    assert.equal(game.state, 'shop');
+    assert.equal(input.wasPressed('attack'), false);
+  } finally { input.destroy(); }
 });

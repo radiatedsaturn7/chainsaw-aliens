@@ -1,3 +1,4 @@
+import {UNDERCROFT_SPACES} from '../../src/model3d/FrozenCoreUndercroft.js';
 import {RETURN_SPACES} from '../../src/model3d/FrozenCoreReturn.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ test('Frozen Core is an editable stock campaign with four opening art biomes',()
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,35);
+ assert.equal(l.regions.length,44);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -158,4 +159,37 @@ test('the boiler counterweight has one local shutter, not a second switch or a c
  for(let y=50;y<=58;y++)for(let x=611;x<=623;x++)if(w.getTile(x,y)==='U')nearby.push([x,y]);
  assert.deepEqual(nearby,[[613,52],[613,53],[613,54]]);
  assert.ok(w.savePoints.every(s=>Math.hypot(s.x-617.5*l.tileSize,s.y-54.5*l.tileSize)>=40));
+});
+
+test('undercroft adds nine native camera rooms across the opening biomes',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
+ const before=[[5,28],[39,12],[82,25],[115,25],[160,24],[248,38],[298,25],
+  ...[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]],...VIADUCT_SPACES.map(s=>s.witness),...RETURN_SPACES.map(s=>s[3])];
+ const prior=new Set(before.map(t=>w.roomAtTile(...t)));
+ const newIds=UNDERCROFT_SPACES.map(s=>w.roomAtTile(...s[3]));
+ assert.equal(prior.size,31);
+ assert.ok(newIds.every(Number.isInteger));
+ assert.equal(new Set([...prior,...newIds]).size,40);
+ assert.deepEqual([...new Set(UNDERCROFT_SPACES.map(s=>s[4]))].sort(),['high-rises','labs','offices','tundra']);
+});
+test('undercroft shortcuts require the late flame equipment from both ends and preserve doorway thresholds',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
+ assert.equal(l.tiles[27].slice(29,37),'========');
+ assert.equal(l.tiles[27].slice(143,151),'========');
+ for(const [gate,door] of [[37,39],[142,140]]){
+  for(let y=39;y<43;y++)assert.equal(l.tiles[y][gate],'N');
+  for(let y=40;y<43;y++)assert.equal(l.tiles[y][door],'D');
+  assert.ok(l.tiles.slice(32,39).every(row=>row[gate]==='#'));
+ }
+ assert.equal(l.tiles[27][136],'#','opening story seal keeps its floor');
+ assert.ok(w.savePoints.some(s=>s.x===94.5*l.tileSize&&s.y===42.5*l.tileSize));
+ assert.equal(l.tiles[43].slice(68,78),'~~~~~~~~~~');
+ assert.equal(l.tiles[43].slice(104,111),'eeeeeee');
+ // Rebuilding the native cache after clearing removable barriers must not
+ // merge any of the nine rooms. Doorway framing is permanent.
+ for(const x of [37,142])for(let y=39;y<43;y++)w.setTile(x,y,'.',{persist:false});
+ w.rebuildCaches();
+ const ids=UNDERCROFT_SPACES.map(s=>w.roomAtTile(...s[3]));
+ assert.ok(ids.every(Number.isInteger));
+ assert.equal(new Set(ids).size,9);
 });
