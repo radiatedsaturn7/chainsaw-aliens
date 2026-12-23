@@ -42,7 +42,7 @@ function caitAvailable(game){
 function playerAvailable(game) {
  const p=game.player;
  return game.state==='playing'&&alive(p)&&stationary(p)&&!p.hurtTimer&&!p.creatureRestraint&&!p.sawRideActive&&!p.dashTimer&&!p.attackLungeTimer&&
-  !game.frozenCore?.acting&&!game.combatFinisher&&!game.cutscenePlayer?.active&&!game.doorTransition&&!game.activeTriggerText&&
+  !game.frozenCore?.acting&&!game.frozenCore?.endingActive&&!game.combatFinisher&&!game.cutscenePlayer?.active&&!game.doorTransition&&!game.activeTriggerText&&
   !game.input?.isGamepadDown?.('aimMode')&&!game.input?.wasPressed?.('pause')&&
   !['left','right','down','jump','drop','dash','attack','rev','throw','flame','interact','cancel'].some(action=>held(game,action));
 }
@@ -92,7 +92,7 @@ export function cancelInterruptedCaitBoost(game){
  const s=game.frozenCore?.caitBoost;
  if(!s)return;
  const blocked=game.state!=='playing'||game.doorTransition||game.spawnPauseTimer>0||game.pickupPauseTimer>0||game.player?.dead||
-  game.frozenCore?.acting||game.combatFinisher||game.cutscenePlayer?.active||game.activeTriggerText||game.journey?.busy||game.input?.wasPressed?.('pause');
+  game.frozenCore?.acting||game.frozenCore?.endingActive||game.combatFinisher||game.cutscenePlayer?.active||game.activeTriggerText||game.journey?.busy||game.input?.wasPressed?.('pause');
  if(blocked)resetCaitBoost(game,{requireRelease:held(game,'up')});
 }
 export function tickCaitBoost(game,dt){

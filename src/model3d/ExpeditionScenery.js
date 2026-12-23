@@ -2,7 +2,7 @@ import * as T from '../vendorBridge/three.js';
 
 export const EXPEDITION_SCENERY={
  iceCave:'Expedition — Ice cave',destroyedCity:'Expedition — Destroyed city',
- interstate:'Expedition — Interstate',rooftopSkyline:'Expedition — Rooftop skyline',tundra:'Expedition — Tundra'
+ interstate:'Expedition — Interstate',rooftopSkyline:'Expedition — Rooftop skyline',tundra:'Expedition — Tundra',glacialDunes:'Expedition — Glacial dune fields',glacialArch:'Expedition — Glacial desert arch',iceFissure:'Expedition — Layered ice fissure',iceNeedles:'Expedition — Ice needle chamber',iceCascade:'Expedition — Frozen cascade',iceVaultTall:'Expedition — Tall glacial vault',iceRibArch:'Expedition — Subglacial rib arch',iceLens:'Expedition — Fossil ice lens'
 };
 const WIDTH=16;
 function mat(b,id,name,color,metalness=0,roughness=.90){b.model.materials.push({id,name,color,automotive:{metalness,roughness}});}
@@ -551,8 +551,158 @@ function polishTundra(b){
   strip(b,[edge.map(([a,y,d])=>[a,y-.024,d+.19]),edge],'linenWindCrust');
  }
 }
+
+// Frozen desert: wind-shaped solid ice, with no rock, sand or vegetation.
+// Use indexed grids so normal continuity is maintained at every shared edge.
+// Each receding ice layer is a distinct volume, not a striped flat facade.
+function polarSurface(b,n,m,position,material,tint,flip=false,wrap=false){
+ const vertices=[],uv=[],index=[];
+ const columns=wrap?m:m+1;
+ for(let i=0;i<=n;i++)for(let j=0;j<columns;j++){
+  const u=i/n,v=j/m,p=position(u,v);
+  vertices.push(...p);uv.push(p[0]/2.5,(p[1]+p[2]*.45)/2.5);
+ }
+ const stride=columns;
+ for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+  const k=(j+1)%stride,a=i*stride+j,c=i*stride+k,d=(i+1)*stride+j,e=(i+1)*stride+k;
+  index.push(...(flip?[a,c,d,c,e,d]:[a,d,c,c,d,e]));
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(index);g.computeVertexNormals();
+ const start=b.model.vertices.length;b.add(g,material);
+ // Vertex tint is subtle and continuous, independent of tessellation/material.
+ for(let i=start;i<b.model.vertices.length;i++){
+  const p=b.model.vertices[i].position,shade=tint(p);
+  b.model.vertices[i].color=[shade,Math.min(1,shade+.025),Math.min(1,shade+.05),1];
+ }
+}
+function polarMaterials(b){
+ mat(b,'glassIceHaze','Distant glacial ice','#7699b1',.03,.77);
+ mat(b,'glassIceDune','Wind-polished glacier','#a5d3e2',.07,.52);
+ mat(b,'glassIceRidge','Pale wind-scoured ice','#c1e0e7',.05,.56);
+ mat(b,'glassIceTrough','Refrozen blue ice','#456f8e',.09,.55);
+ mat(b,'glassIceArch','Layered blue glacial ice','#91c8de',.10,.46);
+ mat(b,'glassIceOlder','Shadowed refrozen ice','#5a91b3',.07,.60);
+}
+function polarDune(b,{z,amp,period,phase,wide,material,resolution=[48,16]}){
+ polarSurface(b,resolution[0],resolution[1],(u,v)=>{
+  const x=16*u-8,along=x/period+phase,wind=v-.37-.10*Math.sin(along*1.7);
+  // Short windward face, longer leeward shoulder; separate crest waves
+  // avoid repeating identical hills or interpreting the desert as snow.
+  const asym=wind<0?Math.exp(-Math.pow(wind/.16,2)):Math.exp(-Math.pow(wind/.43,2));
+  const envelope=.35+.65*Math.pow(.5+.5*Math.cos(along),1.5);
+  const edge=Math.min(1,Math.max(0,v*9),Math.max(0,(1-v)*9));
+  const taper=Math.pow(Math.max(0,Math.sin(Math.PI*u)),.38);
+  const h=-.31+edge*(.31+amp*envelope*asym*(.82+.18*Math.sin(x*.55+phase))*taper);
+  return [x,h,z+wide*(v-.5)+.18*Math.sin(x*.55+phase)];
+ },material,([x,y,z])=>.83+.14*Math.max(0,Math.min(1,y/amp)),true);
+}
+function glacialDunes(b){
+ polarMaterials(b);
+ for(const layer of [
+  {z:-7.3,amp:6.2,period:4.8,phase:-.9,wide:2.8,material:'glassIceHaze',resolution:[48,8]},
+  {z:-6.0,amp:4.6,period:2.8,phase:.25,wide:2.4,material:'glassIceOlder',resolution:[48,8]},
+  {z:-4.8,amp:3.4,period:3.3,phase:1.4,wide:2.7,material:'glassIceHaze'},
+  {z:-3.4,amp:2.15,period:2.1,phase:.5,wide:2.15,material:'glassIceDune'},
+  {z:-1.85,amp:1.05,period:1.5,phase:-.4,wide:1.7,material:'glassIceRidge'}
+ ])polarDune(b,layer);
+ polarSurface(b,64,8,(u,v)=>{const x=16*u-8;return [x,-.31+.045*Math.sin(x*.83+v)*Math.sin(Math.PI*v),-1.16+v*.9+.08*Math.sin(x*.8)];},'glassIceTrough',([x,y,z])=>.84+.08*Math.sin(x*.53+z),true);
+}
+function glacialArch(b){
+ polarMaterials(b);
+ polarDune(b,{z:-6.1,amp:3.4,period:3.1,phase:-1.1,wide:2.4,material:'glassIceHaze',resolution:[48,8]});
+ // Two independently grounded irregular ribs. Their openings deliberately
+ // differ in width, center and shoulder height; dark interior reads as ice.
+ for(const [center,radius,height,z,thick,phase,material] of [
+  [.9,5.85,5.0,-4.0,.83,2.2,'glassIceOlder'],
+  [-.8,5.15,5.3,-2.15,.96,.5,'glassIceArch']
+ ]){
+  polarSurface(b,64,24,(u,v)=>{
+   const a=Math.PI*u,t=2*Math.PI*v;
+   const rx=radius*(1+.048*Math.sin(4*a+phase));
+   const cy=height*Math.pow(Math.max(0,Math.sin(a)),.91)-.31+.21*Math.sin(3*a+phase)*Math.sin(a)+.09*Math.cos(9*a+phase)*Math.sin(a);
+   const cx=center+rx*Math.cos(a);
+   const w=thick*(1+.22*Math.sin(3*a+phase)+.12*Math.cos(7*a-phase)+.035*Math.sin(13*a+t*3));
+   const dx=Math.cos(a)*Math.cos(t)*w,dy=Math.sin(a)*Math.cos(t)*w;
+   return [cx+dx,cy+dy,z+Math.sin(t)*w*.85+.18*Math.sin(a*3+phase)];
+  },material,([x,y,z])=>.84+.10*Math.sin(.7*y+.25*x+.6*z)*Math.sin(.7*y+.25*x+.6*z)+.03*Math.min(1,Math.max(0,y/5)),false,true);
+ }
+ polarDune(b,{z:-1.30,amp:.52,period:2.0,phase:.7,wide:1.0,material:'glassIceRidge'});
+}
+
+
+function iceFissure(b){
+ terrain(b);polarMaterials(b);
+ // A tall, jagged, smoothly striated glacial wall: different widths at
+ // each height and a shaded trough instead of repeating concrete panels.
+ mat(b,'concreteIceDeep','Deep glacial slate','#334d60',.02,.85);
+ polarSurface(b,24,36,(u,v)=>{
+  const y=12*v,x=6*(u-.5);
+  const relief=.40*Math.sin(4.5*x+.28*y)+.23*Math.sin(8.2*x-.39*y);
+  return [x+.18*Math.sin(y*.55+u*8),y,-2.75+relief+.17*Math.cos(y*1.1+x)];
+ },'concreteIceDeep',([x,y,z])=>.78+.15*Math.sin(x*2+y*.3)**2,true);
+ for(const [x,w,h,phase] of [[-2.45,.48,12,.1],[-1.05,.66,11,.8],[1.46,.57,12,1.3],[2.6,.41,10,-.7]]){
+  polarSurface(b,32,16,(u,v)=>{
+   const y=h*u,t=v*2*Math.PI,r=w*(.77+.24*Math.sin(u*8+phase)+.10*Math.cos(t*4+u*9));
+   return [x+r*Math.cos(t)+.18*Math.sin(y*.67+phase),y,-1.85+r*.68*Math.sin(t)+.20*Math.cos(y*.8+phase)];
+  },'glassIceOlder',([x,y,z])=>.84+.12*Math.sin(y*.38+x*.5)**2,false,true);
+ }
+}
+function iceNeedles(b){
+ terrain(b);polarMaterials(b);mat(b,'concreteIceDeep','Glacial cavern back','#344b5d',.02,.86);
+ polarSurface(b,40,20,(u,v)=>{const x=13*(u-.5),y=7*v;return [x,y,-4.1+.65*Math.cos(x*.57)+.22*Math.sin(y*1.7+x*2.1)];},'concreteIceDeep',([x,y,z])=>.77+.17*Math.sin(x*.6+y*.8)**2,true);
+ for(const [x,h,w,ph] of [[-5.6,3.3,.62,1],[-3.7,2.0,.47,3],[1.8,1.25,.4,2],[3.7,3.6,.66,1.4],[5.3,5.4,.72,3.1]]){
+  polarSurface(b,32,16,(u,v)=>{const t=v*2*Math.PI,r=w*Math.pow(1-u,.57)*(1+.18*Math.cos(t*5+u*8+ph));return [x+r*Math.cos(t)+.19*Math.sin(u*4+ph)*u,h*u,-1.9+r*Math.sin(t)*.7];},'glassIceArch',([x,y,z])=>.8+.17*Math.min(1,y/h),false,true);
+ }
+ for(const [x,h,w] of [[-5,1.2,.23],[-1.5,1.7,.28],[2.8,2.0,.31],[5.7,1.1,.23]])b.add(iceSpike(w,h,x),'glassIce',[x,6.8-h*.5,-1.88],[Math.PI,0,.12]);
+}
+function iceCascade(b){
+ terrain(b);polarMaterials(b);mat(b,'concreteIceDeep','Cascade cavern back','#344c60',.02,.85);
+ polarSurface(b,40,24,(u,v)=>{const x=13*(u-.5),y=v*8;return [x,y,-3.8+.5*Math.sin(x*.67)+.15*Math.cos(y*1.2+x)];},'concreteIceDeep',([x,y,z])=>.78+.16*Math.sin(x*.9+y*.4)**2,true);
+ // A broad frozen cascade fans near the floor, with ripples stretched in
+ // the direction of falling water. The narrow blue streaks remain behind
+ // the physical traversal lane.
+ polarSurface(b,48,32,(u,v)=>{const y=7.8*v,w=2.6+2.0*Math.pow(1-v,2),x=(u-.5)*w;return [x+.18*Math.sin(y*.7),y,-1.7+.22*Math.cos(45*u+.5*Math.sin(v*8))+.18*Math.cos(y*.9)];},'glassIceArch',([x,y,z])=>.87+.12*Math.sin(x*7.3+y*.23)**2,true);
+ for(const [x,h] of [[-4.9,2.3],[-3.9,1.5],[3.3,2.1],[5.0,3.0]])block(b,.7,x,h*.38,-1.9,[1,h*.65,.85],'concreteRubble',x*.5);
+}
+
+
+function iceRibArch(b){
+ terrain(b);polarMaterials(b);mat(b,'concreteIceDeep','Dark mineral bedrock','#34485b',.02,.86);
+ polarSurface(b,48,24,(u,v)=>{const x=15*(u-.5),y=10*v;return [x,y,-4.8+.58*Math.sin(x*.8)+.3*Math.sin(x*2.8+y*.7)];},'concreteIceDeep',([x,y,z])=>.74+.18*Math.sin(y*.55+x*.8)**2,true);
+ // Three unequal glacial ribs converge into an asymmetric vaulted tunnel;
+ // there is no perfect circular arch, and the seams flow into the bedrock.
+ for(const [x,r,h,z,thick,phase,matId] of [[-.9,6.9,8.8,-3.4,.72,.2,'glassIceOlder'],[.5,5.3,9.6,-2.35,.72,2.4,'glassIceArch'],[-.4,4.5,7.7,-1.7,.42,4,'glassIceRidge']]){
+  polarSurface(b,56,18,(u,v)=>{
+   const a=Math.PI*u,t=v*2*Math.PI,rad=thick*(.70+.22*Math.cos(a*5+phase)+.12*Math.sin(t*4+a*13));
+   return [x+r*Math.cos(a)+.36*Math.sin(a*3+phase)*Math.sin(a)+rad*Math.cos(a)*Math.cos(t),
+    h*Math.pow(Math.max(0,Math.sin(a)),.78)+rad*Math.sin(a)*Math.cos(t)-.2,
+    z+rad*Math.sin(t)*.9+.25*Math.sin(a*4+phase)];
+  },matId,([x,y,z])=>.79+.17*Math.sin(x*.82+y*.37)**2,false,true);
+ }
+}
+
+
+function iceLens(b){
+ terrain(b);polarMaterials(b);mat(b,'concreteIceDeep','Ancient compressed slate','#304958',.02,.85);
+ polarSurface(b,40,28,(u,v)=>{const x=9*(u-.5),y=9*v;return [x,y,-3.9+.32*Math.cos(x*2.2+y*.4)];},'concreteIceDeep',([x,y,z])=>.70+.22*Math.sin(x*.9+y*.57)**2,true);
+ // Layered oval cross-section of compressed blue ice, mineral bands
+ // ripple across the middle rather than suggesting a man-made window.
+ for(const [rx,ry,z,phase,material] of [[4.1,3.6,-2.1,.2,'glassIceOlder'],[3.4,2.9,-1.84,2.4,'glassIceArch'],[2.7,2.1,-1.55,4,'glassIceRidge']]){
+  polarSurface(b,56,12,(u,v)=>{const a=u*2*Math.PI,r=.72+.28*v,dr=1+.065*Math.sin(5*a+phase)+.034*Math.cos(9*a+phase);return [rx*r*dr*Math.cos(a)+.18*Math.sin(a*3+phase),4.5+ry*r*dr*Math.sin(a),z+.30*Math.cos(a*3+phase)*v+.10*Math.sin(v*15+a)];},material,([x,y,z])=>.77+.19*Math.sin(y*1.13+x*.7)**2,true);
+ }
+ for(const [x,h,w] of [[-3.2,2.4,.4],[3.6,3.6,.48]])b.add(iceSpike(w,h,x),'glassIce',[x,8.8-h*.5,-1.2],[Math.PI,0,.1]);
+}
+
+function taller(recipe,yScale){return b=>{
+ recipe(b);for(const v of b.model.vertices)v.position[1]*=yScale;
+ for(const f of b.model.faces)for(const n of f.cornerNormals||[]){
+  n[1]/=yScale;const length=Math.hypot(...n)||1;n[0]/=length;n[1]/=length;n[2]/=length;
+ }
+};}
 const layered=(base,details)=>shallowVista(b=>{base(b);details(b);});
 export const expeditionRecipes={
  iceCave:layered(cave,polishCave),destroyedCity:layered(city,polishCity),interstate:layered(road,polishInterstate),
- rooftopSkyline:layered(roof,polishRooftop),tundra:layered(tundra,polishTundra)
+ rooftopSkyline:layered(roof,polishRooftop),tundra:layered(tundra,polishTundra),
+ glacialDunes:shallowVista(glacialDunes),glacialArch:shallowVista(glacialArch),iceFissure:shallowVista(iceFissure),iceNeedles:shallowVista(taller(iceNeedles,1.65)),iceCascade:shallowVista(taller(iceCascade,1.45)),iceVaultTall:shallowVista(taller(b=>{cave(b);polishCave(b);},2.25)),iceRibArch:shallowVista(iceRibArch),iceLens:shallowVista(iceLens)
 };

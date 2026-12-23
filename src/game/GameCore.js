@@ -1,3 +1,5 @@
+import {FrozenCoreSaves} from './FrozenCoreSaves.js';
+import {createFrozenCoreCampaign} from '../model3d/FrozenCoreCampaign.js';
 import {isCaitHoldingDoorCluster} from './FrozenCoreCaitSacrifice.js';
 import {tickLabDoors,drawLabDoors} from '../model3d/AnimationLabDoors.js';
 import {LAB_TERRAIN_TILES} from '../model3d/LevelTerrain3D.js';
@@ -41,7 +43,7 @@ import {beginModelDeath,tickModelDeath,tryFinisher,tickFinisher,cancelFinisher} 
 import {animationLabPlayerModel, tickCombatTestArena} from '../combat/CombatTestArena.js';
 import {configureCaitBoost,cancelInterruptedCaitBoost,tickCaitBoost,drawCaitBoostHud,resetCaitBoost} from './FrozenCoreCaitBoost.js';
 import {prepareFrozenCoreActors, resetFrozenCore, respawnFrozenCore, tickFrozenCore, frozenCoreAction,
-  frozenCoreWeaponAvailable, frozenCoreCaitPlacements, drawFrozenCoreWorld, drawFrozenCoreHud} from './FrozenCoreRuntime.js';
+  frozenCoreWeaponAvailable, frozenCoreCaitPlacements, frozenCoreStoryPropPlacements, drawFrozenCoreWorld, drawFrozenCoreHud} from './FrozenCoreRuntime.js';
 import {visibleFireLevel} from '../audio/FireCrackle.js';
 import {getBuiltInActorWeaponMuzzle} from '../entities/BuiltInActorVisuals.js';
 import {prepareNativeCharacter} from '../characters/NativeGameplayCharacters.js';
@@ -1032,6 +1034,10 @@ export default class Game {
       this.title.setScreen(action);
       return true;
     }
+    if (action === 'frozen-core') {
+      void this.playFrozenCoreCampaign();
+      return true;
+    }
     if (action === 'recent-level') {
       void this.playStartingMenu();
       return true;
@@ -1620,6 +1626,7 @@ export default class Game {
   }
 
   applyWorldData(data) {
+    this.frozenCoreSaves=null;
     this.frozenCore=null;
     archiveCreatureProgress(this);
     const embeddedPixelArt = data.pixelArt && typeof data.pixelArt === 'object'
@@ -3213,6 +3220,34 @@ export default class Game {
 
 
 
+  async playFrozenCoreCampaign() {
+    if(this.frozenCoreLaunchPending)return;
+    this.frozenCoreLaunchPending=true;
+    try{
+      // Explicit stock campaign; an edited file of the same name never
+      // replaces the authored launch or changes its checkpoint identity.
+      const data=createFrozenCoreCampaign();
+      const saves=new FrozenCoreSaves(this,data);
+      const saved=await saves.load();
+      if(this.state!=='title')return;
+      const choice=await openChoiceOverlay({title:'Frozen Core',message:saved?'Continue your last checkpoint or start a new expedition.':saves.incompatible?'The saved checkpoint belongs to a different map version.':'A frozen-world expedition. Save at terminals and story milestones.',
+        choices:[...(saved?[{label:'Continue expedition',value:'continue',primary:true}]:[]),{label:'New expedition',value:'new',primary:!saved}]});
+      if(!choice||this.state!=='title')return;
+      if(choice==='new'&&(saved||saves.incompatible)&&!await openConfirmOverlay({title:'Replace expedition?',message:'Starting a new expedition replaces the Frozen Core checkpoint. Racing saves are not affected.',confirmText:'Start new',danger:true}))return;
+      if(this.state!=='title')return;
+      this.applyWorldData(data);
+      this.gameMode='story';this.storyData=this.buildWorldData();
+      this.playtestActive=false;this.simulationActive=false;
+      this.resetRun({playtest:false,startWithEverything:false});saves.bind();
+      if(choice==='continue'){
+        if(!saves.restore(saved))throw Error('Frozen Core checkpoint could not be restored.');
+      }else void saves.saveCheckpoint();
+      this.transitionTo('playing');this.startSpawnPause();
+      this.showSystemToast(choice==='continue'?'Frozen Core checkpoint restored.':'Frozen Core expedition started.');
+    }catch(error){this.showSystemToast(error.message||'Frozen Core could not start.');}
+    finally{this.frozenCoreLaunchPending=false;}
+  }
+
   playMostRecentLevel() {
     if (this.editor?.loadAutosave?.()) {
       this.gameMode = 'story';
@@ -4352,7 +4387,7 @@ export default class Game {
     tickMechanicalCut(this.player,this.enemies,{jump:this.input.isDown('jump'),chainsawEquipped:this.getActiveWeapon()?.id==='chainsaw',moveX:(this.input.isDown('right')?1:0)-(this.input.isDown('left')?1:0),active:this.getActiveWeapon()?.id==='chainsaw'&&this.input.isDown('attack'),down:this.input.isDown('down'),up:this.input.isDown('up'),heldSeconds:this.attackHoldTimer,dt:dt*timeScale});
     this.updateIgnitirCharge(dt * timeScale);
     this.updateIgnitirSequence(dt * timeScale);
-    if (this.input.wasPressed('attack')&&(!this.frozenCore||(!this.frozenCore.acting&&this.frozenCore.saw))) {
+    if (this.input.wasPressed('attack')&&(!this.frozenCore||(!this.frozenCore.acting&&!this.frozenCore.endingActive&&this.frozenCore.saw))) {
       this.attackHoldTimer = 0;
       this.attackHoldDamageTimer = 0;
       this.lastAttackFromGamepad = this.gamepadConnected && this.input.wasGamepadPressed('attack');
@@ -4361,7 +4396,7 @@ export default class Game {
         this.attackPressConsumed = true;
       }
     }
-    if (this.input.isDown('attack')&&(!this.frozenCore||(!this.frozenCore.acting&&this.frozenCore.saw))) {
+    if (this.input.isDown('attack')&&(!this.frozenCore||(!this.frozenCore.acting&&!this.frozenCore.endingActive&&this.frozenCore.saw))) {
       this.attackHoldTimer += dt * timeScale;
       if (!usingIgnitir && !usingFlamethrower && !this.sawAnchor.active && this.attackHoldTimer >= this.attackHoldThreshold) {
         this.attackHoldDamageTimer = Math.max(0, this.attackHoldDamageTimer - dt * timeScale);
@@ -4393,7 +4428,7 @@ export default class Game {
     const prevCompanion = this.friendlyCompanion ? { x: this.friendlyCompanion.x, y: this.friendlyCompanion.y } : null;
     this.items?.runtime.update(dt);
     if(this.input.wasPressedCode?.('KeyU'))void this.items?.use();
-    if(!this.combatFinisher&&!this.frozenCore?.acting)this.player.update(dt * timeScale * (this.player.itemSpeedMultiplier||1), this.input, this.world, this.abilities);
+    if(!this.combatFinisher&&!this.frozenCore?.acting&&!this.frozenCore?.endingActive)this.player.update(dt * timeScale * (this.player.itemSpeedMultiplier||1), this.input, this.world, this.abilities);
     updateLevelMixTapes(this);
     updateLevelItems(this);
     tickFrozenCore(this,dt*timeScale);
@@ -4457,7 +4492,7 @@ export default class Game {
     }
 
 
-    if (this.input.wasReleased('attack')&&(!this.frozenCore||(!this.frozenCore.acting&&this.frozenCore.saw))) {
+    if (this.input.wasReleased('attack')&&(!this.frozenCore||(!this.frozenCore.acting&&!this.frozenCore.endingActive&&this.frozenCore.saw))) {
       const heldDuration = this.attackHoldTimer;
       this.attackHoldTimer = 0;
       if (this.attackPressConsumed) {
@@ -4496,7 +4531,7 @@ export default class Game {
     if(this.combatFinisher){
       this.setRevAudio(true);
     } else if (!usingIgnitir && !usingFlamethrower) {
-      const revHeld = this.isRevHeld(this.input)&&(!this.frozenCore||(!this.frozenCore.acting&&this.frozenCore.saw));
+      const revHeld = this.isRevHeld(this.input)&&(!this.frozenCore||(!this.frozenCore.acting&&!this.frozenCore.endingActive&&this.frozenCore.saw));
       const anchorRevActive = this.sawAnchor.active && this.sawAnchor.embedded && revHeld;
       if (revHeld || anchorRevActive) {
         this.revCharge = Math.min(1, this.revCharge + dt * timeScale * 2.2);
@@ -7168,6 +7203,10 @@ export default class Game {
         save.active = true;
         this.lastSave = { x: save.x, y: save.y - 40 };
         this.player.health = this.player.maxHealth;
+        if(this.frozenCoreSaves){
+          if(this.frozenCoreSaves.allowed())void this.frozenCoreSaves.saveCheckpoint();
+          else if(this.frozenCore) this.showSystemToast('Checkpoint is in-session only until Cait rejoins.');
+        }
         this.audio.save();
         this.spawnEffect('interact', save.x, save.y - 16);
         this.recordFeedback('interact', 'audio');
@@ -10114,7 +10153,7 @@ export default class Game {
             placements.push(p);
           }
         }
-        placements.push(...frozenCoreCaitPlacements(this));
+        placements.push(...frozenCoreCaitPlacements(this),...frozenCoreStoryPropPlacements(this));
         if(this.boss&&!this.boss.dead){const p=this.boss.getModelSceneVisual?.();if(p)placements.push(p);}
       }
       // Native D tiles partition camera rooms and use their existing

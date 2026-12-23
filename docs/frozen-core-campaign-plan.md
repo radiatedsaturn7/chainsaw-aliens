@@ -100,11 +100,33 @@ already exist or are playable.
   This allows permanent destruction of reinforced pressure doors, including
   those previously held open, and opens the two Machine Core entrances.
   The ordinary steel breach after the gas-station boss remains distinct.
-  This upgrade is a planned campaign milestone, not a granted ability in
-  older levels or in the early prototype.
+  The ward acquisition and permanent opening of remaining pressure hatches are implemented in the local 77-room candidate. The two Machine Core entrances remain planned.
 
 For each authored room, record its blueprint ID, a native room witness,
 allowed entry/exit directions, required ability, usable geometry, scenery
 and actual playtest trace. Preserve existing editor-native walls, floor
 hatches, one-way decks and collision behavior. The master blueprint does
 not prescribe that every room use the same dimensions or puzzle.
+
+
+### Recovered vertical expansion
+The 17-room expansion adds five upper-office rooms, six glacial-desert rooms beneath the wasteland/interstate, and six radio-tower service-vault rooms. The layout uses native doors, grates, checkpoints and an optional water pocket. Existing 60 room witnesses plus 17 new witnesses are distinct. The ice desert is deliberately all ice; the editable dune and irregular twin arch models use ice textures, smooth normals and bounded terrain overlays that do not replace the highway above. Both desert ascents, two tower vault ascents and two office climbs were tested with native single-jump Player physics in an isolated harness; doorway exit checks use the native GameCore method. Native stock Level Editor Playtest completed the glacial loop from west to east and back, 2,375 simulation frames, both surface exits and editor return verified. Finished at 4/5 health after returning west. Full opening story replay and independent matched-X control from exact base remain pending.
+
+
+### Required companion progression (local 77-room candidate)
+The flamethrower rack now requires a six-tile Cait boost. The upper Digital Graveyard approach has a westbound pressure hatch at x758; Cait holds it while Rob reaches the Last Connection Ward. The far-side relief console frees her to rejoin, after which the industrial arm rack grants reinforced arms. The arm upgrade permanently opens remaining pressure hatches; it does not yet unlock authored Machine Core rooms. The west alternate route remains locked until its far-side switch is used. A native scoped Playtest from the ward approach verified holding, crossing without premature acquisition, relief, reunion and pickup at full health. The previous Deepworks example remains optional. 77 focused tests pass; full opening-to-end replay remains outstanding.
+
+The local Machine Core prototype now implements the first five rooms and two reinforced hatches, including a vertical cooling shaft with a return shortcut to the Digital Graveyard. The gate denies manual pressure hold even with Cait recruited, before reinforced arms. The room count is now 82 of the planned 261; full blueprint implementation and end-to-end campaign testing remain outstanding.
+
+The second Machine Core circuit adds 5 lower rooms without increasing the world width; the two descents and the native switch-operated shortcut provide optional exploration and a working save point. This brings the verified authored room topology to 87 of 261.
+
+The local Machine Core now reaches its planned 18 room witnesses in three interconnected circuits, bringing the entire authored level to 95/261. The remaining work is to expand and interconnect the other biomes, improve visual variety, and replay the entire story without seeded progress.
+
+The Digital Graveyard family district adds nine rooms beneath the original eight, bringing this biome to 17/31 and the whole campaign to 104/261. It preserves the required ward/reunion progression; the new shortcut connects only the lower service and farewell route.
+
+The upper Digital Graveyard district now reaches its planned 31 native room identities, with the mandatory Cait pressure gate intact and 14 administrative rooms above the existing ward side. Total local authored room witnesses: 118 of 261.
+
+The Ice Depths expansion adds nine rooms beneath the original flooded cave tunnel without widening the map. It uses natural icy rock shapes, ordinary single-jump and water traversal and an explicitly optional late flamethrower cache. Total local authored room witnesses: 127 of 261.
+
+### Authored map milestone
+All 261 distinct native room witnesses are now authored and have passed the cumulative World room partition test, with 262 region labels (authored room witnesses are the counted metric), width 916 × height 126 tiles. The supplemental Geothermal Works completes the planned footprint, with a late reinforced-arm hatch joining the neighboring Snowbound Transit branch. The actual level is the authoring source of truth, not a geometrically exact reproduction of the earlier 336-connection planning diagram. The original objective sequence, gated unlocks and unseeded gameplay acceptance remain the next verification step; do not equate the map count with story completion.

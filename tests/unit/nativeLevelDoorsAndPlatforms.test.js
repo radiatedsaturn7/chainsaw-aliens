@@ -39,3 +39,50 @@ test('native vertical and horizontal D clusters animate locked and open leaves w
  doors.update(world,view,{...settings,nativeDoors:[]});assert.equal(doors.entries.size,0);
  doors.dispose();
 });
+test('switch shutters have textured full-depth plates and disappear when the native U tile clears',()=>{
+ const scene=new T.Scene(),terrain=new LevelTerrain3D(scene);
+ const tiles=['U','U','.'];const world={tileSize:32,width:1,height:3,getTile:(x,y)=>x===0?tiles[y]||'.':'.'};
+ const view={x:0,y:0,width:32,height:96},settings={tileStyle:'lab-blue',tileDepth:160};
+ terrain.update(world,view,settings);assert.equal(terrain.entries.size,2);
+ for(const entry of terrain.entries.values()){
+  assert.equal(entry.userData.heavyShutter,true);
+  assert.equal(entry.children.filter(m=>m.userData.shutterPlate).length,2);
+  assert.ok(entry.children.some(m=>m.userData.shutterWarning&&m.material.emissiveIntensity>0));
+  const b=new T.Box3().setFromObject(entry);assert.ok(b.max.z-b.min.z>125);assert.ok(b.max.x-b.min.x<=32.1);
+ }
+ tiles[0]=tiles[1]='.';terrain.update(world,view,settings);assert.equal(terrain.entries.size,0);
+ tiles[0]='U';terrain.update(world,view,{...settings,tileStyle:'classic'});assert.equal(terrain.entries.size,0);assert.equal(terrain.group.visible,false);
+ terrain.dispose();
+});
+test('meltable ice is textured crystalline full-depth native geometry with continuous shared edges',()=>{
+ const scene=new T.Scene(),terrain=new LevelTerrain3D(scene);
+ const tiles=['N','N','.'];const world={tileSize:32,width:1,height:3,getTile:(x,y)=>x===0?tiles[y]||'.':'.'};
+ const view={x:0,y:0,width:32,height:96},settings={tileStyle:'lab-blue',tileDepth:160};
+ terrain.update(world,view,settings);assert.equal(terrain.entries.size,2);
+ const [a,b]=terrain.entries.values();
+ for(const e of [a,b]){
+  assert.equal(e.userData.iceObstruction,true);assert.ok(e.children.filter(m=>m.userData.iceCrystalFace).every(m=>m.material.map&&m.geometry.attributes.position.count===25));assert.equal(e.children.filter(m=>m.userData.iceCrystalFace).length,2);
+  const bounds=new T.Box3().setFromObject(e);assert.ok(bounds.max.z-bounds.min.z>140);assert.ok(bounds.max.x-bounds.min.x<=32.01);
+ }
+ const first=a.children.find(m=>m.userData.iceCrystalFace),second=b.children.find(m=>m.userData.iceCrystalFace);
+ for(let i=0;i<=4;i++)assert.ok(Math.abs(first.geometry.attributes.position.getZ(20+i)-second.geometry.attributes.position.getZ(i))<1e-5);
+ tiles[0]=tiles[1]='.';terrain.update(world,view,settings);assert.equal(terrain.entries.size,0);
+ tiles[0]='N';terrain.update(world,view,{...settings,tileStyle:'classic'});assert.equal(terrain.entries.size,0);assert.equal(terrain.group.visible,false);terrain.dispose();
+});
+test('native lab-blue water and acid have textured depth and only exposed surfaces get a meniscus',()=>{
+ const scene=new T.Scene(),terrain=new LevelTerrain3D(scene);
+ const cells=[['A','~'],['A','~']];const w={tileSize:32,width:2,height:2,getTile:(x,y)=>cells[y]?.[x]??'.'};
+ const view={x:0,y:0,width:64,height:64},settings={tileStyle:'lab-blue',tileDepth:160};
+ terrain.update(w,view,settings);assert.equal(terrain.entries.size,4);
+ const groups=[...terrain.entries.values()];assert.equal(groups.filter(g=>g.children.some(m=>m.userData.fluidSurface)).length,2);
+ for(const g of groups){assert.ok(['A','~'].includes(g.userData.nativeFluid));assert.ok(g.children.every(m=>m.material.map&&m.material.transparent));const b=new T.Box3().setFromObject(g);assert.ok(b.max.z-b.min.z>150);assert.ok(b.max.y<=g.position.y+1e-5);}
+ terrain.update(w,view,{...settings,tileStyle:'classic'});assert.equal(terrain.entries.size,0);terrain.dispose();
+});
+test('adjacent acid cells share a continuous surface without interior transparent walls',()=>{
+ const scene=new T.Scene(),terrain=new LevelTerrain3D(scene);
+ const w={tileSize:32,width:3,height:1,getTile:(x,y)=>y===0&&x>=0&&x<3?'A':'.'};
+ terrain.update(w,{x:0,y:0,width:96,height:32},{tileStyle:'lab-blue',tileDepth:160});
+ const bodies=[...terrain.entries.values()].map(g=>g.children.find(x=>x.userData.fluidOuterBody));
+ assert.equal(bodies.length,3);assert.ok(bodies[1].geometry.index.count<bodies[0].geometry.index.count);assert.equal(bodies[0].geometry.index.count,bodies[2].geometry.index.count);
+ terrain.dispose();
+});

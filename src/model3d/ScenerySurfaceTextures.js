@@ -153,7 +153,7 @@ function authoredRasterDetail(model){
   const profile=rasterProfile(m.id,model.name||'');if(!profile)continue;
   const pixels=authoredAtlasPixels(profile);if(!pixels)continue;
   m.texture={width:AUTHORED_ATLAS_SIZE,height:AUTHORED_ATLAS_SIZE,pixels,sampling:'linear-mipmap',authoredAtlas:profile,wrap:'repeat'};
-  const structural=/Scenery|Expedition|Blue Lab — (Wall|Reactor|Solid|Ramp)/.test(model.name||'');
+  const structural=/Scenery|Expedition|Blue Lab — (Wall|Reactor|Solid|Ramp)|Frozen Core — Glacial shaft lining/.test(model.name||'');
   if(structural&&!m.surfaceMaps?.normalMap){
    const normal=authoredAtlasNormalPixels(profile);
    m.automotive={preset:'gltf-pbr',doubleSided:true,...m.automotive,

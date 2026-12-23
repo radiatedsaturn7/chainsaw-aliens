@@ -16,7 +16,7 @@ test('Frozen Core is an editable stock campaign with four opening art biomes',()
  assert.notStrictEqual(l.tiles,createFrozenCoreCampaign().tiles);
  assert.equal(l.tiles.length,l.height);
  assert.ok(l.tiles.every(row=>row.length===l.width));
- assert.equal(l.regions.length,61);
+ assert.equal(l.regions.length,262);
  assert.deepEqual([...new Set(FROZEN_CORE_REGIONS.map(x=>x.biome))].sort(),['high-rises','labs','offices','tundra']);
  assert.equal(l.combatTest,undefined);
  assert.equal(new Set(l.decals.map(d=>d.id)).size,l.decals.length);
@@ -62,7 +62,7 @@ test('flooded tunnel has two native platform entrances and the lab uses native a
  assert.equal(tiles[27].slice(222,226),'====');
  assert.equal(tiles[29].slice(264,269),'=====');
  for(let y=38;y<41;y++)assert.equal(tiles[y].slice(229,262),'~'.repeat(33));
- assert.equal(tiles[41].slice(222,269),'#'.repeat(47));
+ assert.equal(tiles[41].slice(222,269),'##'+'DDDD'+'#'.repeat(36)+'DDDD'+'#');
  assert.equal(tiles[38].slice(7,20),'A'.repeat(13));
  assert.equal(tiles[36].slice(16,19),'===');
  assert.equal(tiles[36].slice(11,14),'===');
@@ -126,7 +126,10 @@ test('opening indoor camera rooms have stock ceilings and separate native bounds
   const id=w.roomAtTile(...witness);
   assert.ok(Number.isInteger(id));
   assert.deepEqual(w.getRoomBounds(id),{minX,maxX,minY:17,maxY:26});
-  assert.ok(l.tiles[16].slice(minX-1,maxX+2).split('').every(t=>t==='#'));
+  for(let x=minX-1;x<=maxX+1;x++){
+   const roofHatch=minX===64&&((x>=74&&x<=76)||(x>=93&&x<=95));
+   assert.equal(l.tiles[16][x],roofHatch?'D':'#','only the authored two office roof hatches interrupt the ceiling');
+  }
   for(const x of [minX-1,maxX+1]){
    assert.equal(l.tiles[24][x],'D');
    assert.equal(w.roomAtTile(x,24),null);
@@ -223,14 +226,14 @@ test('Digital Graveyard has eight new native rooms, thaw-only gate and a conveni
  for(let y=34;y<38;y++){assert.equal(level.tiles[y][688],'D');assert.equal(level.tiles[y][690],'U');}
  assert.equal(level.tiles[37][694],'T');assert.equal(level.tiles[38][687],'#');
  assert.equal(level.tiles[54][702],'S');assert.equal(level.tiles[37][734],'S');
- assert.equal(level.decals.filter(d=>d.model.ref.startsWith('Digital Graveyard — Last connection chair')).length,10);
+ assert.equal(level.decals.filter(d=>!d.id.startsWith('graveyard-family-')&&!d.id.startsWith('graveyard-upper-')&&d.model.ref.startsWith('Digital Graveyard — Last connection chair')).length,10);
 });
 
 test('Deepworks adds two tall playable shafts and five new rooms without moving older bounds',async()=>{
  const {DEEPWORKS_SPACES}=await import('../../src/model3d/FrozenCoreDeepworks.js');
  const {GRAVEYARD_SPACES}=await import('../../src/model3d/FrozenCoreDigitalGraveyard.js');
  const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
- assert.equal(l.width,786);assert.equal(l.height,84);
+ assert.equal(l.width,916);assert.equal(l.height,126);
  const old=[[5,28],[39,12],[82,25],[115,25],[160,24],[210,24],[240,27],[248,38],[298,25],
  ...[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]],...VIADUCT_SPACES.map(s=>s.witness),...RETURN_SPACES.map(s=>s[3]),...UNDERCROFT_SPACES.map(s=>s[3]),...GRAVEYARD_SPACES.map(s=>s[3])];
  const ids=old.map(p=>w.roomAtTile(...p));assert.equal(new Set(ids).size,51);

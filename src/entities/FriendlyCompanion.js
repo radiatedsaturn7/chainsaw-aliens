@@ -1324,6 +1324,26 @@ export default class FriendlyCompanion extends Player {
       this.revving=false;this.flameMode=false;
       return;
     }
+    // A real pressure-handle approach uses the authored shared lane:
+    // steer onto it, jump with ordinary Player physics, then walk across
+    // the balcony. It never changes position, velocity or unlock flags.
+    if (this.caitPressureApproach&&!this.stationed) {
+      const a=this.caitPressureApproach,feet=this.y+this.height/2;
+      const keys=new Set();
+      const atUpper=this.onGround&&Math.abs(feet-a.floorY)<=3;
+      const targetX=atUpper?a.waitX:a.laneX;
+      const dx=targetX-this.x;
+      if (Math.abs(dx)>3)keys.add(dx>0?'right':'left');
+      else if (!atUpper&&this.onGround&&!this.aiInput.isDown('jump')){
+        if(feet>a.floorY+2)keys.add('jump');
+        else if(feet<a.floorY-2){keys.add('down');keys.add('jump');}
+      }
+      else if(atUpper)this.facing=Math.sign(player.x-this.x)||this.facing;
+      this.aiInput.beginFrame(keys);
+      super.update(dt,this.aiInput,world,abilities);
+      this.revving=false;this.flameMode=false;
+      return;
+    }
     const tileSize = world.tileSize;
     const playerTileX = Math.floor(player.x / tileSize);
     const playerTileY = Math.floor((player.y + player.height / 2 - 1) / tileSize);

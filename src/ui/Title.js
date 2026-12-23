@@ -9,7 +9,7 @@ export default class Title {
     this.timer = 0;
     this.screen = 'main';
     this.transition = null;
-    this.menuOrder = ['recent-level', 'graphics', 'audio', 'game', 'options'];
+    this.menuOrder = ['recent-level', 'frozen-core', 'graphics', 'audio', 'game', 'options'];
     this.folderOrders = {
       graphics: [
         'pixel-editor',
@@ -446,6 +446,8 @@ export default class Title {
       const selected = this.menuOrder[this.menuSelection] === action;
       const label = action === 'recent-level'
         ? 'Play'
+        : action === 'frozen-core'
+          ? 'Frozen Core'
         : action === 'graphics'
           ? 'Graphics'
           : action === 'audio'

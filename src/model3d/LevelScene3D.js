@@ -46,8 +46,12 @@ export function creaturePlacementInView(p,view,perspective=false){
 // at once. A generous margin covers near-plane depth and camera changes;
 // hand-positioned/scaled or animated placements retain the normal path.
 export function generatedLabSceneryInView(p,view,perspective=false){
+ // The continuous wall's authored scale is precisely the rectangle aspect
+ // compensation, so the normal view bounds remain valid even in tall shafts.
+ const fit=['Frozen Core — Continuous service shaft','Frozen Core — Glacial shaft lining'].includes(p.model?.ref)&&p.anchor==='center'&&p.w>0&&p.h>0&&p.model.scale?.length===3&&
+  p.model.scale.every((v,i)=>Math.abs(v-[Math.max(1,p.w/p.h),Math.max(1,p.h/p.w),1][i])<1e-6);
  if(p.labTheme!==true||p.actor||p.pose||p.model?.clip||p.rotation||
-    p.model?.position?.some(x=>x!==0)||p.model?.rotation?.some(x=>x!==0)||p.model?.scale?.some(x=>x!==1))return true;
+    p.model?.position?.some(x=>x!==0)||p.model?.rotation?.some(x=>x!==0)||(p.model?.scale?.some(x=>x!==1)&&!fit))return true;
  const r=projectLevelSceneRect(p,view,perspective),margin=Math.max(256,r.w*.26,r.h*.26);
  return r.x+r.w+margin>=view.x&&r.x-margin<=view.x+view.width&&r.y+r.h+margin>=view.y&&r.y-margin<=view.y+view.height;
 }

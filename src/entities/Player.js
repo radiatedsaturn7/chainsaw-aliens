@@ -144,7 +144,12 @@ export default class Player {
       ? world.getTileSlipperiness(footTileX, footTileY)
       : (footTile === 'I' ? 1 : 0);
     const onIce = this.onGround && footSlipperiness > 0;
-    const onOneWay = this.onGround && world.isOneWay(footTileX, footTileY);
+    // Legacy vertical collision can leave the feet a few pixels above a
+    // one-way deck on landing. Recognize that support within half a tile;
+    // don't allow dropping through a solid floor or while airborne.
+    const footProbeY = Math.floor((this.y + this.height / 2 + Math.min(12,tileSize*.45)) / tileSize);
+    const nearbyOneWay = footProbeY!==footTileY && !world.isSolid(footTileX,footTileY,abilities,{ignoreOneWay:true}) && world.isOneWay(footTileX,footProbeY);
+    const onOneWay = this.onGround && (world.isOneWay(footTileX, footTileY)||nearbyOneWay);
     const bodyTileX = Math.floor(this.x / tileSize);
     const bodyTileY = Math.floor(this.y / tileSize);
     const footLiquid = typeof world.getTileLiquid === 'function' ? world.getTileLiquid(footTileX, footTileY) : null;

@@ -1,3 +1,22 @@
+import {polishFrozenCoreTransitions} from './FrozenCoreTransitionArt.js';
+import {addFrozenCoreGeothermalWorks} from './FrozenCoreGeothermalWorks.js';
+import {addFrozenCoreSnowboundTransit} from './FrozenCoreSnowboundTransit.js';
+import {addFrozenCoreSterileWorks} from './FrozenCoreSterileWorks.js';
+import {addFrozenCoreResearchLabs} from './FrozenCoreResearchLabs.js';
+import {addFrozenCoreOfficeArchives} from './FrozenCoreOfficeArchives.js';
+import {addFrozenCoreTowerFoundations} from './FrozenCoreTowerFoundations.js';
+import {addFrozenCoreIceLenses} from './FrozenCoreIceLenses.js';
+import {addFrozenCoreSubglacialSea} from './FrozenCoreSubglacialSea.js';
+import {addFrozenCoreGlacialFault} from './FrozenCoreGlacialFault.js';
+import {addFrozenCoreIceDepths} from './FrozenCoreIceDepths.js';
+import {addGraveyardUpper,GRAVEYARD_UPPER_SCENERY} from './FrozenCoreGraveyardUpper.js';
+import {addGraveyardFamilies,GRAVEYARD_FAMILY_SCENERY} from './FrozenCoreGraveyardFamilies.js';
+import {addFrozenCoreMachineNexus} from './FrozenCoreMachineNexus.js';
+import {addFrozenCoreMachineDepths} from './FrozenCoreMachineDepths.js';
+import {addFrozenCoreMachineCore} from './FrozenCoreMachineCore.js';
+import {addFrozenCoreOfficeCluster} from './FrozenCoreOfficeCluster.js';
+import {addFrozenCoreFrozenDesert} from './FrozenCoreFrozenDesert.js';
+import {addFrozenCoreTowerVault} from './FrozenCoreTowerVault.js';
 import {addFrozenCoreBoostRoom} from './FrozenCoreBoostRoom.js';
 import {addFrozenCoreSacrificeRoom} from './FrozenCoreSacrificeRoom.js';
 import {addFrozenCoreDeepworks} from './FrozenCoreDeepworks.js';
@@ -14,8 +33,8 @@ export const FROZEN_CORE_NAME='Frozen Core';
 export const FROZEN_CORE_SCENERY=Object.freeze({
  core:'Frozen Core — Discard chamber', heap:'Frozen Core — Discarded robots',
  table:'Frozen Core — Operating table', station:'Frozen Core — Snowbound service station',
- annex:'Frozen Core — Thermal research lab', gantry:'Frozen Core — Service gantry', regulator:'Frozen Core — Copper relay stack', bulkhead:'Frozen Core — Ribbed switchgear bay',
- viaductPortal:'Frozen Core — Soot-brick viaduct portal', signalGantry:'Frozen Core — Iron signal gantry', ...DIGITAL_GRAVEYARD_SCENERY
+ annex:'Frozen Core — Thermal research lab', gantry:'Frozen Core — Service gantry', regulator:'Frozen Core — Copper relay stack', bulkhead:'Frozen Core — Ribbed switchgear bay',shaftEnvelope:'Frozen Core — Continuous service shaft',glacialLining:'Frozen Core — Glacial shaft lining',tableAndroid:'Frozen Core — Operating android',tableAndroidSeated:'Frozen Core — Operating android (seated)',tableAndroidSpent:'Frozen Core — Operating android (damaged)',clinicThreshold:'Frozen Core — Eternity clinic entrance',machineThreshold:'Frozen Core — Machine core entrance',thermalThreshold:'Frozen Core — Heat works entrance',descentThreshold:'Frozen Core — Ice descent entrance',
+ geothermalTurbine:'Frozen Core — Geothermal turbine assembly',thermalExchanger:'Frozen Core — Thermal exchanger bank',snowboundTram:'Frozen Core — Snowbound tram carriage',sterileImager:'Frozen Core — Medical imaging station',decontaminationBay:'Frozen Core — Decontamination bay',observationLab:'Frozen Core — Observation laboratory',containmentTankWall:'Frozen Core — Containment tank wall',archiveShelving:'Frozen Core — Archive shelving wall',corporateAtrium:'Frozen Core — Corporate glass atrium',evacRegister:'Frozen Core — Evacuation register',elevatorCableWall:'Frozen Core — Elevator cable wall',parkingGarageBay:'Frozen Core — Parking garage bay',metroServicePlatform:'Frozen Core — Metro service platform',viaductPortal:'Frozen Core — Soot-brick viaduct portal', signalGantry:'Frozen Core — Iron signal gantry', ...DIGITAL_GRAVEYARD_SCENERY, ...GRAVEYARD_FAMILY_SCENERY, ...GRAVEYARD_UPPER_SCENERY
 });
 export const FROZEN_CORE_REGIONS=Object.freeze([
  {id:'thermal-lab',name:'Thermal Research Lab',biome:'labs',terrain:'industrial-lab',from:1,to:27, floor:27},
@@ -76,7 +95,10 @@ export function createFrozenCoreCampaign(){
  fill(1,7,35,40,'#');
  fill(7,20,38,40,'A');
  fill(16,19,36,37,'=');fill(11,14,36,37,'=');fill(7,10,35,36,'=');
- fill(3,8,34,35,'=');fill(6,12,32,33,'=');fill(2,9,29,30,'=');
+ // The flame rack is deliberately six tiles above the dry landing. No
+ // intermediate grates: ordinary solo jump cannot reach the rack; Cait's
+ // hold-UP boost can cross the existing one-way deck without a scripted gate.
+ fill(2,9,29,30,'=');
  // The reward is now mid-campaign; climb back out with the new weapon.
  fill(20,24,33,34,'=');fill(19,23,30,31,'=');
  // Camera rooms follow enclosed tile space, not the named region overlays.
@@ -187,6 +209,8 @@ export function createFrozenCoreCampaign(){
  level.tiles=finished.map(row=>row.join(''));
  const expanded=addFrozenCoreSacrificeRoom(addFrozenCoreDeepworks(addDigitalGraveyard(level)));
  const finishedBoost=addFrozenCoreBoostRoom(expanded);
- normalizeFrozenCorePropScales(finishedBoost.decals);
- return finishedBoost;
+ const expandedWorld=addFrozenCoreGeothermalWorks(addFrozenCoreSnowboundTransit(addFrozenCoreSterileWorks(addFrozenCoreResearchLabs(addFrozenCoreOfficeArchives(addFrozenCoreTowerFoundations(addFrozenCoreIceLenses(addFrozenCoreSubglacialSea(addFrozenCoreGlacialFault(addFrozenCoreIceDepths(addGraveyardUpper(addGraveyardFamilies(addFrozenCoreMachineNexus(addFrozenCoreMachineDepths(addFrozenCoreMachineCore(addFrozenCoreTowerVault(addFrozenCoreFrozenDesert(addFrozenCoreOfficeCluster(finishedBoost))))))))))))))))));
+ polishFrozenCoreTransitions(expandedWorld);
+ normalizeFrozenCorePropScales(expandedWorld.decals);
+ return expandedWorld;
 }
