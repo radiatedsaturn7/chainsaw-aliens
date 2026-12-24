@@ -1,0 +1,2 @@
+import {connect,activeDesigner} from './browser.mjs';
+const b=await connect(),p=await activeDesigner(b);console.log(await p.evaluate(()=>{const m=window.crownFlowTrial;if(m){m.parent?.remove(m);m.geometry.dispose();m.material.dispose();window.crownFlowTrial=null;}designer.renderer.render(designer.scene,designer.camera);return 'Experimental crown removed; accepted character retained';}));await b.close();

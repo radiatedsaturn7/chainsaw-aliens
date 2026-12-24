@@ -27,8 +27,11 @@ export default class Projectile {
     this.vx = vx;
     this.vy = vy;
     this.damage = damage;
-    this.life = 3;
-    this.radius = 4;
+    this.electric = options.electric === true;
+    this.creatureScrap = options.creatureScrap === true;
+    this.gravity = this.creatureScrap ? Number(options.gravity) || 0 : 0;
+    this.life = this.creatureScrap ? Math.max(.1, Number(options.life) || 1.8) : 3;
+    this.radius = this.creatureScrap ? Math.max(2, Math.min(10, Number(options.radius) || 6)) : 4;
     this.dead = false;
     this.artRef = String(options?.artRef || '');
     this.frames = Array.isArray(options?.frames) ? options.frames : null;
@@ -79,13 +82,26 @@ export default class Projectile {
 
   update(dt) {
     this.x += this.vx * dt;
-    this.y += this.vy * dt;
+    this.y += this.vy * dt + .5 * this.gravity * dt * dt;
+    this.vy += this.gravity * dt;
     this.life -= dt;
     this.time += dt;
     if (this.life <= 0) this.dead = true;
   }
 
   draw(ctx) {
+    if(this.creatureScrap){
+      ctx.save();ctx.translate(this.x,this.y);ctx.rotate(this.time*9*Math.sign(this.vx));
+      const r=this.radius;ctx.fillStyle='#5e696c';ctx.strokeStyle='#c7bca3';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(-r,-r*.6);ctx.lineTo(r*.4,-r);ctx.lineTo(r,r*.5);ctx.lineTo(-r*.5,r);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.strokeStyle='#252c30';ctx.beginPath();ctx.moveTo(-r*.5,0);ctx.lineTo(r*.5,r*.2);ctx.stroke();ctx.restore();return;
+    }
+    if(this.electric){
+      ctx.save();ctx.translate(this.x,this.y);ctx.strokeStyle='#d9fbff';ctx.lineWidth=2;ctx.lineJoin='round';ctx.shadowColor='#4acbff';ctx.shadowBlur=10;
+      const flicker=Math.sin(this.time*70)*2;
+      ctx.beginPath();ctx.moveTo(2,-9);ctx.lineTo(-4+flicker,-1);ctx.lineTo(4,1);ctx.lineTo(-2,9);ctx.stroke();
+      ctx.restore();return;
+    }
     if (this.frames?.length) {
       const frameIndex = Math.floor((this.time * 1000) / this.frameDuration) % this.frames.length;
       const frame = this.frames[frameIndex];

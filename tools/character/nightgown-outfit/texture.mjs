@@ -1,0 +1,4 @@
+import {chromium} from '/data/data/com.termux/files/home/ticklemonster/node_modules/playwright-core/index.mjs';
+import fs from 'node:fs';
+const b=await chromium.connectOverCDP('http://127.0.0.1:9232'),p=await b.newPage();
+try{const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#140c12';x.fillRect(0,0,256,256);x.strokeStyle='#50404b';x.lineWidth=1;for(let y=-32;y<289;y+=48)for(let a=-32;a<289;a+=48){for(let k=0;k<6;k++){const t=k*Math.PI/3;x.beginPath();x.ellipse(a+9*Math.cos(t),y+9*Math.sin(t),5,5,0,0,Math.PI*2);x.stroke();}}x.strokeStyle='#281c24';for(let a=-256;a<512;a+=12){x.beginPath();x.moveTo(a,0);x.lineTo(a+256,256);x.stroke();}return c.toDataURL().split(',')[1];});fs.writeFileSync('artifacts/cait-nightgown/lace.png',Buffer.from(png,'base64'));}finally{await p.close();await b.close();}

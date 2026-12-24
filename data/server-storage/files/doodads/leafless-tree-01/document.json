@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/22Qy2rDMBBF/0Vr21h+xI9dQheFElpSaBeli4k1tkVtyUhyUgj+947yKIVGO2nO3NGcE7NNjyO8obFSK1bzgH1JJVjNDDQYCq0FCBYwCwcUa0dAUWVpWsaruCizgF2B+sSkb2pgnEB2KhwQ2gGtDZ1BDGNOEQpGJOROBYzbYXu/dpTC9VtWF1FVJbws8vhy6KM9yq53VKuiOE05T/IyKUqe5WXAOqNnJZ7b1qInYqKl2+vv92scvz083kJ4HFHf8Xx96lid5tQksIV5cLt5QL/jKNXrhCi2U3/O3GMPB6mN31wPgxToVXniwYBUL2gaVCQtyykKRujOKRMoHCxNJH92Jlxd3K8ChqqTiqA0ypclYIbmEvjxGfyaXRu38atZn/RPzh8pPFmW5Qdcjnv34AEAAA=="}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1794959145454,
+  "selectedDoodadId": "campaign-leafless-tree-01",
+  "doodad": {
+    "id": "campaign-leafless-tree-01",
+    "name": "leafless-tree-01",
+    "artRef": "leafless-tree-01",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 7.992187500000001,
+    "heightM": 9.033112582781458,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 1,
+    "hitboxHeightM": 10.8,
+    "weightKg": 350,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

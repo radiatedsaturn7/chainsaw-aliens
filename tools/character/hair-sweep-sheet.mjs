@@ -1,0 +1,2 @@
+import {connect,baseURL} from './browser.mjs';
+const b=await connect(),p=await b.newPage({viewport:{width:1020,height:680},deviceScaleFactor:1});await p.goto(baseURL+'/artifacts/hair-sweep/comparison.html');await p.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth));await p.screenshot({path:'artifacts/hair-sweep/comparison.png',fullPage:true});await p.close();await b.close();

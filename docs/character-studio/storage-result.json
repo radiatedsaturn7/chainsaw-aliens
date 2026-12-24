@@ -1,0 +1,12 @@
+{
+  "nativeBytes": 58094487,
+  "name": "Character Integration Validation",
+  "vertices": 80610,
+  "animations": [
+    "idle",
+    "walk",
+    "wave",
+    "tpose"
+  ],
+  "preset": "cait-benchmark"
+}

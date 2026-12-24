@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><title>Production character validation</title><canvas id="view" width="700" height="900"></canvas><script type="module">
+import {loadBundledCharacter} from '../../src/model3d/CharacterAssets.js';
+import {ModelCanvasRenderer,getModelFrame,updateModelPose} from '../../src/model3d/ModelRender.js';
+import {sampleAnimation} from '../../src/model3d/ModelRig.js';
+function animationDelta(model,id,time){const a=sampleAnimation(model,id,0),b=sampleAnimation(model,id,time);let maxTransformDelta=0;for(const key of Object.keys(a))for(const kind of ['position','rotation','scale'])for(let i=0;i<a[key][kind].length;i++){const delta=Math.abs(a[key][kind][i]-b[key][kind][i]);if(!Number.isFinite(delta))throw Error('Nonfinite imported animation');maxTransformDelta=Math.max(maxTransformDelta,delta);}return {maxTransformDelta,posesDiffer:maxTransformDelta>1e-6};}
+window.ready=true;
+window.verify=async()=>{
+ const start=performance.now(),model=await loadBundledCharacter();window.model=model;
+ const renderer=new ModelCanvasRenderer({authoredVehiclePreview:true,characterLighting:{preset:"neutral",quality:"high"}});window.modelRenderer=renderer;renderer.framing=getModelFrame(model);
+ window.draw=(clip='idle',time=.4)=>{const ctx=view.getContext('2d');ctx.clearRect(0,0,700,900);return renderer.draw(ctx,{x:0,y:0,w:700,h:900},model,{view:'orbit',yaw:.4,pitch:0,clip:model.animations.find(c=>c.name===clip)?.id,time});};
+ const clips=model.animations.map(c=>({name:c.name,tracks:Object.keys(c.tracks).length,duration:c.duration,...animationDelta(model,c.id,c.duration*.4)}));
+ draw();for(let i=0;i<400&&renderer.root.userData.materials.some(m=>Object.values(m).some(v=>v?.isTexture&&v.userData.loading));i++)await new Promise(r=>setTimeout(r,25));draw();const cpuSkinningMs=[],frameMs=[],idle=model.animations.find(c=>c.name==='idle').id;for(let i=0;i<3;i++){let t=performance.now();updateModelPose(renderer.root,model,{clip:idle,time:i*.1});cpuSkinningMs.push(performance.now()-t);t=performance.now();draw('idle',i*.1);renderer.renderer.getContext().finish();frameMs.push(performance.now()-t);}return {cpuSkinningMs,frameMs,performanceNote:'Production editable-model CPU skinning and synchronous rendered frame timings on llvmpipe software rendering; not phone GPU FPS.',seconds:(performance.now()-start)/1000,vertices:model.vertices.length,triangles:model.faces.length,joints:model.joints.length,materials:model.materials.length,coloredVertices:model.vertices.filter(v=>v.color).length,renderedColorMeshes:renderer.root.children.filter(m=>m.geometry?.attributes.color&&m.material.vertexColors).length,clips};
+};
+</script>

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Bone} from '../../src/ui/characterStudio/vendor/three.module.js';
+import {applyFacialPose,validateFacialPose} from '../../src/ui/characterStudio/facial-pose.js';
+test('jaw calibration is independent of speaking and does not move other bones',()=>{const jaw=new Bone(),head=new Bone();head.rotation.y=.3;const c={byName:{jaw,head}},before=head.quaternion.clone();applyFacialPose(c,{neutralJaw:-.06});assert.equal(jaw.rotation.x,-.06);applyFacialPose(c,{neutralJaw:-.06},{jawOpen:.12});assert.equal(jaw.rotation.x,.06);applyFacialPose(c,{neutralJaw:-.06});assert.equal(jaw.rotation.x,-.06);assert(head.quaternion.equals(before));});
+test('neutral jaw settings preserve legacy default and reject invalid angles',()=>{assert.deepEqual(validateFacialPose(),{neutralJaw:0});for(const value of [NaN,Infinity,.16,-.16])assert.throws(()=>validateFacialPose({neutralJaw:value}));assert.throws(()=>applyFacialPose({byName:{}},{},{jawOpen:-1}));});

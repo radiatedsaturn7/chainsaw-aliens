@@ -988,5 +988,12 @@
     }
   ],
   "decals": [],
-  "pixelArtRef": "Tile Art Autosave"
+  "pixelArtRef": "Tile Art Autosave",
+  "scene3d": {
+    "enabled": true,
+    "showTiles": true,
+    "perspective": true,
+    "light": 1,
+    "background": "#172333"
+  }
 }

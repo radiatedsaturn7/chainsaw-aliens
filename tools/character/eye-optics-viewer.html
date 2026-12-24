@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><canvas id="view" width="720" height="800"></canvas><script type="module">
+import * as T from '/src/vendorBridge/three.js';
+import {GLTFLoader} from '/vendor/three-addons/loaders/GLTFLoader.js';
+import {convertGLTFScene} from '/src/model3d/ModelGLTF.js';
+import {ModelCanvasRenderer} from '/src/model3d/ModelRender.js';
+const gltf=await new GLTFLoader().loadAsync('/artifacts/hair-tip-fit/final/cait-native.glb'),model=convertGLTFScene(gltf),r=new ModelCanvasRenderer({authoredVehiclePreview:true,characterLighting:{preset:'neutral',quality:'low'}}),pose={},source=await(await fetch('/artifacts/surface-detail/baseline/comparison-pose.json')).json(),preset=await(await fetch('/src/ui/characterStudio/presets/cait.json')).json();
+for(const b of source){const joint=model.joints.find(j=>j.name===b.name);if(joint)pose[joint.id]={position:b.position,rotation:b.quaternion};}const jaw=model.joints.find(j=>j.name==='jaw'),angle=preset.facialPose.neutralJaw;pose[jaw.id].rotation=[Math.sin(angle/2),0,0,Math.cos(angle/2)];
+r.draw(view.getContext('2d'),{x:0,y:0,w:720,h:800},model,{pose});for(let i=0;i<600&&r.root.userData.materials.some(m=>Object.values(m).some(v=>v?.isTexture&&v.userData.loading));i++)await new Promise(resolve=>setTimeout(resolve,25));
+const cornea=r.root.userData.materials.find(m=>/cornea/i.test(m.name));if(!cornea)throw Error('Missing imported cornea');
+const authored={transmission:cornea.transmission,thickness:cornea.thickness,opacity:cornea.opacity,transparent:cornea.transparent,clearcoat:cornea.clearcoat,roughness:cornea.roughness};
+window.capture=(variant,viewName,light)=>{Object.assign(cornea,authored);if(variant==='fallback')Object.assign(cornea,{transmission:0,opacity:.08,transparent:true,clearcoat:1,roughness:.035});cornea.needsUpdate=true;
+ r.characterLighting.apply({preset:'neutral',quality:'low'});if(light==='warm'){const group=r.scene.getObjectByName('Character lighting'),key=group.children.find(o=>o.isDirectionalLight);key.position.set(-1,3.5,4);key.color.set('#ffe1b9');key.intensity=2.4;group.children.find(o=>o.isHemisphereLight).intensity=.65;}
+ const camera=new T.PerspectiveCamera(28,.9,.01,20);camera.position.set(0,viewName==='eyes'?1.573:1.565,viewName==='eyes'?.37:.72);camera.lookAt(0,viewName==='eyes'?1.573:1.565,viewName==='eyes'?.1:.07);r.scene.background=new T.Color('#24262a');r.renderer.render(r.scene,camera);return r.renderer.domElement.toDataURL().split(',')[1];};
+window.optics={imported:model.materials.find(m=>/cornea/i.test(m.name)).automotive,authored};window.ready=true;
+</script>

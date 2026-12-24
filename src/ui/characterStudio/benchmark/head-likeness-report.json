@@ -1,0 +1,217 @@
+{
+  "status": "Review candidate saved; full facial-likeness acceptance NOT achieved",
+  "scope": "Head, face, neck pigmentation, makeup, eyes and hair. Existing body/clothing/boots/rig/animations/lighting recipes preserved.",
+  "primaryReference": {
+    "file": "references/cait-935662-normal.jpg",
+    "dimensions": [
+      355,
+      500
+    ],
+    "alignment": "Manual approximate landmarks, \u00b14 px; fixed camera for independent GLB before/after. Not a likeness score.",
+    "lighting": "Approximate warm frontal directional rig, distinct from the preserved general interior preset."
+  },
+  "visibleImprovements": [
+    "Fuller lateral cheek transition and conservative jaw/chin calibration; remaining hollows are still visible.",
+    "Rectangular inner eyebrows with a softer irregular boundary and restrained arch.",
+    "Reduced socket-wide pigment, independent angular smoky mask and lash-line controls.",
+    "Less closed upper eyelids, visible light-driven iris highlights, authored olive iris palette.",
+    "Separate upper/lower lip pigmentation, regional skin color and roughness, visible lower-lip sheen.",
+    "Intrinsic auburn hair under neutral/warm/cool light, medium lock grouping and softer material response."
+  ],
+  "unresolved": [
+    "Overall face remains insufficiently Cait-like; this is not a completed likeness.",
+    "Nasal underside and neutral oral opening remain too dark/angular in directional light. Lower-lip contact and a trial inner-lip plane constraint did not adequately close the visible gap.",
+    "Lower-cheek transition remains angular at some angles; nasolabial definition is subtle.",
+    "Crown remains too radial/smooth and broad fringe surfaces still read as ribbons; softer shading and clustered tips are only partial improvements.",
+    "Hair silhouette still needs more reference-aligned asymmetry and nape layering. Extra cluster geometry has modest visible benefit.",
+    "Skin pore fidelity cannot be judged confidently against the supplied 355\u00d7500 primary portrait.",
+    "Existing source patch has one near-degenerate triangle outside this head-only scope; left unchanged.",
+    "Speaking render is a jaw-opening compatibility probe, not a new viseme animation. The dark oral interior remains unresolved."
+  ],
+  "implementationFindings": [
+    "Camera fitting previously used hardcoded screen-coordinate bounds for a wide screenshot. Bounds and search steps now scale with the reference dimensions.",
+    "Regional pigmentation/roughness and lip colors use the existing face-map compiler; new settings default to zero influence for legacy presets.",
+    "Smoky makeup follows measured eyelid margins and has separately controlled angular outer coverage; expression deformation continues through existing skinned UVs.",
+    "Cluster construction preserves authored taper instead of widening late tips. Float32-collapsed root triangles are filtered without moving roots.",
+    "Base-color diagnostics no longer cover irises with an opaque conversion of the transmission-only cornea.",
+    "A proposed iris vertex-tint control and crown UV-flow experiment were removed after inspection showed they did not solve the visible problem."
+  ],
+  "architecturalLimits": [
+    "Current mouth controls are spatial displacement/fairing regions, not paired semantic upper/lower lip boundaries. A reliable neutral seal needs reusable lip-margin correspondence and pose-aware contact; increasing radial displacement or flattening an inner plane was insufficient.",
+    "The primary hair support is a smooth cap/bob envelope. Texture alpha and splitting locks do not by themselves create Cait\u2019s asymmetric parting and crown volume. Density-only and UV-only alternatives were rendered and rejected/refined.",
+    "Production corneal response still uses the existing transparent fallback rather than native transmission; directional hair response remains dependent on renderer support."
+  ],
+  "validation": {
+    "selectedUnitTests": 58,
+    "presetAndBundledGLBProvenanceVerified": true,
+    "nonHeadGeometryUVsSkinningUnchanged": true,
+    "bindMatricesUnchanged": true,
+    "animationsUnchanged": true,
+    "bones": [
+      163
+    ],
+    "clips": [
+      "idle",
+      "walk",
+      "wave",
+      "tpose"
+    ],
+    "nativeProductionGeometryMatches": true,
+    "finiteExportedAttributes": true,
+    "nonUnitUsedNormals": 0,
+    "nearDegenerateTrianglesBefore": 1,
+    "nearDegenerateTrianglesAfter": 1,
+    "portraitLocalCheck": {
+      "mode": "portrait",
+      "controls": {
+        "host-pan": {
+          "x": 8,
+          "y": 789,
+          "width": 64,
+          "height": 40,
+          "disabled": false,
+          "visible": true
+        },
+        "host-menu": {
+          "x": 78,
+          "y": 789,
+          "width": 71.5,
+          "height": 40,
+          "disabled": false,
+          "visible": true
+        },
+        "host-undo": {
+          "x": 155.5,
+          "y": 789,
+          "width": 71.5,
+          "height": 40,
+          "disabled": true,
+          "visible": true
+        },
+        "host-redo": {
+          "x": 233,
+          "y": 789,
+          "width": 71.5,
+          "height": 40,
+          "disabled": true,
+          "visible": true
+        },
+        "host-play": {
+          "x": 310.5,
+          "y": 789,
+          "width": 71.5,
+          "height": 40,
+          "disabled": false,
+          "visible": true
+        },
+        "host-hotbar": {
+          "x": 0,
+          "y": 728,
+          "width": 390,
+          "height": 46,
+          "disabled": false,
+          "visible": true
+        },
+        "host-zoom": {
+          "x": 0,
+          "y": 694,
+          "width": 390,
+          "height": 34,
+          "disabled": false,
+          "visible": true
+        }
+      },
+      "zoomWorks": true,
+      "menuWorks": true,
+      "isolationWorks": true,
+      "rootsVisible": true,
+      "curvesVisible": true
+    },
+    "playwrightCI": "Local CDP interaction checks only; no GitHub Playwright CI run claimed.",
+    "animationFrames": [
+      {
+        "clip": "idle",
+        "time": 0.8999999999999999,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "idle",
+        "time": 3.9000000000000004,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "walk",
+        "time": 0.19499999284744263,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "walk",
+        "time": 0.8449999690055847,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "wave",
+        "time": 0.5399999856948853,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "wave",
+        "time": 2.3399999380111693,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "tpose",
+        "time": 0.8999999999999999,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "tpose",
+        "time": 3.9000000000000004,
+        "bones": 163,
+        "finite": true
+      }
+    ]
+  },
+  "complexity": {
+    "vertices": {
+      "before": 90509,
+      "after": 93759
+    },
+    "triangles": {
+      "before": 153426,
+      "after": 158416
+    },
+    "drawCalls": {
+      "before": 24,
+      "after": 24
+    },
+    "materialCount": {
+      "before": 24,
+      "after": 24
+    },
+    "textureMiB": {
+      "before": 116.68749999999986,
+      "after": 116.68749999999986
+    },
+    "rigBones": {
+      "before": 163,
+      "after": 163
+    }
+  },
+  "files": {
+    "preset": "final/preset.json",
+    "nativeGLB": "final/cait-native.glb",
+    "productionGLB": "final/cait-production.glb",
+    "baselinePreset": "baseline/preset.json",
+    "baselineSources": "baseline/designer-source.tar.gz",
+    "comparisons": "contact-sheet.html",
+    "candidateDecisions": "review.json"
+  }
+}

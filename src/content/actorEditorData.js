@@ -1,3 +1,6 @@
+import {normalizeShooterActor} from '../shooter/shooterData.js';
+import {applyEnemyModelBindings} from '../characters/EnemyModelCatalog.js';
+import {normalizeActorEquipment} from '../characters/ActorEquipment.js';
 import {normalizeModelBinding} from '../model3d/ModelBinding.js';
 export const ACTOR_ATTACK_TARGETS = [
   { id: 'none', label: 'None' },
@@ -130,6 +133,8 @@ export function ensureActorDefinition(actor) {
       .filter(Boolean);
     return Array.from(new Set(list));
   };
+  merged.shooter=actor?.shooter?normalizeShooterActor(actor.shooter):null;
+  merged.equipment = normalizeActorEquipment(actor?.equipment);
   merged.id = slugify(merged.name || merged.id);
   const parsedWidth = Number(merged?.size?.width);
   const parsedHeight = Number(merged?.size?.height);
@@ -156,6 +161,7 @@ export function ensureActorDefinition(actor) {
       ...(state || {}),
       animation: {
         imageDataUrl: state?.animation?.imageDataUrl || '',
+        use2D: state?.animation?.use2D===true,
         frames: Array.isArray(state?.animation?.frames) ? state.animation.frames.map((frame) => ({
           imageDataUrl: frame?.imageDataUrl || '',
           durationMs: Number(frame?.durationMs || Math.round(1000 / Number(state?.animation?.fps || 8)))
@@ -221,7 +227,7 @@ export function ensureActorDefinition(actor) {
     maxIntensity: Number.isFinite(rawIntensity) ? Math.max(0, Math.min(1, rawIntensity)) : 0.1,
     keepAfterDeath: rawTint.keepAfterDeath === true
   };
-  return merged;
+  return applyEnemyModelBindings(merged);
 }
 
 export function getBehaviorPresetCatalog() {

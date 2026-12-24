@@ -1,0 +1,124 @@
+{
+  "status": "review candidate; visual acceptance remains incomplete",
+  "preserved": "Body/clothing geometry and lighting presets unchanged. Exact exported non-head comparison and animation results are linked separately.",
+  "demonstratedFindings": [
+    "Opt-in sharing of normalized hair atlas UVs reduces production texture memory from 236 MiB in the unshared candidate to 172 MiB (previous baseline 182.7 MiB). Triangles are unchanged; 29 production material groups versus 30 baseline.",
+    "Wrong glTF skin skeleton root was a real interoperability defect: first alphabetic joint breast_L was used instead of a common ancestor. Repaired metadata without reordering joints or changing inverse binds.",
+    "Corrected Cait GLB retains the same facial and broad hair-surface deficiencies in Babylon and Three.js. Asset authorship is the primary demonstrated limitation, not solely lighting.",
+    "A CC-BY-3.0 Lee Perry-Smith head scan retains substantially stronger facial form in both renderers. This tests skin and head shading only; it is not a complete comparable game character.",
+    "Dedicated 2048 facial maps were not visibly useful over 1024 at dialogue distance. Resolution increase rejected.",
+    "Anisotropic shading produced bright faceted crown patches, confirmed by disabling normal maps, specular and anisotropy separately. Fixed ignored anisotropy override and disabled it for this candidate; directional tangent-flow shading remains unresolved.",
+    "Lip pigment coordinates were misaligned with the actual vermilion. Correcting them improves separation of upper and lower lip pigmentation.",
+    "Authored strand patterns avoid the regular procedural stripes, but do not remove the large geometric lock boundaries."
+  ],
+  "unresolved": [
+    "Cait likeness is still insufficient, particularly nose underside, mouth closure and cheek/jaw character.",
+    "Hair still shows broad ribbon surfaces and mechanically segmented crown flow. A strand atlas cannot correct the underlying lock topology and direction.",
+    "Eye radial detail improves close-up inspection; convincing corneal depth and dialogue-distance improvement are not established.",
+    "Texture and transparency costs remain high; this pass has not established a production mobile rendering budget.",
+    "Full licensed game-character benchmark and Blender Eevee/Cycles comparison were not completed; Babylon is the independent renderer available here.",
+    "Current primary portrait is only 355x500 locally. No claim of high-resolution landmark measurement.",
+    "Software llvmpipe measurements are diagnostic, not proof of desktop/mobile performance budgets.",
+    "No exhaustive posed collision test or measured GPU skinning-only timing."
+  ],
+  "nextExperiment": "With the current materials fixed, separately replace the nasal underside transition and neutral mouth contact using reference-aligned front/profile gray views. For hair, test continuous crown-to-nape flow with fewer overlapping shell boundaries before adding further texture detail.",
+  "experiments": [
+    [
+      "A",
+      "Baseline",
+      "baseline",
+      "Recoverable preset, native GLB and production GLB; matched comparison pose."
+    ],
+    [
+      "B1",
+      "Face atlas allocation",
+      "B-allocation-1024",
+      "1024 retained. 2048 did not deliver a useful dialogue-distance improvement."
+    ],
+    [
+      "B2",
+      "Regional pigmentation / lips",
+      "B2-lips-refined",
+      "First masks produced an incorrect lower-lip boundary; refined again in final."
+    ],
+    [
+      "C",
+      "Specular only",
+      "C-response",
+      "Small effect. Renderer settings alone do not repair likeness."
+    ],
+    [
+      "D1",
+      "Mouth and nose geometry",
+      "D-geometry",
+      "Rejected: larger dark mouth opening and worse nasal transition."
+    ],
+    [
+      "D2",
+      "Lip contact",
+      "D2-contact",
+      "Rejected: moved upper vermilion edge rather than lower contact."
+    ],
+    [
+      "D3",
+      "Localized lower lip",
+      "D3-contact",
+      "Retained conservative 2.2 mm adjustment; mouth closure remains imperfect."
+    ],
+    [
+      "E",
+      "Procedural cluster atlas",
+      "E-verified",
+      "Rejected: regular stripes and transparency gaps. Earlier E-hair-atlas images used cached code and are invalid comparisons."
+    ],
+    [
+      "F",
+      "Hair curvature geometry",
+      "F-hair-geometry",
+      "Rejected: little visible benefit. Baseline hair geometry retained."
+    ],
+    [
+      "G",
+      "Combined authored candidate",
+      "final",
+      "Retains 1024 face atlas, corrected lip masks, shallow iris normal detail and AI-authored strand atlas; not final likeness acceptance."
+    ]
+  ],
+  "benchmarkLicense": {
+    "asset": "Infinite, 3D Head Scan",
+    "author": "Lee Perry-Smith",
+    "license": "CC-BY-3.0",
+    "source": "https://github.com/BabylonJS/Assets/tree/master/meshes/Lee-Perry-Smith-Head",
+    "licenseFile": "Infinite-Scan_License.txt",
+    "geometry": "9273 vertices; 17684 triangles; one material; closed eyes; no hair. Head/skin benchmark only, not a comparable complete AAA game character.",
+    "renderer": "Babylon.js 9.38.1, Apache-2.0, downloaded from cdn.babylonjs.com",
+    "independentOf": "Three.js renderer and character generator",
+    "sha256": {
+      "lee-perry-smith.glb": "652b02ea8349fbf18f68a9b46b2787f4c070b3667421501a8adc3022e354e624",
+      "babylon.js": "d7d3bb93f01d3dbdfca8a0ec8bd3baf3a8f5979ae7585535c12efc28a489686c",
+      "babylonjs.loaders.min.js": "32ed99e39a488cc10ed5ff12b0690088669d1590033c5cad52db8c9aad38ec5e"
+    },
+    "glTFSkeletonSpecification": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#skins"
+  },
+  "hairAtlas": "AI-authored eight-family RGBA atlas, generated independently; no Fallout texture extraction. Embedded in the preset. Normal and roughness maps are derived from its strand pattern.",
+  "measurementLimits": "UV area sums include overlaps; texel density is RMS. Shader sampling inferred from bound physical material maps. Texture memory estimates RGBA+mips only. Engine exposure/BRDF equivalence is approximate.",
+  "evidence": "artifacts/fidelity-calibration/index.html",
+  "tests": {
+    "unitPassed": 65,
+    "exportedAnimationSamples": 8,
+    "joints": 163,
+    "unchangedNonHeadGeometryUVsAndSkinning": true,
+    "portraitControls": "local rendered interaction check passed; not GitHub Playwright CI"
+  },
+  "costs": {
+    "beforeLiveMaps": 51,
+    "afterLiveMaps": 55,
+    "beforeLiveTextureMiB": 116.6875,
+    "afterLiveTextureMiB": 134.0208,
+    "beforeProductionTextureMiB": 182.7,
+    "afterProductionTextureMiB": 172,
+    "trianglesBeforeAndAfter": 158416,
+    "productionMaterialGroupsBefore": 30,
+    "productionMaterialGroupsAfter": 29
+  }
+}

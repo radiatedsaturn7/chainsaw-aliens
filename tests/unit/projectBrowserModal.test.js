@@ -292,3 +292,11 @@ for (const refreshDuring of ['delay', 'request']) {
     }
   });
 }
+
+test('bundled characters are discoverable in the shared model folder without loading meshes',()=>{
+ resetProjectFilesForTests();
+ const entries=listProjectFiles('models',{allowSyncFetch:false});
+ for(const name of ['Cait','Rob']){
+  const entry=entries.find(e=>e.name===name);assert(entry);assert.equal(entry.bundled,true);assert(entry.size>0);
+ }
+});

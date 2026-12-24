@@ -1,0 +1,97 @@
+{
+  "status": "accepted incremental lower-lip contour improvement; overall likeness remains unfinished",
+  "changes": {
+    "Neutral lip contact": {
+      "beforeMeters": 0.0038,
+      "afterMeters": 0
+    },
+    "Lower lip seal": {
+      "beforeMeters": 0.0022,
+      "afterMeters": 0
+    },
+    "neutralJaw": {
+      "beforeRadians": -0.06,
+      "afterRadians": -0.1
+    }
+  },
+  "evidence": "Gray-render isolation shows the old contact offsets flatten the lower lip. Removing them restores curvature; the skeletal jaw sweep closes the resulting gap without permanent lower-lip lifting.",
+  "preserved": [
+    "Hair coverage and textures",
+    "Body and clothing",
+    "163-bone rig",
+    "Pigmentation and lighting"
+  ],
+  "remaining": [
+    "Upper-lip shading remains too dark",
+    "Nasal underside and broader Cait likeness require further work",
+    "Hair flow and broad card boundaries remain unresolved"
+  ],
+  "unusedTrial": "reduced-projection.json was prepared but not rendered or accepted.",
+  "validation": {
+    "unitTestsPassed": 68,
+    "animationFrames": [
+      {
+        "clip": "idle",
+        "time": 0.8999999999999999,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "idle",
+        "time": 3.9000000000000004,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "walk",
+        "time": 0.19499999284744263,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "walk",
+        "time": 0.8449999690055847,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "wave",
+        "time": 0.5399999856948853,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "wave",
+        "time": 2.3399999380111693,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "tpose",
+        "time": 0.8999999999999999,
+        "bones": 163,
+        "finite": true
+      },
+      {
+        "clip": "tpose",
+        "time": 3.9000000000000004,
+        "bones": 163,
+        "finite": true
+      }
+    ],
+    "preservation": "final/preservation-export.json",
+    "triangles": 162928,
+    "nativeMaterialGroups": 25,
+    "productionMaterialGroups": 29,
+    "productionTextureMemoryMiB": 172,
+    "preexistingNearZeroAreaTriangles": 1,
+    "addedTriangles": 0,
+    "addedTextureMaps": 0
+  },
+  "artifacts": {
+    "comparison": "artifacts/lip-contact/index.html",
+    "productionGLB": "artifacts/lip-contact/final/cait-production.glb",
+    "preset": "artifacts/lip-contact/final/preset.json",
+    "hairExperiments": "artifacts/hair-flow/index.html"
+  }
+}

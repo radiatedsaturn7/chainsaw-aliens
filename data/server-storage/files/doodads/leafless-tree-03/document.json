@@ -1,11 +1,18 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1794338060784,
+  "savedAt": 1794959145437,
+  "selectedDoodadId": "campaign-leafless-tree-03",
   "doodad": {
     "id": "campaign-leafless-tree-03",
     "name": "leafless-tree-03",
     "artRef": "leafless-tree-03",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
     "widthM": 10.824524312896406,
     "heightM": 10,
     "groundOffsetM": 0,
@@ -22,6 +29,27 @@
         "engine": 3.5
       }
     },
-    "rules": []
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
   }
 }

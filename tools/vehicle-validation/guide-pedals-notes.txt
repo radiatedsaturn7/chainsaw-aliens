@@ -1,0 +1,71 @@
+Driving guide and pedal audit — 2026-11-20
+
+Confirmed defects:
+- The player guide ignored recorded road gradients in its speed envelope.
+- Guide grip came from compatibility tireSlip rather than authoritative tire
+  contact friction, and worker brake damage was not read from session condition.
+- ABS-on brake reapplication inherited the slow non-ABS correction ramp.
+- ABS targeted a fraction of full pressure, allowing a persistent locked-wheel
+  equilibrium. It now reduces existing pressure until slip recovers, holds a
+  target band, then progressively restores demand. The target comes from each
+  contact tire's reported peak slip, unless explicitly overridden by tuning.
+  A fixed 0.13 target was past peak on loose surfaces and below peak on some
+  asphalt tires; correcting pressure alone exposed a dry-stop regression.
+
+The guide now has a separate, bounded cached speed envelope. It integrates
+signed grade ahead, reserves tire capacity for turning, and includes estimated
+pedal rise plus 0.25 s reaction allowance. Live wheel friction/loading, vehicle
+mass, brake torque capacity, pressure/bias, physical damage and mechanical brake
+condition determine usable limits. Tire grip is not multiplied twice. Landing
+load spikes cannot promise sustained extra grip. Suspension affects the guide
+through actual supported wheel loads, not a categorical suspension bonus.
+The guide remains an estimate: it uses current contact grip ahead, does not
+predict upcoming weather/material patches or exact driver response, and gives
+no guarantee of a particular corner speed. Aero and engine braking are not
+credited as extra stopping authority. Race geometry, tire forces, suspension,
+steering, throttle shaping and AI speed profiles have not been retuned.
+
+Validation commands:
+node --test tests/unit/raceGuideSpeed.test.js tests/unit/raceDrivingAssists.test.js tests/unit/digitalBrake.test.js tests/unit/absPressure.test.js tests/unit/digitalThrottle.test.js tests/unit/digitalThrottleModes.test.js tests/unit/digitalPedalFeedback.test.js tests/unit/digitalPedalCalibration.test.js tests/unit/snowRecoveryCalibration.test.js tests/unit/powertrainAllocationParity.test.js
+node tools/vehicle-validation/check-guide-pedals.mjs artifacts/guide-pedal-validation/abs-candidate.json
+node tools/vehicle-validation/check-guide-pedals.mjs artifacts/guide-pedal-validation/slaloms.json --slalom
+node tools/vehicle-validation/summarize-guide-pedals.mjs
+Optional --full selects the much larger independent ABS/TC matrix, acceleration
+and braking across all surfaces on RTG and asphalt/gravel/snow on other cars.
+
+Physical runs use the four saved original cars: AWD RTG, RWD CT, FWD BUSE,
+RWD PZ. Surface tires remain the saved stock setup. Grade is -12%, 0%, +12%.
+Stops begin at 60 mph; a 25 s timeout is NOT a successful stop. Slaloms use
+binary steering/pedals with adaptive input and a fixed scripted virtual driver.
+Very slippery slopes cannot satisfy a static equilibrium reset; the harness
+settles on firm material and switches to test material before its first dynamic
+step. No measured driving step uses the settling material.
+
+Artifacts: artifacts/guide-pedal-validation/*.json.
+Original-code comparison uses PowertrainModel.js from commit 5b7cc5f28 via a
+Node loader; all other harness setup stays the same. Partial broad matrix files
+(baseline.json, baseline-complete.json) must not be called completed matrices.
+30 independent-toggle braking pairs show TC has no stopping-distance effect;
+30 acceleration pairs show ABS has no acceleration-distance effect (exactly
+zero difference for those straight-line inputs).
+
+Two broader raceSimulationSystems tests fail identically with original and
+updated PowertrainModel: authoritative powertrain torque/shift fixture and
+damage/assists steering-return fixture. They are not newly passing tests.
+
+Final validation:
+- 108 focused tests pass.
+- 36 original and 36 revised ABS stop cases (4 cars, 3 surfaces, 3 grades).
+  28 pairs stopped within 25 s; all improved, mean distance -15.77%, range
+  -0.39% to -42.18%. Eight snow cases did not stop within the timeout in
+  either version and are excluded from improvement statistics.
+- RTG downhill gravel: 194.18 -> 114.33 m from 60 mph at -12% grade.
+- 48 slaloms: 41 completed, seven gravel cases unfinished. The two sampled
+  CT no-ABS failures exactly reproduce with the original powertrain. Two
+  ABS-on uphill timeouts are unchanged between initial and final candidates.
+  Do not describe these as 48 passing driving cases or universal calibration.
+- 28 completed stop-marker comparisons: no late guide warnings, using the
+  initial tire coefficient and static equal wheel loads. This is narrower
+  than arbitrary real corner entry/exit validation.
+- 80 km synthetic guide profile: about 19 ms cold build on this phone; cached
+  lookups about 1.1 microseconds. Cache is bounded at 16 capability profiles.

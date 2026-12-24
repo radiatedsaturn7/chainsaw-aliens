@@ -1,0 +1,1 @@
+import {connect} from './browser.mjs';const b=await connect();for(const p of b.contexts().flatMap(c=>c.pages()))if(p.url().includes('/tools/character/head-viewer.html')&&decodeURIComponent(p.url()).includes('/artifacts/crown-atlas/final/cait-production.glb'))await p.close();await b.close();await import('./head-export-review.mjs');

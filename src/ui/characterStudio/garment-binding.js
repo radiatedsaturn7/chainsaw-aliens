@@ -1,0 +1,11 @@
+import * as T from './vendor/three.module.js';
+// Shared rings at boundary vertices produce a closed rounded leather binding.
+export function buildBinding(mesh,edges,radius,name){
+ const m={name,material:mesh.material,position:[],uv:[],index:[],skinIndex:[],skinWeight:[],color:[]},neighbors=new Map();
+ const key=i=>mesh.position.slice(i*3,i*3+3).map(v=>v.toFixed(6)).join(','),aliases=new Map(),canonical=i=>{const k=key(i);if(!aliases.has(k))aliases.set(k,i);return aliases.get(k);};
+ for(const [a0,b0] of edges){const a=canonical(a0),b=canonical(b0);if(a===b)continue;for(const [i,j] of [[a,b],[b,a]]){if(!neighbors.has(i))neighbors.set(i,new Set());neighbors.get(i).add(j);}}
+ const frames=new Map(),visited=new Set();for(const start of neighbors.keys()){if(visited.has(start))continue;let current=start,previous=null,tangentBefore=null,sideBefore=null;while(!visited.has(current)){visited.add(current);const adj=[...neighbors.get(current)];if(adj.length!==2)break;const next=adj.find(i=>i!==previous),prev=previous??adj.find(i=>i!==next),vec=i=>new T.Vector3(...mesh.position.slice(i*3,i*3+3)),tangent=vec(next).sub(vec(prev)).normalize(),side=sideBefore?sideBefore.clone().applyQuaternion(new T.Quaternion().setFromUnitVectors(tangentBefore,tangent)):new T.Vector3().crossVectors(tangent,new T.Vector3(Math.abs(tangent.y)<.9?0:1,Math.abs(tangent.y)<.9?1:0,0)).normalize();frames.set(current,{tangent,side});tangentBefore=tangent;sideBefore=side;previous=current;current=next;}}
+ const rings=new Map(),point=i=>new T.Vector3(...mesh.position.slice(i*3,i*3+3));
+ for(const [i,adj] of neighbors){if(adj.size!==2)continue;const {tangent,side}=frames.get(i),normal=new T.Vector3().crossVectors(tangent,side).normalize(),p=point(i);rings.set(i,m.position.length/3);for(let j=0;j<6;j++){const a=j/6*Math.PI*2,q=p.clone().addScaledVector(side,Math.cos(a)*radius).addScaledVector(normal,Math.sin(a)*radius);m.position.push(...q.toArray());m.uv.push(...mesh.uv.slice(i*2,i*2+2));m.skinIndex.push(...mesh.skinIndex.slice(i*4,i*4+4));m.skinWeight.push(...mesh.skinWeight.slice(i*4,i*4+4));m.color.push(.75,.75,.75);}}
+ for(const [a0,b0] of edges){const a=rings.get(canonical(a0)),b=rings.get(canonical(b0));if(a===undefined||b===undefined)continue;for(let j=0;j<6;j++){const k=(j+1)%6;m.index.push(a+j,b+j,b+k,a+j,b+k,a+k);}}return m;
+}

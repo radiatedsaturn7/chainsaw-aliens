@@ -1,0 +1,186 @@
+{
+  "status": "Shared opaque shadow policy accepted; face anatomy trials rejected and baseline restored.",
+  "findings": [
+    {
+      "finding": "Nasal underside darkness persists without facial normal map and in neutral gray.",
+      "interpretation": "Geometry normals and illumination dominate; base color is not a large black nasal mask.",
+      "evidence": [
+        "baseline/nose-final.png",
+        "baseline/nose-no-normal.png",
+        "baseline/nose-clay.png",
+        "baseline/nose-albedo.png"
+      ]
+    },
+    {
+      "finding": "Combined designer mesh has castShadow=false, while production ModelRender enables it.",
+      "interpretation": "Shadow-removal and shadow-resolution trials on the designer do not establish proper self-shadow behavior. Shared material-group shadow policy needs evaluation.",
+      "source": [
+        "src/ui/characterStudio/model.js:77",
+        "src/model3d/ModelRender.js:217"
+      ]
+    },
+    {
+      "finding": "Existing fitted warm-reference camera yaw is 0.10168 radians.",
+      "interpretation": "Rendered view remains visibly more frontal than supplied reference. Camera sweep .1/.2/.3 saved; no new camera is asserted as ground truth.",
+      "evidence": "camera-review/"
+    }
+  ],
+  "experiments": [
+    {
+      "name": "reduced-tip",
+      "change": "Existing nasalTip control +1 mm to -1.5 mm",
+      "decision": "rejected",
+      "reason": "Insufficient visible improvement in the dark underside; no clear reference-likeness gain."
+    },
+    {
+      "name": "nasal-fairing",
+      "change": "Existing localized surface solver: 16 iterations, fairing 5, max displacement 1.5 mm",
+      "decision": "rejected",
+      "reason": "Slight smoothing reduces local definition without resolving the underlying appearance."
+    }
+  ],
+  "scope": "Renderer correction accepted; no facial anatomy, pigmentation, body, wardrobe or rig edits retained. Hair foundation fix preserved.",
+  "accepted": {
+    "implementation": "src/ui/characterStudio/character-shadows.js",
+    "behavior": "Opaque surfaces cast and receive shadows in designer and model viewer. Hair, brows, lashes, freckles and transparent layers do not cast. Batched meshes temporarily zero excluded shadow draw ranges and restore them after each group.",
+    "assetImpact": "No new geometry, textures, bones or materials; preset and GLB asset remain unchanged. Shadow flags are renderer behavior, not standard glTF asset properties.",
+    "integration": [
+      "src/ui/characterStudio/model.js",
+      "src/model3d/ModelRender.js",
+      "tools/character/head-viewer.html"
+    ],
+    "visualEvidence": [
+      "baseline/front-high-shadow.png",
+      "accepted-optimized/front-high-shadow.png"
+    ],
+    "validation": {
+      "characterUnitTests": 74,
+      "optimizedRenderIdentical": {
+        "front": {
+          "identicalPNG": true,
+          "before": "57369b2c2d35e3c9e2acc09c7c3565356a2fc2e41eda4e86de0ccef0d022ec23",
+          "after": "57369b2c2d35e3c9e2acc09c7c3565356a2fc2e41eda4e86de0ccef0d022ec23"
+        },
+        "nose": {
+          "identicalPNG": true,
+          "before": "487f390a8f297b95248fa01bb7d1c13a33e5cb38f336b562339e9de8d8259a73",
+          "after": "487f390a8f297b95248fa01bb7d1c13a33e5cb38f336b562339e9de8d8259a73"
+        }
+      },
+      "reimportViews": [
+        "front",
+        "profile",
+        "speaking"
+      ],
+      "snapshotUnchanged": true,
+      "drawRangesRestored": true
+    },
+    "performance": {
+      "high": {
+        "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.8 128 bits), OpenGL ES 3.2)",
+        "resolution": [
+          720,
+          800
+        ],
+        "shadowMapSize": 2048,
+        "measurements": [
+          {
+            "enabled": false,
+            "groupsRestored": true,
+            "frames": [
+              1.7999999970197678,
+              29.700000002980232,
+              7.100000001490116,
+              6.399999998509884,
+              6.299999997019768
+            ],
+            "meanMs": 10.259999999403954,
+            "rendererCounters": {
+              "frame": 43,
+              "calls": 49,
+              "triangles": 324876,
+              "points": 0,
+              "lines": 0
+            }
+          },
+          {
+            "enabled": true,
+            "groupsRestored": true,
+            "frames": [
+              40.5,
+              74,
+              39.100000001490116,
+              1.6999999955296516,
+              24.700000002980232
+            ],
+            "meanMs": 36,
+            "rendererCounters": {
+              "frame": 50,
+              "calls": 49,
+              "triangles": 324876,
+              "points": 0,
+              "lines": 0
+            }
+          }
+        ],
+        "note": "Static warmed render plus gl.finish on this software-rendered host. Not animation cost or a desktop/mobile hardware benchmark. Renderer counters can omit shadow draws; the initial callback trial counted 25 group visits; optimized policy sets six excluded ranges to zero, leaving 19 nonempty shadow groups."
+      },
+      "low": {
+        "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.8 128 bits), OpenGL ES 3.2)",
+        "resolution": [
+          720,
+          800
+        ],
+        "shadowMapSize": 1024,
+        "measurements": [
+          {
+            "enabled": false,
+            "groupsRestored": true,
+            "frames": [
+              1.8999999985098839,
+              2.100000001490116,
+              6.0999999940395355,
+              1.9000000059604645,
+              2.2999999970197678
+            ],
+            "meanMs": 2.8599999994039536,
+            "rendererCounters": {
+              "frame": 57,
+              "calls": 49,
+              "triangles": 324876,
+              "points": 0,
+              "lines": 0
+            }
+          },
+          {
+            "enabled": true,
+            "groupsRestored": true,
+            "frames": [
+              5.799999997019768,
+              3.100000001490116,
+              2.399999998509884,
+              2.8000000044703484,
+              2.5
+            ],
+            "meanMs": 3.3200000002980232,
+            "rendererCounters": {
+              "frame": 64,
+              "calls": 49,
+              "triangles": 324876,
+              "points": 0,
+              "lines": 0
+            }
+          }
+        ],
+        "note": "Static warmed render plus gl.finish on this software-rendered host. Not animation cost or a desktop/mobile hardware benchmark. Renderer counters can omit shadow draws; the initial callback trial counted 25 group visits; optimized policy sets six excluded ranges to zero, leaving 19 nonempty shadow groups."
+      },
+      "limitation": "Short software-host samples are noisy and do not establish desktop/mobile GPU budgets. 25 group visits, six zero ranges; 19 nonempty shadow groups."
+    }
+  },
+  "remaining": [
+    "Nasal underside and upper-lip appearance",
+    "Facial likeness and reference camera/gaze matching",
+    "Radial crown flow",
+    "Hardware performance validation"
+  ]
+}

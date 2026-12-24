@@ -1,3 +1,5 @@
+import {nativeWeaponMuzzle,nativeBodyPoint} from '../characters/NativeGameplayCharacters.js';
+import {gameplayVisualState,gameplayLocomotion,nativeCharacterDescriptor} from '../characters/GameplayCharacterCatalog.js';
 import {modelSprites} from '../model3d/ModelSprites.js';
 import { mergeBuiltInActorOverride } from '../content/builtinActorOverrides.js';
 import { hydrateProjectFilePayload } from '../ui/projectFiles.js';
@@ -51,12 +53,17 @@ export function invalidateBuiltInActorVisualCache(actorId = null) {
   visualHydration.clear();
 }
 
-function getEntityStateId(entity, states = []) {
-  if (entity?.dead) return 'dead';
-  if (Number(entity?.hurtTimer || 0) > 0) return 'hurt';
-  if (Number(entity?.attackTimer || 0) > 0 || entity?.revving || entity?.chainsawHeld) return 'attack';
-  if (entity?.ducking && states.some((entry) => entry?.id === 'crouch')) return 'crouch';
-  return entity?.state || 'idle';
+function getEntityActorDefinition(entity,actorId){
+ const definition=getBuiltInActorDefinition(actorId);
+ if(!nativeCharacterDescriptor(entity?.gameplayModelRef))return definition;
+ return {...definition,states:definition.states.map(state=>({...state,animation:{...state.animation,model:{...state.animation?.model,ref:entity.gameplayModelRef}}}))};
+}
+
+export function getEntityStateId(entity, states = []) {
+ const desired=gameplayVisualState(entity);
+ if(states.some(s=>s.id===desired))return desired;
+ if(['chainsaw','flamethrower','ignitir'].includes(desired))return 'attack';
+ return desired;
 }
 
 function getCurrentFrame(state, timeSeconds = 0) {
@@ -80,9 +87,19 @@ export function getBuiltInActorOverrideDrawSize(definition, image, entity) {
   return { width, height };
 }
 
+export function getBuiltInActorModelVisual(entity,actorId='player') {
+  if(!entity)return null;
+  const definition=getEntityActorDefinition(entity,actorId),states=definition?.states||[];
+  const state=states.find(s=>s.id===getEntityStateId(entity,states))||states.find(s=>s.id===definition?.initialStateId);
+  if(!state?.animation?.model?.ref)return null;
+  const {width,height}=getBuiltInActorOverrideDrawSize(definition,null,entity);
+  return {key:entity,caitBoostPose:entity.caitBoostPose,creatureSawContactPose:!!entity.creatureSawContactPose,mechanicalThrustWeight:entity.mechanicalThrustWeight||0,mechanicalCutWeight:entity.mechanicalCutWeight||0,mechanicalDownwardWeight:entity.mechanicalDownwardWeight||0,mechanicalOverheadWeight:entity.mechanicalOverheadWeight||0,mechanicalSustainedWeight:entity.mechanicalSustainedWeight||0,mechanicalSustainedHeight:entity.mechanicalSustainedHeight,creatureReaction:entity.creatureReaction,restraintWeight:entity.creatureBraceWeight||0,combatAnimation:entity.combatAnimation,model:state.animation.model,actor:true,facing:entity.facing,time:entity.visualTime??entity.animTime,animationState:state.id,velocityX:entity.creatureDragVelocity||entity.vx,velocityY:entity.vy,locomotion:gameplayLocomotion(entity),weaponMode:actorId==='companion'||entity.caitBoostPose?.role==='rob'?'unarmed':entity.gameplayWeaponMode||'chainsaw',aimX:entity.aimX,aimY:entity.aimY,equipment:actorId==='companion'||entity.finisherUnarmed||entity.caitBoostPose?.role==='rob'?[]:definition.equipment,sawDeployed:entity.sawDeployed,hurt:entity.hurtTimer>0,x:entity.x-width/2,y:entity.y+(nativeCharacterDescriptor(state.animation.model.ref)?Number(entity.height||height)/2-height:-height/2),w:width,h:height};
+}
+
 export function drawBuiltInActorOverride(ctx, entity, actorId = 'player') {
+  if(ctx?.levelSceneActors?.has?.(entity))return true;
   if (!ctx || !entity || typeof window === 'undefined') return false;
-  const definition = getBuiltInActorDefinition(actorId);
+  const definition = getEntityActorDefinition(entity,actorId);
   const states = Array.isArray(definition?.states) ? definition.states : [];
   const stateId = getEntityStateId(entity, states);
   const state = states.find((entry) => entry?.id === stateId)
@@ -91,17 +108,40 @@ export function drawBuiltInActorOverride(ctx, entity, actorId = 'player') {
   const frame = getCurrentFrame(state, entity.animTime);
   const imageEntry = getSharedFrameImageEntry(frame?.imageDataUrl || '');
   const binding=state?.animation?.model;
-  const image=binding?.ref?modelSprites.image(binding,entity.animTime,getBuiltInActorOverrideDrawSize(definition,null,entity)):(imageEntry?.ready?imageEntry.image:null);
+  const visual=getBuiltInActorModelVisual(entity,actorId);
+  const renderSize=getBuiltInActorOverrideDrawSize(definition,null,entity);
+  if(nativeCharacterDescriptor(binding?.ref))renderSize.width=Math.max(renderSize.width,renderSize.height*2);
+  const image=binding?.ref?modelSprites.image(binding,entity.visualTime??entity.animTime,{...renderSize,equipment:actorId==='companion'||entity.finisherUnarmed||entity.caitBoostPose?.role==='rob'?[]:definition.equipment,visual}):(imageEntry?.ready?imageEntry.image:null);
   if(!image)return false;
-  const { width, height } = getBuiltInActorOverrideDrawSize(definition, image, entity);
+  const { width, height } = nativeCharacterDescriptor(binding?.ref)?renderSize:getBuiltInActorOverrideDrawSize(definition, image, entity);
   const hurtShake = Number(entity.hurtTimer || 0) > 0 ? 1 : 0;
   const shakeX = hurtShake ? Math.sin(Number(entity.animTime || 0) * 50) * 2 : 0;
   const shakeY = hurtShake ? Math.cos(Number(entity.animTime || 0) * 60) * 2 : 0;
   ctx.save();
-  ctx.translate(Number(entity.x || 0) + shakeX, Number(entity.y || 0) + shakeY);
+  ctx.translate(Number(entity.x || 0) + shakeX, Number(entity.y || 0) + shakeY+(nativeCharacterDescriptor(binding?.ref)?(Number(entity.height||height)-height)/2:0));
   ctx.imageSmoothingEnabled = false;
   if (Number(entity.facing || 1) < 0) ctx.scale(-1, 1);
-  ctx.drawImage(image, -width / 2, -height / 2, width, height);
+  const padding=nativeCharacterDescriptor(binding?.ref)?image.nativePadding||1:1;
+  ctx.drawImage(image, -width*padding / 2, -height*padding / 2, width*padding, height*padding);
   ctx.restore();
   return true;
+}
+
+export function getBuiltInActorWeaponMuzzle(entity,mode,aim){
+ const visual=getBuiltInActorModelVisual(entity);if(!nativeCharacterDescriptor(visual?.model?.ref))return null;
+ return nativeWeaponMuzzle({...visual,weaponMode:mode,aimX:aim.x,aimY:aim.y});
+}
+
+export function getBuiltInActorMechanicalSawSegment(entity){
+ const visual=getBuiltInActorModelVisual(entity);if(!nativeCharacterDescriptor(visual?.model?.ref))return null;
+ const options={...visual,weaponMode:'chainsaw'};
+ const start=nativeWeaponMuzzle(options,[0,.075,.25]),end=nativeWeaponMuzzle(options,[0,.075,1.25]);
+ return start&&end?{start,end,radius:3}:null;
+}
+
+export const getBuiltInActorLowSawSegment=getBuiltInActorMechanicalSawSegment;
+
+export function getBuiltInActorBodyPoint(entity,boneName,localPoint=[0,0,0]){
+ const visual=getBuiltInActorModelVisual(entity);if(!nativeCharacterDescriptor(visual?.model?.ref))return null;
+ return nativeBodyPoint(visual,boneName,localPoint);
 }

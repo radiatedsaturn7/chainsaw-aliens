@@ -1,0 +1,10 @@
+{
+  "size": 512,
+  "padding": 2,
+  "covered": 147846,
+  "normalConvention": "OpenGL +Y; positive unrotated UV-chart scaling preserves the tangent frame",
+  "stage": "reprojected development surfaces, not final unique painting",
+  "meshHash": "b7bd0cf3cb749902641d9b6b5de5eb47a6c79eefd4741ccde96a1e553deb615d",
+  "surfaceHash": "f4dc309ab370c1dd9763baa8500675920daa116c1dd098b619b31046c7ba36d6",
+  "ready": false
+}

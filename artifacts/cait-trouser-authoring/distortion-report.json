@@ -1,0 +1,145 @@
+[
+  {
+    "mesh": "Classic_trousers",
+    "triangles": 36018,
+    "vertices": 19325,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "6a44535711b6f543ea96de1a091d89e356dd8dba1859b321873f85ab0c2ceb21",
+    "sourcePositionSHA256": "b633243823397285f27615feb206f02bfa7a8daaf25e830a0f67f556b6f3dc8e",
+    "uvSHA256": "7cceeca009e4b9715b0953484f6f6bfd9bc18ca59e67b7b9c32a21dbf2bd8971",
+    "anisotropyMedian": 1.215001594924069,
+    "anisotropyP95": 1.4620780159217168
+  },
+  {
+    "mesh": "Classic_patch_L",
+    "triangles": 2752,
+    "vertices": 2496,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "eef82e27565626ab6e11c97c5193fa7a53e79b1b41c35f089a4a88633c900bd0",
+    "sourcePositionSHA256": "db00669e498c496c1f3a52151c65975a8fd482e74a0467af415e693d7bd98775",
+    "uvSHA256": "a3a8ba739f1a96a9c65e23a26334699d668e15b4a04a5b5d08b272ca34809438",
+    "anisotropyMedian": 1.1810322914940636,
+    "anisotropyP95": 7.214891682114838
+  },
+  {
+    "mesh": "Classic_patch_R",
+    "triangles": 2048,
+    "vertices": 1874,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "ee4a2ae097c013ead407fdf8f2b18cde5084fd27d00bdb654403f298b61001e8",
+    "sourcePositionSHA256": "441a630c51a955efd957bfaad43b47049e3d6643fbcb2504dac88ec181ec5b51",
+    "uvSHA256": "1a2bc35ae52fefdf6a4e8d4cc412c849532b4bd40215d80d28c5a35b5183e68a",
+    "anisotropyMedian": 1.2805562140058817,
+    "anisotropyP95": 10.081436966855929
+  },
+  {
+    "mesh": "Classic_trousers_binding",
+    "triangles": 152,
+    "vertices": 304,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "722f8a61c5bbf97dd2fc3121e8b76a5e48167517442859e40533483c1d7accff",
+    "sourcePositionSHA256": "5fd0032360d2bfd363eeb0b8dcdccd7c93f24fa30a1a9284723121247a42c677",
+    "uvSHA256": "ea7ae3f87db6cd34252a5a437a2080a9428787fe9186af776f6e2a530509b10d",
+    "anisotropyMedian": 2.7704257976987847,
+    "anisotropyP95": 41.37911911395543
+  },
+  {
+    "mesh": "Classic_pocket_rear_L",
+    "triangles": 464,
+    "vertices": 316,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "e4b9448a1533f0b4c17d9e839b9538551aae0b2673de111c302f17d98a36dee6",
+    "sourcePositionSHA256": "1c4c8ad0c7c960f9e68a0bd3de647f13adee10a7eaa2316a763a859bf7e219e4",
+    "uvSHA256": "ab49c50f57828d2929838566ab1a7316d43bc057e3b0e2b91e0273737ac27ae1",
+    "anisotropyMedian": 1.232740263575721,
+    "anisotropyP95": 2.7558231901934565
+  },
+  {
+    "mesh": "Classic_pocket_front_L",
+    "triangles": 2048,
+    "vertices": 1282,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "cb7f8bc757ea8513b1ca245d2c936a690079962ddbcb7fb27fa7179ab94617b1",
+    "sourcePositionSHA256": "6d8bebc2fb046a69871e392cfef652052347c086496e52571baedd5d5ba050dd",
+    "uvSHA256": "f2bdfb038b40d179584fdec0b0f12d91c2a4d5a56e26f3d037a72f05eb0c8cf8",
+    "anisotropyMedian": 1.0864774493467253,
+    "anisotropyP95": 3.753244449558748
+  },
+  {
+    "mesh": "Classic_pocket_rear_R",
+    "triangles": 464,
+    "vertices": 316,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "f312aaa9bb87311e7c0226a066f8bf2342a3e2b740f0a06ca5a0fe9a271b19a4",
+    "sourcePositionSHA256": "3968f779c7fccda36d86cdbf82ec310c7a6f26a34606a6be6e6528b6a906e095",
+    "uvSHA256": "6632331015796e8694ef3e2bb8db5fefefeb4d8fd71fc0690c6cd8519bce8e34",
+    "anisotropyMedian": 1.2543977645831974,
+    "anisotropyP95": 2.7058371695345893
+  },
+  {
+    "mesh": "Classic_pocket_front_R",
+    "triangles": 2048,
+    "vertices": 1286,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "d8c2c6fb83e08738d20fd35e8da34cc7f2a09a3502e0f006e385fc11be22cedb",
+    "sourcePositionSHA256": "b48fec1b0db135295740c73a28117af4b50ba9f632423e1f22f3746ab8f9f433",
+    "uvSHA256": "b9d87e16b999ed9614861539181a80454f273f36dea7a71d09bdf2a9de792968",
+    "anisotropyMedian": 1.1599725962107266,
+    "anisotropyP95": 4.21523333731849
+  },
+  {
+    "mesh": "Classic_waistband",
+    "triangles": 7368,
+    "vertices": 4142,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "8ca7e3f4819428d58d82dcb570d39e211d62eea710cb9d460a0735317655a72d",
+    "sourcePositionSHA256": "c24d045044e1e169ae4700bca06536ed6e97d8aecc51659b6200387eb6c67ba2",
+    "uvSHA256": "e2f6fff0cde9bd34a38ae1af3c3e1baefa15bc1efaf155b644700caa012c84d5",
+    "anisotropyMedian": 1.206914596549969,
+    "anisotropyP95": 11.052245355599267
+  },
+  {
+    "mesh": "Classic_belt_loop_0",
+    "triangles": 384,
+    "vertices": 289,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+    "sourcePositionSHA256": "25286bf93780b34cd9f73b2d9157ce6bb93cf463fe9b88c307ae02abe79d2f14",
+    "uvSHA256": "6436183210a0d9efa0b5a53a958283c4bab83c6dd8397a0dd5066ed4c35cb62e",
+    "anisotropyMedian": 1.2461109388837186,
+    "anisotropyP95": 6.051682676037075
+  },
+  {
+    "mesh": "Classic_belt_loop_1",
+    "triangles": 384,
+    "vertices": 289,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+    "sourcePositionSHA256": "a4334583d92f3ca2d170cfb738108ea43f0a9ad0b9e98f3b10eec6da14adf9bb",
+    "uvSHA256": "116ab05052f35c374f2dab139446277fae8dd437b8a175001129e8a6cdd42c8d",
+    "anisotropyMedian": 1.669101761490113,
+    "anisotropyP95": 11.253078955509203
+  },
+  {
+    "mesh": "Classic_belt_loop_2",
+    "triangles": 384,
+    "vertices": 289,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+    "sourcePositionSHA256": "18f8062fcb8e011f9f27cc774c378073fb16c53a3d4153ce3c1555873cfd127f",
+    "uvSHA256": "d4fdc25bd096ec738f88a22e00460c54e9a2627a7cfc3eac2b158dc446feada9",
+    "anisotropyMedian": 1.7057604431355011,
+    "anisotropyP95": 12.987610474851818
+  },
+  {
+    "mesh": "Classic_belt_loop_3",
+    "triangles": 384,
+    "vertices": 289,
+    "geometryAndWeightsExact": true,
+    "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+    "sourcePositionSHA256": "1622ded06ca2c689dd4d9b9db84d0dbceb9010ee3b07e177ea5cee535fd125e1",
+    "uvSHA256": "413f24890269fab31cba9761bc21afcca08af3b530e819872b4f6cd3ef625d7a",
+    "anisotropyMedian": 1.2533092114073197,
+    "anisotropyP95": 6.029850575891953
+  }
+]

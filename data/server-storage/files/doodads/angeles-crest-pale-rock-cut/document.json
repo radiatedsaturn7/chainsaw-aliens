@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/42RQU+DMBiG/0vPQMoKbHCb8WBiFs1M9GA8fKMf0Axa0pbNZOG/+xU3j+qx7dPn7ff2wlzd4QCvaJ0ymlVpxI5KS1YxCzXG0hgJkkXMwQnl1hOwLjORcVFkQmwidgWqC1PhUg3DCKrVMegWe3RxbdH5eIQeY2vqY1xPnmwaBiT6dwis32PzJ3ZW0nc7VhUJ5/mmyFO+KkS5KouIdajaztNZlvCItdZMWj41jcOwRzud8gfz+XYV5EnKs3KTC7FehRHTG/Bw04iEpOdl9dhSFZyTRGIDU+/3U4+hhkHplxFR7sZuyThgBydlbCjH9L2SGNoMxL0FpZ/R1qip1ywnFQzQLpYRNPaOIjKCJ8L19/dQPupWaQyPyec5YpZyCXz/iH7K31p/F0Z1wfSveuZ5/gIw/CYhCgIAAA=="}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1795219946120,
+  "selectedDoodadId": "campaign-angeles-crest-pale-rock-cut",
+  "doodad": {
+    "id": "campaign-angeles-crest-pale-rock-cut",
+    "name": "angeles-crest-pale-rock-cut",
+    "artRef": "angeles-crest-pale-rock-cut",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 6.005865102639296,
+    "heightM": 4,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 5.104985337243401,
+    "hitboxHeightM": 3.6,
+    "weightKg": 1000,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

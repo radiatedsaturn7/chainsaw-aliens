@@ -1,3 +1,4 @@
+import {decodeModelAsset} from './ModelArchive.js';
 import {createModelDocument,addVertex,joinPolygon,validateModelDocument} from './ModelDocument.js';
 
 export function importOBJ(text,name='Imported OBJ'){
@@ -25,5 +26,5 @@ export async function importModelFiles(files){
   if(Array.from(files).some(f=>/\.(gltf|glb)$/i.test(f.name))){const {importGLTFFiles}=await import('./ModelGLTF.js');return importGLTFFiles(files);}
   const file=Array.from(files).find(f=>/\.(obj|json)$/i.test(f.name));
   if(!file)throw Error('Choose an OBJ or RTG model JSON file');
-  const text=await file.text();return /\.obj$/i.test(file.name)?importOBJ(text,file.name.replace(/\.obj$/i,'')):validateModelDocument(JSON.parse(text));
+  const text=await file.text();return /\.obj$/i.test(file.name)?importOBJ(text,file.name.replace(/\.obj$/i,'')):validateModelDocument(await decodeModelAsset(JSON.parse(text)));
 }

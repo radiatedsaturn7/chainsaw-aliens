@@ -1,3 +1,12 @@
+import {FROZEN_CORE_NAME,createFrozenCoreCampaign} from '../model3d/FrozenCoreCampaign.js';
+import {addAnimationLabRooms} from '../model3d/AnimationLabRooms.js';
+import {EDITOR_SCENERY_MODEL_NAMES,builtinSceneryModel} from '../model3d/SceneryCatalog.js';
+import {shooterBuiltins,shooterBuiltin} from '../shooter/shooterData.js';
+import {CREATURE_LAB_NAME,createCreatureLabLevel} from '../creatures/CreatureLabLevel.js';
+import {COMBAT_ARENA_NAME,createCombatTestLevel,LAB_SCENERY_TOUR_NAME,createAnimationLabSceneryTour} from '../combat/CombatTestArena.js';
+import {WEAPON_MODEL_NAMES,builtinWeaponModel} from '../characters/WeaponModels.js';
+import {BUNDLED_CHARACTER_MODELS,findBundledCharacter,loadBundledCharacter} from '../model3d/CharacterAssets.js';
+import {CAR_VERSIONS_FILE} from '../racing/CarVersions.js';
 import {invalidateProjectCarThumbnail} from './shared/carPreviewThumbnails.js';
 import { isSystemCarDocument, LEGACY_PROJECT_CAR_PRESET_NAMES } from '../racing/CarPresets.js';
 /**
@@ -29,7 +38,7 @@ import {
   restoreServerFileVersion
 } from './serverStorage.js';
 
-const FOLDERS = ['levels', 'art', 'music', 'actors', 'sfx', 'cutscenes', 'races', 'cars', 'tires', 'models', 'menus', 'doodads', 'items', 'fonts'];
+const FOLDERS = ['levels', 'art', 'music', 'actors', 'sfx', 'cutscenes', 'races', 'cars', 'tires', 'models', 'menus', 'doodads', 'items', 'spaceships', 'shooter-levels', 'fonts'];
 const parsedPayloadCache = new Map();
 const payloadMetadataCache = new Map();
 const LARGE_PARSED_PAYLOAD_LIMIT = 8 * 1024 * 1024;
@@ -52,6 +61,7 @@ function getCachedPayloadMeta(raw, key) {
       const parsed = parsedPayloadCache.get(key);
       const payload = parsed?.raw === raw ? parsed.payload : JSON.parse(raw);
       meta.updatedAt = Number(payload?.savedAt || meta.updatedAt);
+      meta.editableCharacter = Boolean(payload?.data?.characterPreset);
     } catch {}
   }
   // Keep only the latest raw value for each file; listing must not repeatedly
@@ -74,7 +84,7 @@ export function ensureProjectFileIndex(onlyFolder = null) {
     const cachedMeta = getCachedPayloadMeta(raw, `${folder}:${name}`);
     const serverMeta = index[folder][name];
     index[folder][name] = serverMeta
-      ? { ...serverMeta, size: Math.max(Number(serverMeta.size || 0), cachedMeta.size) }
+      ? { ...serverMeta, editableCharacter: cachedMeta.editableCharacter, size: Math.max(Number(serverMeta.size || 0), cachedMeta.size) }
       : cachedMeta;
   });
   return index;
@@ -132,6 +142,7 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
       updatedAt: Number(meta?.updatedAt || 0),
       size: Number(meta?.size || 0),
       deleted: Boolean(meta?.deleted),
+      editableCharacter: meta?.editableCharacter === true,
       versionCount: Number(meta?.versionCount || 0)
     }));
   listCachedProjectFiles(folder).forEach(({ name, raw }) => {
@@ -143,8 +154,17 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
       listed.push({ name, updatedAt: cachedMeta.updatedAt, size: cachedMeta.size });
     }
   });
+  if(folder==='levels'&&!listed.some(e=>e.name===CREATURE_LAB_NAME))listed.push({name:CREATURE_LAB_NAME,updatedAt:0,size:0,bundled:true});
+  if(folder==='levels')for(const name of [COMBAT_ARENA_NAME,LAB_SCENERY_TOUR_NAME,FROZEN_CORE_NAME]){
+    if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
+  }
+  if(folder==='models')for(const name of EDITOR_SCENERY_MODEL_NAMES)if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
+  if(folder==='models')for(const name of WEAPON_MODEL_NAMES)if(!listed.some(e=>e.name===name))listed.push({name,updatedAt:0,size:0,bundled:true});
+  if(folder==='models')for(const asset of BUNDLED_CHARACTER_MODELS)if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:asset.size,bundled:true,editableCharacter:true});
+  for(const asset of shooterBuiltins(folder))if(!listed.some(e=>e.name===asset.name))listed.push({name:asset.name,updatedAt:0,size:0,bundled:true});
   listed.sort((a, b) => b.updatedAt - a.updatedAt || a.name.localeCompare(b.name));
   return listed.filter((entry) => {
+    if (folder==='cars'&&entry.name===CAR_VERSIONS_FILE)return false;
     if (entry.deleted && !includeDeleted) return false;
     // Async preload callers filter system documents after hydration, avoiding
     // synchronous network reads just to enumerate the manifest.
@@ -165,9 +185,14 @@ export function listProjectFiles(folder, { includeDeleted = false, includeSystem
 export function projectFileExists(folder, name) {
   const clean = sanitizeProjectFileName(name);
   if (!clean) return false;
+  if(folder==='levels'&&clean===CREATURE_LAB_NAME)return true;
+  if(folder==='levels'&&(clean===COMBAT_ARENA_NAME||clean===LAB_SCENERY_TOUR_NAME||clean===FROZEN_CORE_NAME))return true;
   const index = ensureProjectFileIndex();
   return Boolean(index?.[folder]?.[clean] && !index[folder][clean].deleted);
 }
+
+// Stable cache token lets heavy model consumers avoid reparsing documents evicted by another large asset.
+export function projectFileCacheToken(folder,name){return readCachedProjectFile(folder,sanitizeProjectFileName(name),{allowSyncFetch:false});}
 
 export function loadProjectFile(folder, name, options = {}) {
   assertFolder(folder);
@@ -175,11 +200,17 @@ export function loadProjectFile(folder, name, options = {}) {
   if (!clean) return null;
   try {
     const raw = readCachedProjectFile(folder, clean, options);
-    if (!raw) return null;
+    if(!raw&&shooterBuiltin(folder,clean)&&!ensureProjectFileIndex(folder)[folder]?.[clean])return {folder,name:clean,data:shooterBuiltin(folder,clean)};
+    if(!raw&&folder==='models'&&builtinSceneryModel(clean))return {folder,name:clean,data:structuredClone(builtinSceneryModel(clean))};
+    if(!raw&&folder==='levels'&&clean===CREATURE_LAB_NAME)return {folder,name:clean,data:createCreatureLabLevel()};
+    if(!raw&&folder==='levels'&&clean===LAB_SCENERY_TOUR_NAME)return {folder,name:clean,data:createAnimationLabSceneryTour()};
+    if(!raw&&folder==='levels'&&clean===FROZEN_CORE_NAME)return {folder,name:clean,data:createFrozenCoreCampaign()};
+    if (!raw) return folder==='levels'&&clean===COMBAT_ARENA_NAME?{folder,name:clean,data:createCombatTestLevel()}:null;
     const cacheKey = `${folder}:${clean}`;
     const cached = parsedPayloadCache.get(cacheKey);
     if (cached?.raw === raw) return cached.payload;
     const payload = JSON.parse(raw);
+    if(folder==='levels'&&clean===COMBAT_ARENA_NAME&&payload.data?.combatTest?.rooms?.some(r=>r.id==='dock'))addAnimationLabRooms(payload.data);
     cacheParsedPayload(cacheKey, raw, payload);
     return payload;
   } catch (error) {
@@ -196,6 +227,12 @@ export async function hydrateProjectFilePayload(folder, name, options = {}) {
     const cached = loadProjectFile(folder, clean, {allowSyncFetch:false});
     if (cached) return cached;
   }
+  if(folder==='levels'&&clean===CREATURE_LAB_NAME)return loadProjectFile(folder,clean,{allowSyncFetch:false});
+  if(folder==='levels'&&(clean===COMBAT_ARENA_NAME||clean===LAB_SCENERY_TOUR_NAME||clean===FROZEN_CORE_NAME))return loadProjectFile(folder,clean,{allowSyncFetch:false});
+  if(folder==='models'&&builtinSceneryModel(clean)&&!ensureProjectFileIndex(folder)[folder]?.[clean])return {folder,name:clean,data:structuredClone(builtinSceneryModel(clean))};
+  if(folder==='models'&&builtinWeaponModel(clean))return {folder,name:clean,data:structuredClone(builtinWeaponModel(clean))};
+  if(folder==='models'&&findBundledCharacter(clean))return {folder,name:clean,data:await loadBundledCharacter(clean)};
+  if(shooterBuiltin(folder,clean)&&!ensureProjectFileIndex(folder)[folder]?.[clean])return {folder,name:clean,data:shooterBuiltin(folder,clean)};
   const payload = await hydrateProjectFile(folder, clean, options);
   if (!payload) return null;
   const raw = readCachedProjectFile(folder, clean, {allowSyncFetch:false}) || JSON.stringify(payload);
@@ -218,7 +255,7 @@ export function saveProjectFile(folder, name, dataObj, options = {}) {
   };
   const raw = JSON.stringify(payload);
   cacheParsedPayload(`${folder}:${clean}`, raw, payload);
-  upsertCachedProjectFile(folder, clean, raw);
+  upsertCachedProjectFile(folder, clean, raw, {savedAt});
   const index = ensureProjectFileIndex();
   index[folder][clean] = { updatedAt: savedAt, size: raw.length };
   saveIndex(index);
@@ -226,6 +263,7 @@ export function saveProjectFile(folder, name, dataObj, options = {}) {
     savedAt,
     version: 1,
     createVersion: options.createVersion !== false,
+    serializedPayload: options.createVersion===false?raw.slice(0,-1)+',"createVersion":false}':raw,
     timeoutMs: getProjectFileSaveTimeoutMs(raw.length, options)
   });
   return { ...payload, syncPromise };

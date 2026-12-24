@@ -1,0 +1,5140 @@
+{
+  "sourceCommit": "96f1663bca5b834623a6d2f4154619b4c197496d",
+  "resolution": 2048,
+  "padding": 8,
+  "texelsPerMeter": 1918.1373596191406,
+  "islands": [
+    {
+      "name": "right_rear_leg",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.1528137497549713,
+      "areaUV": 0.15935452050716392,
+      "size": [
+        0.2932858241670575,
+        0.7725291340205386
+      ],
+      "grainAspect": 0.9,
+      "rotated180": false,
+      "packX": 0,
+      "packingQuarterTurn": false,
+      "id": 0,
+      "pixelOrigin": [
+        8.0,
+        8
+      ]
+    },
+    {
+      "name": "right_front_leg",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.15123653098909146,
+      "areaUV": 0.1555823438169741,
+      "size": [
+        0.28792239969014766,
+        0.7777930229282081
+      ],
+      "grainAspect": 0.9,
+      "rotated180": true,
+      "packX": 0.2485935407024275,
+      "packingQuarterTurn": false,
+      "id": 1,
+      "pixelOrigin": [
+        484.83655778132766,
+        8
+      ]
+    },
+    {
+      "name": "left_rear_leg",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.1517001104365893,
+      "areaUV": 0.15756253665026568,
+      "size": [
+        0.2902881609090536,
+        0.7740736977917027
+      ],
+      "grainAspect": 0.9,
+      "rotated180": false,
+      "packX": 0.472154669579762,
+      "packingQuarterTurn": false,
+      "id": 2,
+      "pixelOrigin": [
+        913.6575112395724,
+        8
+      ]
+    },
+    {
+      "name": "left_front_leg",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.15112659789504493,
+      "areaUV": 0.15536056909493628,
+      "size": [
+        0.2861970140620329,
+        0.7780650284008142
+      ],
+      "grainAspect": 0.9,
+      "rotated180": true,
+      "packX": 0.7245406874520894,
+      "packingQuarterTurn": false,
+      "id": 3,
+      "pixelOrigin": [
+        1397.7685611659879,
+        8
+      ]
+    },
+    {
+      "name": "Classic_waistband_front",
+      "mesh": "Classic_waistband",
+      "material": "M20",
+      "area3d": 0.0499131017776089,
+      "areaUV": 3.9200000762939506,
+      "size": [
+        0.9027224203839666,
+        0.055291749324646935
+      ],
+      "packingQuarterTurn": false,
+      "id": 4,
+      "pixelOrigin": [
+        4,
+        1512
+      ]
+    },
+    {
+      "name": "Classic_waistband_back",
+      "mesh": "Classic_waistband",
+      "material": "M20",
+      "area3d": 0.04959421229933809,
+      "areaUV": 3.9200000762939506,
+      "size": [
+        0.038580387836349275,
+        0.6298838707831704
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 5,
+      "pixelOrigin": [
+        1956,
+        4
+      ]
+    },
+    {
+      "name": "right_rear_crotch_gusset",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.01185043547929058,
+      "areaUV": 0.009813581613308527,
+      "parameterization": "least-squares conformal, two boundary pins",
+      "size": [
+        0.08838540607173861,
+        0.25810962447928615
+      ],
+      "packingQuarterTurn": false,
+      "id": 6,
+      "pixelOrigin": [
+        1792,
+        1224
+      ]
+    },
+    {
+      "name": "left_front_crotch_gusset",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.01112193671847313,
+      "areaUV": 0.009256616345893367,
+      "parameterization": "least-squares conformal, two boundary pins",
+      "size": [
+        0.2288489278681895,
+        0.098341319341221
+      ],
+      "packingQuarterTurn": true,
+      "id": 7,
+      "pixelOrigin": [
+        4,
+        1628
+      ]
+    },
+    {
+      "name": "Classic_pocket_rear_L_front",
+      "mesh": "Classic_pocket_rear_L",
+      "material": "M16",
+      "area3d": 0.01696692799782529,
+      "areaUV": 0.714229302240669,
+      "size": [
+        0.1464220195245401,
+        0.1464220195245401
+      ],
+      "packingQuarterTurn": false,
+      "id": 8,
+      "pixelOrigin": [
+        452,
+        1628
+      ]
+    },
+    {
+      "name": "left_rear_crotch_gusset",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.012315595440041523,
+      "areaUV": 0.010087222240821902,
+      "parameterization": "least-squares conformal, two boundary pins",
+      "size": [
+        0.25599131357424587,
+        0.08369446480539787
+      ],
+      "packingQuarterTurn": true,
+      "id": 9,
+      "pixelOrigin": [
+        744,
+        1628
+      ]
+    },
+    {
+      "name": "Classic_pocket_rear_R_front",
+      "mesh": "Classic_pocket_rear_R",
+      "material": "M18",
+      "area3d": 0.016924158957758964,
+      "areaUV": 0.7142293031317442,
+      "size": [
+        0.14623735781949712,
+        0.14623735781949712
+      ],
+      "packingQuarterTurn": false,
+      "id": 10,
+      "pixelOrigin": [
+        1244,
+        1628
+      ]
+    },
+    {
+      "name": "right_front_crotch_gusset",
+      "mesh": "Classic_trousers",
+      "material": "M01",
+      "area3d": 0.011094090643322176,
+      "areaUV": 0.009378309878898589,
+      "parameterization": "least-squares conformal, two boundary pins",
+      "size": [
+        0.2259775501774715,
+        0.09112597543251337
+      ],
+      "packingQuarterTurn": true,
+      "id": 11,
+      "pixelOrigin": [
+        1536,
+        1728
+      ]
+    },
+    {
+      "name": "Classic_patch_R_front",
+      "mesh": "Classic_patch_R",
+      "material": "M04",
+      "area3d": 0.011162687004773044,
+      "areaUV": 0.006209401143416848,
+      "parameterization": "least-squares conformal, two boundary pins",
+      "boundaryUntangleIterations": 0,
+      "boundaryUntangleMaxTravel": 0.0,
+      "size": [
+        0.13603296345939836,
+        0.12258325487054803
+      ],
+      "packingQuarterTurn": true,
+      "id": 12,
+      "pixelOrigin": [
+        744,
+        1800
+      ]
+    },
+    {
+      "name": "Classic_patch_L_front",
+      "mesh": "Classic_patch_L",
+      "material": "M03",
+      "area3d": 0.010547349774233524,
+      "areaUV": 0.005594306772422343,
+      "parameterization": "least-squares conformal, two boundary pins",
+      "boundaryUntangleIterations": 9,
+      "boundaryUntangleMaxTravel": 0.00017883488180920563,
+      "size": [
+        0.09844307047274686,
+        0.1622889382551249
+      ],
+      "packingQuarterTurn": false,
+      "id": 13,
+      "pixelOrigin": [
+        428,
+        1188
+      ]
+    },
+    {
+      "name": "Classic_pocket_rear_L_back",
+      "mesh": "Classic_pocket_rear_L",
+      "material": "M16",
+      "area3d": 0.01681402976116014,
+      "areaUV": 0.714229302240669,
+      "size": [
+        0.10203254750161556,
+        0.10203254750161556
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": false,
+      "id": 14,
+      "pixelOrigin": [
+        1016,
+        1800
+      ]
+    },
+    {
+      "name": "Classic_pocket_rear_R_back",
+      "mesh": "Classic_pocket_rear_R",
+      "material": "M18",
+      "area3d": 0.01678065403739274,
+      "areaUV": 0.7142293031317442,
+      "size": [
+        0.10193123021137963,
+        0.10193123021137963
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": false,
+      "id": 15,
+      "pixelOrigin": [
+        4,
+        1828
+      ]
+    },
+    {
+      "name": "Classic_patch_R_back",
+      "mesh": "Classic_patch_R",
+      "material": "M04",
+      "area3d": 0.011189259366446415,
+      "areaUV": 0.006209401143416848,
+      "size": [
+        0.08591034941073858,
+        0.09533634454817361
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": false,
+      "id": 16,
+      "pixelOrigin": [
+        1328,
+        4
+      ]
+    },
+    {
+      "name": "Classic_patch_L_back",
+      "mesh": "Classic_patch_L",
+      "material": "M03",
+      "area3d": 0.010528207350109479,
+      "areaUV": 0.005594306772422343,
+      "size": [
+        0.06884758828999248,
+        0.11349912138409028
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": false,
+      "id": 17,
+      "pixelOrigin": [
+        4,
+        4
+      ]
+    },
+    {
+      "name": "Classic_pocket_front_L_front",
+      "mesh": "Classic_pocket_front_L",
+      "material": "M17",
+      "area3d": 0.0012164289904667016,
+      "areaUV": 0.00030450739294936134,
+      "boundaryUntangleIterations": 18,
+      "boundaryUntangleMaxTravel": 3.2117784518090334e-05,
+      "size": [
+        0.005990504128193596,
+        0.31989766577427403
+      ],
+      "packingQuarterTurn": true,
+      "id": 18,
+      "pixelOrigin": [
+        1892,
+        4
+      ]
+    },
+    {
+      "name": "Classic_pocket_front_R_front",
+      "mesh": "Classic_pocket_front_R",
+      "material": "M19",
+      "area3d": 0.0011445836796639575,
+      "areaUV": 0.0003049682501154301,
+      "boundaryUntangleIterations": 18,
+      "boundaryUntangleMaxTravel": 3.211797544719813e-05,
+      "size": [
+        0.005806512589849418,
+        0.31007237187930614
+      ],
+      "packingQuarterTurn": true,
+      "id": 19,
+      "pixelOrigin": [
+        1912,
+        4
+      ]
+    },
+    {
+      "name": "Classic_pocket_front_L_back",
+      "mesh": "Classic_pocket_front_L",
+      "material": "M17",
+      "area3d": 0.001842965819595291,
+      "areaUV": 0.00030450739294936134,
+      "size": [
+        0.005161508789068511,
+        0.2756286579831325
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 20,
+      "pixelOrigin": [
+        1932,
+        4
+      ]
+    },
+    {
+      "name": "Classic_pocket_front_R_back",
+      "mesh": "Classic_pocket_front_R",
+      "material": "M19",
+      "area3d": 0.0017632555616031184,
+      "areaUV": 0.0003049682501154301,
+      "size": [
+        0.005044838510415859,
+        0.2693983726836761
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 21,
+      "pixelOrigin": [
+        496,
+        428
+      ]
+    },
+    {
+      "name": "Classic_waistband_thickness",
+      "mesh": "Classic_waistband",
+      "material": "M20",
+      "area3d": 0.0018674087249619655,
+      "areaUV": 0.15601310037054278,
+      "size": [
+        0.001914596262368227,
+        0.23896167907993615
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 22,
+      "pixelOrigin": [
+        1480,
+        196
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_2_front",
+      "mesh": "Classic_belt_loop_2",
+      "material": "M21",
+      "area3d": 0.0004177326266011799,
+      "areaUV": 4.0,
+      "size": [
+        0.010219254212039886,
+        0.040877016848159545
+      ],
+      "packingQuarterTurn": true,
+      "id": 23,
+      "pixelOrigin": [
+        892,
+        4
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_1_front",
+      "mesh": "Classic_belt_loop_1",
+      "material": "M21",
+      "area3d": 0.00041698787431589313,
+      "areaUV": 4.0,
+      "size": [
+        0.010210140477925525,
+        0.0408405619117021
+      ],
+      "packingQuarterTurn": true,
+      "id": 24,
+      "pixelOrigin": [
+        1504,
+        4
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_3_front",
+      "mesh": "Classic_belt_loop_3",
+      "material": "M21",
+      "area3d": 0.0003634086091955627,
+      "areaUV": 4.0,
+      "size": [
+        0.009531639538866894,
+        0.038126558155467574
+      ],
+      "packingQuarterTurn": true,
+      "id": 25,
+      "pixelOrigin": [
+        1856,
+        4
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_0_front",
+      "mesh": "Classic_belt_loop_0",
+      "material": "M21",
+      "area3d": 0.00035766605944347675,
+      "areaUV": 4.0,
+      "size": [
+        0.009456030608075948,
+        0.03782412243230379
+      ],
+      "packingQuarterTurn": true,
+      "id": 26,
+      "pixelOrigin": [
+        1860,
+        88
+      ]
+    },
+    {
+      "name": "Classic_pocket_front_R_thickness",
+      "mesh": "Classic_pocket_front_R",
+      "material": "M19",
+      "area3d": 0.0006428332583446584,
+      "areaUV": 0.16480966196107652,
+      "size": [
+        0.0010929388989929889,
+        0.2781772361021713
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 27,
+      "pixelOrigin": [
+        968,
+        408
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_1_back",
+      "mesh": "Classic_belt_loop_1",
+      "material": "M21",
+      "area3d": 0.00041979980073190645,
+      "areaUV": 4.0,
+      "size": [
+        0.0071711558057023506,
+        0.028684623222809402
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 28,
+      "pixelOrigin": [
+        148,
+        4
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_2_back",
+      "mesh": "Classic_belt_loop_2",
+      "material": "M21",
+      "area3d": 0.000419469107377668,
+      "areaUV": 4.0,
+      "size": [
+        0.007168330743887612,
+        0.028673322975550447
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 29,
+      "pixelOrigin": [
+        148,
+        68
+      ]
+    },
+    {
+      "name": "Classic_pocket_rear_R_thickness",
+      "mesh": "Classic_pocket_rear_R",
+      "material": "M18",
+      "area3d": 0.00040291196516979266,
+      "areaUV": 0.15707963267948966,
+      "size": [
+        0.0008863049860931705,
+        0.22275273865202463
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 30,
+      "pixelOrigin": [
+        516,
+        404
+      ]
+    },
+    {
+      "name": "Classic_pocket_rear_L_thickness",
+      "mesh": "Classic_pocket_rear_L",
+      "material": "M16",
+      "area3d": 0.00040179411657466943,
+      "areaUV": 0.15707963267948963,
+      "size": [
+        0.0008850746392461619,
+        0.2224435187627503
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 31,
+      "pixelOrigin": [
+        4,
+        436
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_3_back",
+      "mesh": "Classic_belt_loop_3",
+      "material": "M21",
+      "area3d": 0.00036225673724253344,
+      "areaUV": 4.0,
+      "size": [
+        0.006661565154842393,
+        0.02664626061936957
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 32,
+      "pixelOrigin": [
+        568,
+        4
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_0_back",
+      "mesh": "Classic_belt_loop_0",
+      "material": "M21",
+      "area3d": 0.00035659106340401285,
+      "areaUV": 4.0,
+      "size": [
+        0.006609266620964203,
+        0.02643706648385681
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 33,
+      "pixelOrigin": [
+        556,
+        92
+      ]
+    },
+    {
+      "name": "Classic_pocket_front_L_thickness",
+      "mesh": "Classic_pocket_front_L",
+      "material": "M17",
+      "area3d": 0.0006286931365442367,
+      "areaUV": 0.16480965947263182,
+      "size": [
+        0.0010808516185733983,
+        0.14250782975801968
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 34,
+      "pixelOrigin": [
+        1492,
+        196
+      ]
+    },
+    {
+      "name": "Classic_patch_R_thickness",
+      "mesh": "Classic_patch_R",
+      "material": "M04",
+      "area3d": 0.001604106981398895,
+      "areaUV": 1.1983437058944362,
+      "size": [
+        0.0006402712682559821,
+        0.18973807873632784
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 35,
+      "pixelOrigin": [
+        944,
+        308
+      ]
+    },
+    {
+      "name": "Classic_patch_L_thickness",
+      "mesh": "Classic_patch_L",
+      "material": "M03",
+      "area3d": 0.0019048286392498771,
+      "areaUV": 1.4069228574893338,
+      "size": [
+        0.0006439184396803748,
+        0.18048638361035124
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 36,
+      "pixelOrigin": [
+        956,
+        372
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_15",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.426263275363415e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.008016397741731266,
+        0.008016397741731266
+      ],
+      "packingQuarterTurn": false,
+      "id": 37,
+      "pixelOrigin": [
+        896,
+        92
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_26",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.409975053544695e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.008006231981116146,
+        0.008006231981116146
+      ],
+      "packingQuarterTurn": false,
+      "id": 38,
+      "pixelOrigin": [
+        1504,
+        92
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_22",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.256442859667384e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.007909767923060312,
+        0.007909767923060312
+      ],
+      "packingQuarterTurn": false,
+      "id": 39,
+      "pixelOrigin": [
+        920,
+        108
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_19",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.019999735199644e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.007758865725864602,
+        0.007758865725864602
+      ],
+      "packingQuarterTurn": false,
+      "id": 40,
+      "pixelOrigin": [
+        1504,
+        116
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_12",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.587136113813058e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.007474714786406942,
+        0.007474714786406942
+      ],
+      "packingQuarterTurn": false,
+      "id": 41,
+      "pixelOrigin": [
+        904,
+        132
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_23",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.3444834994024585e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.007310597444397044,
+        0.007310597444397044
+      ],
+      "packingQuarterTurn": false,
+      "id": 42,
+      "pixelOrigin": [
+        1504,
+        140
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_10",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.8475682827228265e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0069624480484401655,
+        0.0069624480484401655
+      ],
+      "packingQuarterTurn": false,
+      "id": 43,
+      "pixelOrigin": [
+        904,
+        156
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_30",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.363843053317903e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.006605939034927512,
+        0.006605939034927512
+      ],
+      "packingQuarterTurn": false,
+      "id": 44,
+      "pixelOrigin": [
+        1504,
+        164
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_14",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.2964858485018524e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.006554758461226357,
+        0.006554758461226357
+      ],
+      "packingQuarterTurn": false,
+      "id": 45,
+      "pixelOrigin": [
+        1864,
+        172
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_35",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.056209835306373e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.006368838069307755,
+        0.006368838069307755
+      ],
+      "packingQuarterTurn": false,
+      "id": 46,
+      "pixelOrigin": [
+        1504,
+        188
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_48",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.928617618937063e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.006267868552336642,
+        0.006267868552336642
+      ],
+      "packingQuarterTurn": false,
+      "id": 47,
+      "pixelOrigin": [
+        1332,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_0",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.663315999941415e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0060525333538456565,
+        0.0060525333538456565
+      ],
+      "packingQuarterTurn": false,
+      "id": 48,
+      "pixelOrigin": [
+        920,
+        52
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_51",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.5900870006082616e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0059917334725505455,
+        0.0059917334725505455
+      ],
+      "packingQuarterTurn": false,
+      "id": 49,
+      "pixelOrigin": [
+        564,
+        64
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_43",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.562381156196068e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005968568635942849,
+        0.005968568635942849
+      ],
+      "packingQuarterTurn": false,
+      "id": 50,
+      "pixelOrigin": [
+        920,
+        72
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_8",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.526357230068969e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005938313927428365,
+        0.005938313927428365
+      ],
+      "packingQuarterTurn": false,
+      "id": 51,
+      "pixelOrigin": [
+        1356,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_47",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.4539188017589686e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005877005021062147,
+        0.005877005021062147
+      ],
+      "packingQuarterTurn": false,
+      "id": 52,
+      "pixelOrigin": [
+        1376,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_44",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.445728793536439e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005870033043805153,
+        0.005870033043805153
+      ],
+      "packingQuarterTurn": false,
+      "id": 53,
+      "pixelOrigin": [
+        1396,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_27",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.421560020791589e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005849410244453358,
+        0.005849410244453358
+      ],
+      "packingQuarterTurn": false,
+      "id": 54,
+      "pixelOrigin": [
+        1416,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_4",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.359453072379869e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005796078909383368,
+        0.005796078909383368
+      ],
+      "packingQuarterTurn": false,
+      "id": 55,
+      "pixelOrigin": [
+        1436,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_40",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.0112104553917328e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005487449731333976,
+        0.005487449731333976
+      ],
+      "packingQuarterTurn": false,
+      "id": 56,
+      "pixelOrigin": [
+        1456,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_55",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.71045127831278e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005206199456717712,
+        0.005206199456717712
+      ],
+      "packingQuarterTurn": false,
+      "id": 57,
+      "pixelOrigin": [
+        1864,
+        196
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_38",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.7061005557823916e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0052020193730727225,
+        0.0052020193730727225
+      ],
+      "packingQuarterTurn": false,
+      "id": 58,
+      "pixelOrigin": [
+        1504,
+        212
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_5",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.566654323517639e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.00506621586938184,
+        0.00506621586938184
+      ],
+      "packingQuarterTurn": false,
+      "id": 59,
+      "pixelOrigin": [
+        1356,
+        216
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_56",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.530848210243414e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.005030753631657402,
+        0.005030753631657402
+      ],
+      "packingQuarterTurn": false,
+      "id": 60,
+      "pixelOrigin": [
+        1376,
+        216
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_37",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.5222440613532622e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.00502219480043662,
+        0.00502219480043662
+      ],
+      "packingQuarterTurn": false,
+      "id": 61,
+      "pixelOrigin": [
+        1396,
+        216
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_32",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.4934021621888086e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0049933978032886675,
+        0.0049933978032886675
+      ],
+      "packingQuarterTurn": false,
+      "id": 62,
+      "pixelOrigin": [
+        1416,
+        216
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_68",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.1778972798059457e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.004666794702797569,
+        0.004666794702797569
+      ],
+      "packingQuarterTurn": false,
+      "id": 63,
+      "pixelOrigin": [
+        1436,
+        216
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_52",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.163209663512314e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.004651031781779516,
+        0.004651031781779516
+      ],
+      "packingQuarterTurn": false,
+      "id": 64,
+      "pixelOrigin": [
+        1456,
+        216
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_1_thickness",
+      "mesh": "Classic_belt_loop_1",
+      "material": "M21",
+      "area3d": 3.948482163097748e-05,
+      "areaUV": 0.11071487177940917,
+      "size": [
+        0.00033048378673440805,
+        0.06229472619212113
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 65,
+      "pixelOrigin": [
+        1876,
+        216
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_2_thickness",
+      "mesh": "Classic_belt_loop_2",
+      "material": "M21",
+      "area3d": 3.91459648851647e-05,
+      "areaUV": 0.11071487177940917,
+      "size": [
+        0.062026845120666314,
+        0.0003290626335116485
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": false,
+      "id": 66,
+      "pixelOrigin": [
+        4,
+        232
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_0_thickness",
+      "mesh": "Classic_belt_loop_0",
+      "material": "M21",
+      "area3d": 3.69921350886829e-05,
+      "areaUV": 0.11071487177940917,
+      "size": [
+        0.06029633153968297,
+        0.0003198819738282766
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": false,
+      "id": 67,
+      "pixelOrigin": [
+        1340,
+        236
+      ]
+    },
+    {
+      "name": "Classic_belt_loop_3_thickness",
+      "mesh": "Classic_belt_loop_3",
+      "material": "M21",
+      "area3d": 3.6931110881438955e-05,
+      "areaUV": 0.11071487177940917,
+      "size": [
+        0.0003196180177062726,
+        0.060246576982857514
+      ],
+      "densityScale": 0.7,
+      "packingQuarterTurn": true,
+      "id": 68,
+      "pixelOrigin": [
+        1464,
+        236
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_63",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.8175185572752567e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.004263236513818177,
+        0.004263236513818177
+      ],
+      "packingQuarterTurn": false,
+      "id": 69,
+      "pixelOrigin": [
+        132,
+        232
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_71",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.7363350303893856e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.00416693536113699,
+        0.00416693536113699
+      ],
+      "packingQuarterTurn": false,
+      "id": 70,
+      "pixelOrigin": [
+        920,
+        4
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_59",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.607954528125238e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.004009930832477336,
+        0.004009930832477336
+      ],
+      "packingQuarterTurn": false,
+      "id": 71,
+      "pixelOrigin": [
+        1312,
+        4
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_73",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.5676727849421644e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.003959384781682836,
+        0.003959384781682836
+      ],
+      "packingQuarterTurn": false,
+      "id": 72,
+      "pixelOrigin": [
+        1532,
+        4
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_60",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.438805453360831e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0037931589122535206,
+        0.0037931589122535206
+      ],
+      "packingQuarterTurn": false,
+      "id": 73,
+      "pixelOrigin": [
+        1312,
+        20
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_11",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.3614601193779586e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0036897969041370807,
+        0.0036897969041370807
+      ],
+      "packingQuarterTurn": false,
+      "id": 74,
+      "pixelOrigin": [
+        1532,
+        20
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_66",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.234081777218975e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0035129500099189783,
+        0.0035129500099189783
+      ],
+      "packingQuarterTurn": false,
+      "id": 75,
+      "pixelOrigin": [
+        1312,
+        64
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_74",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.1823170686893146e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.003438483777320048,
+        0.003438483777320048
+      ],
+      "packingQuarterTurn": false,
+      "id": 76,
+      "pixelOrigin": [
+        920,
+        92
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_50",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.0523959330251847e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.0032440652475330773,
+        0.0032440652475330773
+      ],
+      "packingQuarterTurn": false,
+      "id": 77,
+      "pixelOrigin": [
+        900,
+        116
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_18",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.0450417505415458e-05,
+      "areaUV": 1.0,
+      "size": [
+        0.003232710550825028,
+        0.003232710550825028
+      ],
+      "packingQuarterTurn": false,
+      "id": 78,
+      "pixelOrigin": [
+        148,
+        132
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_49",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 9.871686980810333e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.003141924088963693,
+        0.003141924088963693
+      ],
+      "packingQuarterTurn": false,
+      "id": 79,
+      "pixelOrigin": [
+        148,
+        148
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_57",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 9.508251449612738e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.003083545272833324,
+        0.003083545272833324
+      ],
+      "packingQuarterTurn": false,
+      "id": 80,
+      "pixelOrigin": [
+        560,
+        152
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_45",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 9.156683646930521e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0030260012635374956,
+        0.0030260012635374956
+      ],
+      "packingQuarterTurn": false,
+      "id": 81,
+      "pixelOrigin": [
+        908,
+        180
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_46",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 8.988663439563352e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0029981099778966336,
+        0.0029981099778966336
+      ],
+      "packingQuarterTurn": false,
+      "id": 82,
+      "pixelOrigin": [
+        1336,
+        220
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_65",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 8.823795084775904e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.002970487348024883,
+        0.002970487348024883
+      ],
+      "packingQuarterTurn": false,
+      "id": 83,
+      "pixelOrigin": [
+        1504,
+        232
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_58",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 7.657700458268426e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0027672550403366196,
+        0.0027672550403366196
+      ],
+      "packingQuarterTurn": false,
+      "id": 84,
+      "pixelOrigin": [
+        4,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_39",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 7.471430079573783e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0027333916806000897,
+        0.0027333916806000897
+      ],
+      "packingQuarterTurn": false,
+      "id": 85,
+      "pixelOrigin": [
+        20,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_54",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 7.305753451190114e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0027029157314259937,
+        0.0027029157314259937
+      ],
+      "packingQuarterTurn": false,
+      "id": 86,
+      "pixelOrigin": [
+        36,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_1",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 7.290090489104797e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0027000167571896282,
+        0.0027000167571896282
+      ],
+      "packingQuarterTurn": false,
+      "id": 87,
+      "pixelOrigin": [
+        52,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_36",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.874566827022655e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.002621939516278485,
+        0.002621939516278485
+      ],
+      "packingQuarterTurn": false,
+      "id": 88,
+      "pixelOrigin": [
+        68,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_31",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.7980447575431595e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0026073060345005836,
+        0.0026073060345005836
+      ],
+      "packingQuarterTurn": false,
+      "id": 89,
+      "pixelOrigin": [
+        84,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_53",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.63576756189026e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.00257599836216762,
+        0.00257599836216762
+      ],
+      "packingQuarterTurn": false,
+      "id": 90,
+      "pixelOrigin": [
+        100,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_67",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.468380015918603e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0025433010077296403,
+        0.0025433010077296403
+      ],
+      "packingQuarterTurn": false,
+      "id": 91,
+      "pixelOrigin": [
+        116,
+        244
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_29",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.439472757773258e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0025376116246922536,
+        0.0025376116246922536
+      ],
+      "packingQuarterTurn": false,
+      "id": 92,
+      "pixelOrigin": [
+        1340,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_25",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.982352994283774e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0024458849102694455,
+        0.0024458849102694455
+      ],
+      "packingQuarterTurn": false,
+      "id": 93,
+      "pixelOrigin": [
+        1356,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_28",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.408521870797094e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0023256228995254358,
+        0.0023256228995254358
+      ],
+      "packingQuarterTurn": false,
+      "id": 94,
+      "pixelOrigin": [
+        1372,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_62",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.133153375458889e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.002265646348276555,
+        0.002265646348276555
+      ],
+      "packingQuarterTurn": false,
+      "id": 95,
+      "pixelOrigin": [
+        1388,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_72",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.028123935904409e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.002242347862376489,
+        0.002242347862376489
+      ],
+      "packingQuarterTurn": false,
+      "id": 96,
+      "pixelOrigin": [
+        1404,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_24",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.990729042052647e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0022339939664315672,
+        0.0022339939664315672
+      ],
+      "packingQuarterTurn": false,
+      "id": 97,
+      "pixelOrigin": [
+        1420,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_64",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.79781119680818e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0021903906493610176,
+        0.0021903906493610176
+      ],
+      "packingQuarterTurn": false,
+      "id": 98,
+      "pixelOrigin": [
+        1436,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_7",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.549388474730788e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0021329295522193857,
+        0.0021329295522193857
+      ],
+      "packingQuarterTurn": false,
+      "id": 99,
+      "pixelOrigin": [
+        1504,
+        248
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_42",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.374938668352148e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0020916354052157725,
+        0.0020916354052157725
+      ],
+      "packingQuarterTurn": false,
+      "id": 100,
+      "pixelOrigin": [
+        4,
+        260
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_75",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 4.343395768130231e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0020840815166711284,
+        0.0020840815166711284
+      ],
+      "packingQuarterTurn": false,
+      "id": 101,
+      "pixelOrigin": [
+        552,
+        4
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_6",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.969904079312338e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.001992461813765157,
+        0.001992461813765157
+      ],
+      "packingQuarterTurn": false,
+      "id": 102,
+      "pixelOrigin": [
+        920,
+        20
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_61",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.875688476355698e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0019686768339053765,
+        0.0019686768339053765
+      ],
+      "packingQuarterTurn": false,
+      "id": 103,
+      "pixelOrigin": [
+        920,
+        32
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_41",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 3.4855438696180568e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0018669611323265563,
+        0.0018669611323265563
+      ],
+      "packingQuarterTurn": false,
+      "id": 104,
+      "pixelOrigin": [
+        1316,
+        36
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_69",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.2750787299943005e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.001508336411413018,
+        0.001508336411413018
+      ],
+      "packingQuarterTurn": false,
+      "id": 105,
+      "pixelOrigin": [
+        1532,
+        36
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_21",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.0880331588051823e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0014450028231132222,
+        0.0014450028231132222
+      ],
+      "packingQuarterTurn": false,
+      "id": 106,
+      "pixelOrigin": [
+        1316,
+        48
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_70",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.0586969983092053e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.001434816015490908,
+        0.001434816015490908
+      ],
+      "packingQuarterTurn": false,
+      "id": 107,
+      "pixelOrigin": [
+        1532,
+        48
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_34",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.045070479512862e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0014300596069789756,
+        0.0014300596069789756
+      ],
+      "packingQuarterTurn": false,
+      "id": 108,
+      "pixelOrigin": [
+        1532,
+        60
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_20",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.9751464429572824e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.001405399033355752,
+        0.001405399033355752
+      ],
+      "packingQuarterTurn": false,
+      "id": 109,
+      "pixelOrigin": [
+        1532,
+        72
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_33",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 1.360168529977981e-06,
+      "areaUV": 1.0,
+      "size": [
+        0.0011662626333626492,
+        0.0011662626333626492
+      ],
+      "packingQuarterTurn": false,
+      "id": 110,
+      "pixelOrigin": [
+        1528,
+        92
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_16",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 6.584370231154309e-07,
+      "areaUV": 1.0,
+      "size": [
+        0.0008114413245056175,
+        0.0008114413245056175
+      ],
+      "packingQuarterTurn": false,
+      "id": 111,
+      "pixelOrigin": [
+        1316,
+        104
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_17",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.544305222441752e-07,
+      "areaUV": 1.0,
+      "size": [
+        0.0007446009147484142,
+        0.0007446009147484142
+      ],
+      "packingQuarterTurn": false,
+      "id": 112,
+      "pixelOrigin": [
+        1528,
+        104
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_9",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.174965827152299e-07,
+      "areaUV": 1.0,
+      "size": [
+        0.00046636528892621276,
+        0.00046636528892621276
+      ],
+      "packingQuarterTurn": false,
+      "id": 113,
+      "pixelOrigin": [
+        544,
+        112
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_13",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 2.0480157925977833e-07,
+      "areaUV": 1.0,
+      "size": [
+        0.0004525500848080556,
+        0.0004525500848080556
+      ],
+      "packingQuarterTurn": false,
+      "id": 114,
+      "pixelOrigin": [
+        1316,
+        116
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_2",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 7.224528738007144e-08,
+      "areaUV": 1.0,
+      "size": [
+        0.0002687848347285826,
+        0.0002687848347285826
+      ],
+      "packingQuarterTurn": false,
+      "id": 115,
+      "pixelOrigin": [
+        928,
+        132
+      ]
+    },
+    {
+      "name": "Classic_trousers_binding_front_3",
+      "mesh": "Classic_trousers_binding",
+      "material": "M08",
+      "area3d": 5.604586924332305e-08,
+      "areaUV": 1.0,
+      "size": [
+        0.00023674008795158258,
+        0.00023674008795158258
+      ],
+      "packingQuarterTurn": false,
+      "id": 116,
+      "pixelOrigin": [
+        148,
+        164
+      ]
+    }
+  ],
+  "sourceMaterials": [
+    {
+      "id": "M01",
+      "name": "canvas",
+      "slots": {
+        "map": {
+          "texture": "T003",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T004",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T005",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.94,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.55,
+        0.55
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M03",
+      "name": "patch_stitched_Classic_patch_L",
+      "slots": {
+        "map": {
+          "texture": "T009",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T010",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T011",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.94,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.45,
+        0.45
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M04",
+      "name": "patch_stitched_Classic_patch_R",
+      "slots": {
+        "map": {
+          "texture": "T012",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T013",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T014",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.94,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.45,
+        0.45
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M08",
+      "name": "hem",
+      "slots": {
+        "map": {
+          "texture": "T022",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            12,
+            12
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            12,
+            0,
+            0,
+            0,
+            12,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1000,
+          "wrapT": 1000,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 0.94,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        1,
+        1
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M16",
+      "name": "canvasDetail_stitched_Classic_pocket_rear_L",
+      "slots": {
+        "map": {
+          "texture": "T031",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T032",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T033",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.45,
+        0.45
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M17",
+      "name": "canvasDetail_stitched_Classic_pocket_front_L",
+      "slots": {
+        "map": {
+          "texture": "T034",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T035",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T036",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.45,
+        0.45
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M18",
+      "name": "canvasDetail_stitched_Classic_pocket_rear_R",
+      "slots": {
+        "map": {
+          "texture": "T037",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T038",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T039",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.45,
+        0.45
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M19",
+      "name": "canvasDetail_stitched_Classic_pocket_front_R",
+      "slots": {
+        "map": {
+          "texture": "T040",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T041",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T042",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.45,
+        0.45
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M20",
+      "name": "canvasDetail",
+      "slots": {
+        "map": {
+          "texture": "T043",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1000,
+          "wrapT": 1000,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T044",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1000,
+          "wrapT": 1000,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T045",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1000,
+          "wrapT": 1000,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        1,
+        1,
+        1
+      ],
+      "roughness": 1,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        0.5,
+        0.5
+      ],
+      "vertexColors": false
+    },
+    {
+      "id": "M21",
+      "name": "darkleather",
+      "slots": {
+        "map": {
+          "texture": "T046",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "srgb",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "normalMap": {
+          "texture": "T047",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        },
+        "roughnessMap": {
+          "texture": "T048",
+          "channel": 0,
+          "flipY": true,
+          "colorSpace": "",
+          "repeat": [
+            1,
+            1
+          ],
+          "offset": [
+            0,
+            0
+          ],
+          "rotation": 0,
+          "center": [
+            0,
+            0
+          ],
+          "matrix": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1
+          ],
+          "wrapS": 1001,
+          "wrapT": 1001,
+          "minFilter": 1008,
+          "magFilter": 1006,
+          "anisotropy": 8,
+          "generateMipmaps": true
+        }
+      },
+      "colorLinear": [
+        0.85499260812105,
+        0.7454042095350284,
+        0.6444796819634361
+      ],
+      "roughness": 0.95,
+      "metalness": 0,
+      "opacity": 1,
+      "alphaTest": 0,
+      "transparent": false,
+      "side": 2,
+      "normalScale": [
+        1,
+        1
+      ],
+      "vertexColors": false,
+      "transmission": 0,
+      "ior": 1.46,
+      "specularIntensity": 0.3
+    }
+  ],
+  "meshes": [
+    {
+      "mesh": "Classic_trousers",
+      "triangles": 36018,
+      "vertices": 19325,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "6a44535711b6f543ea96de1a091d89e356dd8dba1859b321873f85ab0c2ceb21",
+      "sourcePositionSHA256": "b633243823397285f27615feb206f02bfa7a8daaf25e830a0f67f556b6f3dc8e",
+      "uvSHA256": "7cceeca009e4b9715b0953484f6f6bfd9bc18ca59e67b7b9c32a21dbf2bd8971",
+      "anisotropyMedian": 1.215001594924069,
+      "anisotropyP95": 1.4620780159217168
+    },
+    {
+      "mesh": "Classic_patch_L",
+      "triangles": 2752,
+      "vertices": 2496,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "eef82e27565626ab6e11c97c5193fa7a53e79b1b41c35f089a4a88633c900bd0",
+      "sourcePositionSHA256": "db00669e498c496c1f3a52151c65975a8fd482e74a0467af415e693d7bd98775",
+      "uvSHA256": "a3a8ba739f1a96a9c65e23a26334699d668e15b4a04a5b5d08b272ca34809438",
+      "anisotropyMedian": 1.1810322914940636,
+      "anisotropyP95": 7.214891682114838
+    },
+    {
+      "mesh": "Classic_patch_R",
+      "triangles": 2048,
+      "vertices": 1874,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "ee4a2ae097c013ead407fdf8f2b18cde5084fd27d00bdb654403f298b61001e8",
+      "sourcePositionSHA256": "441a630c51a955efd957bfaad43b47049e3d6643fbcb2504dac88ec181ec5b51",
+      "uvSHA256": "1a2bc35ae52fefdf6a4e8d4cc412c849532b4bd40215d80d28c5a35b5183e68a",
+      "anisotropyMedian": 1.2805562140058817,
+      "anisotropyP95": 10.081436966855929
+    },
+    {
+      "mesh": "Classic_trousers_binding",
+      "triangles": 152,
+      "vertices": 304,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "722f8a61c5bbf97dd2fc3121e8b76a5e48167517442859e40533483c1d7accff",
+      "sourcePositionSHA256": "5fd0032360d2bfd363eeb0b8dcdccd7c93f24fa30a1a9284723121247a42c677",
+      "uvSHA256": "ea7ae3f87db6cd34252a5a437a2080a9428787fe9186af776f6e2a530509b10d",
+      "anisotropyMedian": 2.7704257976987847,
+      "anisotropyP95": 41.37911911395543
+    },
+    {
+      "mesh": "Classic_pocket_rear_L",
+      "triangles": 464,
+      "vertices": 316,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "e4b9448a1533f0b4c17d9e839b9538551aae0b2673de111c302f17d98a36dee6",
+      "sourcePositionSHA256": "1c4c8ad0c7c960f9e68a0bd3de647f13adee10a7eaa2316a763a859bf7e219e4",
+      "uvSHA256": "ab49c50f57828d2929838566ab1a7316d43bc057e3b0e2b91e0273737ac27ae1",
+      "anisotropyMedian": 1.232740263575721,
+      "anisotropyP95": 2.7558231901934565
+    },
+    {
+      "mesh": "Classic_pocket_front_L",
+      "triangles": 2048,
+      "vertices": 1282,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "cb7f8bc757ea8513b1ca245d2c936a690079962ddbcb7fb27fa7179ab94617b1",
+      "sourcePositionSHA256": "6d8bebc2fb046a69871e392cfef652052347c086496e52571baedd5d5ba050dd",
+      "uvSHA256": "f2bdfb038b40d179584fdec0b0f12d91c2a4d5a56e26f3d037a72f05eb0c8cf8",
+      "anisotropyMedian": 1.0864774493467253,
+      "anisotropyP95": 3.753244449558748
+    },
+    {
+      "mesh": "Classic_pocket_rear_R",
+      "triangles": 464,
+      "vertices": 316,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "f312aaa9bb87311e7c0226a066f8bf2342a3e2b740f0a06ca5a0fe9a271b19a4",
+      "sourcePositionSHA256": "3968f779c7fccda36d86cdbf82ec310c7a6f26a34606a6be6e6528b6a906e095",
+      "uvSHA256": "6632331015796e8694ef3e2bb8db5fefefeb4d8fd71fc0690c6cd8519bce8e34",
+      "anisotropyMedian": 1.2543977645831974,
+      "anisotropyP95": 2.7058371695345893
+    },
+    {
+      "mesh": "Classic_pocket_front_R",
+      "triangles": 2048,
+      "vertices": 1286,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "d8c2c6fb83e08738d20fd35e8da34cc7f2a09a3502e0f006e385fc11be22cedb",
+      "sourcePositionSHA256": "b48fec1b0db135295740c73a28117af4b50ba9f632423e1f22f3746ab8f9f433",
+      "uvSHA256": "b9d87e16b999ed9614861539181a80454f273f36dea7a71d09bdf2a9de792968",
+      "anisotropyMedian": 1.1599725962107266,
+      "anisotropyP95": 4.21523333731849
+    },
+    {
+      "mesh": "Classic_waistband",
+      "triangles": 7368,
+      "vertices": 4142,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "8ca7e3f4819428d58d82dcb570d39e211d62eea710cb9d460a0735317655a72d",
+      "sourcePositionSHA256": "c24d045044e1e169ae4700bca06536ed6e97d8aecc51659b6200387eb6c67ba2",
+      "uvSHA256": "e2f6fff0cde9bd34a38ae1af3c3e1baefa15bc1efaf155b644700caa012c84d5",
+      "anisotropyMedian": 1.206914596549969,
+      "anisotropyP95": 11.052245355599267
+    },
+    {
+      "mesh": "Classic_belt_loop_0",
+      "triangles": 384,
+      "vertices": 289,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+      "sourcePositionSHA256": "25286bf93780b34cd9f73b2d9157ce6bb93cf463fe9b88c307ae02abe79d2f14",
+      "uvSHA256": "6436183210a0d9efa0b5a53a958283c4bab83c6dd8397a0dd5066ed4c35cb62e",
+      "anisotropyMedian": 1.2461109388837186,
+      "anisotropyP95": 6.051682676037075
+    },
+    {
+      "mesh": "Classic_belt_loop_1",
+      "triangles": 384,
+      "vertices": 289,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+      "sourcePositionSHA256": "a4334583d92f3ca2d170cfb738108ea43f0a9ad0b9e98f3b10eec6da14adf9bb",
+      "uvSHA256": "116ab05052f35c374f2dab139446277fae8dd437b8a175001129e8a6cdd42c8d",
+      "anisotropyMedian": 1.669101761490113,
+      "anisotropyP95": 11.253078955509203
+    },
+    {
+      "mesh": "Classic_belt_loop_2",
+      "triangles": 384,
+      "vertices": 289,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+      "sourcePositionSHA256": "18f8062fcb8e011f9f27cc774c378073fb16c53a3d4153ce3c1555873cfd127f",
+      "uvSHA256": "d4fdc25bd096ec738f88a22e00460c54e9a2627a7cfc3eac2b158dc446feada9",
+      "anisotropyMedian": 1.7057604431355011,
+      "anisotropyP95": 12.987610474851818
+    },
+    {
+      "mesh": "Classic_belt_loop_3",
+      "triangles": 384,
+      "vertices": 289,
+      "geometryAndWeightsExact": true,
+      "sourceTriangleSHA256": "5d3a40c1331489a52c3a9057ecfd7b302bb9df0b4b0c58dc471b9aec77b2285d",
+      "sourcePositionSHA256": "1622ded06ca2c689dd4d9b9db84d0dbceb9010ee3b07e177ea5cee535fd125e1",
+      "uvSHA256": "413f24890269fab31cba9761bc21afcca08af3b530e819872b4f6cd3ef625d7a",
+      "anisotropyMedian": 1.2533092114073197,
+      "anisotropyP95": 6.029850575891953
+    }
+  ],
+  "metrics": {
+    "triangles": 54898,
+    "vertices": 32497,
+    "bones": 163,
+    "rasterCoverage": 0.719907283782959
+  },
+  "geometryPreserved": true,
+  "uvAudit": {
+    "overlapByChart": [
+      {
+        "id": 22,
+        "name": "Classic_waistband_thickness",
+        "samples": 1832
+      },
+      {
+        "id": 27,
+        "name": "Classic_pocket_front_R_thickness",
+        "samples": 538
+      },
+      {
+        "id": 34,
+        "name": "Classic_pocket_front_L_thickness",
+        "samples": 546
+      },
+      {
+        "id": 35,
+        "name": "Classic_patch_R_thickness",
+        "samples": 2073
+      },
+      {
+        "id": 36,
+        "name": "Classic_patch_L_thickness",
+        "samples": 2523
+      }
+    ],
+    "interIslandOverlapSamples": 0,
+    "visibleSelfOverlapSamples": 0,
+    "concealedThicknessOverlapSamples": 7512,
+    "chartWinding": [
+      {
+        "id": 0,
+        "name": "right_rear_leg",
+        "counts": [
+          8752,
+          0
+        ]
+      },
+      {
+        "id": 1,
+        "name": "right_front_leg",
+        "counts": [
+          7832,
+          0
+        ]
+      },
+      {
+        "id": 2,
+        "name": "left_rear_leg",
+        "counts": [
+          8451,
+          0
+        ]
+      },
+      {
+        "id": 3,
+        "name": "left_front_leg",
+        "counts": [
+          7895,
+          0
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Classic_waistband_front",
+        "counts": [
+          3456,
+          0
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Classic_waistband_back",
+        "counts": [
+          0,
+          3456
+        ]
+      },
+      {
+        "id": 6,
+        "name": "right_rear_crotch_gusset",
+        "counts": [
+          827,
+          0
+        ]
+      },
+      {
+        "id": 7,
+        "name": "left_front_crotch_gusset",
+        "counts": [
+          725,
+          0
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Classic_pocket_rear_L_front",
+        "counts": [
+          0,
+          192
+        ]
+      },
+      {
+        "id": 9,
+        "name": "left_rear_crotch_gusset",
+        "counts": [
+          855,
+          0
+        ]
+      },
+      {
+        "id": 10,
+        "name": "Classic_pocket_rear_R_front",
+        "counts": [
+          0,
+          192
+        ]
+      },
+      {
+        "id": 11,
+        "name": "right_front_crotch_gusset",
+        "counts": [
+          681,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "name": "Classic_patch_R_front",
+        "counts": [
+          640,
+          0
+        ]
+      },
+      {
+        "id": 13,
+        "name": "Classic_patch_L_front",
+        "counts": [
+          864,
+          0
+        ]
+      },
+      {
+        "id": 14,
+        "name": "Classic_pocket_rear_L_back",
+        "counts": [
+          192,
+          0
+        ]
+      },
+      {
+        "id": 15,
+        "name": "Classic_pocket_rear_R_back",
+        "counts": [
+          192,
+          0
+        ]
+      },
+      {
+        "id": 16,
+        "name": "Classic_patch_R_back",
+        "counts": [
+          0,
+          640
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Classic_patch_L_back",
+        "counts": [
+          0,
+          864
+        ]
+      },
+      {
+        "id": 18,
+        "name": "Classic_pocket_front_L_front",
+        "counts": [
+          896,
+          0
+        ]
+      },
+      {
+        "id": 19,
+        "name": "Classic_pocket_front_R_front",
+        "counts": [
+          896,
+          0
+        ]
+      },
+      {
+        "id": 20,
+        "name": "Classic_pocket_front_L_back",
+        "counts": [
+          0,
+          896
+        ]
+      },
+      {
+        "id": 21,
+        "name": "Classic_pocket_front_R_back",
+        "counts": [
+          0,
+          896
+        ]
+      },
+      {
+        "id": 22,
+        "name": "Classic_waistband_thickness",
+        "counts": [
+          264,
+          192
+        ]
+      },
+      {
+        "id": 23,
+        "name": "Classic_belt_loop_2_front",
+        "counts": [
+          160,
+          0
+        ]
+      },
+      {
+        "id": 24,
+        "name": "Classic_belt_loop_1_front",
+        "counts": [
+          160,
+          0
+        ]
+      },
+      {
+        "id": 25,
+        "name": "Classic_belt_loop_3_front",
+        "counts": [
+          160,
+          0
+        ]
+      },
+      {
+        "id": 26,
+        "name": "Classic_belt_loop_0_front",
+        "counts": [
+          160,
+          0
+        ]
+      },
+      {
+        "id": 27,
+        "name": "Classic_pocket_front_R_thickness",
+        "counts": [
+          144,
+          112
+        ]
+      },
+      {
+        "id": 28,
+        "name": "Classic_belt_loop_1_back",
+        "counts": [
+          0,
+          160
+        ]
+      },
+      {
+        "id": 29,
+        "name": "Classic_belt_loop_2_back",
+        "counts": [
+          0,
+          160
+        ]
+      },
+      {
+        "id": 30,
+        "name": "Classic_pocket_rear_R_thickness",
+        "counts": [
+          80,
+          0
+        ]
+      },
+      {
+        "id": 31,
+        "name": "Classic_pocket_rear_L_thickness",
+        "counts": [
+          80,
+          0
+        ]
+      },
+      {
+        "id": 32,
+        "name": "Classic_belt_loop_3_back",
+        "counts": [
+          0,
+          160
+        ]
+      },
+      {
+        "id": 33,
+        "name": "Classic_belt_loop_0_back",
+        "counts": [
+          0,
+          160
+        ]
+      },
+      {
+        "id": 34,
+        "name": "Classic_pocket_front_L_thickness",
+        "counts": [
+          144,
+          112
+        ]
+      },
+      {
+        "id": 35,
+        "name": "Classic_patch_R_thickness",
+        "counts": [
+          442,
+          326
+        ]
+      },
+      {
+        "id": 36,
+        "name": "Classic_patch_L_thickness",
+        "counts": [
+          636,
+          388
+        ]
+      },
+      {
+        "id": 37,
+        "name": "Classic_trousers_binding_front_15",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 38,
+        "name": "Classic_trousers_binding_front_26",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 39,
+        "name": "Classic_trousers_binding_front_22",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 40,
+        "name": "Classic_trousers_binding_front_19",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 41,
+        "name": "Classic_trousers_binding_front_12",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 42,
+        "name": "Classic_trousers_binding_front_23",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 43,
+        "name": "Classic_trousers_binding_front_10",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 44,
+        "name": "Classic_trousers_binding_front_30",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 45,
+        "name": "Classic_trousers_binding_front_14",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 46,
+        "name": "Classic_trousers_binding_front_35",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 47,
+        "name": "Classic_trousers_binding_front_48",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 48,
+        "name": "Classic_trousers_binding_front_0",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 49,
+        "name": "Classic_trousers_binding_front_51",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 50,
+        "name": "Classic_trousers_binding_front_43",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 51,
+        "name": "Classic_trousers_binding_front_8",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 52,
+        "name": "Classic_trousers_binding_front_47",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 53,
+        "name": "Classic_trousers_binding_front_44",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 54,
+        "name": "Classic_trousers_binding_front_27",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 55,
+        "name": "Classic_trousers_binding_front_4",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 56,
+        "name": "Classic_trousers_binding_front_40",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 57,
+        "name": "Classic_trousers_binding_front_55",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 58,
+        "name": "Classic_trousers_binding_front_38",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 59,
+        "name": "Classic_trousers_binding_front_5",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 60,
+        "name": "Classic_trousers_binding_front_56",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 61,
+        "name": "Classic_trousers_binding_front_37",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 62,
+        "name": "Classic_trousers_binding_front_32",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 63,
+        "name": "Classic_trousers_binding_front_68",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 64,
+        "name": "Classic_trousers_binding_front_52",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 65,
+        "name": "Classic_belt_loop_1_thickness",
+        "counts": [
+          64,
+          0
+        ]
+      },
+      {
+        "id": 66,
+        "name": "Classic_belt_loop_2_thickness",
+        "counts": [
+          64,
+          0
+        ]
+      },
+      {
+        "id": 67,
+        "name": "Classic_belt_loop_0_thickness",
+        "counts": [
+          0,
+          64
+        ]
+      },
+      {
+        "id": 68,
+        "name": "Classic_belt_loop_3_thickness",
+        "counts": [
+          0,
+          64
+        ]
+      },
+      {
+        "id": 69,
+        "name": "Classic_trousers_binding_front_63",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 70,
+        "name": "Classic_trousers_binding_front_71",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 71,
+        "name": "Classic_trousers_binding_front_59",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 72,
+        "name": "Classic_trousers_binding_front_73",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 73,
+        "name": "Classic_trousers_binding_front_60",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 74,
+        "name": "Classic_trousers_binding_front_11",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 75,
+        "name": "Classic_trousers_binding_front_66",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 76,
+        "name": "Classic_trousers_binding_front_74",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 77,
+        "name": "Classic_trousers_binding_front_50",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 78,
+        "name": "Classic_trousers_binding_front_18",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 79,
+        "name": "Classic_trousers_binding_front_49",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 80,
+        "name": "Classic_trousers_binding_front_57",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 81,
+        "name": "Classic_trousers_binding_front_45",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 82,
+        "name": "Classic_trousers_binding_front_46",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 83,
+        "name": "Classic_trousers_binding_front_65",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 84,
+        "name": "Classic_trousers_binding_front_58",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 85,
+        "name": "Classic_trousers_binding_front_39",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 86,
+        "name": "Classic_trousers_binding_front_54",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 87,
+        "name": "Classic_trousers_binding_front_1",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 88,
+        "name": "Classic_trousers_binding_front_36",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 89,
+        "name": "Classic_trousers_binding_front_31",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 90,
+        "name": "Classic_trousers_binding_front_53",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 91,
+        "name": "Classic_trousers_binding_front_67",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 92,
+        "name": "Classic_trousers_binding_front_29",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 93,
+        "name": "Classic_trousers_binding_front_25",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 94,
+        "name": "Classic_trousers_binding_front_28",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 95,
+        "name": "Classic_trousers_binding_front_62",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 96,
+        "name": "Classic_trousers_binding_front_72",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 97,
+        "name": "Classic_trousers_binding_front_24",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 98,
+        "name": "Classic_trousers_binding_front_64",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 99,
+        "name": "Classic_trousers_binding_front_7",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 100,
+        "name": "Classic_trousers_binding_front_42",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 101,
+        "name": "Classic_trousers_binding_front_75",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 102,
+        "name": "Classic_trousers_binding_front_6",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 103,
+        "name": "Classic_trousers_binding_front_61",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 104,
+        "name": "Classic_trousers_binding_front_41",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 105,
+        "name": "Classic_trousers_binding_front_69",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 106,
+        "name": "Classic_trousers_binding_front_21",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 107,
+        "name": "Classic_trousers_binding_front_70",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 108,
+        "name": "Classic_trousers_binding_front_34",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 109,
+        "name": "Classic_trousers_binding_front_20",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 110,
+        "name": "Classic_trousers_binding_front_33",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 111,
+        "name": "Classic_trousers_binding_front_16",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 112,
+        "name": "Classic_trousers_binding_front_17",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 113,
+        "name": "Classic_trousers_binding_front_9",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 114,
+        "name": "Classic_trousers_binding_front_13",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 115,
+        "name": "Classic_trousers_binding_front_2",
+        "counts": [
+          2,
+          0
+        ]
+      },
+      {
+        "id": 116,
+        "name": "Classic_trousers_binding_front_3",
+        "counts": [
+          2,
+          0
+        ]
+      }
+    ],
+    "outOfBoundsVertices": 0
+  },
+  "sourceCoverage": {
+    "sourceTrouserShellAtlasCoverage": 0.2267744541168213,
+    "note": "Shell occupancy in its original shared texture; separate material textures are not summed."
+  },
+  "UVConventions": {
+    "origin": "bottom-left",
+    "mainIslands": {
+      "right_rear_leg": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 0.9,
+        "densityScale": 1
+      },
+      "right_front_leg": {
+        "rotated180": true,
+        "packingQuarterTurn": false,
+        "grainAspect": 0.9,
+        "densityScale": 1
+      },
+      "left_rear_leg": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 0.9,
+        "densityScale": 1
+      },
+      "left_front_leg": {
+        "rotated180": true,
+        "packingQuarterTurn": false,
+        "grainAspect": 0.9,
+        "densityScale": 1
+      },
+      "Classic_waistband_front": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_waistband_back": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "right_rear_crotch_gusset": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "left_front_crotch_gusset": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_pocket_rear_L_front": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "left_rear_crotch_gusset": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_pocket_rear_R_front": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "right_front_crotch_gusset": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_patch_R_front": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_patch_L_front": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_pocket_rear_L_back": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_pocket_rear_R_back": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_patch_R_back": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_patch_L_back": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_pocket_front_L_front": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_pocket_front_R_front": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_pocket_front_L_back": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_pocket_front_R_back": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_waistband_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_2_front": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_belt_loop_1_front": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_belt_loop_3_front": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_belt_loop_0_front": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_pocket_front_R_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_1_back": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_2_back": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_pocket_rear_R_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_pocket_rear_L_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_3_back": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_0_back": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_pocket_front_L_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_patch_R_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_patch_L_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_trousers_binding_front_15": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_26": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_22": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_19": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_12": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_23": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_10": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_30": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_14": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_35": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_48": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_0": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_51": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_43": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_8": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_47": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_44": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_27": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_4": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_40": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_55": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_38": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_5": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_56": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_37": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_32": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_68": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_52": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_belt_loop_1_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_2_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_0_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_belt_loop_3_thickness": {
+        "rotated180": false,
+        "packingQuarterTurn": true,
+        "grainAspect": 1,
+        "densityScale": 0.7
+      },
+      "Classic_trousers_binding_front_63": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_71": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_59": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_73": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_60": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_11": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_66": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_74": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_50": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_18": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_49": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_57": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_45": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_46": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_65": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_58": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_39": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_54": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_1": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_36": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_31": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_53": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_67": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_29": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_25": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_28": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_62": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_72": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_24": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_64": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_7": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_42": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_75": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_6": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_61": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_41": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_69": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_21": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_70": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_34": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_20": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_33": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_16": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_17": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_9": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_13": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_2": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      },
+      "Classic_trousers_binding_front_3": {
+        "rotated180": false,
+        "packingQuarterTurn": false,
+        "grainAspect": 1,
+        "densityScale": 1
+      }
+    },
+    "shared": "Only concealed thickness strips may overlap within the same component. No mirrored left/right front or back paint surfaces.",
+    "material": "One nonmetallic canvas atlas includes pockets, patches, waistband, binding and loops; separate leather belt and buckle excluded."
+  },
+  "files": {
+    "trousers_uv_wireframe_2048.png": "ca68a72950f601d5f7df4710bd3b7b29af65178b89286d18efbbcabe8c109c74",
+    "trousers_uv_island_ids_2048.png": "11d4932433c28176362a0c824c5da13fe1da617d8291cd49839dc468972c0e72",
+    "trousers_uv_mask_2048.png": "a303862ed35ef660dd16666bcbd7188cd219a5fc52a749d798c58a9441e6f46e",
+    "trousers_uv_semantic_regions_2048.png": "3adfd3b70859c82fc28818992105abf30039bd177d7c1b5fbc1437af41ec26a8",
+    "trousers_uv_checker_2048.png": "251c6737544b582cd5104019dac9aa2cdf4931d6252092461e5006e3902c0581",
+    "trousers_baked_original_basecolor_2048.png": "a02a139ef856f8d65d3b837206eebfa4b65ffa61dcb5360f3a6343dae1761b4d",
+    "trousers_baked_ambient_occlusion_2048.png": "8e03c2ecc5e421c1f13c3b06a61d9ac6f58d59bde105e866dfc1bd0710103ffc",
+    "baseline_front.png": "3b1c4891d1610749d77de19bdbc91f3cbd4b5779c54dbe1514d66d3095cffc08",
+    "baseline_rear.png": "fbe7e78c9176771bc3b64bdf6fcfabb3127950c7e80c92863377e6364c20ca60",
+    "baseline_left.png": "80bb693dd256794960c69d3d249e576954c6df708218db15611b10049a725ac7",
+    "baseline_right.png": "6d24e2933bcf955f19ec856f06cede56e94c189fb902bef10177fb345b6522b6",
+    "baseline_front_threequarter.png": "f531a18946485d191d8a1f885bfcce048e5c474f9573bbb7e0a236b54b87739c",
+    "baseline_rear_threequarter.png": "2f06fca3f6f865c31c9dae671eed212d5591a088f575f4144aa4570dcf26cf97",
+    "checker_front.png": "e0772f6d06dcb834e73b2332903bca9edd497956e869c11872e45689c4aa2916",
+    "checker_rear.png": "17d7a538915b3f087a698e67fea2a71b33ea429c11ed5cdaab7767755986a012",
+    "checker_left.png": "5199d9906f9a9daa4803d5430a76a4db167c499b5382dbfc6ef7117a101dea28",
+    "checker_right.png": "76b8956c98015b200ec496c55add002d099bdf6569c97997dece52d685ecf741",
+    "checker_front_threequarter.png": "7e9448d2656dd9b6ac0c48fabd9ddb9b4a43a6a004395815ac5e18a6b770bf51",
+    "checker_rear_threequarter.png": "c46583cd29f78914ea455a4b9f955b70d1d8a0046ac3865afcdbceb12d0f484b",
+    "trousers_mesh.glb": "12501964d513117102180247c8ddf0763b740944d678a9d986d750227501edbf",
+    "trousers_mesh.obj": "15ee5108e38ed71ebc22576197dad2aa7209864ce979c44dd51d44254cf828a6",
+    "glb_reimport.png": "e1c85e8881698d352e3523d04b8902d7867e2d9c756b6dd16008ebf333cc5628",
+    "before_checker_right.png": "9f71a77ca2b5b993524ed2609975a09be994ab01d95c443a13cc7e075da4560f",
+    "before_uv_island_ids_2048.png": "7af9b264cc6c37d18c3479380c84ed0999dca2fb30eda6e850c46acb81d38e57"
+  }
+}

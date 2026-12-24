@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {GAMEPLAY_WEAPONS} from '../../src/combat/GameplayWeapons.js';
 
 globalThis.window = globalThis.window || { location: { search: '' } };
 const { default: Game } = await import('../../src/game/GameCore.js');
@@ -41,7 +42,8 @@ test('race travel player snapshots preserve durable state and restore an exact n
   const game = Object.create(Game.prototype);game.showSystemToast=()=>{};
   game.player = makePlayer();
   game.abilities = { anchor: true, flame: true, magboots: false };
-  game.activeWeaponIndex = 2;
+  game.weaponSlots = GAMEPLAY_WEAPONS;
+  game.activeWeaponIndex = 1;
   game.ensureActiveWeaponAvailable = () => {};
 
   const snapshot = game.captureRaceTravelPlayerState();
@@ -62,7 +64,8 @@ test('race travel player snapshots preserve durable state and restore an exact n
   assert.equal(game.player.credits, 41);
   assert.deepEqual(game.player.equippedUpgrades.map((entry) => entry.id), ['drive-torque']);
   assert.deepEqual(game.abilities, { anchor: true, flame: true, magboots: false });
-  assert.equal(game.activeWeaponIndex, 2);
+  assert.equal(snapshot.activeWeaponId, 'flamethrower');
+  assert.equal(game.activeWeaponIndex, 1);
   assert.equal(game.player.vx, 0);
   assert.equal(game.player.vy, 0);
   assert.equal(game.player.state, 'idle');
@@ -575,5 +578,28 @@ for(const opponents of [false,true])test(`race travel ${opponents?'hydrates oppo
  try{
   assert.equal(await game.startRaceTravel({raceName:'Solo fixture',carSelection:'specific',carRef:'Player'}),true);
   assert.equal(catalogLoads,opponents?1:0);
+ }finally{clearCachedProjectFilesForTests();}
+});
+
+test('championship launch prepares a varied matched grid and retains series identity',async()=>{
+ clearCachedProjectFilesForTests();
+ const {createMotorsportEvent}=await import('../../src/menus/MotorsportEvents.js');
+ const race={id:'cup-road',type:'circuit',source:{layoutName:'GP'},road:{width:10,nodes:[{x:0,y:0},{x:500,y:0},{x:500,y:500},{x:0,y:500},{x:0,y:0}]},competition:{aiDrivers:[]}};
+ upsertCachedProjectFile('races','Cup Road',JSON.stringify({version:1,folder:'races',name:'Cup Road',savedAt:1,data:{race}}));
+ const state=createMotorsportEvent({id:'cup',kind:'championship',heat:3,rounds:[{ref:'Cup Road',laps:3}]},'Player',{},'event');
+ state.condition.mechanical.fuel=.41;
+ const game=Object.create(Game.prototype);game.state='menu-player';game.showSystemToast=()=>{};
+ game.resolveRaceTravelCarAsync=async()=>({id:'player',name:'Player'});
+ game.captureRaceTravelPlayerState=()=>({});game.transitionTo=state=>{game.state=state;};game.setRevAudio=()=>{};game.prepareRacePlaytestAudio=async()=>true;
+ let options;
+ game.raceEditor={hydrateSavedRaceCarsForTravel:async()=>[],selectRaceTravelGridCars:(race,id,{matchedCar})=>{assert.equal(matchedCar.id,'player');return ['one','two','three','one','two'];},
+ loadRaceTravelDocument:async()=>({race}),applyLoadedRaceDocument(){this.selectedRace=structuredClone(race);return true;},
+ startPlaytest(id,value){options=value;this.playtestSession={running:true};}};
+ try{
+  assert.equal(await game.startRaceTravel({raceName:'Cup Road',carSelection:'specific',carRef:'Player',motorsportEvent:state,menuConfiguration:{motorsportId:'event',motorsportRound:0}}),true,game.lastRaceTravelError);
+  assert.equal(game.raceEditor.selectedRace.laps,3);assert.equal(game.raceEditor.selectedRace.competition.aiDrivers.length,5);
+  assert.equal(options.matchedAiCar,true);assert.deepEqual(options.preparedAiCarIds,['one','two','three','one','two']);
+  assert.equal(options.runtimeCarOverrides.condition.mechanical.fuel,.41);assert.equal(options.preserveMechanicalCondition,true);
+  assert.equal(game.raceEditor.playtestSession.menuConfiguration.motorsportId,'event');
  }finally{clearCachedProjectFilesForTests();}
 });

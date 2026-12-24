@@ -10,6 +10,28 @@ spec.loader.exec_module(module)
 
 
 class ProjectManifestTests(unittest.TestCase):
+    def test_character_index_excludes_objects_and_supports_archives(self):
+        import base64
+        import gzip
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name, data in {
+                'Character': {'kind': 'rtg-model', 'characterPreset': {'name': 'Cait'}},
+                'Archive': {'kind': 'rtg-model-archive', 'characterPreset': {'name': 'Cait'}},
+                'Wheel': {'kind': 'rtg-model'},
+                'Invalid': {'kind': 'rtg-model', 'characterPreset': None},
+            }.items():
+                document = root / 'models' / name / 'document.json'
+                document.parent.mkdir(parents=True)
+                if name == 'Archive':
+                    data = {'__chainsawStorage': 'compact-v1', 'encoding': 'json-gzip-base64',
+                            'data': base64.b64encode(gzip.compress(json.dumps(data).encode())).decode()}
+                document.write_text(json.dumps(data))
+            self.assertEqual(module.build_manifest(root)['characterModels'], ['Archive', 'Character'])
+            document = root / 'models/Character/document.json'
+            document.write_text('{"kind":"rtg-model"}')
+            self.assertFalse(module.is_character_model(document))
+
     def test_optimizer_round_trip_shares_media_and_preserves_sources(self):
         import base64
         import sys

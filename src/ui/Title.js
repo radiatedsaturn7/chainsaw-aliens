@@ -9,11 +9,13 @@ export default class Title {
     this.timer = 0;
     this.screen = 'main';
     this.transition = null;
-    this.menuOrder = ['recent-level', 'graphics', 'audio', 'game', 'options'];
+    this.menuOrder = ['recent-level', 'frozen-core', 'graphics', 'audio', 'game', 'options'];
     this.folderOrders = {
       graphics: [
         'pixel-editor',
         'model-editor',
+        'surface-studio',
+        'character-studio',
         'menu-editor',
         'font-editor',
         'cutscene-editor',
@@ -32,6 +34,8 @@ export default class Title {
         'car-editor',
         'tire-editor',
         'doodad-editor',
+        'spaceship-editor',
+        'shooter-editor',
         'item-editor',
         'actor-editor',
         'back'
@@ -442,6 +446,8 @@ export default class Title {
       const selected = this.menuOrder[this.menuSelection] === action;
       const label = action === 'recent-level'
         ? 'Play'
+        : action === 'frozen-core'
+          ? 'Frozen Core'
         : action === 'graphics'
           ? 'Graphics'
           : action === 'audio'
@@ -493,7 +499,7 @@ export default class Title {
     order.forEach((action, index) => {
       const y = layout.startY + index * (layout.buttonHeight + layout.gap);
       const selected = order[this.folderSelections[folder] || 0] === action;
-      const label = action === 'font-editor' ? 'Font Editor' : action === 'item-editor' ? 'Item Editor' : action === 'radio-editor' ? 'Radio Editor' : action === 'level-editor'
+      const label = action === 'spaceship-editor' ? 'Spaceship Editor' : action === 'shooter-editor' ? 'Rail Shooter Editor' : action === 'character-studio' ? 'Character Designer' : action === 'surface-studio' ? '3D Car Design' : action === 'font-editor' ? 'Font Editor' : action === 'item-editor' ? 'Item Editor' : action === 'radio-editor' ? 'Radio Editor' : action === 'level-editor'
         ? 'Level Editor'
         : action === 'tile-editor'
           ? 'Tile Editor'

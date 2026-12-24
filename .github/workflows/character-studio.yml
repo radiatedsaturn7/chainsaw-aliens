@@ -1,0 +1,34 @@
+name: Character Studio integration
+on:
+  workflow_dispatch:
+  push:
+    branches: [staging]
+    paths:
+      - 'src/ui/characterStudio/**'
+      - 'src/model3d/**'
+      - 'src/game/state/states/CharacterStudioState.js'
+      - 'tests/**/character*'
+      - '.github/workflows/character-studio.yml'
+permissions:
+  contents: read
+jobs:
+  character:
+    runs-on: ubuntu-latest
+    container:
+      image: mcr.microsoft.com/playwright:v1.58.2-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Character and shared workflow regressions
+        run: node --test tests/unit/characterIntegration.test.js tests/unit/modelAnimatedNormals.test.js tests/unit/model3dImport.test.js tests/unit/model3dAssets.test.js tests/unit/model3dEditor.test.js tests/unit/model3dActors.test.js tests/unit/cutsceneEditor.test.js tests/unit/menuEditor.test.js tests/unit/editorMenuSpec.test.js
+      - name: Real designer and production importer
+        run: npx playwright test tests/playwright/character-studio.spec.js --workers=1 --reporter=line
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: character-studio-browser-results
+          path: test-results/

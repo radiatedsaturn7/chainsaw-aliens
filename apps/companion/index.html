@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RTG Companion</title>
+<style>body{margin:0;background:#20252d;color:#eee;font:15px system-ui}main{max-width:760px;margin:auto;padding:12px}#stage{height: min(60vh,520px);min-height:240px;background:#292e36;border-radius:12px;overflow:hidden}canvas{display:block}nav,form{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}button,input,select{font:inherit;padding:9px;border:1px solid #778;border-radius:7px;background:#303640;color:white}input{flex:1;min-width:100px}#status{font-size:12px;color:#bdc7d5}#dialogue{white-space:pre-wrap}</style>
+<main><h2>RTG Companion</h2><div id="stage"></div><p id="status" role="status">Loading character…</p><p id="dialogue" aria-live="polite"></p><nav><label>Gesture <select id="motion"></select></label><button id="expand">Fullscreen</button></nav><form id="chat"><input id="message" aria-label="Message" placeholder="Talk to Cait…" maxlength="2000" required><button>Send</button></form></main>
+<script type="importmap">{"imports":{"three":"../../src/ui/characterStudio/vendor/three.module.js"}}</script>
+<script type="module" src="./companion.js"></script></html>

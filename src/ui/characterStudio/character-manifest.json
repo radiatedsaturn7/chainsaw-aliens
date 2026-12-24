@@ -1,0 +1,767 @@
+{
+  "name": "Cait likeness study",
+  "version": 14,
+  "units": "metres",
+  "height": 1.68,
+  "upAxis": "+Y",
+  "forwardAxis": "+Z",
+  "rig": {
+    "boneCount": 163,
+    "bones": [
+      "breast_L",
+      "breast_R",
+      "clavicle_L",
+      "clavicle_R",
+      "eye_L",
+      "eye_R",
+      "finger1-1_L",
+      "finger1-1_R",
+      "finger1-2_L",
+      "finger1-2_R",
+      "finger1-3_L",
+      "finger1-3_R",
+      "finger2-1_L",
+      "finger2-1_R",
+      "finger2-2_L",
+      "finger2-2_R",
+      "finger2-3_L",
+      "finger2-3_R",
+      "finger3-1_L",
+      "finger3-1_R",
+      "finger3-2_L",
+      "finger3-2_R",
+      "finger3-3_L",
+      "finger3-3_R",
+      "finger4-1_L",
+      "finger4-1_R",
+      "finger4-2_L",
+      "finger4-2_R",
+      "finger4-3_L",
+      "finger4-3_R",
+      "finger5-1_L",
+      "finger5-1_R",
+      "finger5-2_L",
+      "finger5-2_R",
+      "finger5-3_L",
+      "finger5-3_R",
+      "foot_L",
+      "foot_R",
+      "head",
+      "jaw",
+      "levator02_L",
+      "levator02_R",
+      "levator03_L",
+      "levator03_R",
+      "levator04_L",
+      "levator04_R",
+      "levator05_L",
+      "levator05_R",
+      "levator06_L",
+      "levator06_R",
+      "lowerarm01_L",
+      "lowerarm01_R",
+      "lowerarm02_L",
+      "lowerarm02_R",
+      "lowerleg01_L",
+      "lowerleg01_R",
+      "lowerleg02_L",
+      "lowerleg02_R",
+      "metacarpal1_L",
+      "metacarpal1_R",
+      "metacarpal2_L",
+      "metacarpal2_R",
+      "metacarpal3_L",
+      "metacarpal3_R",
+      "metacarpal4_L",
+      "metacarpal4_R",
+      "neck01",
+      "neck02",
+      "neck03",
+      "oculi01_L",
+      "oculi01_R",
+      "oculi02_L",
+      "oculi02_R",
+      "orbicularis03_L",
+      "orbicularis03_R",
+      "orbicularis04_L",
+      "orbicularis04_R",
+      "oris01",
+      "oris02",
+      "oris03_L",
+      "oris03_R",
+      "oris04_L",
+      "oris04_R",
+      "oris05",
+      "oris06",
+      "oris06_L",
+      "oris06_R",
+      "oris07_L",
+      "oris07_R",
+      "pelvis_L",
+      "pelvis_R",
+      "risorius02_L",
+      "risorius02_R",
+      "risorius03_L",
+      "risorius03_R",
+      "root",
+      "shoulder01_L",
+      "shoulder01_R",
+      "upperarm01_L",
+      "upperarm01_R",
+      "special01",
+      "special03",
+      "special04",
+      "special05_L",
+      "special05_R",
+      "special06_L",
+      "special06_R",
+      "spine01",
+      "spine02",
+      "spine03",
+      "spine04",
+      "spine05",
+      "temporalis01_L",
+      "temporalis01_R",
+      "temporalis02_L",
+      "temporalis02_R",
+      "toe1-1_L",
+      "toe1-1_R",
+      "toe1-2_L",
+      "toe1-2_R",
+      "toe2-1_L",
+      "toe2-1_R",
+      "toe2-2_L",
+      "toe2-2_R",
+      "toe2-3_L",
+      "toe2-3_R",
+      "toe3-1_L",
+      "toe3-1_R",
+      "toe3-2_L",
+      "toe3-2_R",
+      "toe3-3_L",
+      "toe3-3_R",
+      "toe4-1_L",
+      "toe4-1_R",
+      "toe4-2_L",
+      "toe4-2_R",
+      "toe4-3_L",
+      "toe4-3_R",
+      "toe5-1_L",
+      "toe5-1_R",
+      "toe5-2_L",
+      "toe5-2_R",
+      "toe5-3_L",
+      "toe5-3_R",
+      "tongue00",
+      "tongue01",
+      "tongue02",
+      "tongue03",
+      "tongue04",
+      "tongue05_L",
+      "tongue05_R",
+      "tongue06_L",
+      "tongue06_R",
+      "tongue07_L",
+      "tongue07_R",
+      "upperarm02_L",
+      "upperarm02_R",
+      "upperleg01_L",
+      "upperleg01_R",
+      "upperleg02_L",
+      "upperleg02_R",
+      "wrist_L",
+      "wrist_R"
+    ],
+    "skinnedMeshesPerOutfit": 1,
+    "materialGroups": true,
+    "topology": "One mesh object; separate surface islands, not a welded watertight solid.",
+    "fingerBones": 30,
+    "fingerJointsPerDigit": 3
+  },
+  "animations": [
+    {
+      "name": "idle",
+      "duration": 6,
+      "loop": true,
+      "description": "Relaxed weight on left leg, softened right knee and counterbalanced shoulders"
+    },
+    {
+      "name": "walk",
+      "duration": 1.3,
+      "loop": true,
+      "description": "Narrow casual in-place walk with restrained arm swing"
+    },
+    {
+      "name": "wave",
+      "duration": 3.6,
+      "loop": true
+    },
+    {
+      "name": "tpose",
+      "duration": 6,
+      "loop": false
+    },
+    {
+      "name": "dialogue_idle_relaxed",
+      "duration": 10,
+      "loop": true,
+      "phases": {
+        "entry": 0,
+        "hold": 10,
+        "exit": 0
+      }
+    },
+    {
+      "name": "dialogue_explain_casual",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_explain_detailed",
+      "duration": 5,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 3.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_skeptical",
+      "duration": 3,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 1.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_sarcastic",
+      "duration": 3.5,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 1.9,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_frustrated",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_arms_crossed",
+      "duration": 7,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 5.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_amused",
+      "duration": 4,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 2.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_vulnerable",
+      "duration": 6,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 4.4,
+        "exit": 0.8
+      }
+    },
+    {
+      "name": "dialogue_listening",
+      "duration": 8,
+      "loop": false,
+      "phases": {
+        "entry": 0.8,
+        "hold": 6.4,
+        "exit": 0.8
+      }
+    }
+  ],
+  "rootMotion": "Walk is in place. Move the character with the game controller.",
+  "outfits": [
+    {
+      "id": "classic",
+      "gltf": "cait-classic-animated.glb",
+      "chainsaw": "cait-classic-chainsaw.glb"
+    },
+    {
+      "id": "casual",
+      "gltf": "cait-casual-animated.glb",
+      "chainsaw": "cait-casual-chainsaw.glb"
+    }
+  ],
+  "engineCompatibility": {
+    "target": "Chainsaw Aliens src/model3d/ModelGLTF.js",
+    "baked": [
+      "UV0 base color",
+      "vertex RGB and alpha",
+      "texture repeats and secondary UV",
+      "leather relief as normal maps"
+    ],
+    "preserved": [
+      "bone hierarchy",
+      "skin weights",
+      "inverse bind matrices",
+      "four movement animations and ten dialogue clips",
+      "material groups",
+      "embedded images"
+    ],
+    "lighting": "Engine lighting and unsupported advanced specular settings may differ."
+  },
+  "animationValidation": {
+    "footCentreSeparationMetres": [
+      0.12902583837283504,
+      0.14640344353210338
+    ],
+    "sampledPhasesPerClip": 32,
+    "walkDurationSeconds": 1.3
+  },
+  "materials": {
+    "face": "2048px UV0 albedo with independent procedural pigmentation masks, regional roughness and subtle micro-normal",
+    "freckles": "Baked pigmentation, no freckle polygons",
+    "skinScattering": "Standard dielectric PBR approximation; no true subsurface scattering",
+    "eyes": "Moss-toned iris with separate clearcoat corneal shell and tear rim; approximate layered reflections, not simulated optical refraction",
+    "settings": "face-material.js faceSettings",
+    "leather": "Preserved legacy leather detail blended with multiscale procedural grain, relief, wear and regional roughness",
+    "hair": "258 spline-guided cards with transported frames, density atlas lanes, per-guide coverage and root/tip tint; opaque textured scalp backing"
+  },
+  "proceduralProfile": {
+    "height": 1.68,
+    "anatomy": {
+      "shoulders": 0.955,
+      "waist": 0.91,
+      "hips": 0.955,
+      "upperArm": 0.93,
+      "thigh": 0.91,
+      "knee": 0.91,
+      "calf": 0.94,
+      "neck": 0.93,
+      "chestDepth": 0.93,
+      "legLength": 1.025
+    },
+    "face": {
+      "jawReduction": 0.15,
+      "chinReduction": 0,
+      "cheekProjection": 0.0035,
+      "lowerCheekReduction": 0.075,
+      "noseTipInset": 0.0015,
+      "noseTipDrop": 0.008,
+      "lipProjection": 0,
+      "mouthCornerLift": 0.0015
+    },
+    "morphs": {
+      "mouth-lowerlip-volume-decr": 0.32,
+      "mouth-lowerlip-middle-up": 0,
+      "mouth-upperlip-middle-down": 0,
+      "mouth-angles-up": 0.24,
+      "l-eye-height2-decr": 0.6,
+      "r-eye-height2-decr": 0.6,
+      "l-eye-eyefold-down": 0.36,
+      "r-eye-eyefold-down": 0.36,
+      "chin-width-decr": 0.12,
+      "mouth-upperlip-volume-decr": 0.2
+    },
+    "hair": {
+      "partOffset": 0.022,
+      "length": 0.175,
+      "primaryLocks": 48,
+      "secondaryLocks": 64,
+      "flyaways": 38,
+      "seed": 4129,
+      "strandDensity": 60,
+      "color": "#59362f",
+      "alphaCoverage": 0.95,
+      "gravity": 0.004,
+      "twistVariation": 0.35,
+      "rootColor": "#291d20",
+      "tipColor": "#70483d"
+    },
+    "localMorphs": {
+      "zygomaticProjection": 0.0015,
+      "upperLipVolume": 0,
+      "lowerCheekVolume": -0.001,
+      "nostrilOrientation": 0.002,
+      "nasalTip": -0.001,
+      "innerCanthus": 0.002,
+      "outerCanthus": -0.002
+    },
+    "sculpts": [
+      {
+        "name": "relax upper lip projection",
+        "center": [
+          0,
+          1.511,
+          0.151
+        ],
+        "radius": [
+          0.045,
+          0.022,
+          0.055
+        ],
+        "direction": [
+          0,
+          0,
+          -1
+        ],
+        "magnitude": 0.0042,
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        }
+      },
+      {
+        "name": "soften mentolabial hollow",
+        "center": [
+          0,
+          1.491,
+          0.144
+        ],
+        "radius": [
+          0.038,
+          0.017,
+          0.05
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "magnitude": 0.0012,
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        }
+      },
+      {
+        "name": "mouth lateral breadth",
+        "center": [
+          0.024,
+          1.505,
+          0.145
+        ],
+        "radius": [
+          0.023,
+          0.02,
+          0.045
+        ],
+        "direction": [
+          1,
+          0,
+          0
+        ],
+        "magnitude": 0.0018,
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        }
+      },
+      {
+        "name": "relaxed lip contact",
+        "center": [
+          0,
+          1.5,
+          0.146
+        ],
+        "radius": [
+          0.034,
+          0.01,
+          0.045
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "magnitude": 0.0011,
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        }
+      },
+      {
+        "name": "outer canthus inclination",
+        "center": [
+          0.048,
+          1.565,
+          0.127
+        ],
+        "radius": [
+          0.014,
+          0.013,
+          0.045
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "magnitude": 0.0007,
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        }
+      },
+      {
+        "name": "cheek plane continuity",
+        "center": [
+          0.048,
+          1.543,
+          0.125
+        ],
+        "radius": [
+          0.025,
+          0.024,
+          0.06
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "magnitude": 0.0007,
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        }
+      },
+      {
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        },
+        "name": "upper vermilion roll",
+        "center": [
+          0,
+          1.505,
+          0.144
+        ],
+        "radius": [
+          0.035,
+          0.007,
+          0.03
+        ],
+        "direction": [
+          0,
+          0,
+          1
+        ],
+        "magnitude": 0.0023
+      },
+      {
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.46,
+            1.63
+          ],
+          "z": [
+            0.105,
+            0.21
+          ],
+          "fade": 0.008
+        },
+        "name": "septum transition",
+        "center": [
+          0,
+          1.526,
+          0.159
+        ],
+        "radius": [
+          0.013,
+          0.013,
+          0.025
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "magnitude": 0.0013
+      },
+      {
+        "name": "lateral lip contact",
+        "center": [
+          0.018,
+          1.502,
+          0.139
+        ],
+        "radius": [
+          0.019,
+          0.012,
+          0.04
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ],
+        "magnitude": 0.00065,
+        "falloff": "gaussian",
+        "symmetry": "x",
+        "region": {
+          "y": [
+            1.48,
+            1.52
+          ],
+          "z": [
+            0.1,
+            0.19
+          ],
+          "fade": 0.005
+        }
+      }
+    ],
+    "brows": {
+      "arch": 0.0038,
+      "archPosition": 0.6,
+      "innerHeight": 1.584,
+      "tailDrop": 0.003,
+      "thickness": 0.0065,
+      "taper": 0.72,
+      "innerSoftness": 0.12,
+      "hairDirection": 0.85
+    },
+    "garmentFit": {
+      "clearance": 0.0035,
+      "stiffness": 0.65,
+      "maxStretch": 1.12,
+      "iterations": 12
+    }
+  },
+  "inspection": {
+    "url": "review-v14/index.html",
+    "hairGuides": 244,
+    "baseTopology": "Stable source vertex/UV correspondence; clothing and hair topology regenerated",
+    "status": "Visual acceptance remains open; see per-region discrepancies and paired renders.",
+    "regressionChecks": "review-v14/regression-checks.json",
+    "landmarkFit": "review-v14/fixed-camera-landmarks.json",
+    "exportViewer": "?glb=engine"
+  },
+  "geometryValidation": [
+    {
+      "file": "cait-classic-chainsaw.glb",
+      "sha256": "26f85ed07f495e58ef2705b4346126a9b2a8defc0143ce1865751aca9a87e98f",
+      "animationSamplesIdenticalToV13": true,
+      "clips": [
+        "idle",
+        "walk",
+        "wave",
+        "tpose"
+      ],
+      "bones": 163,
+      "fingerBones": 30,
+      "meshes": 1,
+      "triangles": 130448
+    },
+    {
+      "file": "cait-casual-chainsaw.glb",
+      "sha256": "39bb0ab64f30f0111b27d8e8c5bceb7306da71a221503fcd11a5d9f9a2306202",
+      "animationSamplesIdenticalToV13": true,
+      "clips": [
+        "idle",
+        "walk",
+        "wave",
+        "tpose"
+      ],
+      "bones": 163,
+      "fingerBones": 30,
+      "meshes": 1,
+      "triangles": 87446
+    }
+  ],
+  "validationScope": {
+    "productionGLBViewerRevision": 14,
+    "nativeConverterLastValidatedRevision": 13,
+    "nativeConverterRerunFor14": false
+  },
+  "dialogueLibrary": "animations/dialogue-library.json"
+}

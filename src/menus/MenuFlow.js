@@ -22,6 +22,7 @@ export class MenuFlow {
     if(!this.active||generation!==this.generation)return;if(depth>12)throw Error('Too many chained menu actions');
     const target=resolveMenuValue(action.target,this.parameters),configuration={...structuredClone(this.parameters),...(this.lockedCarRef?{carRef:this.lockedCarRef}:{})};
     switch(action.type){
+      case 'menu-debug':await this.adapter.menuDebug?.(target);return;
       case 'campaign-garage':await this.adapter.campaignGarage?.(target,action.value);return;
       case 'save-slot':await this.adapter.saveSlot?.(target,action.value);return;
       case 'wheel-settings':await this.adapter.wheelSettings?.();break;
@@ -36,6 +37,7 @@ export class MenuFlow {
       case 'back':{const id=this.history.pop();if(id)this.goTo(id,{remember:false});else this.stop();break;}
       case 'set-param':this.setParameter(action.parameter,resolveMenuValue(action.value,this.parameters));break;
       case 'movie':if(!target)throw Error('Choose a movie first');await this.adapter.playMovie(target,configuration);break;
+      case 'shooter':if(!target)throw Error('Choose a rail mission first');if(!this.adapter.launchShooter)throw Error('Rail player unavailable');await this.adapter.launchShooter(target,configuration);return;
       case 'race':if(!target)throw Error('Choose a race first');await this.adapter.launchRace(target,configuration);return;
       case 'level':if(!target)throw Error('Choose a level first');await this.adapter.launchLevel(target,configuration);return;
       case 'garage-fit':case 'garage-buy':case 'garage-install':case 'garage-remove':case 'garage-tune':case 'garage-reset':

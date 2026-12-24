@@ -17,6 +17,8 @@ If you prefer a local server, use either launcher script:
 
 Then visit `http://localhost:8000/index.html`.
 
+For editor storage, run `python tools/dev_server.py 8000`. If an older browser session keeps showing outdated code, open `http://127.0.0.1:8000/__refresh`. This starts the app under a versioned URL on the same origin, bypassing cached modules without clearing saved data.
+
 ## Merge Checks
 GitHub Actions runs editor UI unit tests and the Playwright suite for PRs to `main` and pushes to `main`. Playwright runs in the matching Docker image and is required before merge. On Android/Termux, rely on the PR run instead of local Playwright execution.
 

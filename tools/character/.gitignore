@@ -1,0 +1,4 @@
+*.log
+*.png
+*-result.json
+integrate.py

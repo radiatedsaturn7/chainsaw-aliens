@@ -1,0 +1,72 @@
+{
+  "meshes": [
+    {
+      "name": "Classic_trousers",
+      "triangles": 36018,
+      "bones": 163
+    },
+    {
+      "name": "Classic_patch_L",
+      "triangles": 2752,
+      "bones": 163
+    },
+    {
+      "name": "Classic_patch_R",
+      "triangles": 2048,
+      "bones": 163
+    },
+    {
+      "name": "Classic_trousers_binding",
+      "triangles": 152,
+      "bones": 163
+    },
+    {
+      "name": "Classic_pocket_rear_L",
+      "triangles": 464,
+      "bones": 163
+    },
+    {
+      "name": "Classic_pocket_front_L",
+      "triangles": 2048,
+      "bones": 163
+    },
+    {
+      "name": "Classic_pocket_rear_R",
+      "triangles": 464,
+      "bones": 163
+    },
+    {
+      "name": "Classic_pocket_front_R",
+      "triangles": 2048,
+      "bones": 163
+    },
+    {
+      "name": "Classic_waistband",
+      "triangles": 7368,
+      "bones": 163
+    },
+    {
+      "name": "Classic_belt_loop_0",
+      "triangles": 384,
+      "bones": 163
+    },
+    {
+      "name": "Classic_belt_loop_1",
+      "triangles": 384,
+      "bones": 163
+    },
+    {
+      "name": "Classic_belt_loop_2",
+      "triangles": 384,
+      "bones": 163
+    },
+    {
+      "name": "Classic_belt_loop_3",
+      "triangles": 384,
+      "bones": 163
+    }
+  ],
+  "materials": 1,
+  "failures": [],
+  "uvAndSkinningTolerance": 0.000001
+}

@@ -1,0 +1,17 @@
+import {chromium} from '/data/data/com.termux/files/home/ticklemonster/node_modules/playwright-core/index.mjs';
+const browser=await chromium.connectOverCDP('http://127.0.0.1:9235');
+const context=await browser.newContext({viewport:{width:1100,height:850}}),page=await context.newPage(),errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://127.0.0.1:8000/src/ui/characterStudio/designer.html?character=cait',{timeout:120000});
+await page.waitForFunction(()=>window.designer?.ready&&window.designer?.character,{timeout:180000});
+console.log(await page.evaluate(()=>({ready:designer.ready,sections:document.querySelectorAll('#review-panel details').length,report:JSON.stringify(designer.workbench.validate()),bones:designer.character.bones.map(b=>b.name).filter(n=>/brow|oculi|oris|orbicular/i.test(n))})));
+await page.evaluate(()=>{designer.workbench.capture();document.querySelector('#review-compare').click();});
+await page.waitForTimeout(1000);
+await page.screenshot({path:'/data/data/com.termux/files/usr/tmp/character-review-desktop.png'});
+await page.evaluate(()=>document.querySelector('#review-compare').click());
+await page.setViewportSize({width:390,height:844});
+await page.getByRole('button',{name:'Review',exact:true}).last().click();
+await page.screenshot({path:'/data/data/com.termux/files/usr/tmp/character-review-mobile.png'});
+console.log('EXPORT',await page.evaluate(async()=>{const T=await import('./vendor/three.module.js'),{prepareMaterialForExport}=await import('./material-export.js');const canvas=document.createElement('canvas');canvas.width=canvas.height=1;canvas.getContext('2d').fillStyle='rgb(128,200,240)';canvas.getContext('2d').fillRect(0,0,1,1);const m=new T.MeshStandardMaterial({normalMap:new T.CanvasTexture(canvas)});m.normalScale.set(.5,-.5);const out=prepareMaterialForExport(m);const green=out.normalMap.image.getContext('2d').getImageData(0,0,1,1).data[1];if(green>=128||out.normalScale.y!==1||m.normalScale.y!==-.5)throw Error('Normal flip export failed');return {green,scale:out.normalScale.toArray(),sourceUntouched:m.normalScale.toArray()};}));
+console.log('ERRORS',JSON.stringify(errors));
+await context.close();await browser.close();

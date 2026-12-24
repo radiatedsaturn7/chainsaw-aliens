@@ -8,7 +8,7 @@ export const KEYMAP = {
   up: ['ArrowUp', 'KeyW'],
   down: ['ArrowDown', 'KeyS'],
   drop: [],
-  jump: ['ArrowUp', 'KeyW', 'Space'],
+  jump: ['Space'],
   dash: ['ShiftLeft', 'ShiftRight'],
   attack: ['KeyJ'],
   rev: ['KeyK'],
@@ -16,7 +16,7 @@ export const KEYMAP = {
   throw: ['KeyL'],
   pause: ['Escape'],
   cancel: ['Backspace'],
-  nextWeapon: [],
+  nextWeapon: ['Tab'],
   interact: ['Space', 'Enter', 'NumpadEnter'],
   endless: ['KeyN'],
   test: ['KeyT'],
@@ -36,6 +36,7 @@ export default class Input {
     this.commandPressed = new Set();
     this.released = new Set();
     this.virtualDown = new Map();
+    this.virtualAttackConsumed = false;
     this.virtualPressed = new Set();
     this.virtualReleased = new Set();
     this.virtualGamepadActions = {};
@@ -124,7 +125,11 @@ export default class Input {
   }
 
   wasPressed(action) {
-    return (this.actionKeymap?.[action] || KEYMAP[action] || []).some((code) => this.pressed.has(code)) || this.virtualPressed.has(action);
+    return this.wasKeyboardPressed(action) || this.virtualPressed.has(action);
+  }
+
+  wasKeyboardPressed(action) {
+    return (this.actionKeymap?.[action] || KEYMAP[action] || []).some((code) => this.pressed.has(code));
   }
 
   wasReleased(action) {
@@ -218,16 +223,16 @@ export default class Input {
     const aimDown = isButtonActive(5);
 
     const nextActions = {
-      left: leftStickLeft,
-      right: leftStickRight,
-      up: leftStickUp,
-      down: leftStickDown,
+      left: leftStickLeft || dpadLeft,
+      right: leftStickRight || dpadRight,
+      up: leftStickUp || dpadUp,
+      down: leftStickDown || dpadDown,
       jump: isButtonActive(0),
-      dash: isButtonActive(1),
-      attack: isButtonActive(7, 0.2),
-      throw: isButtonActive(3),
-      flame: isButtonActive(10),
-      rev: isButtonActive(2),
+      dash: false,
+      attack: isButtonActive(1) || isButtonActive(7, 0.2),
+      throw: false,
+      flame: false,
+      rev: false,
       pause: isButtonActive(9),
       cancel: isButtonActive(8),
       gamepadA: isButtonActive(0),
@@ -345,7 +350,23 @@ export default class Input {
     return combined;
   }
 
+  consumeVirtualAttack() {
+    this.virtualAttackConsumed = true;
+    for (const action of ['attack', 'rev']) {
+      this.virtualDown.set(action, false);
+      this.virtualPressed.delete(action);
+      this.virtualReleased.delete(action);
+    }
+  }
+
   setVirtual(actions = {}) {
+    if (this.virtualAttackConsumed) {
+      if (actions.attack) {
+        actions = { ...actions, attack: false, rev: false };
+      } else {
+        this.virtualAttackConsumed = false;
+      }
+    }
     const allActions = new Set([
       ...Object.keys(KEYMAP),
       ...Object.keys(actions)
@@ -391,6 +412,7 @@ export default class Input {
   }
 
   clearVirtual() {
+    this.virtualAttackConsumed = false;
     this.virtualDown.clear();
     this.virtualPressed.clear();
     this.virtualReleased.clear();

@@ -1,3 +1,6 @@
+import {editShooterWeapon} from './ShooterForms.js';
+import {normalizeHeldItem} from '../characters/ActorEquipment.js';
+import {invalidateEquipmentItem} from '../characters/NativeGameplayCharacters.js';
 import {CAR_PART_ACTIONS,editCarPart} from './CarPartForms.js';
 import {chooseImage} from './MenuDesignerForms.js';
 import {pickModelBinding,pickModelAnimation} from './ModelPicker.js';
@@ -12,7 +15,7 @@ import {openProjectBrowser} from './ProjectBrowserModal.js';
 import {saveProjectFileAndConfirm, sanitizeProjectFileName} from './projectFiles.js';
 import {drawSharedPanel, drawSharedFocusRing, drawSharedPortraitActionRail, getSharedMobilePortraitEditorLayout, UI_SUITE} from './uiSuite.js';
 
-const labels = {...CAR_PART_ACTIONS,'item-model':'3D Model','item-model-animation':'Model Animation','item-2d':'Use 2D Artwork','item-properties':'Properties','item-effect-add':'Add Effect','item-effect-edit':'Edit Effect','item-effect-delete':'Remove Effect','item-template':'Built-in Items','item-legacy':'Import Old Mix Tape','item-art':'Artwork','item-image':'Import Image'};
+const labels = {'item-shooter':'Shooter Weapon',...CAR_PART_ACTIONS,'item-held':'Held Weapon','item-model':'3D Model','item-model-animation':'Model Animation','item-2d':'Use 2D Artwork','item-properties':'Properties','item-effect-add':'Add Effect','item-effect-edit':'Edit Effect','item-effect-delete':'Remove Effect','item-template':'Built-in Items','item-legacy':'Import Old Mix Tape','item-art':'Artwork','item-image':'Import Image'};
 const field = (id,label,value,type='text') => ({id,label,value,type,required:false});
 const option = value => ({value,label:value});
 const yesNo = [option('yes'),option('no')];
@@ -67,6 +70,7 @@ export default class ItemEditor extends DoodadEditor {
     if(forceSaveAs||!name){const picked=await openProjectBrowser({mode:'saveAs',fixedFolder:'items',initialFolder:'items',initialName:this.doodad.name,title:'Save Item'});if(picked?.action!=='saveAs')return;name=picked.name;}
     name=sanitizeProjectFileName(name);
     await saveProjectFileAndConfirm('items',name,serializeItemDocument(this.doodad),{timeoutMs:60000});
+    invalidateEquipmentItem(name);invalidateEquipmentItem(this.doodad.name);invalidateEquipmentItem(this.doodad.id);
     this.currentDocumentName=name;this.status='Saved';
   }
   exportItem() {
@@ -100,6 +104,16 @@ export default class ItemEditor extends DoodadEditor {
     await chooseImage({get element(){return editor.doodad;},change:fn=>{fn();applied=true;}});
     if(applied){this.doodad.model=null;await this.matchArtworkSize();}
   }
+  async editHeldWeapon() {
+    const held=normalizeHeldItem(this.doodad.held||{});
+    const fields=[{id:'family',label:'Weapon family',value:held.family,options:['flame-saw','ignitir','custom'].map(value=>({value,label:value}))},
+      {id:'modes',label:'Modes (chainsaw, flamethrower, ignitir)',type:'text',value:held.modes.join(', ')}];
+    for(const [key,label] of [['grip','Grip offset'],['rotation','Grip rotation (degrees)'],['muzzle','Muzzle position']])for(let i=0;i<3;i++)fields.push({id:key+i,label:label+' '+['X','Y','Z'][i],type:'number',value:held[key][i]*(key==='rotation'?180/Math.PI:1)});
+    const result=await openEditorForm('Held Weapon',fields,{description:'Define the weapon here. Assign its hand socket and fit on an actor using Actor Editor → Held Items. Offsets use model units.'});
+    if(!result)return;
+    this.doodad.held=normalizeHeldItem({family:result.family,modes:result.modes.split(',').map(m=>m.trim()),...Object.fromEntries(['grip','rotation','muzzle'].map(key=>[key,[0,1,2].map(i=>result[key+i]*(key==='rotation'?Math.PI/180:1))]))});
+  }
+
   async properties() {
     const item=this.doodad;
     const result=await openEditorForm('Item Properties',[
@@ -145,6 +159,8 @@ export default class ItemEditor extends DoodadEditor {
       'zoom-fit':()=>this.zoomFit(),
       'item-properties':edit(()=>this.properties()),'item-effect-add':edit(()=>this.editEffect(true)),
       'item-effect-edit':edit(()=>this.editEffect()),'item-effect-delete':edit(()=>{this.doodad.effects.splice(this.selectedEffect,1);this.selectedEffect=Math.max(0,this.selectedEffect-1);}),
+      'item-shooter':edit(()=>editShooterWeapon(this.doodad)),
+      'item-held':edit(()=>this.editHeldWeapon()),
       'item-model':edit(async()=>{const model=await pickModelBinding(this.doodad.model,{compact:true});if(model)this.doodad.model=model;}),
       'item-model-animation':edit(async()=>{const model=await pickModelAnimation(this.doodad.model);if(model)this.doodad.model=model;}),
       'item-2d':edit(()=>{this.doodad.model=null;}),
@@ -158,7 +174,7 @@ export default class ItemEditor extends DoodadEditor {
     };
   }
   getMenuItems(root=this.landscapeRootId) {
-    const groups={parts:Object.keys(CAR_PART_ACTIONS),file:['new','save','save-as','open','export','import','item-template','item-legacy','exit-main'],edit:['undo','redo','item-properties'],view:['zoom-fit'],artwork:['item-art','item-image','item-model','item-model-animation','item-2d'],effects:['item-effect-add','item-effect-edit','item-effect-delete']};
+    const groups={parts:Object.keys(CAR_PART_ACTIONS),file:['new','save','save-as','open','export','import','item-template','item-legacy','exit-main'],edit:['undo','redo','item-properties'],view:['zoom-fit'],artwork:['item-art','item-image','item-model','item-model-animation','item-2d'],effects:['item-shooter','item-effect-add','item-effect-edit','item-effect-delete']};
     const handlers=this.getDesktopActionHandlers();
     return (groups[root]||[]).map(id=>({id,label:labels[id]||({'exit-main':'Exit','save-as':'Save As','zoom-fit':'Fit Preview'}[id])||id[0].toUpperCase()+id.slice(1),onClick:handlers[id],disabled:((id==='item-model-animation'||id==='item-2d')&&!this.doodad.model?.ref)||(id==='undo'&&!this.undoItems.length)||(id==='redo'&&!this.redoItems.length)||(['item-effect-edit','item-effect-delete'].includes(id)&&!this.doodad.effects.length)}));
   }
@@ -277,12 +293,13 @@ export default class ItemEditor extends DoodadEditor {
     if(this.landscapeRootDrawerOpen||this.mobileMenuOpen){this.landscapeRootDrawerOpen=false;this.mobileMenuOpen=false;return;}
     this.exitToMainMenu();
   }
+  getSelectionEntries(){return this.doodad.effects;}
   update(input,dt=0) {
     if(this.busy)return;
     const previousEffect=this.selectedEffect;
     if(this.panJoystick.active){this.previewPan.x-=this.panJoystick.dx*dt*180;this.previewPan.y-=this.panJoystick.dy*dt*180;}
     if(input?.wasPressedCode?.('Escape'))this.cancel();
-    if(input?.wasPressedCode?.('ArrowDown'))this.selectedEffect=Math.min(this.doodad.effects.length-1,this.selectedEffect+1);
+    if(input?.wasPressedCode?.('ArrowDown'))this.selectedEffect=Math.min(this.getSelectionEntries().length-1,this.selectedEffect+1);
     if(input?.wasPressedCode?.('ArrowUp'))this.selectedEffect=Math.max(0,this.selectedEffect-1);
     if(input?.wasPressedCode?.('Enter'))void this.getDesktopActionHandlers()['item-effect-edit']();
     const command=['ControlLeft','ControlRight','MetaLeft','MetaRight'].some(key=>input?.isDownCode?.(key));
@@ -302,8 +319,8 @@ export default class ItemEditor extends DoodadEditor {
         if(action.type===INPUT.CONFIRM&&entries[index]){if(this.landscapeRootDrawerOpen){this.landscapeRootId=entries[index].id;this.landscapeRootDrawerOpen=false;this.gamepadSubmenuOpen=true;this.gamepadFocusedItemId=this.getMenuItems(this.landscapeRootId)[0]?.id;}else if(!entries[index].disabled)entries[index].onClick?.();}
       }else{
         if(action.type===INPUT.NAV_UP)this.selectedEffect=Math.max(0,this.selectedEffect-1);
-        if(action.type===INPUT.NAV_DOWN)this.selectedEffect=Math.min(this.doodad.effects.length-1,this.selectedEffect+1);
-        if(action.type===INPUT.CONFIRM)this.getDesktopActionHandlers()[this.doodad.effects.length?'item-effect-edit':'item-effect-add']();
+        if(action.type===INPUT.NAV_DOWN)this.selectedEffect=Math.min(this.getSelectionEntries().length-1,this.selectedEffect+1);
+        if(action.type===INPUT.CONFIRM)this.getDesktopActionHandlers()[this.getSelectionEntries().length?'item-effect-edit':'item-effect-add']();
       }
     }
     if(!this.gamepadSubmenuOpen&&!this.landscapeRootDrawerOpen){this.previewPan.x-=Number(pad.axes.rightX||0)*dt*180;this.previewPan.y-=Number(pad.axes.rightY||0)*dt*180;}

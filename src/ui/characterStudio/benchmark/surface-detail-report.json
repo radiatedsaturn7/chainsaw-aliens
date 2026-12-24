@@ -1,0 +1,933 @@
+{
+  "status": "visual acceptance incomplete",
+  "baseline": {
+    "source": "baseline/designer-source.tar.gz",
+    "preset": "baseline/preset.json",
+    "native": "baseline/cait-native.glb",
+    "production": "baseline/cait-benchmark-chainsaw.glb"
+  },
+  "accepted": [
+    "Preserved jeans-derived fit; finite curved compression regions replace distributed source crease detail.",
+    "Moved individual pocket/patch/corset stitches into coordinated surface maps; removed redundant patch binding geometry.",
+    "Reduced patch subdivision and tessellation while maintaining compatible shared garment boundaries.",
+    "Fitted replacement waistband to source fabric, clipped covered duplicate edge, and sampled belt width plus face-center contact.",
+    "Preserved underlying body and 163-bone skeleton, independent expressions, wardrobes and four clips.",
+    "Authored height detail converts to tangent-space normal maps before rendering/export. Linear data channels and packed alpha are exportable.",
+    "Coordinated canvas, leather, steel and hair normals/roughness; restrained clothing noise and suppressed inherited painted pocket outlines.",
+    "Preserved directional lighting; localized facial adjustments and skeletal contrapposto only.",
+    "Preserved vertex colors through production import/render to avoid overlapping-UV panel tint loss.",
+    "Boot shafts now fit the actual original boot uppers with transferred skin weights; exposed front/rear collar intersections are corrected, with bounded intentional overlap beneath the tongue."
+  ],
+  "rejectedTrials": [
+    "Uniformly increasing hair alpha coverage: negligible crown improvement.",
+    "Part-line UV-only crown remap: changed strand direction without removing broad overlapping lock edges.",
+    "0.7 garment tessellation scale: incompatible panel seam sampling; replaced with compatible 2/3 or original-resolution fallback.",
+    "Initial surface-following waistband: exposed old source waistband and face-interior intersections; corrected by covered clipping and face-center relaxation.",
+    "The first 12 mm boot-shaft fitting limit removed the front exposed strip but left up to 15 mm of rear-collar intersection in sampled animation poses; the limit was expanded to the measured underlying boot envelope."
+  ],
+  "remaining": [
+    "Hair still exposes broad petal-like lock boundaries; UV/normal adjustments cannot fix the current primary guide arrangement alone.",
+    "Cait facial likeness remains approximate; no accepted neck/clavicle improvement in this iteration.",
+    "Corset neckline/shoulder proportions and boot shaft/sole construction still need reference-specific artistic work.",
+    "Material wear remains procedurally authored and does not reach the full original reference richness.",
+    "No dedicated SSAO/contact-shadow pass; authored ambient-occlusion maps are supported.",
+    "No verified original rear reference identified locally.",
+    "No target-device GPU frame-rate acceptance. Software llvmpipe measurements are diagnostic only.",
+    "Geometry/texture tiers are generation choices, not automatic distance-based LOD switching.",
+    "The editable production renderer CPU-skins its model representation; target-device animation cost remains a deployment constraint, even after geometric reduction.",
+    "Native transmission and the editable production renderer\u2019s existing corneal transparency fallback differ optically.",
+    "Facial reference calibration is incomplete; no claim is made that the available anatomy controls have reached their useful limit.",
+    "Trouser cuffs remain overly straight and boot shaft/sole tailoring still falls short of the reference; the corrected shaft join does not resolve those artistic limitations."
+  ],
+  "complexity": {
+    "vertices": {
+      "before": 140196,
+      "after": 90509
+    },
+    "triangles": {
+      "before": 242938,
+      "after": 153426
+    },
+    "drawCalls": {
+      "before": 61,
+      "after": 24
+    },
+    "materialCount": {
+      "before": 20,
+      "after": 24
+    },
+    "textureMiB": {
+      "before": 242.68572998046895,
+      "after": 116.68749999999986
+    }
+  },
+  "budget": {
+    "balanced": "Single hero/inspection candidate: approximately 155k triangles, 24 native main-pass groups, 117 MiB live textures. Not accepted as a crowded mobile scene budget.",
+    "closeup": "Original sampling retained as an optional independently selectable geometry tier.",
+    "mobile": "Reduced panel/hair tessellation and 512px texture cap available; visual and target-GPU acceptance remains required."
+  },
+  "measurementLimits": [
+    "Contact checks cover declared components and representative sampled poses; they are not a proof of zero intersection in every animation frame.",
+    "Texture memory assumes RGBA8 plus mipmaps and excludes render targets, geometry, CPU image storage and driver overhead.",
+    "Per-component material/draw-call/texture totals overlap; use top-level totals for whole-character cost."
+  ],
+  "exports": {
+    "baseline": {
+      "bytes": 59929392,
+      "triangles": 242938,
+      "drawCalls": 61,
+      "materialCount": 38,
+      "rgba8WithMipmapsMiB": 266.66666666666663
+    },
+    "native": {
+      "bytes": 38231328,
+      "triangles": 153426,
+      "drawCalls": 24,
+      "materialCount": 24,
+      "rgba8WithMipmapsMiB": 114.02083333333333
+    },
+    "engine": {
+      "bytes": 36232692,
+      "triangles": 153426,
+      "drawCalls": 29,
+      "materialCount": 29,
+      "rgba8WithMipmapsMiB": 166.66666666666666
+    }
+  },
+  "microgeometry": {
+    "removedThreadAndRedundantBindingTriangles": 18260,
+    "retained": "Pocket shells, patch thickness, edge binding, lace silhouette, macro locks and fitting samples",
+    "replacement": "Coordinated color/height-derived tangent normals/roughness; no individual stitch tubes in the accepted preset"
+  },
+  "validation": {
+    "characterUnitTests": 51,
+    "modelRegressionTests": 23,
+    "meshIntegrity": {
+      "bones": 163,
+      "vertices": 90509,
+      "triangles": 153426,
+      "nonfinite": 0,
+      "badNormals": 0,
+      "badWeights": 0,
+      "degenerate": 0
+    },
+    "silhouette": {
+      "protectedFit": {
+        "sourceVertices": 14715,
+        "unchangedVertices": 12719,
+        "maxLocalizedFoldMm": 4.143208781801022
+      },
+      "arrays": {
+        "position": {
+          "equal": true,
+          "length": 44145
+        },
+        "index": {
+          "equal": true,
+          "length": 67158
+        },
+        "uv": {
+          "equal": true,
+          "length": 29430
+        },
+        "skinIndex": {
+          "equal": true,
+          "length": 58860
+        },
+        "skinWeight": {
+          "equal": true,
+          "length": 58860
+        }
+      },
+      "bones": 163,
+      "source": "Casual_jeans",
+      "target": "Classic_trousers"
+    },
+    "exportConsistency": {
+      "native": {
+        "bindMatricesSHA256": "49b2c3e17b19fb368daa678bea6be3adec6a75c548bc93d7169aa6574fa359e6",
+        "animationsSHA256": "8e4b8c5eb91b453f51eb3ee9cafd9a3f6c043bc4dc8e741c0376f325065f9d87",
+        "bytes": 38231328,
+        "sha256": "f717819887cfad2a7eedf1a3f8d0436406d4b9087449dc818aaa2e8f15511d48",
+        "triangles": 153426,
+        "trianglePositionSHA256": "a900d26fd25690bd08694d463604c0b1c9b7b1f3ef2a47980a560aa919ce79a6",
+        "colorRange": [
+          0.0,
+          1.0
+        ],
+        "exportTintNormalization": [
+          {
+            "gain": [
+              1.8990020751953125,
+              1.8607079982757568,
+              1.9151264429092407
+            ],
+            "clippedChannels": 0
+          }
+        ],
+        "rigBones": [
+          163
+        ],
+        "clips": [
+          "idle",
+          "walk",
+          "wave",
+          "tpose"
+        ],
+        "provenance": [
+          {
+            "presetSHA256": "6bfbbf1c9a72d8043d5b6da169a1b95564537b9b165192aa3474577df81a556c",
+            "sourceSHA256": "6d75a31bd37f271e506807ba4818c356ff90e9818d67616d45e48353591e1d18",
+            "geometrySHA256": "51039c1129b6198b1dc1dcdc56a3fed7f995bca57ec93ffc72fb31b21d8d291c",
+            "build": "995aa2fa7b738ebd"
+          }
+        ]
+      },
+      "production": {
+        "bindMatricesSHA256": "49b2c3e17b19fb368daa678bea6be3adec6a75c548bc93d7169aa6574fa359e6",
+        "animationsSHA256": "8e4b8c5eb91b453f51eb3ee9cafd9a3f6c043bc4dc8e741c0376f325065f9d87",
+        "bytes": 36232692,
+        "sha256": "13c2f6d15d996a9d206892521aefcd11c03e1ac3127581e7dcc573c2333075c7",
+        "triangles": 153426,
+        "trianglePositionSHA256": "a900d26fd25690bd08694d463604c0b1c9b7b1f3ef2a47980a560aa919ce79a6",
+        "colorRange": [
+          0.0,
+          1.0
+        ],
+        "exportTintNormalization": [
+          {
+            "gain": [
+              1.8990020751953125,
+              1.8607079982757568,
+              1.9151264429092407
+            ],
+            "clippedChannels": 0
+          },
+          {
+            "gain": [
+              1.337972640991211,
+              1.5048521757125854,
+              1.6946371793746948
+            ],
+            "clippedChannels": 0
+          }
+        ],
+        "rigBones": [
+          163
+        ],
+        "clips": [
+          "idle",
+          "walk",
+          "wave",
+          "tpose"
+        ],
+        "provenance": [
+          {
+            "presetSHA256": "6bfbbf1c9a72d8043d5b6da169a1b95564537b9b165192aa3474577df81a556c",
+            "sourceSHA256": "6d75a31bd37f271e506807ba4818c356ff90e9818d67616d45e48353591e1d18"
+          }
+        ]
+      },
+      "matchingBindGeometry": true,
+      "matchingBindMatrices": true,
+      "matchingAnimations": true
+    }
+  },
+  "exportColorSpecification": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#meshes",
+  "exportColorCorrection": "Shared UVs must not merge distinct panel tints. Keep vertex color attributes, and move color gain above 1 into linear-space albedo before normalizing glTF COLOR_0.",
+  "performanceLimitation": {
+    "implementation": "src/model3d/ModelRig.js skinVertices + src/model3d/ModelRender.js updateModelPose",
+    "cause": "CPU blends transforms and inverse-transpose normal matrices for each editable vertex, then updates expanded face-corner position/normal buffers every pose. The existing native designer uses GPU skinning.",
+    "investigatedAlternative": "Use the existing native GLB SkinnedMesh runtime for gameplay while retaining the editable document for authoring; a shared GPU path must preserve bind matrices and nonuniform-scale normal behavior. Not implemented in this iteration.",
+    "measuredNative": {
+      "contextLost": false,
+      "renderInfo": {
+        "frame": 89,
+        "calls": 49,
+        "triangles": 306000,
+        "points": 0,
+        "lines": 0
+      },
+      "resolution": [
+        720,
+        800
+      ],
+      "framesMs": [
+        6.199999999254942,
+        5.5,
+        5.800000000745058,
+        5
+      ],
+      "meanMs": 5.625,
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 20.1.8 128 bits), OpenGL ES 3.2)",
+      "note": "Synchronous wall-clock render including CPU skin pose, driver submission and GPU completion, measured on software llvmpipe. Not a target phone benchmark."
+    },
+    "mobileAcceptance": "Not established. Software-renderer timing is not target-device FPS.",
+    "measuredProduction": {
+      "cpuSkinningMs": [
+        1711.7999999970198,
+        551,
+        1561.1000000014901
+      ],
+      "frameMs": [
+        829.4000000022352,
+        640.5,
+        644.8000000007451
+      ],
+      "performanceNote": "Production editable-model CPU skinning and synchronous rendered frame timings on llvmpipe software rendering; not phone GPU FPS.",
+      "seconds": 64.32619999999926,
+      "vertices": 83120,
+      "triangles": 153426,
+      "joints": 195,
+      "materials": 30,
+      "coloredVertices": 83120,
+      "renderedColorMeshes": 29,
+      "clips": [
+        {
+          "name": "idle",
+          "tracks": 195,
+          "duration": 6,
+          "maxTransformDelta": 0.007347250492663925,
+          "posesDiffer": true
+        },
+        {
+          "name": "walk",
+          "tracks": 195,
+          "duration": 1.2999999523162842,
+          "maxTransformDelta": 0.219849938090299,
+          "posesDiffer": true
+        },
+        {
+          "name": "wave",
+          "tracks": 195,
+          "duration": 3.5999999046325684,
+          "maxTransformDelta": 0.08892145523901533,
+          "posesDiffer": true
+        },
+        {
+          "name": "tpose",
+          "tracks": 195,
+          "duration": 6,
+          "maxTransformDelta": 2.220446049250313e-16,
+          "posesDiffer": false
+        }
+      ],
+      "jointCountNote": "Importer includes transform nodes; independent GLB viewer confirms 163 skeleton bones."
+    }
+  },
+  "textureBottlenecks": {
+    "skin": "Shared atlas allocation limits facial texel density at the balanced 1024 tier.",
+    "canvas": "Measured base-color texel density is recorded per map below; fine weave is limited by atlas allocation, not merely source image dimensions.",
+    "hair": "Approximately 10k texels/m; primary lock shape and overlap are the larger remaining issue.",
+    "materials": "Procedural weathering remains less convincing than the reference even when normal and roughness channels are independently correct."
+  },
+  "faceDiagnosticFinding": "Smoky pigment is muted in the unlit albedo render, but pronounced orbital shadows remain in neutral gray without normal maps. Further makeup darkening/lightening cannot substitute for reference-aligned orbital and brow geometry calibration.",
+  "textureDensity": {
+    "skin": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 729.1513178661133,
+        "edgeSamples": 6670
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 729.1513178661133,
+        "edgeSamples": 6670
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 729.1513178661133,
+        "edgeSamples": 6670
+      }
+    },
+    "canvas": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 595.8604075503758,
+        "edgeSamples": 7462
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 595.8604075503758,
+        "edgeSamples": 7462
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 595.8604075503758,
+        "edgeSamples": 7462
+      }
+    },
+    "leather": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 4434.448796313254,
+        "edgeSamples": 10038
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 4434.448796313254,
+        "edgeSamples": 10038
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 4434.448796313254,
+        "edgeSamples": 10038
+      }
+    },
+    "patch_stitched_Classic_patch_L": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 2243.4907975453843,
+        "edgeSamples": 918
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 2243.4907975453843,
+        "edgeSamples": 918
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 2243.4907975453843,
+        "edgeSamples": 918
+      }
+    },
+    "patch_stitched_Classic_patch_R": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 2308.7888701736947,
+        "edgeSamples": 683
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 2308.7888701736947,
+        "edgeSamples": 683
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 2308.7888701736947,
+        "edgeSamples": 683
+      }
+    },
+    "hairbase": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 5301.23210299351,
+        "edgeSamples": 5519
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 5301.23210299351,
+        "edgeSamples": 5519
+      }
+    },
+    "eyes": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 8615.600442568626,
+        "edgeSamples": 680
+      }
+    },
+    "bootleather": {
+      "map": {
+        "channel": 1,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 2752.034404037292,
+        "edgeSamples": 1107
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 2598.1089862424597,
+        "edgeSamples": 1107
+      },
+      "roughnessMap": {
+        "channel": 1,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 2752.034404037292,
+        "edgeSamples": 1107
+      }
+    },
+    "hem": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          12,
+          12
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 0,
+        "edgeSamples": 0
+      }
+    },
+    "bracerleather": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          4,
+          3.33
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 2624.892299957466,
+        "edgeSamples": 2390
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          4,
+          3.33
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 2624.892299957466,
+        "edgeSamples": 2390
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          4,
+          3.33
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 2624.892299957466,
+        "edgeSamples": 2390
+      }
+    },
+    "steel": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 5162.380938529121,
+        "edgeSamples": 2048
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 5162.380938529121,
+        "edgeSamples": 2048
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 5162.380938529121,
+        "edgeSamples": 2048
+      }
+    },
+    "metal": {},
+    "lashes": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 32,
+        "height": 128,
+        "approxTexelsPerMeter": 0,
+        "edgeSamples": 0
+      }
+    },
+    "cornea": {},
+    "tear": {},
+    "brows": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 256,
+        "approxTexelsPerMeter": 32274.53895685564,
+        "edgeSamples": 128
+      }
+    },
+    "canvasDetail_stitched_Classic_pocket_rear_L": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1606.868296470721,
+        "edgeSamples": 155
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1606.868296470721,
+        "edgeSamples": 155
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1606.868296470721,
+        "edgeSamples": 155
+      }
+    },
+    "canvasDetail_stitched_Classic_pocket_front_L": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1357.5608404144673,
+        "edgeSamples": 683
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1357.5608404144673,
+        "edgeSamples": 683
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1357.5608404144673,
+        "edgeSamples": 683
+      }
+    },
+    "canvasDetail_stitched_Classic_pocket_rear_R": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1673.61305159058,
+        "edgeSamples": 155
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1673.61305159058,
+        "edgeSamples": 155
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 1673.61305159058,
+        "edgeSamples": 155
+      }
+    },
+    "canvasDetail_stitched_Classic_pocket_front_R": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 835.0066809964306,
+        "edgeSamples": 683
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 835.0066809964306,
+        "edgeSamples": 683
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 256,
+        "height": 256,
+        "approxTexelsPerMeter": 835.0066809964306,
+        "edgeSamples": 683
+      }
+    },
+    "canvasDetail": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 4543.2707364253065,
+        "edgeSamples": 2456
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 4543.2707364253065,
+        "edgeSamples": 2456
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 4543.2707364253065,
+        "edgeSamples": 2456
+      }
+    },
+    "darkleather": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 7031.725712937334,
+        "edgeSamples": 3072
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 7031.725712937334,
+        "edgeSamples": 3072
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 512,
+        "height": 512,
+        "approxTexelsPerMeter": 7031.725712937334,
+        "edgeSamples": 3072
+      }
+    },
+    "hairstrands": {
+      "map": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 10421.285404574588,
+        "edgeSamples": 3520
+      },
+      "normalMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 10421.285404574588,
+        "edgeSamples": 3520
+      },
+      "roughnessMap": {
+        "channel": 0,
+        "repeat": [
+          1,
+          1
+        ],
+        "width": 1024,
+        "height": 1024,
+        "approxTexelsPerMeter": 10421.285404574588,
+        "edgeSamples": 3520
+      }
+    },
+    "agedmetal": {}
+  },
+  "delivery": "Local staging work, not committed or pushed. Visual and mobile performance acceptance remain incomplete."
+}

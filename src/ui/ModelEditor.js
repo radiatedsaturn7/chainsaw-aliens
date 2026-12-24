@@ -1,3 +1,7 @@
+import {openModelSurfaceTools} from './shared/modelSurfaceTools.js';
+import {archiveModel,decodeModelAsset} from '../model3d/ModelArchive.js';
+import {decodedTextureCanvas,editableTexture} from '../model3d/EncodedTexture.js';
+import {pixelArtTexture} from '../model3d/PixelTexture.js';
 import {makeModelGizmo,drawModelGizmo,pickModelGizmo,gizmoDragTransform,transformGizmoVertices} from '../model3d/ModelTransformGizmo.js';
 import {EditorInputActionNormalizer,EDITOR_INPUT_ACTIONS as INPUT} from './shared/input/editorInputActions.js';
 import RaceEditor from './RaceEditor.js';
@@ -17,10 +21,10 @@ const fields3=(value=[0,0,0])=>['x','y','z'].map((id,i)=>({id,label:id.toUpperCa
 const coords=result=>[result.x,result.y,result.z];
 const label=id=>id.split('-').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ');
 export default class ModelEditor extends RaceEditor {
-  constructor(game){super(game,{mode:'car'});this.model=Mesh.createModelDocument();this.history=new Mesh.ModelHistory();this.modelInput=new EditorInputActionNormalizer();this.currentModelName='';this.selection={vertices:[],faces:[]};this.joint=null;this.clip=null;this.pose={};this.time=0;this.playing=false;this.ik=false;this.tool='select-vertices';this.view='orbit';this.yaw=0.7;this.pitch=0.35;this.zoom=1;this.pan=[0,0,0];this.revision=0;this.modelRenderer=new ModelCanvasRenderer();this.activeRootId='mesh';this.color='#df533f';this.brushSize=3;this.uvMode=false;this.images=new Map();this.materialId=this.model.materials[0].id;this.selectionMode='object';this.transformMode='move';this.hotbarGroup=null;this.createStarterCube();}
+  constructor(game){super(game,{mode:'car'});this.model=Mesh.createModelDocument();this.history=new Mesh.ModelHistory();this.modelInput=new EditorInputActionNormalizer();this.currentModelName='';this.selection={vertices:[],faces:[]};this.joint=null;this.clip=null;this.pose={};this.time=0;this.playing=false;this.ik=false;this.tool='select-vertices';this.view='orbit';this.yaw=0.7;this.pitch=0.35;this.zoom=1;this.pan=[0,0,0];this.revision=0;this.modelRenderer=new ModelCanvasRenderer({authoredVehiclePreview:true});this.activeRootId='mesh';this.color='#df533f';this.brushSize=3;this.uvMode=false;this.images=new Map();this.materialId=this.model.materials[0].id;this.selectionMode='object';this.transformMode='move';this.hotbarGroup=null;this.createStarterCube();}
   createStarterCube(){const model=Mesh.createModelDocument();Mesh.addPrimitive(model,'box');this.loadModel(model);this.selectionMode='object';this.transformMode='move';this.tool='select-object';this.view='orbit';this.zoom=1;this.pan=[0,0,0];this.uvMode=false;this.status='Select geometry, then drag an X, Y or Z handle. White handle moves freely.';}
   get editorId(){return 'model3d';}get title(){return '3D Object Editor';}
-  getMenuItems(root){root=({'mesh-edit':'edit',camera:'view'})[root]||root;const spec=getEditorMenuSpec(this.editorId);return (spec.sections[root]?.actions||[]).map(id=>({id,label:label(id),disabled:false,onSelect:()=>this.handleMenuAction(id)}));}
+  getMenuItems(root){root=({'mesh-edit':'edit',camera:'view'})[root]||root;const spec=getEditorMenuSpec(this.editorId);return (spec.sections[root]?.actions||[]).map(id=>({id,label:id==='exit-main'&&this.game.modelEditorReturn?'Apply & Return to Spaceship':label(id),disabled:false,onSelect:()=>this.handleMenuAction(id)}));}
   isActionAvailable(id){return Boolean(getEditorMenuSpec(this.editorId).actions[id]);}
   getRaceActionLabel(id){return label(id);}
   getRacePortraitContextAction(){return {id:'model-play',label:this.playing?'Ⅱ':'▶',onClick:()=>this.handleMenuAction('animation-play')};}
@@ -67,19 +71,20 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
   getRaceMapZoomRatio(){return (Math.log(this.zoom)+Math.log(10))/Math.log(100);}
   updateRaceMapZoomFromSliderX(x){const b=this.raceMapZoomSliderBounds;if(b)this.zoom=Math.exp(-Math.log(10)+Math.max(0,Math.min(1,(x-b.x)/b.w))*Math.log(100));}
   exitToMainMenu(){this.playing=false;this.modelRenderer.dispose();this.game.exitModelEditor?.();}
-  change(name,fn){const result=this.history.apply(this.model,name,fn);this.revision++;this.status=name;return result;}
+  change(name,fn){const result=this.history.apply(this.model,name,fn);Rig.invalidatePoseCollisionCache(this.model);this.revision++;this.status=name;return result;}
+  getPreviewPose(){const cached=this.previewPoseCache;if(cached&&cached.model===this.model&&cached.pose===this.pose&&cached.time===this.time&&cached.playing===this.playing&&cached.revision===this.revision)return cached.value;const pose=this.playing?Rig.sampleAnimation(this.model,this.clip,this.time):this.pose,value=Rig.constrainPose(this.model,pose);this.previewPoseCache={model:this.model,pose:this.pose,time:this.time,playing:this.playing,revision:this.revision,value};return value;}
   selectedVertices(){return [...new Set([...this.selection.vertices,...this.model.faces.filter(f=>this.selection.faces.includes(f.id)).flatMap(f=>f.vertices)])];}
   loadModel(model,name=''){this.model=Mesh.validateModelDocument(structuredClone(model));this.history=new Mesh.ModelHistory();this.currentModelName=name;this.selection={vertices:[],faces:[]};this.joint=null;this.clip=this.model.animations[0]?.id||null;this.pose={};this.time=0;this.playing=false;this.materialId=this.model.faces[0]?.material||this.model.materials[0].id;this.modelRenderer.frameModel(this.model);this.revision++;this.status=`Opened ${model.name}`;}
-  async saveModel(force=false){let name=this.currentModelName;if(force||!name){const picked=await openProjectBrowser({fixedFolder:'models',initialFolder:'models',mode:'saveAs',initialName:this.model.name,title:'Save 3D Model'});if(!picked?.name)return;name=picked.name;}const snapshot=structuredClone(this.model);snapshot.name=name;await saveProjectFileAndConfirm('models',name,snapshot);this.model.name=name;this.currentModelName=name;this.status=`Saved ${name}`;}
+  async saveModel(force=false){let name=this.currentModelName;if(force||!name){const picked=await openProjectBrowser({fixedFolder:'models',initialFolder:'models',mode:'saveAs',initialName:this.model.name,title:'Save 3D Model'});if(!picked?.name)return;name=picked.name;}const snapshot=structuredClone(this.model);snapshot.name=name;await saveProjectFileAndConfirm('models',name,snapshot.vertices.length>20000?await archiveModel(snapshot):snapshot);this.model.name=name;this.currentModelName=name;this.status=`Saved ${name}`;}
   async handleMenuAction(id){
     try{
       if(id==='new'){this.createStarterCube();return;}
       if(id==='save'||id==='save-as')return await this.saveModel(id==='save-as');
-      if(id==='open'){const picked=await openProjectBrowser({fixedFolder:'models',initialFolder:'models',mode:'open',title:'Open 3D Model',onOpen:({name,payload})=>this.loadModel(payload.data,name)});return picked;}
+      if(id==='open'){const picked=await openProjectBrowser({fixedFolder:'models',initialFolder:'models',mode:'open',title:'Open 3D Model',onOpen:async({name,payload})=>this.loadModel(await decodeModelAsset(payload.data),name)});return picked;}
       if(id==='import'){const files=await chooseEditorFiles('.obj,.json,.gltf,.glb,.bin,.png,.jpg',{multiple:true});if(files.length)this.loadModel(await importModelFiles(files));return;}
       if(id==='export'){this.download(JSON.stringify(this.model),`${this.model.name}.rtg.json`,'application/json');return;}
       if(id==='exit-main')return this.exitToMainMenu();
-      if(id==='undo'||id==='redo'){this.model=this.history.restore(this.model,id==='redo');this.revision++;this.selection={vertices:[],faces:[]};this.pose={};return;}
+      if(id==='undo'||id==='redo'){this.model=this.history.restore(this.model,id==='redo');Rig.invalidatePoseCollisionCache(this.model);this.revision++;this.selection={vertices:[],faces:[]};this.pose={};return;}
       if(id==='zoom-fit'){this.zoom=1;this.pan=[0,0,0];this.modelRenderer.frameModel(this.model);return;}
       if(id.startsWith('view-')){this.view=id.slice(5);this.uvMode=false;this.status='Use the thumbstick or drag empty space to orbit. Select geometry to edit.';return;}
       if(id==='wireframe'){this.wireframe=!this.wireframe;return;}
@@ -97,6 +102,7 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
       if(id==='weld-vertices'){const vertex=this.change('Weld vertices',()=>Mesh.weldVertices(this.model,this.selection.vertices));this.selection={vertices:[vertex],faces:[]};return;}
       if(id==='extrude-faces'){const result=await openEditorForm('Extend faces',[{id:'distance',label:'Distance',value:0.25}]);if(result)this.selection=this.change('Extend faces',()=>Mesh.extrudeFaces(this.model,this.selection.faces,result.distance));return;}
       if(id==='transform-selection'){const result=await openEditorForm('Move selection',fields3());if(result)this.change('Move vertices',()=>Mesh.moveVertices(this.model,this.selectedVertices(),coords(result)));return;}
+      if(id==='surface-tools'){openModelSurfaceTools(this);return;}
       if(id==='uv-generate'){this.change('Generate UV atlas',()=>Mesh.generateUVMap(this.model,this.selection.faces.length?this.selection.faces:undefined));this.uvMode=true;return;}
       if(id==='uv-editor'){this.uvMode=!this.uvMode;this.tool='uv-move';return;}
       if(id==='texture-material'){const result=await openEditorForm('Texture material',[{id:'material',label:'Material',value:this.materialId,options:this.model.materials.map(m=>({value:m.id,label:m.name||m.id}))}]);if(result)this.materialId=result.material;return;}
@@ -104,6 +110,8 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
       if(id==='paint-size'){const result=await openEditorForm('Brush size',[{id:'radius',label:'Radius in pixels',min:0,max:64,value:this.brushSize}]);if(result)this.brushSize=Math.round(result.radius);return;}
       if(id==='background-image'||id==='texture-import')return await this.loadImage(id);
       if(id==='background-clear'){this.change('Clear background',()=>{delete this.model.backgrounds[this.view];});return;}
+      if(id==='texture-project'){const picked=await openProjectBrowser({mode:'open',fixedFolder:'art',title:'Apply Pixel Editor texture'});if(picked){const {texture}=await pixelArtTexture(picked.payload?.data);this.change('Apply artwork',()=>{this.activeMaterial().texture=texture;});}return;}
+      if(id==='character-edit'){if(!this.model.characterPreset)throw Error('This model has no procedural character preset');this.game.characterStudioDraft=structuredClone(this.model.characterPreset);this.game.enterCharacterStudio();return;}
       if(id==='texture-export'){const texture=this.textureCanvas();if(texture)this.downloadData(texture.toDataURL(),`${this.model.name}-texture.png`);return;}
       if(id==='toggle-ik'){this.ik=!this.ik;this.status=`IK ${this.ik?'on':'off'}`;return;}
       if(id==='joint-root'){this.joint=null;this.tool='place-joint';this.status='Place a new root joint';return;}
@@ -118,7 +126,7 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
       if(id==='animation-properties'){const clip=this.model.animations.find(c=>c.id===this.clip);if(!clip)throw Error('Select an animation');const result=await openEditorForm('Animation properties',[{id:'name',label:'Name',type:'text',value:clip.name},{id:'duration',label:'Duration (seconds)',min:0.01,value:clip.duration},{id:'fps',label:'Frame rate',min:1,max:120,value:clip.fps},{id:'loop',label:'Playback',value:clip.loop?'loop':'once',options:[{value:'loop',label:'Loop'},{value:'once',label:'Once'}]}]);if(result)this.change('Animation properties',()=>{const last=Math.max(0,...Object.values(clip.tracks).flatMap(keys=>keys.map(k=>k.time)));if(result.duration<last)throw Error('Duration must include the last keyframe');Object.assign(clip,{name:result.name,duration:result.duration,fps:result.fps,loop:result.loop==='loop'});});return;}
       if(id==='keyframe-next'||id==='keyframe-prev'){const clip=this.model.animations.find(c=>c.id===this.clip);const times=[...new Set(Object.values(clip?.tracks||{}).flatMap(keys=>keys.map(k=>k.time)))].sort((a,b)=>a-b);const time=id==='keyframe-next'?times.find(t=>t>this.time+1e-5):times.findLast(t=>t<this.time-1e-5);if(time!==undefined){this.time=time;this.playing=false;this.pose=Rig.sampleAnimation(this.model,this.clip,time,{loop:false});}return;}
       if(id==='animation-time'){const result=await openEditorForm('Timeline',[{id:'time',label:'Time (seconds)',min:0,value:this.time}]);if(result){this.time=result.time;this.pose=Rig.sampleAnimation(this.model,this.clip,this.time,{loop:false});}return;}
-      if(id==='keyframe-set'){this.change('Set keyframe',()=>Rig.setKeyframe(this.model,this.clip,this.joint,this.time,this.pose[this.joint]||{}));return;}
+      if(id==='keyframe-set'){this.pose=this.getPreviewPose();this.change('Set keyframe',()=>Rig.setKeyframe(this.model,this.clip,this.joint,this.time,this.pose[this.joint]||{}));return;}
       if(id==='keyframe-delete'){this.change('Delete keyframe',()=>{const clip=this.model.animations.find(c=>c.id===this.clip);if(clip?.tracks[this.joint])clip.tracks[this.joint]=clip.tracks[this.joint].filter(k=>Math.abs(k.time-this.time)>1e-4);});return;}
       if(id==='animation-play'||id==='test-drive'){this.playing=!this.playing;return;}
       if(id==='bind-pose'){this.playing=false;this.pose={};this.time=0;return;}
@@ -128,9 +136,13 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
     const joint=this.model.joints.find(j=>j.id===this.joint);if(!joint)throw Error('Select a joint first');
     const current=poseOnly?{...joint,...this.pose[joint.id]}:joint;
     const euler=new THREE.Euler().setFromQuaternion(new THREE.Quaternion(...current.rotation));
-    const result=await openEditorForm(poseOnly?'Pose joint':'Joint properties',[{id:'name',label:'Name',type:'text',value:joint.name},...fields3(current.position),...['rx','ry','rz'].map((id,i)=>({id,label:`Rotation ${id.at(-1).toUpperCase()} (degrees)`,value:[euler.x,euler.y,euler.z][i]*180/Math.PI}))]);
-    if(!result)return;const transform={position:coords(result),rotation:new THREE.Quaternion().setFromEuler(new THREE.Euler(...[result.rx,result.ry,result.rz].map(n=>n*Math.PI/180))).toArray()};
-    if(poseOnly){this.pose[joint.id]=transform;this.playing=false;}else this.change('Edit joint',()=>Object.assign(joint,transform,{name:result.name}));
+    const limit=Rig.normalizeJointRotationLimits(joint.rotationLimits,joint.name),axes=['X','Y','Z'];
+    const fields=[{id:'name',label:'Name',type:'text',value:joint.name},...fields3(current.position),...['rx','ry','rz'].map((id,i)=>({id,label:`Rotation ${id.at(-1).toUpperCase()} (degrees)`,value:[euler.x,euler.y,euler.z][i]*180/Math.PI}))];
+    if(!poseOnly)for(let i=0;i<3;i++)fields.push({id:`min${axes[i]}`,label:`${axes[i]} rotation minimum (°)`,type:'number',min:-180,max:180,step:1,value:limit.min[i]*180/Math.PI},{id:`max${axes[i]}`,label:`${axes[i]} rotation maximum (°)`,type:'number',min:-180,max:180,step:1,value:limit.max[i]*180/Math.PI});
+    const result=await openEditorForm(poseOnly?'Pose joint':'Joint properties',fields);
+    if(!result)return;const rotation=new THREE.Quaternion().setFromEuler(new THREE.Euler(...[result.rx,result.ry,result.rz].map(n=>n*Math.PI/180))).toArray(),transform={position:coords(result),rotation};
+    if(poseOnly){this.pose=Rig.constrainPose(this.model,{...this.pose,[joint.id]:transform});this.playing=false;const limited=Rig.clampJointRotation(rotation,joint.rotationLimits,joint.name);this.status=limited.some((n,i)=>Math.abs(n-rotation[i])>1e-5)?'Pose clamped to joint rotation limits':'Joint pose updated';}
+    else{const rotationLimits={min:axes.map(a=>Number(result[`min${a}`])*Math.PI/180),max:axes.map(a=>Number(result[`max${a}`])*Math.PI/180)};if(rotationLimits.min.some((n,i)=>!Number.isFinite(n)||n>=rotationLimits.max[i]))throw Error('Each rotation minimum must be below its maximum');this.change('Edit joint',()=>{Object.assign(joint,transform,{rotationLimits,name:result.name});for(const clip of this.model.animations)for(const key of clip.tracks[joint.id]||[])key.rotation=Rig.clampJointRotation(key.rotation,rotationLimits,joint.name);});this.pose=Rig.clampPoseRotations(this.model,this.pose);}
   }
   download(content,name,type){const url=URL.createObjectURL(new Blob([content],{type}));this.downloadData(url,name);setTimeout(()=>URL.revokeObjectURL(url),1000);}
   downloadData(url,name){const a=document.createElement('a');a.href=url;a.download=name;a.click();}
@@ -146,7 +158,7 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
   activeMaterial(){return this.model.materials.find(m=>m.id===this.materialId)||this.model.materials[0];}
   textureFaces(){return this.model.faces.filter(f=>f.material===this.activeMaterial().id);}
   textureCanvas(){
-    const texture=this.activeMaterial()?.texture;if(!texture||typeof document==='undefined')return null;
+    const texture=this.activeMaterial()?.texture;if(!texture||typeof document==='undefined')return null;if(texture.png)return decodedTextureCanvas(texture);
     if(this.textureCache?.revision===this.revision&&this.textureCache?.material===this.activeMaterial().id)return this.textureCache.canvas;
     const canvas=document.createElement('canvas');canvas.width=texture.width;canvas.height=texture.height;const ctx=canvas.getContext('2d');
     texture.pixels.forEach((color,i)=>{if(color){ctx.fillStyle=color;ctx.fillRect(i%texture.width,Math.floor(i/texture.width),1,1);}});this.textureCache={revision:this.revision,material:this.activeMaterial().id,canvas};return canvas;
@@ -177,11 +189,11 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
       this.uvBounds={...view,w:horizontal?view.w*0.65:view.w,h:horizontal?view.h:view.h*0.65};
       const preview=horizontal?{x:view.x+view.w*0.67,y:view.y,w:view.w*0.33,h:view.h}:{x:view.x,y:view.y+view.h*0.67,w:view.w,h:view.h*0.33};
       this.drawUV(ctx,this.uvBounds);
-      try{this.modelRenderer.draw(ctx,preview,this.model,{revision:this.revision,view:'orbit',yaw:this.yaw,pitch:this.pitch,clip:this.clip,time:this.time,pose:this.playing?null:this.pose});}catch(error){this.status=error.message;}
+      try{this.modelRenderer.draw(ctx,preview,this.model,{revision:this.revision,view:'orbit',yaw:this.yaw,pitch:this.pitch,clip:null,time:this.time,pose:this.getPreviewPose()});}catch(error){this.status=error.message;}
     }else{
       this.uvBounds=null;
-      try{this.modelRenderer.draw(ctx,view,this.model,{revision:this.revision,view:this.view,yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:this.pan,clip:this.clip,time:this.time,pose:this.playing?null:this.pose,wireframe:this.wireframe,grid:true});}catch(error){this.status=`3D preview: ${error.message}`;}
-      const pose=this.playing?Rig.sampleAnimation(this.model,this.clip,this.time):this.pose;
+      try{this.modelRenderer.draw(ctx,view,this.model,{revision:this.revision,view:this.view,yaw:this.yaw,pitch:this.pitch,zoom:this.zoom,pan:this.pan,clip:null,time:this.time,pose:this.getPreviewPose(),wireframe:this.wireframe,grid:true});}catch(error){this.status=`3D preview: ${error.message}`;}
+      const pose=this.getPreviewPose();
       const skinned=Rig.skinVertices(this.model,pose),positions=new Map(skinned.map(v=>[v.id,v.position]));
       ctx.strokeStyle='#ffcc44';ctx.lineWidth=2;
       for(const face of this.model.faces.filter(f=>this.selection.faces.includes(f.id))){ctx.beginPath();face.vertices.forEach((id,i)=>{const p=this.modelRenderer.project(positions.get(id));if(p)i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y);});ctx.closePath();ctx.stroke();}
@@ -263,13 +275,13 @@ if(this.playing){const clip=this.model.animations.find(c=>c.id===this.clip);this
     if(this.tool==='select-vertices'){let best=14,hit=null;for(const vertex of Rig.skinVertices(this.model,this.playing?Rig.sampleAnimation(this.model,this.clip,this.time):this.pose)){const pos=this.modelRenderer.project(vertex.position);const distance=pos?Math.hypot(pos.x-p.x,pos.y-p.y):Infinity;if(distance<best){best=distance;hit=vertex.id;}}if(hit)this.toggleSelection('vertices',hit);}
   }
   toggleSelection(kind,id){const selection=this.selection[kind],index=selection.indexOf(id);if(index<0)selection.push(id);else selection.splice(index,1);}
-  paintAt(p){const b=this.uvBounds||this.modelBounds;if(!inside(p,b))return;Mesh.paintTexture(this.model,this.activeMaterial().id,(p.x-b.x)/b.w,1-(p.y-b.y)/b.h,this.color,this.brushSize);this.revision++;}
+  paintAt(p){const material=this.activeMaterial();if(material.texture?.png){const decoded=editableTexture(material.texture);if(!decoded){this.status='Decoding texture for painting…';return;}material.texture=decoded;}const b=this.uvBounds||this.modelBounds;if(!inside(p,b))return;Mesh.paintTexture(this.model,this.activeMaterial().id,(p.x-b.x)/b.w,1-(p.y-b.y)/b.h,this.color,this.brushSize);this.revision++;}
   handlePointerMove(p={}){
     const drag=this.modelDrag;if(!drag)return super.handlePointerMove(p);if(drag.id!==undefined&&p.id!==undefined&&drag.id!==p.id)return;
     if(drag.gizmo){this.dragModelGizmo(drag,p);return;}
     if(this.uvMode){if(this.tool==='uv-paint')this.paintAt(p);else if(drag.uv){const b=this.uvBounds||this.modelBounds;this.model.faces.find(f=>f.id===drag.uv.face).uv[drag.uv.index]=[Math.max(0,Math.min(1,(p.x-b.x)/b.w)),Math.max(0,Math.min(1,1-(p.y-b.y)/b.h))];this.revision++;}}
     else if(['move-vertices','move-selection','rotate-selection','scale-selection'].includes(this.tool)){this.transformSelection(p.x-drag.x,p.y-drag.y,drag,p);}
-    else if(this.tool==='select-joints'&&this.ik&&this.joint){this.pose=Rig.solveIK(this.model,this.pose,this.joint,this.modelRenderer.unprojectToPlane(p.x,p.y));this.playing=false;}
+    else if(this.tool==='select-joints'&&this.ik&&this.joint){this.pose=Rig.constrainPose(this.model,Rig.solveIK(this.model,this.pose,this.joint,this.modelRenderer.unprojectToPlane(p.x,p.y)));this.playing=false;}
     else if(this.view==='orbit'&&(drag.orbit||!this.tool.startsWith('select-'))){this.yaw+=(p.x-drag.x)*0.008;this.pitch=Math.max(-1.5,Math.min(1.5,this.pitch+(p.y-drag.y)*0.008));}
     drag.x=p.x;drag.y=p.y;
   }

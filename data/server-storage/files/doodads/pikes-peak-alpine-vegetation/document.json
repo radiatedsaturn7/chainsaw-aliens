@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/42RzU6FMBCF32XWxRS5yIWdxhiNMRq90YVxMdIBGkohbblqDO/uFP+Wuut0vp7pnPMOvu5owHtyXo8WqlRAr62CChzWlKhxVKhAgMc9qePAQFFuso3MjjZZthXwBVTvoOOjGocJdWuTSffkk4mwT9BM2lKyp5YChjhFgMWBGP+DQhduqfmb0/6MbM2CDRpPAppY7Tpd95a8v4JKHmRMBRp2b1Oc62uy5N746WzNWPc7Xra/iAvw1TAqMlDZ2RgBL1qFjhXSg61Mi7zMM1mUabHdlgI60m0X1uahgNaNs1XXTeMp3knu6/A8vj78KORZuinzI5mmRSYPZf5NnP/qSLb0ZS0vW66lZBlFDc4m3M6Gos+DtncTkbqaunXKM3W416PjzzcGQ6DoiI/EqUNtb8jxshxcDAsHbFeRCS0Zv8btZ4btZ/osR7Zlf/m4LAIcz2Tq8Un8JHvswklc1EeZ/7qzLMsHH0c2PGoCAAA="}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1795376746471,
+  "selectedDoodadId": "campaign-pikes-peak-alpine-vegetation",
+  "doodad": {
+    "id": "campaign-pikes-peak-alpine-vegetation",
+    "name": "pikes-peak-alpine-vegetation",
+    "artRef": "pikes-peak-alpine-vegetation",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 1.8017595307917889,
+    "heightM": 1.2,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 1.5314956011730205,
+    "hitboxHeightM": 1.08,
+    "weightKg": 1000,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

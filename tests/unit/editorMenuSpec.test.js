@@ -71,6 +71,7 @@ test('shared editor menu specs validate for every editor', () => {
     sfx: 'timeline',
     cutscene: 'stage',
     race: 'stage',
+    character: 'stage',
     model3d: 'stage',
     'menu-designer': 'stage',
     radio: 'stage',
@@ -78,7 +79,9 @@ test('shared editor menu specs validate for every editor', () => {
     car: 'stage',
     tile: 'grid',
     item: 'stage',
-    doodad: 'stage'
+    doodad: 'stage',
+    spaceship: 'stage',
+    shooter: 'stage'
   });
   for (const editorId of SHARED_EDITOR_IDS) {
     const spec = EDITOR_MENU_SPECS[editorId];
@@ -942,7 +945,8 @@ test('Race shared authoring roots include tile-backed terrain commands without s
   ['trigger-select', 'trigger-action', 'trigger-art', 'trigger-doodad', 'trigger-weather', 'place-trigger', 'delete-trigger']
     .forEach((action) => assert.equal(getEditorMenuSection('race', 'ground').actions.includes(action), true, action));
   assert.deepEqual(getEditorMenuSection('race', 'sprites').actions, ['paint-kind-doodad', 'paint-kind-fence', 'paint-kind-decal', 'paint-kind-tile', 'paint-kind-sprite']);
-  assert.deepEqual(getEditorMenuSection('race', 'settings').actions, ['race-reverse', 'race-ground-texture', 'race-radio', 'race-music', 'race-cutscenes', 'race-countdown', 'race-auto-extend', 'race-driving-guide', 'race-pace-notes', 'race-rolling-start', 'race-rolling-speed', 'ai-count', 'race-ai-cars', 'race-complete', 'skybox-next', 'race-weather', 'race-mechanics', 'race-fuel', 'race-road-textures', 'race-timing-lines', 'race-shoulder-textures', 'race-margin', 'race-tiles', 'race-tire-fx', 'race-texture-scale', 'race-debug']);
+  assert.deepEqual(getEditorMenuSection('race', 'settings').actions, ['race-location', 'race-reverse', 'race-ground-texture', 'race-radio', 'race-music', 'race-cutscenes', 'race-countdown', 'race-auto-extend', 'race-driving-guide', 'race-pace-notes', 'race-rolling-start', 'race-rolling-speed', 'ai-count', 'race-ai-cars', 'race-complete', 'skybox-next', 'race-weather', 'race-mechanics', 'race-fuel', 'race-road-textures', 'race-timing-lines', 'race-shoulder-textures', 'race-margin', 'race-tiles', 'race-tire-fx', 'race-texture-scale', 'race-debug']);
+  assert.equal(getEditorMenuSpec('race').actions['race-location'].label, 'Location');
   assert.equal(uiSpecSource.includes('- File: standard document actions plus From Image, generate random race, and load built-in reference tracks.'), true);
   assert.equal(uiSpecSource.includes('Surfaces: selected ground tile, paint ground, selected-segment edge tile'), false);
 });
@@ -1160,7 +1164,10 @@ test('Level shared menu spec uses stable runtime command ids instead of placehol
   assert.deepEqual(getEditorMenuSection('level', 'graphics').actions, [
     'open-graphics',
     'graphics-take-screenshot',
-    'graphics-apply-decal', 'graphics-model', 'graphics-doodad', 'graphics-mix-tape'
+    'graphics-apply-decal', 'graphics-model', 'graphics-scene3d', 'graphics-expedition-doors',
+    'graphics-lab-blue', 'graphics-ramp-up', 'graphics-ramp-down', 'graphics-lab-core', 'graphics-lab-mound',
+    'graphics-lab-wall', 'graphics-lab-pipe', 'graphics-foreground3d', 'graphics-background3d',
+    'graphics-model-placement', 'graphics-doodad', 'graphics-mix-tape'
   ]);
   assert.deepEqual(getEditorMenuSection('level', 'settings').actions, [
     'resize-level',

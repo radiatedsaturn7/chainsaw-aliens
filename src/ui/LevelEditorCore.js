@@ -1,3 +1,10 @@
+import {labDoorSpecs} from '../model3d/AnimationLabDoors.js';
+import {LAB_SCENERY,labSceneryPlacement} from '../model3d/LabSceneryModels.js';
+import {BLUE_LAB_SETTINGS} from '../model3d/LabLevelTheme.js';
+import {projectChoice} from './shared/travelDestinationForm.js';
+import {normalizeLevelScene3D} from '../model3d/LevelScene3D.js';
+import {CREATURE_CATALOG} from '../creatures/CreatureCatalog.js';
+import {openEditorForm} from './shared/editorForm.js';
 import {editMenuDestination} from './shared/menuDestinationForm.js';
 import {modelAssets} from '../model3d/ModelAssets.js';
 import itemDefaults from '../content/items.json' with {type:'json'};
@@ -49,6 +56,7 @@ const STANDARD_ENEMY_TYPES = [
   { id: 'friendly-companion', label: 'Friendly Companion', glyph: 'FC', description: 'Pink player-like ally that follows and assists in combat.' },
   { id: 'practice', label: 'Pulse Drone', glyph: 'PD', description: 'Restless drone that fires pulse volleys while circling the arena.' },
   { id: 'skitter', label: 'Skitter', glyph: 'SK', description: 'Fast ground skimmer that rushes the player.' },
+  { id: 'hanging-cable', label: 'Hanging cable', glyph: '⚡', description: 'Place at the ceiling attachment. Gently sways and drops electricity; attack its exposed tip to disable it.' },
   { id: 'spitter', label: 'Spitter', glyph: 'SP', description: 'Ranged turret that spits corrosive shots.' },
   { id: 'bulwark', label: 'Bulwark', glyph: 'BW', description: 'Armored guard that opens when you get close.' },
   { id: 'floater', label: 'Floater', glyph: 'FL', description: 'Hovering drone that drifts around the room.' },
@@ -61,7 +69,8 @@ const STANDARD_ENEMY_TYPES = [
   { id: 'pouncer', label: 'Pouncer', glyph: 'PN', description: 'Spring-loaded hunter that lunges forward.' },
   { id: 'coward', label: 'Coward', glyph: 'CW', description: 'Shy skirmisher that backs away when you approach.' },
   { id: 'ranger', label: 'Ranger', glyph: 'RG', description: 'Marksman that kites and fires precise shots.' },
-  { id: 'sentinel', label: 'Sentinel', glyph: 'SE', description: 'Orbital sentinel that fires in pulses.' }
+  { id: 'sentinel', label: 'Sentinel', glyph: 'SE', description: 'Orbital sentinel that fires in pulses.' },
+  ...Object.values(CREATURE_CATALOG).map(d=>({id:'creature:'+d.id,label:d.name,glyph:d.code,description:d.tactic}))
 ];
 
 const AMBIENT_ENEMY_TYPES = [
@@ -219,6 +228,8 @@ const TRIGGER_CONDITIONS = [
 const TRIGGER_ACTION_TYPES = [
   { id: 'load-level', label: 'Load Level' },
   { id: 'start-race', label: 'Start Race' },
+  { id: 'start-shooter', label: 'Fly Rail Mission' },
+  { id: 'return-to-ship', label: 'Resume Previous Rail Mission' },
   { id: 'open-menu', label: 'Open Menu / World Map' },
   { id: 'set-menu-variables', label: 'Set Menu Variables' },
   { id: 'kill-player', label: 'Kill Player' },
@@ -1978,6 +1989,7 @@ export default class Editor {
           onClick: () => { this.takeGraphicsScreenshot(); }
         },
         {id:'graphics-model',label:'Add 3D Model',onClick:()=>this.addModelScenery()},
+        ...this.getScene3DMenuItems(),
         {id:'graphics-mix-tape',label:'Add Item',onClick:()=>this.addMixTape()},
         {id:'graphics-doodad',label:'Add 3D Doodad',onClick:()=>this.addModelScenery({doodad:true})},
         {
@@ -3089,6 +3101,8 @@ export default class Editor {
         base.params={menuRef:'',menuScreen:'world-map',variables:{}};break;
       case 'set-menu-variables':
         base.params={variables:{}};break;
+      case 'start-shooter':base.params={targetShooter:'',cutsceneRef:''};break;
+      case 'return-to-ship':base.params={};break;
       case 'start-race':
         base.params = { raceName: '', carSelection: 'player-chooses', carRef: null };
         break;
@@ -3208,6 +3222,7 @@ export default class Editor {
 
   commitTriggerActionDraft(trigger) {
     if (!trigger || !this.triggerActionDraft) return;
+    if(this.triggerActionDraft.type==='start-shooter'&&!this.triggerActionDraft.params?.targetShooter){this.showToast?.('Choose a rail mission first');return;}
     if (this.triggerActionDraft.type === 'start-race' && !this.triggerActionDraft.params?.raceName) {
       this.triggerActionDraft.params.raceName = this.getTriggerRaceNames()[0] || '';
     }
@@ -3503,7 +3518,118 @@ export default class Editor {
     }catch(error){this.setGraphicsStatus(error.message);}
   }
 
-  async addModelScenery({doodad=false}={}) {
+  getScene3DMenuItems() {
+    return [
+      {id:'graphics-lab-blue',label:'Use Blue Lab 3D Tiles',onClick:()=>this.useBlueLabTiles()},
+      {id:'graphics-ramp-up',label:'Paint Ramp Up /',onClick:()=>this.paintLabRamp('^')},
+      {id:'graphics-ramp-down',label:'Paint Ramp Down \\',onClick:()=>this.paintLabRamp('v')},
+      ...['core','mound','wall','pipe'].map(kind=>({id:'graphics-lab-'+kind,label:'Add '+({core:'Reactor Core',mound:'Robot Scrap Mound',wall:'Lab Wall Bay',pipe:'Foreground Pipe'})[kind],onClick:()=>this.addLabScenery(kind)})),
+      {id:'graphics-foreground3d',label:'Add 3D Foreground',onClick:()=>this.addModelScenery({foreground:true})},
+      {id:'graphics-scene3d',label:'3D Scene Settings',onClick:()=>this.editScene3D()},
+      ...(this.game.world.regions?.some(r=>r.labDoor)?[{id:'graphics-expedition-doors',label:'Expedition Doors',onClick:()=>this.editExpeditionDoor()}]:[]),
+      {id:'graphics-background3d',label:'Add 3D Background',onClick:()=>this.addModelScenery({background:true})},
+      {id:'graphics-model-placement',label:'3D Placement',hidden:!this.getSelectedDecal()?.model?.ref,onClick:()=>this.editModelPlacement3D()}
+    ];
+  }
+
+  useBlueLabTiles() {
+    const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+    this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,...BLUE_LAB_SETTINGS});
+    this.commitScene3D(before);this.setGraphicsStatus('Blue lab surfaces enabled. Paint solid tiles or ramps in the usual workspace.');
+  }
+
+  paintLabRamp(char) {
+    this.setTileType(DEFAULT_TILE_TYPES.find(tile=>tile.char===char));this.mode='tile';this.tileTool='paint';this.setPanelTab('tiles');this.drawer.open=false;
+    this.setGraphicsStatus('Paint ramp tiles; connect their low and high ends to floor tiles.');
+  }
+
+  addLabScenery(kind) {
+    const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+    const [w,h,depth]=({core:[496,496,-135],mound:[400,172,-55],wall:[576,576,-200],pipe:[520,52,110]})[kind];
+    const at=this.resolveDecalPlacement(w,h),entry=labSceneryPlacement(kind,at.x,at.y,w,h,depth);entry.id+='-'+Date.now();
+    this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,enabled:true});
+    this.ensureDecals().push(entry);this.selectedDecalId=entry.id;this.mode='graphics';this.commitScene3D(before);
+    this.setGraphicsStatus('Added '+LAB_SCENERY[kind]+'. Drag it, or use 3D Placement for depth and size.');
+  }
+
+  commitScene3D(before) {
+    if(this.game.world.data){this.game.world.data.scene3d=this.game.world.scene3d;this.game.world.data.decals=this.ensureDecals();}
+    this.history.commit({scene3d:{before,after:structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()})}});
+    this.persistAutosave();
+  }
+
+  async editScene3D() {
+    const current=normalizeLevelScene3D(this.game.world.scene3d),yesNo=[{value:'yes',label:'Yes'},{value:'no',label:'No'}];
+    const result=await openEditorForm('3D Side-scrolling Scene',[
+      {id:'enabled',label:'Use 3D scene',value:current.enabled?'yes':'no',options:yesNo},
+      {id:'fullColor',label:'Show authored colors (skip sepia / night-vision filter)',value:current.fullColor?'yes':'no',options:yesNo},
+      {id:'tileStyle',label:'Tile surfaces',value:current.tileStyle,options:[{value:'artwork',label:'Original tile artwork'},{value:'lab-blue',label:'Blue laboratory — solid 3D surfaces'}]},
+      {id:'tileDepth',label:'3D tile depth (pixels)',type:'number',value:current.tileDepth,min:16,max:256},
+      {id:'showTiles',label:'Show 2D tile artwork (collision stays active)',value:current.showTiles?'yes':'no',options:yesNo},
+      {id:'perspective',label:'Perspective depth in playtest (editor uses front view)',value:current.perspective?'yes':'no',options:yesNo},
+      {id:'background',label:'Background color',type:'text',value:current.background},
+      {id:'light',label:'Lighting strength',type:'number',value:current.light,min:.1,max:4}
+    ]);if(!result)return;
+    const before=structuredClone({settings:current,decals:this.ensureDecals()});
+    this.game.world.scene3d=normalizeLevelScene3D({...result,fullColor:result.fullColor==='yes',enabled:result.enabled==='yes',showTiles:result.showTiles==='yes',perspective:result.perspective==='yes'});
+    this.commitScene3D(before);this.setGraphicsStatus('3D scene updated. Gameplay stays on the side-scrolling plane.');
+  }
+
+  setExpeditionDoor(id, settings) {
+    const world=this.game.world, region=world.regions?.find(r=>r.id===id&&r.labDoor);
+    if(!region)return false;
+    region.labDoor=structuredClone(settings);
+    if(world.data)world.data.regions=world.regions;
+    const previous=new Map((world.labDoors||[]).map(d=>[d.id,d.progress]));
+    world.labDoors=labDoorSpecs(world.regions,world.tileSize).map(d=>({...d,
+      progress:d.id===id?(d.normallyOpen?1:0):(previous.get(d.id)??(d.normallyOpen?1:0))}));
+    return true;
+  }
+
+  async editExpeditionDoor() {
+    const {world}=this.game, regions=(world.regions||[]).filter(r=>r.labDoor);
+    if(!regions.length)return;
+    const selected=await openEditorForm('Expedition Doors',[{id:'door',label:'Entrance',
+      value:regions[0].id,options:regions.map(r=>({value:r.id,label:r.name}))}]);
+    if(!selected||this.game.world!==world)return;
+    const region=regions.find(r=>r.id===selected.door), d=world.labDoors?.find(door=>door.id===selected.door);
+    if(!region||!d)return;
+    const result=await openEditorForm(region.name+' Door',[
+      {id:'accent',label:'Accent color (#RRGGBB)',type:'text',value:d.accent},
+      {id:'openSeconds',label:'Open time (seconds)',type:'number',value:d.openSeconds,min:.12,max:2,step:.01},
+      {id:'closeSeconds',label:'Close time (seconds)',type:'number',value:d.closeSeconds,min:.16,max:3,step:.01},
+      {id:'sensorTiles',label:'Sensor distance (tiles)',type:'number',value:d.sensor/world.tileSize,min:4,max:10,step:.25},
+      {id:'mode',label:'Behavior',value:d.normallyOpen?'open':'auto',options:[{value:'auto',label:'Open on approach'},{value:'open',label:'Always open'}]}
+    ]);
+    if(!result||this.game.world!==world)return;
+    const accent=String(result.accent).trim();
+    if(!/^#[0-9a-f]{6}$/i.test(accent)){this.setGraphicsStatus('Use a six-digit hex color, such as #68D9FA.');return;}
+    const before=structuredClone(region.labDoor);
+    const bounded=(value,fallback,min,max)=>Number.isFinite(Number(value))?Math.min(max,Math.max(min,Number(value))):fallback;
+    const after={...before,accent,
+      openSeconds:bounded(result.openSeconds,d.openSeconds,.12,2),
+      closeSeconds:bounded(result.closeSeconds,d.closeSeconds,.16,3),
+      sensorTiles:bounded(result.sensorTiles,d.sensor/world.tileSize,4,10),
+      normallyOpen:result.mode==='open'};
+    if(!this.setExpeditionDoor(region.id,after))return;
+    this.history.commit({expeditionDoor:{id:region.id,before,after}});
+    this.persistAutosave();
+    this.setGraphicsStatus(region.name+' door updated. Save the level to keep this override.');
+  }
+
+  async editModelPlacement3D() {
+    const selected=this.getSelectedDecal();if(!selected?.model?.ref)return;
+    const fields=[{id:'depth',label:'Depth: negative behind, positive in front',type:'number',value:selected.depth||0,min:-4096,max:256},
+      ...['x','y','w','h'].map(id=>({id,label:({x:'Level X',y:'Level Y',w:'Width',h:'Height'})[id],type:'number',value:selected[id],...(['w','h'].includes(id)?{min:1}:{})}))];
+    for(const [i,axis] of ['X','Y','Z'].entries())fields.push({id:'r'+i,label:'Model rotation '+axis+' (degrees)',type:'number',value:(selected.model.rotation?.[i]||0)*180/Math.PI});
+    const result=await openEditorForm('3D Placement',fields);if(!result)return;
+    const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+    for(const id of ['x','y','w','h','depth'])selected[id]=Number(result[id]);
+    selected.model={...selected.model,rotation:[0,1,2].map(i=>Number(result['r'+i])*Math.PI/180)};
+    this.commitScene3D(before);this.setGraphicsStatus('3D placement updated');
+  }
+
+  async addModelScenery({doodad=false,background=false,foreground=false}={}) {
     try{
       let model,name,definition,ref;
       if(doodad){
@@ -3512,10 +3638,13 @@ export default class Editor {
         if(!definition.model?.ref){this.setGraphicsStatus('Choose a doodad with a 3D model assigned');return;}
         model=definition.model;name=definition.name;ref=picked.name;
       }else{model=await pickModelBinding();if(!model)return;name=model.ref;}
-      const placement=this.resolveDecalPlacement(128,128),size=this.game.world.tileSize||32;
+      const before=structuredClone({settings:this.game.world.scene3d,decals:this.ensureDecals()});
+      const visible=this.getVisibleWorldBounds();
+      const placement=this.resolveDecalPlacement(background?visible.w:128,background?visible.h:128),size=this.game.world.tileSize||32;
+      if(background||foreground)this.game.world.scene3d=normalizeLevelScene3D({...this.game.world.scene3d,enabled:true});
       if(definition){placement.w=definition.widthM*size;placement.h=definition.heightM*size;}
-      const entry={id:`model-${Date.now()}-${Math.floor(Math.random()*9999)}`,name,model,doodadRef:ref||null,...placement,baseW:placement.w,baseH:placement.h,rotation:0};
-      this.ensureDecals().push(entry);this.selectedDecalId=entry.id;this.persistAutosave();this.setGraphicsStatus(`Added ${name}`);
+      const entry={id:`model-${Date.now()}-${Math.floor(Math.random()*9999)}`,name,model,depth:background?-256:foreground?110:0,doodadRef:ref||null,...placement,baseW:placement.w,baseH:placement.h,rotation:0};
+      this.ensureDecals().push(entry);this.selectedDecalId=entry.id;this.commitScene3D(before);this.setGraphicsStatus(`Added ${name}. Use 3D Placement to set size, position and depth.`);
     }catch(error){this.setGraphicsStatus(error.message);}
   }
 
@@ -3798,6 +3927,8 @@ export default class Editor {
         const fadeText = params.useFade === false ? ' [no fade]' : ' [fade]';
         return `Level: ${params.levelName || 'Level 1'}${spawnText}${fadeText}`;
       }
+      case 'start-shooter':return `Fly: ${params.targetShooter||'(choose mission)'}`;
+      case 'return-to-ship':return 'Resume suspended flight after the transition trigger';
       case 'start-race':
         return `Race: ${params.raceName || '(choose race)'} · Car: ${
           params.carSelection === 'specific' && params.carRef ? params.carRef : 'Player Chooses'
@@ -5815,6 +5946,17 @@ export default class Editor {
   }
 
   applyAction(action, direction) {
+    if(action.expeditionDoor){
+      const {id,before,after}=action.expeditionDoor;
+      this.setExpeditionDoor(id,direction==='undo'?before:after);
+      this.persistAutosave();return;
+    }
+    if(action.scene3d){
+      const value=structuredClone(action.scene3d[direction==='undo'?'before':'after']);
+      this.game.world.scene3d=normalizeLevelScene3D(value.settings);this.game.world.decals=value.decals;
+      if(this.game.world.data){this.game.world.data.scene3d=this.game.world.scene3d;this.game.world.data.decals=value.decals;}
+      this.persistAutosave();return;
+    }
     const applyTiles = direction === 'undo'
       ? action.tiles.map((tile) => ({ x: tile.x, y: tile.y, char: tile.prev }))
       : action.tiles.map((tile) => ({ x: tile.x, y: tile.y, char: tile.next }));
@@ -9485,6 +9627,7 @@ export default class Editor {
               onClick: () => { this.takeGraphicsScreenshot(); }
             },
             {id:'graphics-model',label:'ADD 3D MODEL',onClick:()=>this.addModelScenery()},
+        ...this.getScene3DMenuItems(),
             {id:'graphics-mix-tape',label:'Add Item',onClick:()=>this.addMixTape()},
         {id:'graphics-doodad',label:'ADD 3D DOODAD',onClick:()=>this.addModelScenery({doodad:true})},
             {
@@ -10153,7 +10296,7 @@ export default class Editor {
           const numericAdvance = sectionButtonH + 4;
           if (draft.type === 'load-level') {
             local += sectionButtonH + 4 + sectionButtonH + 4 + sectionButtonH + 4;
-          } else if (['open-menu','set-menu-variables'].includes(draft.type)) {
+          } else if (['open-menu','set-menu-variables','start-shooter'].includes(draft.type)) {
             local += sectionButtonH + 4;
           } else if (draft.type === 'start-race') {
             local += sectionButtonH + 4 + sectionButtonH + 4;
@@ -10372,6 +10515,8 @@ export default class Editor {
             y += sectionButtonH + 4;
             drawButton(panelX + 12, y, panelWidth - 24, sectionButtonH, `Fade out/in: ${draft.params.useFade === false ? 'Off' : 'On'}`, draft.params.useFade !== false, () => { draft.params.useFade = !(draft.params.useFade === false); }, 'Toggle fade to black before loading level');
             y += sectionButtonH + 4;
+          } else if (draft.type==='start-shooter') {
+            drawButton(panelX+12,y,panelWidth-24,sectionButtonH,`Rail: ${draft.params.targetShooter||'Choose mission'}`,false,async()=>{try{const result=await openEditorForm('Fly Rail Mission',[await projectChoice('targetShooter','Rail mission',draft.params.targetShooter,'shooter-levels'),await projectChoice('cutsceneRef','Takeoff cutscene',draft.params.cutsceneRef,'cutscenes')]);if(result)Object.assign(draft.params,result);}catch(error){this.showToast?.(error.message);}},'Choose rail mission');y+=sectionButtonH+4;
           } else if (['open-menu','set-menu-variables'].includes(draft.type)) {
             drawButton(panelX+12,y,panelWidth-24,sectionButtonH,'Configure menu / variables',false,async()=>{try{const result=await editMenuDestination(draft.params,{variablesOnly:draft.type==='set-menu-variables'});if(result)draft.params=result;}catch(error){this.showToast?.(error.message);}},'Configure progression');
             y+=sectionButtonH+4;

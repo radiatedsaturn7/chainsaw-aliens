@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import World from '../../src/world/World.js';
+import {createFrozenCoreCampaign} from '../../src/model3d/FrozenCoreCampaign.js';
+import {RETURN_SPACES} from '../../src/model3d/FrozenCoreReturn.js';
+import {VIADUCT_SPACES} from '../../src/model3d/FrozenCoreViaduct.js';
+import {UNDERCROFT_SPACES} from '../../src/model3d/FrozenCoreUndercroft.js';
+import {GRAVEYARD_SPACES} from '../../src/model3d/FrozenCoreDigitalGraveyard.js';
+import {DEEPWORKS_SPACES} from '../../src/model3d/FrozenCoreDeepworks.js';
+import {BOOST_ROOM} from '../../src/model3d/FrozenCoreBoostRoom.js';
+import {SACRIFICE_ROOM} from '../../src/model3d/FrozenCoreSacrificeRoom.js';
+import {OFFICE_CLUSTER_SPACES} from '../../src/model3d/FrozenCoreOfficeCluster.js';
+import {FROZEN_DESERT_SPACES} from '../../src/model3d/FrozenCoreFrozenDesert.js';
+import {TOWER_VAULT_SPACES} from '../../src/model3d/FrozenCoreTowerVault.js';
+import {MACHINE_CORE_SPACES} from '../../src/model3d/FrozenCoreMachineCore.js';
+import {MACHINE_DEPTH_SPACES} from '../../src/model3d/FrozenCoreMachineDepths.js';
+import {MACHINE_NEXUS_SPACES} from '../../src/model3d/FrozenCoreMachineNexus.js';
+import {GRAVEYARD_FAMILY_SPACES} from '../../src/model3d/FrozenCoreGraveyardFamilies.js';
+import {GRAVEYARD_UPPER_SPACES} from '../../src/model3d/FrozenCoreGraveyardUpper.js';
+import {ICE_DEPTH_SPACES} from '../../src/model3d/FrozenCoreIceDepths.js';
+import {GLACIAL_FAULT_SPACES} from '../../src/model3d/FrozenCoreGlacialFault.js';
+import {SUBGLACIAL_SEA_SPACES} from '../../src/model3d/FrozenCoreSubglacialSea.js';
+import {ICE_LENS_SPACES} from '../../src/model3d/FrozenCoreIceLenses.js';
+import {TOWER_FOUNDATION_SPACES} from '../../src/model3d/FrozenCoreTowerFoundations.js';
+import {OFFICE_MAIL_SPACES,OFFICE_EVAC_SPACES} from '../../src/model3d/FrozenCoreOfficeArchives.js';
+import {RESEARCH_LAB_SPACES} from '../../src/model3d/FrozenCoreResearchLabs.js';
+import {STERILE_WORKS_SPACES} from '../../src/model3d/FrozenCoreSterileWorks.js';
+import {SNOWBOUND_TRANSIT_SPACES} from '../../src/model3d/FrozenCoreSnowboundTransit.js';
+import {GEOTHERMAL_WORKS_SPACES} from '../../src/model3d/FrozenCoreGeothermalWorks.js';
+const spaces=[...OFFICE_CLUSTER_SPACES,...FROZEN_DESERT_SPACES,...TOWER_VAULT_SPACES];
+test('the recovered floorplans retain sixty existing witnesses and add seventeen distinct rooms',()=>{
+ const l=createFrozenCoreCampaign(),w=new World();w.applyData(l);
+ const prior=[[5,28],[39,12],[82,25],[115,25],[160,24],[210,24],[240,27],[248,38],[298,25],
+  ...[[330,25],[360,25],[382,25],[411,25],[378,39],[406,37],[427,28],[441,25],[458,25],[484,25]],
+  ...VIADUCT_SPACES.map(s=>s.witness),...RETURN_SPACES.map(s=>s[3]),...UNDERCROFT_SPACES.map(s=>s[3]),
+  ...GRAVEYARD_SPACES.map(s=>s[3]),...DEEPWORKS_SPACES.map(s=>s[3]),SACRIFICE_ROOM.witness,BOOST_ROOM.witness];
+ const old=prior.map(p=>w.roomAtTile(...p)),recent=spaces.map(s=>w.roomAtTile(...s[3]));
+ assert.equal(old.length,60);assert.ok(old.every(Number.isInteger));assert.equal(new Set(old).size,60);
+ assert.equal(recent.length,17);assert.ok(recent.every(Number.isInteger));assert.equal(new Set([...old,...recent]).size,77);
+ const machine=MACHINE_CORE_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(machine.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine]).size,82);
+ const depths=MACHINE_DEPTH_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(depths.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths]).size,87);
+ const nexus=MACHINE_NEXUS_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(nexus.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus]).size,95);
+ const family=GRAVEYARD_FAMILY_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(family.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family]).size,104);
+ const upper=GRAVEYARD_UPPER_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(upper.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper]).size,118);
+ const ice=ICE_DEPTH_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(ice.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice]).size,127);
+ const fault=GLACIAL_FAULT_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(fault.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault]).size,139);
+ const sea=SUBGLACIAL_SEA_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(sea.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea]).size,153);
+ const lenses=ICE_LENS_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(lenses.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea,...lenses]).size,157);
+ const foundation=TOWER_FOUNDATION_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(foundation.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea,...lenses,...foundation]).size,170);
+ const office=[...OFFICE_MAIL_SPACES,...OFFICE_EVAC_SPACES].map(s=>w.roomAtTile(...s[3]));assert.ok(office.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea,...lenses,...foundation,...office]).size,189);
+ const research=RESEARCH_LAB_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(research.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea,...lenses,...foundation,...office,...research]).size,209);
+ const sterile=STERILE_WORKS_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(sterile.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea,...lenses,...foundation,...office,...research,...sterile]).size,234);
+ const transit=SNOWBOUND_TRANSIT_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(transit.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea,...lenses,...foundation,...office,...research,...sterile,...transit]).size,252);
+ const thermal=GEOTHERMAL_WORKS_SPACES.map(s=>w.roomAtTile(...s[3]));assert.ok(thermal.every(Number.isInteger));assert.equal(new Set([...old,...recent,...machine,...depths,...nexus,...family,...upper,...ice,...fault,...sea,...lenses,...foundation,...office,...research,...sterile,...transit,...thermal]).size,261);
+});
+test('native floor grates, save points, gates and story survive reconstruction',()=>{
+ const l=createFrozenCoreCampaign();
+ assert.equal(l.width,916);assert.equal(l.height,126);assert.equal(l.regions.length,262);
+ assert.equal(l.tiles[27].slice(164,169),'=====');
+ assert.equal(l.tiles[26].slice(214,219),'=====');
+ assert.equal(l.tiles[43].slice(27,33),'DDD#DD');
+ assert.equal(l.tiles[16].slice(74,77),'DDD');
+ assert.equal(l.tiles[16].slice(93,96),'DDD');
+ assert.equal(l.tiles[39][37],'N');
+ assert.equal(l.tiles[43][136],'#');
+ for(const [x,y] of [[77,7],[207,65],[205,79],[10,60],[28,79]])assert.equal(l.tiles[y][x],'S');
+});

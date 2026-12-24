@@ -1,3 +1,5 @@
+import {validateSurfaceAuthoring} from '../ui/shared/surfaceAuthoringState.js';
+import {isEncodedTexture} from './EncodedTexture.js';
 import * as THREE from '../vendorBridge/three.js';
 
 const clone = value => structuredClone(value);
@@ -15,8 +17,8 @@ export function addVertex(model, position) {
   const vertex = { id: modelId(model, 'v'), position: [...position], weights: [] };
   model.vertices.push(vertex); return vertex.id;
 }
-export function faceNormal(model, face) {
-  const points = face.vertices.map(id => vector(model.vertices.find(v => v.id === id)?.position));
+export function faceNormal(model, face, vertexForId = id => model.vertices.find(v => v.id === id)) {
+  const points = face.vertices.map(id => vector(vertexForId(id)?.position));
   const n = new THREE.Vector3();
   for (let i = 0; i < points.length; i++) {
     const a = points[i], b = points[(i + 1) % points.length];
@@ -90,7 +92,7 @@ export function extrudeFaces(model, ids, distance = 0.25) {
   const remap=new Map();
   for(const [id,normal] of normals){
     const original=model.vertices.find(v=>v.id===id);const point=vector(original.position).addScaledVector(normal.normalize(),distance);
-    const next=addVertex(model,point.toArray());model.vertices.at(-1).weights=clone(original.weights);remap.set(id,next);
+    const next=addVertex(model,point.toArray());model.vertices.at(-1).weights=clone(original.weights);if(original.color)model.vertices.at(-1).color=clone(original.color);remap.set(id,next);
   }
   const capIds=[];
   for(const face of selected){face.vertices=face.vertices.map(id=>remap.get(id));capIds.push(face.id);}
@@ -106,11 +108,12 @@ export function weldVertices(model, ids) {
   const [keep,remove]=vertices;keep.position=vector(keep.position).add(vector(remove.position)).multiplyScalar(0.5).toArray();
   const weights=new Map();
   for(const influence of [...keep.weights,...remove.weights]){
-    const key=JSON.stringify([influence.joint,influence.bindMatrix||null]);
+    const key=JSON.stringify([influence.joint,influence.bindMatrix||model.bindMatrices?.[influence.bindMatrixRef]||null]);
     const merged=weights.get(key)||{...clone(influence),weight:0};
     merged.weight+=influence.weight/2;weights.set(key,merged);
   }
   keep.weights=[...weights.values()];
+  if(keep.color||remove.color)keep.color=Array.from({length:4},(_,i)=>((keep.color?.[i]??1)+(remove.color?.[i]??1))/2);
   model.vertices=model.vertices.filter(v=>v.id!==remove.id);
   model.faces=model.faces.filter(face=>{
     const corners=face.vertices.map((id,i)=>({id:id===remove.id?keep.id:id,uv:face.uv[i]}));
@@ -122,7 +125,7 @@ export function copyGeometry(model, {vertices=[],faces=[]}={}) {
   const selectedFaces=model.faces.filter(f=>faces.includes(f.id)||f.vertices.every(id=>vertices.includes(id)));
   const ids=new Set([...vertices,...selectedFaces.flatMap(f=>f.vertices)]);
   const materialIds=new Set(selectedFaces.map(face=>face.material));
-  return {vertices:clone(model.vertices.filter(v=>ids.has(v.id))),faces:clone(selectedFaces),
+  return {vertices:clone(model.vertices.filter(v=>ids.has(v.id)).map(v=>({...v,weights:v.weights.map(w=>{if(!w.bindMatrixRef)return w;const {bindMatrixRef,...rest}=w;return {...rest,bindMatrix:model.bindMatrices[bindMatrixRef]};})}))),faces:clone(selectedFaces),
     materials:clone(model.materials.filter(material=>materialIds.has(material.id)))};
 }
 export function pasteGeometry(model, clipboard, {offset=[0,0,0],mirror=null}={}) {
@@ -136,7 +139,7 @@ export function pasteGeometry(model, clipboard, {offset=[0,0,0],mirror=null}={})
   }
   for(const vertex of clipboard.vertices){
     const position=vertex.position.map((n,i)=>(axes[i]===mirror?-n:n)+offset[i]);
-    const id=addVertex(model,position);model.vertices.at(-1).weights=clone(vertex.weights).filter(w=>model.joints.some(j=>j.id===w.joint));remap.set(vertex.id,id);
+    const id=addVertex(model,position);model.vertices.at(-1).weights=clone(vertex.weights).filter(w=>model.joints.some(j=>j.id===w.joint));if(vertex.color)model.vertices.at(-1).color=clone(vertex.color);remap.set(vertex.id,id);
   }
   for(const original of clipboard.faces){
     const ids=original.vertices.map(id=>remap.get(id)),uv=clone(original.uv);
@@ -162,6 +165,7 @@ export function generateUVMap(model, faceIds=model.faces.map(f=>f.id)) {
 export function paintTexture(model, materialId, u, v, color, radius=1) {
   const material=model.materials.find(m=>m.id===materialId);if(!material)throw Error('Select a material');
   material.texture ||= {width:128,height:128,pixels:Array(128*128).fill('#ffffff')};
+  if(!material.texture.pixels)throw Error('Decode the texture before painting');
   const texture=material.texture,x=Math.round(u*(texture.width-1)),y=Math.round((1-v)*(texture.height-1));
   for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){
     const px=x+dx,py=y+dy;if(dx*dx+dy*dy>radius*radius||px<0||py<0||px>=texture.width||py>=texture.height)continue;
@@ -170,6 +174,7 @@ export function paintTexture(model, materialId, u, v, color, radius=1) {
 }
 export function validateModelDocument(model) {
   if(model?.kind!=='rtg-model'||model.schemaVersion!==1)throw Error('Unsupported 3D model document');
+  validateSurfaceAuthoring(model.surfaceAuthoring);
   const collections=['vertices','faces','joints','animations','materials'];
   const allIds=new Set();let nextId=1;
   for(const key of collections){
@@ -181,12 +186,14 @@ export function validateModelDocument(model) {
   }
   const tuple=(value,size)=>Array.isArray(value)&&value.length===size&&value.every(Number.isFinite);
   const transform=value=>tuple(value.position,3)&&tuple(value.rotation,4)&&value.rotation.some(n=>n!==0)&&tuple(value.scale,3);
+  if(model.bindMatrices&&(typeof model.bindMatrices!=='object'||Array.isArray(model.bindMatrices)||Object.values(model.bindMatrices).some(m=>!tuple(m,16))))throw Error('Invalid bind matrix table');
   const vertices=new Set(model.vertices.map(v=>v.id)),joints=new Map(model.joints.map(j=>[j.id,j])),materials=new Set(model.materials.map(m=>m.id));
   if(!materials.size)throw Error('A model needs a material');
   for(const vertex of model.vertices){
     if(!tuple(vertex.position,3))throw Error('Invalid vertex position');vertex.weights||=[];
+    if(vertex.color!==undefined&&(![3,4].some(n=>tuple(vertex.color,n))||vertex.color.some((v,i)=>v<0||(i===3&&v>1))))throw Error('Invalid vertex color');
     if(!Array.isArray(vertex.weights))throw Error('Invalid vertex weights');
-    for(const w of vertex.weights)if(!joints.has(w.joint)||!Number.isFinite(w.weight)||w.weight<0||w.weight>1||(w.bindMatrix&&!tuple(w.bindMatrix,16)))throw Error('Invalid joint influence');
+    for(const w of vertex.weights)if(!joints.has(w.joint)||!Number.isFinite(w.weight)||w.weight<0||w.weight>1||(w.bindMatrix&&!tuple(w.bindMatrix,16))||(w.bindMatrixRef&&!Object.hasOwn(model.bindMatrices||{},w.bindMatrixRef)))throw Error('Invalid joint influence');
   }
   for(const face of model.faces){
     if(!Array.isArray(face.vertices)||face.vertices.length<3||new Set(face.vertices).size!==face.vertices.length||face.vertices.some(id=>!vertices.has(id))||!Array.isArray(face.uv)||face.uv.length!==face.vertices.length||face.uv.some(uv=>!tuple(uv,2))||!materials.has(face.material))throw Error('Invalid polygon');
@@ -204,8 +211,10 @@ export function validateModelDocument(model) {
     }
   }
   for(const material of model.materials){
+    if(material.roughness!==undefined&&(!Number.isFinite(material.roughness)||material.roughness<0||material.roughness>1))throw Error('Invalid material roughness');
+    for(const [slot,map] of Object.entries(material.surfaceMaps||{}))if(!['normalMap','roughnessMap','aoMap','metalnessMap','emissiveMap'].includes(slot)||!isEncodedTexture(map)||!Number.isInteger(map.width)||!Number.isInteger(map.height)||map.width<1||map.height<1||map.width>4096||map.height>4096)throw Error('Invalid surface map');
     const texture=material.texture;if(!texture)continue;
-    if(!Number.isInteger(texture.width)||!Number.isInteger(texture.height)||texture.width<1||texture.height<1||texture.width>4096||texture.height>4096||!Array.isArray(texture.pixels)||texture.pixels.length!==texture.width*texture.height||texture.pixels.some(p=>p!==null&&!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(p)))throw Error('Invalid material texture');
+    if(!Number.isInteger(texture.width)||!Number.isInteger(texture.height)||texture.width<1||texture.height<1||texture.width>4096||texture.height>4096||(!isEncodedTexture(texture)&&(!Array.isArray(texture.pixels)||texture.pixels.length!==texture.width*texture.height||texture.pixels.some(p=>p!==null&&!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(p)))))throw Error('Invalid material texture');
   }
   model.nextId=Math.max(nextId,Number.isSafeInteger(model.nextId)?model.nextId:1);
   model.symmetry||={x:false,y:false,z:false};model.backgrounds||={};
