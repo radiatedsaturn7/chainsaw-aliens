@@ -1,3 +1,5 @@
+import {resetArenaEncounters,restoreArenaEncounters,arenaEncounterAction,arenaEncounterHint,abandonArenaEncounter,tickArenaEncounter,drawArenaWorld,drawArenaHud} from './FrozenCoreArenaEncounters.js';
+import FrozenCoreRadioWarden from '../entities/FrozenCoreRadioWarden.js';
 import {resetCaitSacrifice,restoreCaitSacrificeProgress,respawnCaitSacrifice,caitSacrificeAction,tickCaitSacrifice,caitSacrificeHint,drawCaitSacrificeSign} from './FrozenCoreCaitSacrifice.js';
 import actors from '../content/combat-test-actors.json' with {type:'json'};
 
@@ -52,7 +54,7 @@ export function resetFrozenCore(game){
  !Array.isArray(cfg.waves)||!cfg.waves.length||cfg.waves.some(w=>!Array.isArray(w)||!w.length||w.some(p=>!point(p))))return;
  game.frozenCore={config:cfg,saw:false,battery:false,flame:false,breached:false,recruited:false,
   finished:false,campaignComplete:false,endingActive:false,endingTime:0,reinforcedArms:false,closed:{},scene:0,acting:false,steelBreak:0,seen:new Set(),sighting:null,
-  wave:-1,foes:[],wavePause:0,subtitle:null};
+  wave:-1,foes:[],wavePause:0,subtitle:null,towerGuard:null,towerGuardDefeated:false};
  game.player.gameplayModelRef='Rob Lab Coat';
  game.player.ignoreSavedDamageCheat=true;
  game.removeFriendlyCompanion?.();
@@ -63,7 +65,8 @@ export function resetFrozenCore(game){
  setGate(game,'arenaWest',false);
  setGate(game,'arenaEast',false);
  resetCaitSacrifice(game);
- objective(game,'Go left into the office and find a chainsaw.');
+ resetArenaEncounters(game);
+ objective(game,cfg.towerGuard?'Go left into the offices. Climb the Records Stairwell to find a chainsaw.':'Go left into the office and find a chainsaw.');
 }
 function checkpoint(game,p=null){
  game.lastSave=p?xy(game,p):{x:game.player.x,y:game.player.y};
@@ -75,9 +78,11 @@ export function restoreFrozenCoreProgress(game,snapshot){
  Object.assign(s,snapshot.progress);
  s.scene=s.breached?12:0;s.finished=s.flame;s.wave=s.recruited?s.config.waves.length:-1;
  s.acting=false;s.endingActive=false;s.endingTime=0;s.foes=[];
+ s.towerGuard=null;s.towerGuardDefeated=!!(s.battery||snapshot.towerGuardDefeated);
  setGate(game,'exit',!s.breached);setGate(game,'steel',!snapshot.steelOpen);
  setGate(game,'arenaWest',false);setGate(game,'arenaEast',false);
  restoreCaitSacrificeProgress(game,snapshot.released);
+ restoreArenaEncounters(game,snapshot.arenaDefeated||[]);
  game.lastSave={...snapshot.checkpoint};
  Object.assign(game.player,{x:game.lastSave.x,y:game.lastSave.y,vx:0,vy:0,health:game.player.maxHealth,oilLevel:1});
  loadOut(game);
@@ -92,9 +97,30 @@ export function restoreFrozenCoreProgress(game,snapshot){
  else if(s.recruited)objective(game,snapshot.steelOpen?'Reach the high flame rack. Stand with Cait and hold UP for 3 seconds.':'Return to the lab. Cait can breach the steel barrier.');
  else if(s.breached)objective(game,'Follow Cait east into the frozen wasteland.');
  else if(s.battery)objective(game,'Return to the core. Interact with the robot on the operating table.');
- else if(s.saw)objective(game,'Climb the high-rise radio tower for a battery pack.');
- else objective(game,'Go left into the office and find a chainsaw.');
+ else if(s.saw)objective(game,s.towerGuardDefeated?'Collect the battery pack on the radio tower deck.':'Climb the high-rise radio tower for a battery pack.');
+ else objective(game,s.config.towerGuard?'Go left into the offices. Climb the Records Stairwell to find a chainsaw.':'Go left into the office and find a chainsaw.');
  game.snapCameraToPlayer?.();
+}
+// The first boss is encounter-local and is defeated only by the real combat
+// pipeline. Simply reaching the battery marker never grants the reward.
+function towerEncounter(game){
+ const s=game.frozenCore,cfg=s.config.towerGuard;
+ if(!cfg||s.battery||!s.saw||s.towerGuardDefeated)return;
+ const n=game.world.tileSize,d=cfg.deck;
+ const inside=game.player.x>=(d.minX+.35)*n&&game.player.x<=(d.maxX-.35)*n&&game.player.y>=(d.floorY-3.5)*n&&game.player.y<=(d.floorY-.3)*n;
+ if(!s.towerGuard&&inside){
+  checkpoint(game,cfg.checkpoint);
+  game.player.health=game.player.maxHealth;game.player.oilLevel=1;
+  const guard=new FrozenCoreRadioWarden((cfg.spawn.x+.5)*n,d.floorY*n-24,{minX:(d.minX+1)*n,maxX:(d.maxX-1)*n});
+  game.enemies||(game.enemies=[]);game.enemies.push(guard);s.towerGuard=guard;
+  cue(game,'RADIO WARDEN','Security unit active. Destroy it to recover the battery.',4);
+  objective(game,'Defeat the Radio Warden to recover the battery.');
+ }
+ if(s.towerGuard?.dead){
+  s.towerGuardDefeated=true;
+  cue(game,'RADIO WARDEN','Security unit disabled. Battery latch released.',3.5);
+  objective(game,'Collect the battery pack on the radio tower deck.');
+ }
 }
 function wave(game){
  const s=game.frozenCore,g=s.config;
@@ -138,6 +164,12 @@ export function respawnFrozenCore(game){
  if(!s)return;
  if(s.endingActive&&!s.campaignComplete){s.endingActive=false;s.endingTime=0;objective(game,'Return to the Machine Core relay.');}
  game.player.oilLevel=1;
+ abandonArenaEncounter(game);
+ if(s.towerGuard&&!s.battery&&!s.towerGuardDefeated){
+  game.enemies=game.enemies.filter(e=>!e.frozenCoreTowerGuard);
+  s.towerGuard=null;s.towerGuardDefeated=false;
+  objective(game,'Climb the high-rise radio tower for a battery pack.');
+ }
  if(s.wave>=0&&!s.recruited){
   game.enemies=game.enemies.filter(e=>!e.frozenCoreHorde);
   s.wave=-1;
@@ -189,7 +221,7 @@ export function frozenCoreAction(game){
   cue(game,'OPERATING TABLE',s.actorAssetsPending?'Preparing scene…':'Battery installed. Power restored.',1.5);
   return true;
  }
- return caitSacrificeAction(game);
+ return arenaEncounterAction(game)||caitSacrificeAction(game);
 }
 export function tickFrozenCore(game,dt){
  const s=game.frozenCore;
@@ -228,7 +260,8 @@ export function tickFrozenCore(game,dt){
   cue(game,'ACQUIRED','Chainsaw');
   objective(game,'Climb the high-rise radio tower for a battery pack.');
  }
- if(s.saw&&!s.battery&&near(game,p.battery,1.15,.80)){
+ towerEncounter(game);
+ if(s.saw&&!s.battery&&(!s.config.towerGuard||s.towerGuardDefeated)&&near(game,p.battery,1.15,.80)){
   s.battery=true;checkpoint(game);
   cue(game,'ACQUIRED','Battery pack');
   objective(game,'Return to the core. Interact with the robot on the operating table.');
@@ -274,6 +307,7 @@ export function tickFrozenCore(game,dt){
   objective(game,'Explore the Digital Graveyard. Find a way into the Last Connection Ward.');
  }
  tickCaitSacrifice(game,dt);
+ tickArenaEncounter(game);
  // The pressure relief is part of this upgrade's progression, not merely
  // decoration. An alternate route cannot grant arms before Cait rejoins.
  const ward=s.sacrifices?.find(gate=>gate.config.id==='last-connection-pressure');
@@ -394,6 +428,7 @@ export function drawFrozenCoreWorld(ctx,game){
  const s=game.frozenCore;
  if(!s)return;
  drawCaitSacrificeSign(ctx,game);
+ drawArenaWorld(ctx,game);
  const {points:p,gates:g}=s.config,size=game.world.tileSize;
  for(const [id,closed] of Object.entries(s.closed))if(closed)gate(ctx,g[id],size,id);
  const hasNativeCait=ctx.levelSceneActors?.has(FROZEN_CAIT_KEY);
@@ -451,7 +486,11 @@ export function drawFrozenCoreWorld(ctx,game){
   bar(ctx,a.x-33,a.y+1,67,6,'#39343c');bar(ctx,a.x-29,a.y+7,5,24,'#26282e');bar(ctx,a.x+24,a.y+7,5,24,'#26282e');
  }
  if(!s.saw)pickup(ctx,game,p.chainsaw,'chainsaw','#e7b166');
- if(s.saw&&!s.battery)pickup(ctx,game,p.battery,'battery','#7be3cf');
+ if(s.saw&&!s.battery){
+  const locked=s.config.towerGuard&&!s.towerGuardDefeated;
+  pickup(ctx,game,p.battery,'battery',locked?'#9a6856':'#7be3cf');
+  if(locked){const at=xy(game,p.battery);ctx.save();ctx.fillStyle='#d59d78';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.fillText('LOCKED',at.x,at.y-20);ctx.restore();}
+ }
  if(s.recruited&&!s.closed.steel&&!s.flame)pickup(ctx,game,p.flamethrower,'flamethrower','#ffa36f');
  if(s.flame&&!s.reinforcedArms&&p.reinforcedArms)pickup(ctx,game,p.reinforcedArms,'reinforced arms','#9ff2d7');
  if(canFinishCampaign(s)&&!s.campaignComplete&&!s.endingActive&&p.finalRelay)pickup(ctx,game,p.finalRelay,'core relay','#a1ddff');
@@ -461,10 +500,21 @@ export function drawFrozenCoreHud(ctx,game,width,height){
  if(!s)return;
  const nearTable=s.battery&&s.saw&&!s.acting&&!s.breached&&near(game,s.config.points.table,2,1.8);
  const sacrificeHint=caitSacrificeHint(game);
+ const arenaHint=arenaEncounterHint(game);
+ drawArenaHud(ctx,game,width);
  const relayHint=canFinishCampaign(s)&&!s.campaignComplete&&!s.endingActive&&near(game,s.config.points.finalRelay,1.5,1.4);
- if(!s.subtitle&&!nearTable&&!sacrificeHint&&!relayHint)return;
- const title=nearTable?'OPERATING TABLE':s.subtitle?.speaker||(relayHint?'FINAL RELAY':sacrificeHint?'PRESSURE HATCH':'');
- const message=nearTable?'Install battery: Enter / Touch R / Xbox B or RT':s.subtitle?.text||(relayHint?'Inspect relay: Enter / Touch R / Xbox B or RT':sacrificeHint);
+ if(s.towerGuard&&!s.towerGuardDefeated&&!s.battery){
+  const b=s.towerGuard,n=game.world.tileSize;
+  if(Math.abs(game.player.y-b.y)<n*5&&Math.abs(game.player.x-b.x)<n*15){
+   const w=Math.min(width-24,360),x=(width-w)/2,y=65;
+   ctx.save();bar(ctx,x,y,w,33,'rgba(8,16,25,.92)');
+   bar(ctx,x+4,y+21,w-8,8,'#30383f');bar(ctx,x+4,y+21,(w-8)*clip(b.health/b.maxHealth,0,1),8,'#cb8660');
+   ctx.fillStyle='#ffd2b7';ctx.textAlign='center';ctx.font='bold 12px monospace';ctx.fillText('RADIO WARDEN',width/2,y+15);ctx.restore();
+  }
+ }
+ if(!s.subtitle&&!nearTable&&!sacrificeHint&&!relayHint&&!arenaHint)return;
+ const title=nearTable?'OPERATING TABLE':s.subtitle?.speaker||(relayHint?'FINAL RELAY':sacrificeHint?'PRESSURE HATCH':arenaHint?.title||'');
+ const message=nearTable?'Install battery: Enter / Touch R / Xbox B or RT':s.subtitle?.text||(relayHint?'Inspect relay: Enter / Touch R / Xbox B or RT':sacrificeHint||arenaHint?.text);
  const w=Math.min(width-16,460),x=(width-w)/2,y=Math.max(14,height*.78-70);
  ctx.save();
  bar(ctx,x,y,w,70,'rgba(8,16,25,.95)');bar(ctx,x,y,3,70,'#79d4d6');

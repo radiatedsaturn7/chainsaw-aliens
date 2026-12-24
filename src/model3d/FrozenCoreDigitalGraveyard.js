@@ -54,7 +54,9 @@ export function addDigitalGraveyard(level){
   fill(a,b,y,y+1,'=');
  tiles[54][702]='S';tiles[37][734]='S';
  // Fallen partitions can be cut or crossed on the raised grate.
- fill(732,734,54,55,'W');fill(730,735,52,53,'=');
+ fill(728,730,54,55,'W');fill(727,732,52,53,'=');
+ // Full-height airlock and two-tile landing clear on both sides.
+ fill(734,735,51,55,'D');
  const S=DIGITAL_GRAVEYARD_SCENERY;
  const art=(id,ref,x,w,h,f,z=-95)=>{
   level.decals.push({id:'graveyard-'+id,name:ref,model:{ref},x:x*n,y:(f-h)*n,w:w*n,h:h*n,baseW:w*n,baseH:h*n,depth:z,rotation:0,anchor:'bottom',labTheme:true});

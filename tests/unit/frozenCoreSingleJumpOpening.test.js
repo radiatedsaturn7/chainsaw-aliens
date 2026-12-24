@@ -7,10 +7,10 @@ const {createFrozenCoreCampaign}=await import('../../src/model3d/FrozenCoreCampa
 const {resetFrozenCore,tickFrozenCore}=await import('../../src/game/FrozenCoreRuntime.js');
 const {configureCaitBoost}=await import('../../src/game/FrozenCoreCaitBoost.js');
 
-test('the actual pre-Cait radio tower ascent and battery pickup are reachable without a mid-air jump',()=>{
+test('the actual pre-Cait radio tower ascent reaches the battery deck without an air jump, but the guard blocks pickup',()=>{
  const data=createFrozenCoreCampaign(),w=new World();w.applyData(data);
  const p=new Player(60.4*w.tileSize,27*w.tileSize-17);
- p.onGround=true;const game={world:w,player:p,abilities:{},weaponSlots:[],removeFriendlyCompanion(){}};
+ p.onGround=true;const game={world:w,player:p,abilities:{},weaponSlots:[],enemies:[],removeFriendlyCompanion(){}};
  resetFrozenCore(game);configureCaitBoost(game);game.frozenCore.saw=true;
  assert.equal(p.caitBoostReplacesAirJump,true);
  let keys=new Set(),pressed=new Set();
@@ -33,7 +33,9 @@ test('the actual pre-Cait radio tower ascent and battery pickup are reachable wi
   }
   assert.fail('single jump failed toward '+x);
  };
- hop(56);go(53.4);hop(49.6);go(46.2);hop(42.6);go(43.5);hop(47.5);go(45.5);hop(41.1);go(39.5);
- assert.equal(game.frozenCore.battery,true);
+ hop(56);go(53.4);hop(49.6);go(46.2);hop(42.6);go(43.5);hop(47.5);go(45.5);hop(41.1);go(34.5);
+ assert.equal(game.frozenCore.battery,false);
+ assert.ok(game.frozenCore.towerGuard instanceof Object);
+ assert.equal(game.frozenCore.towerGuard.health,14);
  assert.equal(game.frozenCore.recruited,false);
 });

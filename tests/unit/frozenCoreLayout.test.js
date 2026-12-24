@@ -27,7 +27,7 @@ test('Frozen Core authored route starts in the core and ends behind Cait’s ste
  const xs=[p.flamethrower.x,g.steel.x,p.battery.x,p.chainsaw.x,l.spawn.x,p.table.x,p.cait.x,g.exit.x,g.arenaWest.x,p.gas.x,g.arenaEast.x];
  assert.deepEqual(xs,[...xs].sort((a,b)=>a-b));
  assert.equal(l.tiles[p.battery.y+1][p.battery.x],'#');
- assert.equal(l.tiles[p.chainsaw.y+2][p.chainsaw.x],'#');
+ assert.equal(l.tiles[p.chainsaw.y+1][p.chainsaw.x],'#');
  for(const {x,y,w,h} of Object.values(g)){
   for(let i=x;i<x+w;i++){
    for(let j=1;j<y;j++) assert.equal(l.tiles[j][i],'#','No over-the-gate bypass');

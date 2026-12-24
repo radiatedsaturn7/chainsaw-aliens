@@ -11,7 +11,7 @@ function setup(){const level=createFrozenCoreCampaign(),world=new World();world.
 test('nine family district rooms are enclosed, with valid native exits and original artwork retained',()=>{
  const {level,world}=setup(),ctx={world,abilities:{}};
  const ids=GRAVEYARD_FAMILY_SPACES.map(s=>world.roomAtTile(...s[3]));assert.ok(ids.every(Number.isInteger));assert.equal(new Set(ids).size,9);
- for(const [,,[x,y,w]] of GRAVEYARD_FAMILY_SPACES)assert.ok(level.tiles[y-1].slice(x,x+w).split('').every(t=>t==='#'||t==='D'));
+ for(const [,name] of GRAVEYARD_FAMILY_SPACES){const region=level.regions.find(r=>r.name===name);assert.ok(region,name);const [x,y,w]=region.rect;assert.ok(level.tiles[y-1].slice(x,x+w).split('').every(t=>t==='#'||t==='D'),name);}
  for(const [x,y,dx,dy] of [[697,55,0,1],[779,55,0,1],[701,78,1,0],[720,78,1,0],[742,78,1,0],[755,78,1,0],[771,78,1,0],[701,62,1,0],[720,62,1,0],[755,62,1,0],[771,62,1,0]]){
   assert.equal(world.getTile(x,y),'D');
   const a=GameCore.prototype.findDoorExit.call(ctx,x,y,{dx,dy}),b=GameCore.prototype.findDoorExit.call(ctx,x,y,{dx:-dx,dy:-dy});

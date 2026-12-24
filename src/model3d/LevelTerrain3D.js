@@ -1,4 +1,5 @@
 import * as T from '../vendorBridge/three.js';
+import {frozenRoomProfile,frozenRoomProfileAt} from './FrozenCoreRoomArt.js';
 import {AUTHORED_ATLAS_SIZE,authoredAtlasRGBA} from './AuthoredSceneryAtlas.js';
 export const LAB_TERRAIN_TILES=new Set(['#','^','v','=','s','U','N','A','~']);
 export function levelTileProfile(tile,size=32){return tile==='^'?[[0,-size],[size,-size],[size,0]]:tile==='v'?[[0,0],[0,-size],[size,-size]]:[[0,0],[0,-size],[size,-size],[size,0]];}
@@ -17,6 +18,23 @@ const BIOME_SURFACES={
  interstate:{colors:[0x33383c,0x484d4e,0xb79d65,0x696d6b],detail:'asphalt'},
  'rooftop-skyline':{colors:[0x444950,0x697483,0x9daab7,0x596473],detail:'concrete'},
  tundra:{colors:[0x4e5861,0x778795,0xe2eff7,0xb6ccd8],detail:'snow'}
+};
+// Material families correspond to recognizable room functions. Preserve the
+// native collision silhouette, but vary surfaces and raised deck construction.
+const ROOM_SURFACES={
+ office:{colors:[0x4e4a41,0x7f7c6d,0xcac1a7,0x71685d],detail:'carpet'},
+ archive:{colors:[0x473e35,0x726154,0xa58b73,0x77685a],detail:'concrete'},
+ ward:{colors:[0x365557,0x93a9a3,0xd2dec8,0x768e85],detail:'vinyl'},
+ waiting:{colors:[0x40534d,0x789286,0xb4baa4,0x7e896c],detail:'vinyl'},
+ sterile:{colors:[0x324849,0x719da0,0xa9bfbb,0x6f8b8b],detail:'vinyl'},
+ network:{colors:[0x334251,0x628097,0x92b8cb,0x718a99],detail:'steel'},
+ power:{colors:[0x39364a,0x777988,0xd0a8c7,0x635975],detail:'steel'},
+ thermal:{colors:[0x4c3b35,0x8d7060,0xffbd77,0x816659],detail:'steel'},
+ freight:{colors:[0x46453d,0x746c59,0xbca477,0x6d685f],detail:'concrete'},
+ rail:{colors:[0x403f42,0x746762,0xb5a396,0x786c66],detail:'asphalt'},
+ mineral:{colors:[0x314355,0x617994,0xc4dcf5,0x7186a0],detail:'ice'},
+ cavern:{colors:[0x314655,0x5d7786,0xc0dde4,0x526b7b],detail:'ice'},
+ desert:{colors:[0x62727f,0x98a6a8,0xf5f0e7,0xadbaca],detail:'snow'},
 };
 function terrainDetail(profile){
  const key=({steel:'paintSteel',concrete:'concrete',asphalt:'asphalt',ice:'ice',snow:'snow',rock:'rock'})[profile],pixels=authoredAtlasRGBA(key);
@@ -38,6 +56,14 @@ function terrainDetail(profile){
    const edge=Math.min(x,y,n-1-x,n-1-y), slots=(x%7<=2&&y>=7&&y<=22);
    v=210+grain+noise*.9-pit+(edge===1?10:edge===0?-32:0)-(slots?72:0);
   }
+  if(profile==='vinyl'){
+   // Small square maintenance-grade tiles with a dark grouted seam and
+   // mineral speckle, visibly unlike industrial tread plate.
+   const seam=x%8===0||y%8===0;v=seam?124:222+noise*.6+(x%8===1||y%8===1?10:0);
+  }
+  if(profile==='carpet'){
+   const tufts=((x*5+y*3)%7)-3;v=193+noise*1.2+tufts*6;
+  }
   if(profile==='concrete')v-=Math.abs(x-15-2*Math.sin(y*.31))<.55?27:0;
   fallbackPixels[k]=fallbackPixels[k+1]=fallbackPixels[k+2]=Math.max(0,Math.min(255,v));fallbackPixels[k+3]=255;
  }
@@ -47,6 +73,20 @@ function terrainDetail(profile){
 }
 // Separate tread plates from vertical painted steel. The slot shadows and
 // edges are baked at tile scale; ramps and collision surfaces are untouched.
+// A native one-way ice shelf keeps the exact tile-top collision plane.
+// The underside is irregular and adjoining cells share edge samples, so
+// a natural platform reads as a continuous ledge rather than metal bars.
+export function frozenIceShelfGeometry(x,y,size,depth){
+ const shape=new T.Shape(),points=4;
+ const thickness=u=>size*(.16+.055*Math.sin((x+u)*2.43+y*.71)+.027*Math.cos((x+u)*4.28-y*1.91));
+ shape.moveTo(0,0);shape.lineTo(size,0);
+ for(let i=points;i>=0;i--){const u=i/points;shape.lineTo(size*u,-thickness(u));}
+ shape.closePath();
+ const geometry=new T.ExtrudeGeometry(shape,{depth,steps:1,bevelEnabled:false,curveSegments:1});
+ geometry.translate(0,0,-depth/2);
+ const uv=geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(uv.getX(i)/size+x%4)/4,(uv.getY(i)/size+y%4)/4);
+ geometry.computeVertexNormals();return geometry;
+}
 function serviceDeckTexture(){
  const n=64,pixels=new Uint8Array(n*n*4),steel=authoredAtlasRGBA('paintSteel');
  for(let z=0;z<n;z++)for(let x=0;x<n;x++){
@@ -156,6 +196,11 @@ export class LevelTerrain3D{
    if(id==='ice-cave'||id==='tundra'){materials[3].flatShading=true;materials[3].map=terrainDetail('rock');materials[3].map.wrapS=materials[3].map.wrapT=T.RepeatWrapping;}
    return [id,materials];
   }));
+  this.roomSurfaces=new Map(Object.entries(ROOM_SURFACES).map(([id,{colors,detail}])=>{
+   const materials=colors.map(color=>new T.MeshStandardMaterial({color,roughness:.92,metalness:.02}));
+   materials[1].map=terrainDetail(detail);materials[3].map=terrainDetail(detail);
+   return [id,materials];
+  }));
   this.shell=new T.MeshStandardMaterial({color:0x2d3f47,metalness:.34,roughness:.73});this.panel=new T.MeshStandardMaterial({color:0x596567,metalness:.24,roughness:.76,map:terrainDetail('steel')});this.serviceDeck=new T.MeshStandardMaterial({color:0xb7b9b5,roughness:.82,metalness:.18,map:serviceDeckTexture()});this.trim=new T.MeshStandardMaterial({color:0x8c8e7f,metalness:.38,roughness:.59});this.iceCore=new T.MeshStandardMaterial({color:0x527f9d,roughness:.64,metalness:.02,map:terrainDetail('ice')});this.iceFacets=new T.MeshStandardMaterial({color:0x9bd6ee,roughness:.38,metalness:.08,map:terrainDetail('ice'),flatShading:true,side:T.DoubleSide});this.fluidMaterials=new Map(['A','~'].map(tile=>{
    const acid=tile==='A';
    return [tile,{body:new T.MeshStandardMaterial({color:acid?0x8ee379:0x82c5ec,map:fluidTexture(acid,false),transparent:true,opacity:.70,depthWrite:false,roughness:.48,metalness:.02,emissive:acid?0x20390d:0x132c46,emissiveIntensity:.28}),
@@ -182,12 +227,23 @@ export class LevelTerrain3D{
   const active=new Set(),left=Math.max(0,Math.floor(view.x/size)-3),right=Math.min(world.width-1,Math.ceil((view.x+view.width)/size)+3),top=Math.max(0,Math.floor(view.y/size)-3),bottom=Math.min(world.height-1,Math.ceil((view.y+view.height)/size)+3);
   const rooms=world.data?.frozenCoreCampaign?.rooms??world.data?.combatTest?.rooms??[];
   const zoneByColumn=new Map();
+  const frozenProfile=frozenRoomProfile(world,settings.isolatedRoom,{x:view.x+view.width/2,y:view.y+view.height/2});
   for(let x=left;x<=right;x++){
    const room=rooms.find(r=>r.minY==null&&x*size>=r.minX&&(x*size<r.maxX||(r===rooms.at(-1)&&x*size===r.maxX)));
    if(room)zoneByColumn.set(x,room);
   }
   for(let y=top;y<=bottom;y++)for(let x=left;x<=right;x++){
-   const tile=world.getTile(x,y);if(!LAB_TERRAIN_TILES.has(tile))continue;const boundedRoom=rooms.find(r=>Number.isFinite(r.minY)&&Number.isFinite(r.maxY)&&x*size>=r.minX&&x*size<r.maxX&&y*size>=r.minY&&y*size<=r.maxY);const room=boundedRoom??zoneByColumn.get(x),biome=this.biomes.get(room?.id),edge=room&&x*size===room.minX&&y>=1&&y<=15;const key=x+':'+y+':'+tile+':'+world.getTile(x,y-1)+':'+(room?.id??'')+':'+Boolean(edge)+((tile==='A'||tile==='~')?':'+world.getTile(x-1,y)+':'+world.getTile(x+1,y)+':'+world.getTile(x,y+1):'');active.add(key);if(this.entries.has(key))continue;
+   if(settings.isolatedRoom&&!settings.isolatedRoom.visible(settings.isolatedRoom.id,x,y))continue;
+   const tile=world.getTile(x,y);if(!LAB_TERRAIN_TILES.has(tile))continue;
+   if(tile==='#'&&settings.propFootprints?.has(x+':'+y))continue;
+   const boundedRoom=rooms.find(r=>Number.isFinite(r.minY)&&Number.isFinite(r.maxY)&&x*size>=r.minX&&x*size<r.maxX&&y*size>=r.minY&&y*size<=r.maxY);
+   const room=boundedRoom??zoneByColumn.get(x);
+   const artProfile=settings.isolatedRoom?frozenProfile:frozenRoomProfileAt(world,x,y)??frozenRoomProfileAt(world,x,y-1);
+   const purpose=artProfile?.style;
+   const natural=['ice-cave','tundra'].includes(room?.id),purposeStyle=natural&&!['desert','mineral','cavern'].includes(purpose)?null:purpose;
+   const biome=this.roomSurfaces.get(purposeStyle)??this.biomes.get(room?.id);
+   const edge=room&&x*size===room.minX&&y>=1&&y<=15;
+   const key=x+':'+y+':'+tile+':'+world.getTile(x,y-1)+':'+(room?.id??'')+':'+(purposeStyle||'')+':'+Boolean(edge)+((tile==='A'||tile==='~')?':'+world.getTile(x-1,y)+':'+world.getTile(x+1,y)+':'+world.getTile(x,y+1):'');active.add(key);if(this.entries.has(key))continue;
    const group=new T.Group();group.position.set(x*size,-y*size,0);
    if(tile==='A'||tile==='~'){
     const liquid=this.fluidMaterials.get(tile),surface=world.getTile(x,y-1)!==tile,fluidDepth=depth*.97;
@@ -239,12 +295,25 @@ export class LevelTerrain3D{
     this.group.add(group);this.entries.set(key,group);continue;
    }
    if(tile==='='||tile==='s'){
+    const naturalShelf=room?.id==='ice-cave'&&['cavern','mineral','water'].includes(purpose)&&
+     !/maintenance tunnel|research cache|thaw vent/i.test(artProfile?.name||'');
+    if(naturalShelf){
+     const shelfDepth=Math.max(size,depth*.58),k='frozen-ice-shelf:'+x+':'+y+':'+size+':'+shelfDepth;
+     if(!this.geometries.has(k))this.geometries.set(k,frozenIceShelfGeometry(x,y,size,shelfDepth));
+     const shelf=new T.Mesh(this.geometries.get(k),biome?.[1]??this.iceCore);shelf.userData.frozenIceShelf=true;group.add(shelf);
+     // A thin pale frost cap is below (never above) the collision top,
+     // leaving the original jump-through behavior and visual contrast.
+     const frost=new T.Mesh(this.panelGeometry(size-.12,.54,shelfDepth-.25,x,y),biome?.[2]??this.iceFacets);
+     frost.position.set(size/2,-.27,0);frost.userData.frozenIceShelfCap=true;group.add(frost);
+     if(tile==='s'){const marker=new T.Mesh(this.box(size*.60,1.1,1.4),this.light);marker.position.set(size*.5,-1.3,shelfDepth*.5+.4);group.add(marker);}
+     this.group.add(group);this.entries.set(key,group);continue;
+    }
     // Thin real deck, top exactly at the one-way collision boundary. The
     // open underside reads as jump-through rather than a solid wall.
     const deckDepth=Math.max(size*.8,depth*.58),thickness=size*.14;
     const piece=(w,h,d,px,py,pz,m)=>{const mesh=new T.Mesh(this.box(w,h,d),m);mesh.position.set(px,py,pz);group.add(mesh);return mesh;};
     piece(size,thickness,deckDepth,size/2,-thickness/2,0,this.shell);
-    const tread=piece(size-.3,.7,deckDepth-2,size/2,-.35,0,this.serviceDeck);tread.userData.oneWayDeck=true;
+    const tread=piece(size-.3,.7,deckDepth-2,size/2,-.35,0,['office','ward','waiting','archive','sterile'].includes(purposeStyle)?biome?.[1]??this.serviceDeck:this.serviceDeck);tread.userData.oneWayDeck=true;
     for(const sign of [-1,1]){
      const z=sign*(deckDepth/2-1);
      piece(size,thickness+1,2.2,size/2,-(thickness+1)/2,z,this.trim);
@@ -254,7 +323,12 @@ export class LevelTerrain3D{
     if(tile==='s')piece(size*.7,1.3,1.4,size/2,-thickness*.5,deckDepth/2+1.2,this.light);
     this.group.add(group);this.entries.set(key,group);continue;
    }
-   group.add(new T.Mesh(this.geometry(tile,size,depth),biome?.[0]??this.shell));
+   const interiorStair=(tile==='^'||tile==='v')&&purposeStyle&&
+    !/core discard chamber/i.test(artProfile?.name||'')&&!['ice-cave','tundra','interstate','destroyed-city'].includes(room?.id)&&
+    !['snow','road','rooftop','desert','cavern','water','mineral'].includes(purposeStyle);
+   // Interior ramps are visually actual steps. Physics still follows the
+   // tested continuous slope; each step lies no more than 1/4 tile below it.
+   if(!interiorStair)group.add(new T.Mesh(this.geometry(tile,size,depth),biome?.[0]??this.shell));
    if(tile==='#'){
     const natural=room?.id==='ice-cave'||room?.id==='tundra'||room?.id==='interstate';
     const panel=new T.Mesh(this.panelGeometry(natural?size-.05:size-3,natural?size-.05:size-3,.6,x,y),biome?.[1]??this.panel);panel.position.set(size/2,-size/2,depth/2+.8);group.add(panel);
@@ -287,10 +361,31 @@ export class LevelTerrain3D{
     const angle=(tile==='^'?1:-1)*Math.PI/4, length=Math.SQRT2*size;
     const tread=new T.Mesh(this.box(length-.5,.34,Math.max(1,depth-5)),biome?.[1]??this.serviceDeck);
     tread.rotation.z=angle;tread.position.set(size/2,-size/2+.91,0);
-    tread.userData.labRampTread=true;group.add(tread);
+    tread.userData.labRampTread=true;if(!interiorStair)group.add(tread);
     const edge=new T.Mesh(this.box(length-.7,1.55,2.2),biome?.[2]??this.trim);
     edge.rotation.z=angle;edge.position.set(size/2,-size/2-1.8,depth/2+.65);
-    edge.userData.labRampEdge=true;group.add(edge);
+    edge.userData.labRampEdge=true;if(!interiorStair)group.add(edge);
+    // Only actual indoor ramps get the staircase detail. The treads lie
+    // immediately beneath the continuous physical slope to keep foot support
+    // and climb collision exact. Rear rail never obstructs the actor plane.
+    if(interiorStair){
+     const steps=4,step=size/steps,run=(t)=>tile==='^'?-size+t:-t;
+     for(let j=0;j<steps;j++){
+      const px=(j+.5)*step,py=run(tile==='^'?j*step:(j+1)*step);
+      const profileHeight=Math.max(.6,py+size);
+      const body=new T.Mesh(this.box(step,profileHeight,depth-2),biome?.[1]??this.panel);
+      body.position.set(px,-size+profileHeight*.5,0);body.userData.frozenStairBody=true;group.add(body);
+      const nosing=new T.Mesh(this.box(step+.5,1.4,depth+.2),biome?.[2]??this.trim);
+      nosing.position.set(px,py-.35,0);nosing.userData.frozenStairNosing=true;group.add(nosing);
+      const riser=new T.Mesh(this.box(1,step-1.2,depth-2),biome?.[0]??this.shell);
+      riser.position.set(tile==='^'?(j+1)*step:j*step,py+step*.5-1,0);group.add(riser);
+     }
+     const rear=-depth*.32;
+     for(const px of [2,size-2]){
+      const post=new T.Mesh(this.box(1.4,size*.72,1.4),this.trim);post.position.set(px,run(px)+size*.36,rear);group.add(post);
+     }
+     const rail=new T.Mesh(this.box(length-.5,1.7,2.1),this.trim);rail.position.set(size*.5,-size*.5+size*.72,rear);rail.rotation.z=angle;rail.userData.frozenStairRail=true;group.add(rail);
+    }
    }
    // Low-relief rocky ice face stays above the door clearance. The collision
    // wall is unchanged and the door jamb uses its original tile depth.
@@ -303,5 +398,5 @@ export class LevelTerrain3D{
   }
   for(const [key,entry]of this.entries)if(!active.has(key)){this.group.remove(entry);this.entries.delete(key);}
  }
- dispose(){this.clear();for(const m of [this.shell,this.panel,this.serviceDeck,this.trim,this.light,this.iceCore,this.iceFacets,...[...this.fluidMaterials.values()].flatMap(m=>[m.body,m.surface]),...[...this.biomes.values()].flat()]){m.map?.dispose();m.dispose();}this.group.removeFromParent();}
+ dispose(){this.clear();for(const m of [this.shell,this.panel,this.serviceDeck,this.trim,this.light,this.iceCore,this.iceFacets,...[...this.fluidMaterials.values()].flatMap(m=>[m.body,m.surface]),...[...this.biomes.values()].flat(),...[...this.roomSurfaces.values()].flat()]){m.map?.dispose();m.dispose();}this.group.removeFromParent();}
 }

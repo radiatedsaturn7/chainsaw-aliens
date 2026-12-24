@@ -33,6 +33,15 @@ test('native vertical and horizontal D clusters animate locked and open leaves w
  assert.equal(h.group.rotation.z,Math.PI/2);
  const leaf=h.leaves[0];assert.equal(leaf.position.y,32);
  assert.ok(new T.Box3().setFromObject(v.leaves[0]).getSize(new T.Vector3()).z>100);
+ assert.ok(v.clippingPlanes.every(p=>p.distanceToPoint(new T.Vector3(144,-128,0))>=0));
+ assert.ok(v.clippingPlanes.some(p=>p.distanceToPoint(new T.Vector3(144,-55,0))<0));
+ assert.ok(v.clippingPlanes.some(p=>p.distanceToPoint(new T.Vector3(144,-200,0))<0));
+ assert.ok(h.clippingPlanes.every(p=>p.distanceToPoint(new T.Vector3(320,-48,0))>=0));
+ assert.ok(h.clippingPlanes.some(p=>p.distanceToPoint(new T.Vector3(240,-48,0))<0));
+ assert.ok(h.clippingPlanes.some(p=>p.distanceToPoint(new T.Vector3(400,-48,0))<0));
+ assert.equal(v.leaves[0].children[0].material.clippingPlanes,v.clippingPlanes);
+ assert.equal(v.group.children[0].material.clippingPlanes,null);
+
  vertical.locked=false;vertical.open=1;doors.update(world,view,settings);
  assert.ok(v.leaves.every(l=>!l.visible));
  assert.equal(v.accent.color.getHexString(),'79eaff');

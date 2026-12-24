@@ -166,7 +166,7 @@ export function addFrozenCoreOfficeCluster(level){
    level.regions.push({id:'frozen-office-'+id,name,rect:[...rect],color:'#53615b'});
    level.frozenCoreCampaign.rooms.push({id:'office-interior',section:'frozen-office-'+id,name,biome:'offices',minX:x*n,maxX:(x+w)*n,minY:y*n,maxY:(y+h)*n,floorY:(y+h)*n});
  }
- for(const [id,ref,x,w,h,f,depth] of ART) level.decals.push({id:'frozen-office-'+id,name:ref,model:{ref},x:x*n,y:(f-h)*n,w:w*n,h:h*n,baseW:w*n,baseH:h*n,depth,rotation:0,anchor:'bottom',labTheme:true});
+ for(const [id,ref,x,w,h,f,depth] of [...ART,["saw-storage","Dark Props — Cargo crate",78.1,1.8,1.4,8,-48]]) level.decals.push({id:'frozen-office-'+id,name:ref,model:{ref},x:x*n,y:(f-h)*n,w:w*n,h:h*n,baseW:w*n,baseH:h*n,depth,rotation:0,anchor:'bottom',labTheme:true});
  for(const [x,y] of [[68, 15], [79, 15], [86, 15], [96, 14]]) level.enemies.push({type:'husk',x,y,respawnOnRoomEntry:false});
  return {...level,tiles:tiles.map(r=>r.join(''))};
 }

@@ -29,7 +29,12 @@ export class LabDoorScene3D {
   box(group,shell,size+2,3,depth,0,-h-1,0);
   for(const sign of [-1,1]){
    const x=sign*(size/2-1);
-   box(group,shell,2,h,depth,x,-h/2,0);
+   if(native){
+    // Fore/aft rails remain; full-depth side slabs used to obstruct the
+    // visual aperture even after the blades were retracted.
+    box(group,shell,3,h,8,x,-h/2,z-1);
+    box(group,shell,3,h,8,x,-h/2,-z+1);
+   }else box(group,shell,2,h,depth,x,-h/2,0);
    box(group,face,4,h,3,x,-h/2,z);
    box(group,accent,1.1,h-12,1,x,-h/2,z+2);
   }
@@ -51,6 +56,8 @@ export class LabDoorScene3D {
    box(leaf,accent,size-9,1.3,1,0,sign*(half-1.5),plateZ+3);
    return leaf;
   });
+  const clippingPlanes=native?[new T.Plane(new T.Vector3(0,-1,0),0),new T.Plane(new T.Vector3(0,1,0),h)]:null;
+  const leafMaterialMap=new Map();
   if(native){
    // Stepped pressure-frame: bevelled shoulders and luminous perimeter
    // form a recognizable science-fiction airlock in a narrow D column.
@@ -70,10 +77,26 @@ export class LabDoorScene3D {
     const bar=box(leaf,armor,size*.68,Math.max(4,half*.23),3,0,sign*half*.55,faceZ);
     bar.rotation.z=sign*Math.PI/12;
     box(leaf,accent,size*.54,3,2,0,sign*(half-4),faceZ+2);
+    // Raised broad-side armour bands and luminous leading edges read as
+    // moving machinery from the normal side-scrolling camera.
+    for(const side of [-1,1]){
+     box(leaf,armor,2,half*.65,depth*.68,side*(size*.5-2.5),sign*half*.42,0);
+     for(const z0 of [-depth*.25,0,depth*.25])box(leaf,seam,2.8,Math.max(3,half*.54),3,side*(size*.5-2),sign*half*.42,z0);
+     box(leaf,seam,3,4,depth*.72,side*(size*.5-2),sign*(half-3),0);
+     box(leaf,accent,3.4,1.6,depth*.62,side*(size*.5-2),sign*(half-3.3),0);
+    }
+    // This is real rigid translation into a pocket, not sliding rectangles
+    // over the wall. Only blade materials are clipped at aperture ends.
+    leaf.traverse(obj=>{
+     if(!obj.isMesh)return;
+     let m=leafMaterialMap.get(obj.material);
+     if(!m){m=obj.material.clone();m.clippingPlanes=clippingPlanes;leafMaterialMap.set(obj.material,m);materials.push(m);}
+     obj.material=m;
+    });
    }
   }
   this.scene.add(group);
-  return {group,leaves,accent,size,depth,h,meshes,materials};
+  return {group,leaves,accent,size,depth,h,meshes,materials,clippingPlanes,leafMaterialMap};
  }
  update(world,view,settings){
   const live=new Set(), size=world?.tileSize||32;
@@ -105,6 +128,12 @@ export class LabDoorScene3D {
     e.group.rotation.z=0;e.group.position.set((d.minX+d.width/2)*size,-d.minY*size,0);
    }
    e.accent.color.set(d.locked?'#f04b49':'#79eaff');e.accent.emissive.copy(e.accent.color);e.accent.emissiveIntensity=.8;
+   const leafAccent=e.leafMaterialMap.get(e.accent);
+   if(leafAccent){leafAccent.color.copy(e.accent.color);leafAccent.emissive.copy(e.accent.emissive);leafAccent.emissiveIntensity=e.accent.emissiveIntensity;}
+   // World-space clipping planes follow side-door or floor-hatch rotation.
+   e.group.updateMatrixWorld(true);
+   e.clippingPlanes[0].set(new T.Vector3(0,-1,0),0).applyMatrix4(e.group.matrixWorld);
+   e.clippingPlanes[1].set(new T.Vector3(0,1,0),h).applyMatrix4(e.group.matrixWorld);
    const p=Math.max(0,Math.min(1,d.open||0)),openness=p*p*(3-2*p);
    for(const [i,leaf] of e.leaves.entries()){
     leaf.visible=openness<.999;

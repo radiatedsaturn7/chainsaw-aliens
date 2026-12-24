@@ -1,4 +1,5 @@
 import {labFootSupport} from './LabFootSupport.js';
+import {FrozenCoreRoomAtmosphere} from './FrozenCoreRoomArt.js';
 import {LabSceneLighting} from './LabSceneLighting.js';
 import {LabDoorScene3D} from './LabDoorScene3D.js';
 import {LevelTerrain3D} from './LevelTerrain3D.js';
@@ -60,9 +61,9 @@ export class LevelScene3D {
  init(){
   if(this.renderer||this.failed)return Boolean(this.renderer);
   try{
-   this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(1);
+   this.renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});this.renderer.setPixelRatio(1);this.renderer.localClippingEnabled=true;
    this.renderer.outputColorSpace=T.SRGBColorSpace;
-   this.scene=new T.Scene();this.labLighting=new LabSceneLighting(this.scene);this.terrain=new LevelTerrain3D(this.scene);this.labDoorScene=new LabDoorScene3D(this.scene);this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
+   this.scene=new T.Scene();this.frozenAtmosphere=new FrozenCoreRoomAtmosphere();this.labLighting=new LabSceneLighting(this.scene);this.terrain=new LevelTerrain3D(this.scene);this.labDoorScene=new LabDoorScene3D(this.scene);this.ambient=new T.HemisphereLight(0xddeeff,0x524236,2);this.key=new T.DirectionalLight(0xfff0da,2.5);this.key.position.set(-300,700,500);this.scene.add(this.ambient,this.key);
   }catch(error){this.failed=true;console.warn('3D level rendering unavailable; using artwork fallback',error);}
   return Boolean(this.renderer);
  }
@@ -72,11 +73,23 @@ export class LevelScene3D {
   this.renderer.setSize(Math.min(1920,Math.ceil(c.width*c.opticalZoom)),Math.min(1080,Math.ceil(c.height*c.opticalZoom)),false);
   const camera=settings.perspective?new T.PerspectiveCamera(c.fov,c.width/c.height,.1,c.distance+100000):new T.OrthographicCamera(-c.width/2,c.width/2,c.height/2,-c.height/2,.1,c.distance+100000);
   camera.position.set(c.x,-c.y,c.distance);camera.lookAt(c.x,-c.y,0);camera.updateMatrixWorld();
-  this.ambient.intensity=2*settings.light;this.key.intensity=2.5*settings.light;this.key.position.set(c.x-300,-c.y+700,500);
+  this.ambient.color.set(0xddeeff);this.ambient.groundColor.set(0x524236);this.ambient.intensity=2*settings.light;this.key.intensity=2.5*settings.light;this.key.position.set(c.x-300,-c.y+700,500);
   this.scene.background=new T.Color(settings.background);
   this.key.color.set(settings.tileStyle==='lab-blue'?0xc2e8ff:0xfff0da);
   this.labLighting?.update(c,settings,this.ambient,this.key);
-  this.terrain.update(settings.world,view,settings);
+  this.frozenAtmosphere.apply(this.scene,c,settings,this.ambient,this.key);
+  const authoredProps=new Set((settings.world?.data?.frozenCoreCampaign?.foregroundProps||[]).map(p=>p.id));
+  const propFootprints=new Set(),size=settings.world?.tileSize||32;
+  // Suppress the generic collision block ONLY when its replacement model is
+  // actually loaded and present in the current room. Missing assets keep a
+  // visible solid obstacle rather than producing an invisible collision.
+  for(const p of placements){
+   if(!authoredProps.has(p.id)||!p.model?.ref||!this.library.get(p.model.ref))continue;
+   for(let y=Math.round(p.y/size);y<Math.round((p.y+p.h)/size);y++)
+    for(let x=Math.round(p.x/size);x<Math.round((p.x+p.w)/size);x++)
+     propFootprints.add(x+':'+y);
+  }
+  this.terrain.update(settings.world,view,{...settings,propFootprints});
   this.labDoorScene.update(settings.world,view,settings);
   for(const p of placements){
    if(!creaturePlacementInView(p,view,settings.perspective)||!generatedLabSceneryInView(p,view,settings.perspective)){drawn.add(p.key??p);continue;}
@@ -113,6 +126,16 @@ export class LevelScene3D {
    const scale=Math.min(Math.max(1,p.w)/Math.max(.001,modelWidth),Math.max(1,p.h)/Math.max(.001,size.y));
    group.position.set(p.x+p.w/2,p.anchor==='bottom'?-p.y-p.h+size.y*scale/2:-p.y-p.h/2,Math.min(c.distance*.8,finite(p.depth,0)));group.rotation.z=-finite(p.rotation,0)*Math.PI/180;group.scale.setScalar(scale);
    turn.rotation.set(binding.rotation[0],binding.rotation[1]+yaw,binding.rotation[2]);turn.scale.fromArray(binding.scale);center.position.fromArray(binding.position);
+   if(authoredProps.has(p.id)){
+    // A hospital bed is authored lengthwise along local Z. Turn it across
+    // the walk lane, not into the wall. Every other prop faces the side view.
+    const sideways=binding.ref==='Dark Props — Hospital bed';
+    const w=sideways?size.z:size.x,d=sideways?size.x:size.z;
+    const sx=p.w/Math.max(.001,w),sy=p.h/Math.max(.001,size.y);
+    const sz=Math.min(sy,Math.max(20,Math.min(48,p.w*.70))/Math.max(.001,d));
+    group.scale.set(sx,sy,sz);group.position.set(p.x+p.w/2,-p.y-p.h*.5,finite(p.depth,0));
+    turn.rotation.set(0,sideways?Math.PI/2:0,0);turn.scale.setScalar(1);center.position.set(0,0,0);
+   }
    const clip=model.animations.find(a=>a.id===binding.clip||a.name===binding.clip);
    entry.poseTime=finite(p.time,time)*binding.speed;
    if(p.pose)updateModelPose(root,model,{pose:p.pose});
@@ -149,5 +172,5 @@ export class LevelScene3D {
   const e=this.entries.get(key);if(e){disposeCaitVisuals(e);this.scene.remove(e.group);if(e.native)e.native.dispose();else disposeModelObject(e.root);this.entries.delete(key);}
   for(const [entry,owner]of this.creatureVariants)if(owner===key){this.creatureVariants.delete(entry);disposeModelObject(entry.root);}
  }
- dispose(){for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.labLighting?.dispose();this.labLighting=null;this.labDoorScene?.dispose();this.labDoorScene=null;this.terrain?.dispose();this.terrain=null;this.renderer?.dispose();this.renderer=null;}
+ dispose(){this.frozenAtmosphere?.dispose();this.frozenAtmosphere=null;for(const key of new Set([...this.entries.keys(),...this.creatureVariants.values()]))this.release(key);this.labLighting?.dispose();this.labLighting=null;this.labDoorScene?.dispose();this.labDoorScene=null;this.terrain?.dispose();this.terrain=null;this.renderer?.dispose();this.renderer=null;}
 }

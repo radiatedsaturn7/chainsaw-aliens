@@ -54,21 +54,22 @@ test('legacy levels retain the normal door camera', () => {
   assert.equal(game.followDoorCamera(1/60),false);
 });
 
-test('a screen-wide passage takes long enough to avoid a whip-pan',()=>{
+test('a screen-wide camera move is completely masked by the door fade',async()=>{
+ const {frozenDoorFade}=await import('../../src/game/FrozenCoreRoomPresentation.js');
  const {game,input}=fixture();
  game.camera.x=-832; // 1184 pixels to the next clamp
  assert.equal(game.startDoorTransition(10,5,input),true);
  const p=game.doorTransition;
  assert.ok(game.roomCameraPassage.duration>.8);
- assert.ok(p.duration<.6, "player transit should not wait for camera");
- let previous=game.camera.x, largestStep=0;
+ assert.equal(p.duration,game.roomCameraPassage.duration, "full door transition includes an opening beat and camera settle");
+ let previous=game.camera.x, visibleMotion=0;
  while(game.doorTransition||game.roomCameraPassage){
    game.updateDoorTransition(1/60);
    game.followDoorCamera(1/60);
-   largestStep=Math.max(largestStep,Math.abs(game.camera.x-previous));
+   if(frozenDoorFade(Math.min(1,p.progress/p.duration))<.999)visibleMotion=Math.max(visibleMotion,Math.abs(game.camera.x-previous));
    previous=game.camera.x;
  }
- assert.ok(largestStep<40, 'frame step '+largestStep);
+ assert.ok(visibleMotion<4, 'visible camera step '+visibleMotion);
 });
 
 test('cutscene framing includes all opening characters and pans to the breach', async () => {
@@ -88,4 +89,27 @@ test('cutscene framing includes all opening characters and pans to the breach', 
    assert.ok(breach.x>0&&breach.x<camera.width);
    chapter.scene=2;
  }
+});
+
+test('native shutter reaches fully open before the crossing, remains open, then closes and respects locks',()=>{
+ const player={x:3.2*32,y:4.5*32},world={
+  width:12,height:8,tileSize:32,scene3d:{enabled:true,tileStyle:'lab-blue'},
+  getTile(x,y){return x===5&&y>=2&&y<=5?'D':'.';},isDoorLocked(){return this.locked===true;}
+ };
+ const game=Object.assign(Object.create(GameCore.prototype),{player,world,frozenCore:{},doorVisualStates:new Map(),doorTransition:null});
+ const key=game.getDoorClusterAtTile(5,4).key;
+ for(let i=0;i<10;i++)game.updateDoorVisualStates(1/60);
+ assert.equal(game.getDoorVisualState(key).open,0);
+ player.x=4*32;
+ for(let i=0;i<10;i++)game.updateDoorVisualStates(1/60);
+ assert.equal(game.getDoorVisualState(key).open,1);
+ game.doorTransition={clusterKey:key};player.x=10*32;
+ for(let i=0;i<20;i++)game.updateDoorVisualStates(1/60);
+ assert.equal(game.getDoorVisualState(key).open,1);
+ game.doorTransition=null;
+ for(let i=0;i<20;i++)game.updateDoorVisualStates(1/60);
+ assert.equal(game.getDoorVisualState(key).open,0);
+ world.locked=true;player.x=4*32;
+ for(let i=0;i<20;i++)game.updateDoorVisualStates(1/60);
+ assert.equal(game.getDoorVisualState(key).open,0);
 });

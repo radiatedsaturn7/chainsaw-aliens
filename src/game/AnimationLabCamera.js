@@ -41,3 +41,40 @@ export function frozenCoreCinematicCamera(camera, chapter, world) {
   return {x:clamp(cinematicCenter-width*.5,world.width*size-width),
     y:clamp((table.y+2)*size-height*.63,world.height*size-height),width,height,opticalZoom:zoom};
 }
+
+
+// A room is the complete traversable presentation group, not the tiny
+// flood-fill fragment between two drop-through ledges. Crop toward the
+// room's actual visible envelope. Tall shafts deliberately retain dark
+// structural side margins rather than zooming the player to giant scale.
+export function frozenCoreRoomCamera(camera, player, room, baseView=camera){
+ if(!player||!room?.rooms?.has(room.id))return baseView;
+ const group=room.rooms.get(room.id),n=room.world.tileSize||32;
+ const native=room.nativeId!=null?room.world.getRoomBounds?.(room.nativeId):null;
+ // A shaft linked through drop-through floors can share a group with a
+ // much wider gallery above. Frame the shaft's local cross-section, not
+ // the gallery's width, without treating its platform decks as separate roofs.
+ const localWidth=native&&native.maxX-native.minX+1>=3&&
+   native.maxX-native.minX+1<(group.maxX-group.minX+1)*.68;
+ const bounds=localWidth?{...group,minX:native.minX,maxX:native.maxX}:group;
+ const left=Math.max(0,(bounds.minX-1)*n),right=Math.min(room.world.width*n,(bounds.maxX+2)*n);
+ const top=Math.max(0,(bounds.minY-1)*n),bottom=Math.min(room.world.height*n,(bounds.maxY+2)*n);
+ const rw=right-left,rh=bottom-top;
+ const base=baseView.opticalZoom||1;
+ // Fit short, conventional rooms to the complete display. Constrain narrow
+ // vertical access shafts to a sensible character-scale rather than filling
+ // a wide screen with only a single character-width passage.
+ const required=Math.max(camera.width/rw,camera.height/rh,base);
+ const narrow=rw < 8*n && rh > rw*1.45;
+ const normalCap=Math.max(2.5,Math.min(4.5,camera.height/160));
+ const shaftCap=Math.max(2.2,Math.min(3.0,camera.height/320));
+ const zoom=Math.max(base,Math.min(narrow?shaftCap:normalCap,required));
+ const width=camera.width/zoom,height=camera.height/zoom;
+ const clamp=(v,lo,hi)=>hi<lo?(lo+hi)/2:Math.min(hi,Math.max(lo,v));
+ const feet=player.y+(player.height||34)/2;
+ const preferredX=baseView.x+baseView.width*.5-width*.5;
+ const preferredY=baseView.y+baseView.height*.72-height*.72;
+ const x=clamp(clamp(preferredX,player.x-width*.78,player.x-width*.22),left,right-width);
+ const y=clamp(clamp(preferredY,feet-height*.92,feet-height*.35),top,bottom-height);
+ return {x,y,width,height,opticalZoom:zoom};
+}

@@ -205,3 +205,53 @@ New editable scenery includes a full-height glacial stone/ice relief wall with t
 
 The map's tiles, region definitions and full campaign configuration are byte-identical to the previous accepted candidate in canonical JSON (SHA256 cbd35f0e49e69001776413f5a2f3a4beaad93da0721dcae45be02fa12f950e3e). The native glacial-desert west-to-east and east-to-west loops exercised ordinary movement, single jumps and down-jumps, and both original doorway tiles restored in the editor. Reinforced-arm transit/thermal passage independently denied before arms, opened with arms, supported both directions, and did not open unrelated ward or Machine Core gates. Scoped optional route tests intentionally seeded the starting position and required previously-earned story equipment; the earlier full standalone story remains the unseeded proof. 
 The Digital Graveyard upper archive route also passed: actual hold/release and arm pickup, traversal through registration, waiting, priority and observation levels, native switches, return down the west shaft, full health; editor restored both original shutter tiles. All 135 focused regression checks passed on the final candidate. The opening story's 3D android placement is improved, though the wrench/loose arm effects still use legacy overlay animation and are not yet full rigged cinematics.
+
+
+## Post-playtest room isolation and opening progression
+
+- Native room presentation is isolated by the actual flood-filled room footprint, including its shell/door perimeter; passable one-way platform seams are merged rather than treated as walls. Neighboring-room props and actors are excluded. Generated set pieces crossing actual door boundaries (e.g. the road-transition gantry) are fitted into a single room. Editor authoring view remains unmasked.
+- Native pressure-door leaves translate into their pockets and clip at the aperture ends, with a transparent opening and perimeter rails. Frozen Core transitions hold the opening beat, fade fully to black, change the render room/camera under black, and fade up after the destination camera settles.
+- The chainsaw has moved from the opening corridor to Executive Reception on the upper office floor, reached by single-jump routes through the Records Stairwell. The tower deck's Radio Warden must be defeated with the chainsaw before the battery latch releases. The Warden uses existing combat damage, projectile and hit-pause paths, with stock textured tracked machine geometry and attack/defeat animation clips.
+- The 261 explicit native room witnesses remain; saves from the exact earlier 261-room layout can migrate without removing earned equipment. Existing battery owners do not have to repeat the new encounter.
+- Verification: a fresh-spawn Node physics/combat regression walks the single-jump route, obtains the chainsaw, reaches the still-locked battery, defeats the Warden using the engine's actual attack and damage logic, collects the battery, then returns to interact with the table. Independent actual WebGL scene renders verify the 3D door aperture, blackout, gantry isolation, HUD ordering and textured Warden. The full app Chromium boot crashed in this test environment; a whole-app interactive playthrough of these latest changes is still outstanding.
+
+### Four encounter identities
+
+- **Radio Warden** (High-Rise Radio Tower): mandatory battery guard, a mobile
+  security machine with deliberate aimed-shot tells and an exposed recovery.
+- **Snowbound Gas Station horde:** mandatory three-wave survival encounter for
+  Cait's recruitment; defeat restarts at the station.
+- **Icebreaker** (Subglacial Sea — Ancient Ice Arch): optional excavation
+  machine encounter. Use the marked challenge console. It commits to a
+  horizontal charge, briefly exposes itself on recovery, and launches low
+  shockwaves in its damaged phases.
+- **The Archivist** (Digital Graveyard — Final Messages Archive): optional
+  archive-defense machine encounter. Requires the flamethrower milestone.
+  Marked columns are locked before the electronic pulses descend; escape the
+  target lanes and attack during the exposed recovery.
+
+The two optional fights use textured native creature rigs, damage and
+projectiles, a visible boss health bar and an attack-specific tell. Leaving the
+room or dying abandons that attempt; success restores health, activates a
+checkpoint at the console and permanently records the optional encounter as
+completed for this expedition. Neither fight blocks the main route. Old
+261-room saves remain readable. Unit integration tests enter both arenas from
+their adjacent native door, use the action and actual chainsaw combat, then
+restore the saved victory. Separate deterministic attack tests check AI phase
+behavior and native creature models. Scoped Chromium 145 native Level Editor
+Playtest entered both fights through real native doors with earlier equipment
+seeded, initiated each fight via Interact, advanced full engine AI and player
+combat, defeated both with the chainsaw, ended at 5/5 HP after 799 frames,
+and returned to the editor without page errors. This was not a full campaign replay.
+
+### Room-by-room presentation and physical layout pass
+
+- All 262 authored region overlays (261 distinct intended rooms) are evaluated for physical floor, roof, authoring purpose and doorway clearance. Actual native gameplay regions are still separate from broader art overlays and one-way platform fragments. Eleven compact room envelopes have been expanded without shifting the authored floors, doors, rewards or checkpoints.
+- Seventy-six collision-backed native furniture placements (beds/trolleys in clinical rooms, benches in public areas, desks in office rooms, crates and industrial fittings) match nearby set dressing. Thirteen raised slopes vary the playable floor; constructed indoor ramps use visible treads and rear rail. A real-player regression clears every added prop with one ordinary jump in both directions.
+- Sixty-five obstructive ledge tiles are trimmed at validated landing locations, and the incorrectly split Farewell Lounge door is made full-height; its destructible partitions now sit further inside the room. An old checkpoint that recorded those partitions as cleared migrates to their new locations. Every actual side of each native doorway cluster has at least one standing-body-safe arrival; transition targets are rejected if they intersect collision.
+- Camera framing uses the active presentation room's actual envelope, with bounded optical adjustment for compact rooms and restrained framing in deliberately narrow shafts. No neighboring-room geometry becomes visible. The view is not a claim that every physical room occupies the same fixed world-space dimensions; thin shafts and a few compact utility rooms intentionally retain tighter geometry and side-wall margins. The local shaft cross-section guides framing without isolating its passable platform decks.
+- Fourteen explicitly chosen existing architectural set variants distinguish repetitive office, utility and sterile-lab rooms. Each native room has a purpose-specific art/light palette (the lower shaft no longer inherits its rooftop sky); enclosed rooms have a textured rear wall, while explicit exterior areas use one of four cold sky atmospheres. Only collision-backed foreground meshes suppress the matching tile geometry, and a missing mesh falls back to its visible solid tile.
+- Native browser launch from the title screen crosses the first door at 5/5 HP with zero uncaught errors. Campaign story/ability and native physics tests remain in place; a complete fresh end-to-end traversal of the revised 261-room map is not represented by these targeted checks.
+- Natural ice-cave jump-through shelves now have a textured irregular underside and a level, collision-aligned frost cap instead of repeating industrial grates. The industrial maintenance tunnel, research cache, thaw vent, and ordinary lab/rail decks keep their constructed platform look. Natural zone subtype classification uses the specific named chamber (such as Ice Cathedral or Mineral Spring) rather than applying the same water palette to the entire Subglacial Sea.
+
+Validation of this room-pass candidate: 167 focused tests pass, including the exact 261 distinct authored native witness assertion, all 648 sides of 324 door clusters, new furniture jumps in both directions, and legacy cleared-barricade checkpoint migration. Native Chromium launched from the title and crossed the first door at 5/5 HP; both optional boss arenas were played through from their neighboring rooms in the actual browser and defeated at 5/5 HP, with no uncaught page errors. All 262 authored region labels were visually sampled in Playtest and changed-profile/asset locations were rerendered. This is a scoped regression and visual audit, not a claim of a continuous full campaign playthrough.

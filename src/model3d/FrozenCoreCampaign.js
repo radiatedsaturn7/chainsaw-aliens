@@ -1,3 +1,5 @@
+import {addFrozenCoreArenaEncounters} from './FrozenCoreArenaLayout.js';
+import {polishFrozenCoreRoomDesign} from './FrozenCoreRoomDesign.js';
 import {polishFrozenCoreTransitions} from './FrozenCoreTransitionArt.js';
 import {addFrozenCoreGeothermalWorks} from './FrozenCoreGeothermalWorks.js';
 import {addFrozenCoreSnowboundTransit} from './FrozenCoreSnowboundTransit.js';
@@ -64,7 +66,7 @@ export function createFrozenCoreCampaign(){
  grid[26][66]='v';
  // Switchback tower catwalks. Each upward leap is at most three tiles.
  shelf(52,59,24);shelf(45,52,21);shelf(39,45,18);
- shelf(45,52,15);shelf(37,42,13);
+ shelf(45,52,15);shelf(33,42,13); // broad radio mast security deck, reachable from existing stairs
  // The heap is a walkable hump, not a foreground collisionless prop.
  grid[26][124]='^';shelf(125,130,26);grid[26][130]='v';
  // A broken fence and a snow drift, then an exposed raised road deck.
@@ -148,7 +150,8 @@ export function createFrozenCoreCampaign(){
  place('radio-mast','Dark Scenery — Radio tower',38,18,17,{depth:-104});
  place('service-gantry',S.gantry,36,24,14,{depth:-78});
  place('utility-yard','Dark Scenery — Snowbound service yard',29,33,8,{depth:-180});
- place('back-up-power','Dark Props — Cargo crate',37.7,2,1.65,{floor:13,depth:-55});
+ place('back-up-power','Dark Props — Cargo crate',33.2,2,1.65,{floor:13,depth:-55});
+ place('tower-warden-relay',S.regulator,37,5,5.2,{floor:13,depth:-110});
  place('offices-west','Dark Scenery — Office',63,18,14,{depth:-130});
  place('offices-east','Dark Scenery — Office',81,18,17,{depth:-153});
  place('office-desk','Dark Props — Desk and terminal',75,4.5,3,{depth:-80});
@@ -174,7 +177,7 @@ export function createFrozenCoreCampaign(){
  place('gas-counter',S.table,300.3,4.2,2.4,{depth:-17});
  place('gas-fixture','Dark Props — Caged wall lamp',294,1,2,{floor:21,depth:-50});
  const markers={
-  chainsaw:{x:82,y:25},battery:{x:39,y:12},table:{x:119,y:25},cait:{x:125,y:24},
+  chainsaw:{x:79,y:7},battery:{x:34,y:12},table:{x:119,y:25},cait:{x:125,y:24},
   sightings:[{x:160,y:24},{x:213,y:23},{x:259,y:26}],gas:{x:298,y:25},
   hide:{x:302,y:25},gasCheckpoint:{x:296,y:25},flamethrower:{x:5,y:28}
  };
@@ -193,7 +196,8 @@ export function createFrozenCoreCampaign(){
    {type:'husk',x:210,y:24,respawnOnRoomEntry:false},{type:'husk',x:273,y:25,respawnOnRoomEntry:false}],
   scene3d:{enabled:true,fullColor:true,showTiles:true,perspective:true,tileStyle:'lab-blue',tileDepth:160,light:.88,background:'#0b1928'},
   frozenCoreCampaign:{
-   version:1,caitBoostReplacesAirJump:true,points:markers,gates,waves:[wave(290,306),wave(290,303,307),wave(289,293,304,307)],
+   version:1,caitBoostReplacesAirJump:true,points:markers,gates,
+   towerGuard:{spawn:{x:38,y:12},checkpoint:{x:41,y:12},deck:{minX:33,maxX:42,floorY:13}},waves:[wave(290,306),wave(290,303,307),wave(289,293,304,307)],
    rooms:FROZEN_CORE_REGIONS.map(({id,name,biome,terrain,from,to,floor})=>({
     id:terrain,section:id,name,biome,minX:from*tileSize,maxX:to*tileSize,floorY:floor*tileSize
    }))
@@ -210,7 +214,9 @@ export function createFrozenCoreCampaign(){
  const expanded=addFrozenCoreSacrificeRoom(addFrozenCoreDeepworks(addDigitalGraveyard(level)));
  const finishedBoost=addFrozenCoreBoostRoom(expanded);
  const expandedWorld=addFrozenCoreGeothermalWorks(addFrozenCoreSnowboundTransit(addFrozenCoreSterileWorks(addFrozenCoreResearchLabs(addFrozenCoreOfficeArchives(addFrozenCoreTowerFoundations(addFrozenCoreIceLenses(addFrozenCoreSubglacialSea(addFrozenCoreGlacialFault(addFrozenCoreIceDepths(addGraveyardUpper(addGraveyardFamilies(addFrozenCoreMachineNexus(addFrozenCoreMachineDepths(addFrozenCoreMachineCore(addFrozenCoreTowerVault(addFrozenCoreFrozenDesert(addFrozenCoreOfficeCluster(finishedBoost))))))))))))))))));
+ addFrozenCoreArenaEncounters(expandedWorld);
  polishFrozenCoreTransitions(expandedWorld);
  normalizeFrozenCorePropScales(expandedWorld.decals);
+ polishFrozenCoreRoomDesign(expandedWorld);
  return expandedWorld;
 }
