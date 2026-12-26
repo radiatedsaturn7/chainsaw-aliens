@@ -335,6 +335,28 @@ test('runtime stopping stays in brake until idle and repeated render times do no
  character.dispose();
 });
 
+test('a steady slower grounded speed releases the native brake and restarts both characters’ stride',async()=>{
+ const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
+ for(const [ref,actor] of [['Rob Lab Coat','player'],['Cait Winter','companion']]){
+  for(const next of ['walk','run']){
+   const scene=rigFromGLB(GAMEPLAY_CHARACTERS[ref].url).root;
+   const character=new NativeGameplayCharacter({descriptor:{actor},gltf:{scene,animations:[]}});
+   const draw=(time,motion,speed)=>character.update({time,animationState:motion,locomotion:motion,velocityX:speed,facing:1},()=>null);
+   draw(0,'run',200);draw(.02,next,80);
+   assert.equal(character.state,'brake');
+   draw(.2,next,80);assert.equal(character.state,'brake','do not skip the planted beat');
+   draw(.32,next,80);draw(.7,next,80);
+   assert.equal(character.state,next,'a moving actor must not be stuck in the brake pose');
+   if(next==='run'){
+    const feet=()=>['L','R'].map(side=>character.rig.root.worldToLocal(character.rig.bones.get('foot_'+side).getWorldPosition(new T.Vector3())));
+    const before=feet();draw(.79,next,80);
+    assert.ok(feet().some((p,i)=>p.distanceTo(before[i])>.02),'moving feet recover a real stride');
+   }
+   character.dispose();
+  }
+ }
+});
+
 test('secondary character clips settle at rest and follow locomotion state',async()=>{
  const {NativeGameplayCharacter}=await import('../../src/characters/NativeGameplayCharacters.js');
  const scene=rigFromGLB(GAMEPLAY_CHARACTERS['Rob Lab Coat'].url).root,geometry=new T.BufferGeometry();

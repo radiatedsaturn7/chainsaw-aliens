@@ -1,4 +1,5 @@
 import {applyCaitDoorBracePose} from './CaitDoorBracePose.js';
+import {stepGroundBrake} from './GameplayGroundBrake.js';
 import {sampleFinisher} from '../combat/CombatChoreography.js';
 import {builtinEnemyModel} from './EnemyModels.js';
 import {throwKickSawState} from '../combat/CombatChoreography.js';
@@ -91,7 +92,7 @@ export class NativeGameplayCharacter {
   const absolute=Math.max(0,Number(visual.time)||0);
   const backwards=absolute<(this.lastTime??0);
   if(backwards){
-   this.lastLocomotion=null;this.lastSpeed=0;this.brakeUntil=0;this.braking=false;
+   this.lastLocomotion=null;this.lastSpeed=0;this.brakeUntil=0;this.brakeLastSlowAt=null;this.braking=false;
    this.landingState=null;this.landUntil=0;
   }
   let state=visual.animationState||visual.model?.clip||'idle',locomotion=visual.locomotion||state;
@@ -105,20 +106,14 @@ export class NativeGameplayCharacter {
     this.landUntil=absolute+(this.landingState==='landRun'?.42:.56);
    }
    const speed=Math.abs(Number(visual.velocityX)||0);
-   if(['run','dragRun','dash'].includes(this.lastLocomotion)&&['idle','walk','run','dragRun'].includes(locomotion)&&
-      ((this.lastSpeed||0)>100&&speed<(this.lastSpeed||0)-2||locomotion==='idle')){
-    if(!this.braking)this.brakeUntil=absolute+.26;
-    this.braking=true;
-   }
-   if(speed>(this.lastSpeed||0)+8||!['idle','walk','run','dragRun'].includes(locomotion)){this.brakeUntil=0;this.braking=false;}
+   Object.assign(this,stepGroundBrake(this,locomotion,speed,absolute,this.lastTime));
    this.lastLocomotion=locomotion;this.lastSpeed=speed;
    if(absolute<this.landUntil&&grounded.includes(locomotion)&&grounded.includes(state)){
     if(this.landingState==='landRun'&&(locomotion==='idle'||Math.abs(Number(visual.velocityX)||0)<30))this.landingState='landBrace';
     locomotion=state=this.landingState;
    }else if(!grounded.includes(locomotion)||!grounded.includes(state))this.landUntil=0;
-   // Finish decelerating before releasing the brake pose; a timer alone can
-   // briefly restore the running cycle just before the entity reaches idle.
-   if(this.braking&&absolute>=this.brakeUntil&&locomotion==='idle')this.braking=false;
+   // The brake transition ends once the actual ground speed settles; while
+   // still genuinely slowing, keep the planted pose until the idle frame.
    if(this.braking&&['idle','walk','run','dragRun'].includes(state)&&absolute>=(this.landUntil||0))state=locomotion='brake';
   }
   const dt=this.lastTime===null?0:Math.max(0,Math.min(.1,absolute-this.lastTime));

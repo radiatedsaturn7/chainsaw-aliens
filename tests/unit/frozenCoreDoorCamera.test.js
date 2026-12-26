@@ -113,3 +113,31 @@ test('native shutter reaches fully open before the crossing, remains open, then 
  for(let i=0;i<20;i++)game.updateDoorVisualStates(1/60);
  assert.equal(game.getDoorVisualState(key).open,0);
 });
+
+// Actual GameCore start/transition/follow methods through the production
+// frame coordinator, including a damage/debug slow-motion window.
+for(const scale of [.25,.5,1]){
+ test('frozen native passage camera remains masked at simulation scale '+scale,async()=>{
+  const {advanceDoorPassageFrame,frozenDoorFade}=await import('../../src/game/FrozenCoreRoomPresentation.js');
+  const {game,input}=fixture();
+  game.camera.x=-832;
+  assert.equal(game.startDoorTransition(10,5,input),true);
+  const passage=game.doorTransition;
+  game.updateEffects=()=>{};game.updateRoomCameraBounds=()=>{};
+  game.minimap={update(){}};game.input={flush(){}};
+  let previous=game.camera.x;
+  for(let i=0;i<500&&game.doorTransition;i++){
+   advanceDoorPassageFrame(game,1/60,scale);
+   const ratio=passage.progress/passage.duration;
+   // Boundary frames may span the precise .70 reveal onset by one dt;
+   // any resulting displacement must be subpixel, not a screen-wide pan.
+   if(frozenDoorFade(ratio)<.999)assert.ok(Math.abs(game.camera.x-previous)<4,'visible camera moved '+(game.camera.x-previous));
+   if(game.roomCameraPassage)assert.equal(game.roomCameraPassage.elapsed,passage.progress);
+   previous=game.camera.x;
+  }
+  assert.equal(game.doorTransition,null);
+  assert.equal(game.roomCameraPassage,null);
+  assert.equal(game.camera.x,passage.cameraPassage.to.x);
+  assert.equal(game.player.x,passage.to.x);
+ });
+}

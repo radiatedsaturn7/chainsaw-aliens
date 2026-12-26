@@ -1780,13 +1780,14 @@ export function generateVehicle(input,{quality='preview',compact=0,unjoinedPrevi
  // Keep their visual mesh independent of tire clearance and attachment joints.
  if(canopy.rallyMudflaps>.005)for(const [id,[x,y,z]] of Object.entries(wheels)){
   const rear=id[0]==='r', width=(rear?rearFit.tireWidth:d.tireWidth)*1.03;
+  const tireRadius=R+(rear?d.rearWheelRadiusDelta:0);
   const top=Math.max(floor+.073,y-.028), drop=Math.min(canopy.rallyMudflaps,top-.052);
   const flap=new T.BoxGeometry(width,drop,.006);
   const v=flap.attributes.position;
   for(let i=0;i<v.count;i++)if(v.getY(i)<0){v.setX(i,v.getX(i)*.94);v.setZ(i,v.getZ(i)-.019);}
   flap.computeVertexNormals();
   flap.userData.constructionRole='rally mudflap';
-  put(rear?'rearFenders':'frontFenders','rubber',flap,[x,top-drop*.5,z-R-.047]);
+  put(rear?'rearFenders':'frontFenders','rubber',flap,[x,top-drop*.5,z-tireRadius-.047]);
  }
  if(g.body.openWheelShell){
   for(const part of parts.splice(0))part.geometry.dispose();

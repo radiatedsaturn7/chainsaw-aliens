@@ -1,6 +1,6 @@
 import {frozenDoorArrival,findFrozenDoorPassage} from './FrozenCoreDoorArrival.js';
 import {FrozenCoreSaves} from './FrozenCoreSaves.js';
-import {frozenRoomForGame,clipFrozenRoom,frozenDoorFade,frozenDoorMovement,frozenDoorCameraProgress} from './FrozenCoreRoomPresentation.js';
+import {frozenRoomForGame,clipFrozenRoom,frozenDoorFade,frozenDoorMovement,frozenDoorCameraProgress,advanceDoorPassageFrame} from './FrozenCoreRoomPresentation.js';
 import {createFrozenCoreCampaign} from '../model3d/FrozenCoreCampaign.js';
 import {isCaitHoldingDoorCluster} from './FrozenCoreCaitSacrifice.js';
 import {tickLabDoors,drawLabDoors} from '../model3d/AnimationLabDoors.js';
@@ -4361,14 +4361,7 @@ export default class Game {
       return;
     }
     if (this.doorTransition) {
-      this.updateDoorTransition(dt * timeScale);
-      this.updateEffects(dt * timeScale);
-      this.updateRoomCameraBounds();
-      if (!this.followDoorCamera(dt)) {
-        this.camera.follow(this.player, dt, this.cameraBounds);
-      }
-      this.minimap.update(this.player);
-      this.input.flush();
+      advanceDoorPassageFrame(this,dt,timeScale);
       return;
     }
     const handled = this.handleContextInteract();
@@ -4460,7 +4453,9 @@ export default class Game {
     const tileY = Math.floor(this.player.y / tileSize);
     if (this.world.getTile(tileX, tileY) === 'D' && this.startDoorTransition(tileX, tileY, this.input)) {
       this.updateRoomCameraBounds();
-      this.camera.follow(this.player, dt, this.cameraBounds);
+      // The frozen-room passage captured its exact starting camera; ordinary
+      // follow here would create a one-frame jump before the opening beat.
+      if(!this.roomCameraPassage)this.camera.follow(this.player, dt, this.cameraBounds);
       this.minimap.update(this.player);
       this.input.flush();
       return;

@@ -142,3 +142,17 @@ export function clipFrozenRoom(ctx,room,view){
  ctx.beginPath();for(const r of room.getRoomRuns(room.id))ctx.rect(r.x,r.y,r.w,r.h);
  ctx.clip();return true;
 }
+// One gameplay frame advances the shutter, movement and camera on the same
+// simulation clock. On damage slow-motion, an unscaled camera otherwise
+// reaches the next room while the old room is still visible.
+export function advanceDoorPassageFrame(game,dt,timeScale){
+ const step=dt*timeScale;
+ game.updateDoorTransition(step);
+ game.updateEffects(step);
+ game.updateRoomCameraBounds();
+ if(!game.followDoorCamera(game.frozenCore?step:dt)){
+  game.camera.follow(game.player,dt,game.cameraBounds);
+ }
+ game.minimap.update(game.player);
+ game.input.flush();
+}
