@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
 import {GAMEPLAY_WEAPONS} from '../../src/combat/GameplayWeapons.js';
 
 globalThis.window = globalThis.window || { location: { search: '' } };
@@ -634,4 +636,54 @@ test('early race worker failure reuses the already hydrated authored document wi
   assert.equal(await game.startRaceTravel({raceName:name,carSelection:'specific',carRef:'Player'}),true,game.lastRaceTravelError);
   assert.deepEqual(applied,source);assert.equal(starts,1);
  }finally{clearCachedProjectFilesForTests();}
+});
+
+for(const retry of [false,true])test(`cold static P1 ${retry?'worker retry loads typed scenery':'roster prepass is document-only'} and cannot fetch unrelated car metadata`,async()=>{
+ clearCachedProjectFilesForTests();
+ const stored=JSON.parse(await readFile(new URL('../../data/server-storage/files/races/p1/document.json',import.meta.url),'utf8'));
+ const original=stored.__chainsawStorage==='compact-v1'
+   ?JSON.parse(gunzipSync(Buffer.from(stored.data,'base64')).toString('utf8')):stored;
+ const competition=(original.race||original).competition;
+ assert.equal(competition.mode,'solo');assert.equal(competition.trafficEnabled,false);
+ assert.equal(competition.aiDrivers.some(driver=>driver.enabled!==false),false);
+ // Use actual authored competition metadata; an incidental string matching
+ // an unrelated catalog entry exercises the generic static dependency walker.
+ const source={race:{id:'p1',name:'p1',competition,description:'Primrose ST 2005',scenery:[{doodadRef:'Required Crate'}]}};
+ const fetchBefore=globalThis.fetch,workerBefore=globalThis.Worker,calls=[];
+ if(retry)globalThis.Worker=class {};
+ globalThis.fetch=async url=>{
+  const path=String(url);calls.push(path);
+  if(path.startsWith('/__storage/'))return {ok:false,status:404,json:async()=>({error:'HTTP 404'})};
+  if(path.endsWith('/manifest.json'))return {ok:true,json:async()=>({folders:{races:{p1:'races/p1/document.json'},cars:{'Primrose ST 2005':'cars/Primrose ST 2005/document.json'},doodads:{'Required Crate':'doodads/Required Crate/document.json'}}})};
+  if(path.includes('/cars/'))throw Error('Published file request timed out: '+path);
+  if(path.endsWith('/metadata.json'))return {ok:true,json:async()=>({savedAt:1})};
+  if(path.endsWith('/races/p1/document.json'))return {ok:true,json:async()=>source};
+  if(path.endsWith('/doodads/Required%20Crate/document.json'))return {ok:true,json:async()=>({name:'Required Crate',artRef:'crate-art'})};
+  throw Error('Unexpected fetch '+path);
+ };
+ const game=Object.create(Game.prototype);game.state='menu-player';game.showSystemToast=()=>{};
+ game.resolveRaceTravelCarAsync=async()=>({id:'player',name:'Player'});
+ game.captureRaceTravelPlayerState=()=>({});game.transitionTo=state=>{game.state=state;};
+ game.setRevAudio=()=>{};game.prepareRacePlaytestAudio=async()=>true;
+ let workers=0,starts=0;
+ game.raceEditor={
+  hydrateSavedRaceCarsForTravel:async()=>{throw Error('Unrelated full catalog requested');},
+  prepareRaceTravelGridCarVersions:async()=>{throw Error('Empty opponent grid requested native versions');},
+  selectRaceTravelGridCars:(race)=>{assert.deepEqual(race.competition,competition);return [];},
+  collectRaceCarArtRefs:()=>['player-art'],
+  loadRaceTravelDocument:async(name,options)=>{
+   workers++;assert.equal(name,'p1');assert.deepEqual(options.raceDocument,source);
+   assert.deepEqual(options.artRefs,['player-art']);
+   if(retry)throw Object.assign(Error('worker launch failed'),{racePreparationProgress:.06});
+   return {race:source,bake:{key:'p1-required-bake'}};
+  },
+  applyLoadedRaceDocument:doc=>{if(retry)assert.equal(doc.race.sceneryDefinitions[0].ref,'Required Crate');return true;},
+  startPlaytest(_,options){starts++;assert.equal(options.preparedWorldBake?.key,retry?undefined:'p1-required-bake');this.playtestSession={running:!retry,preparing:retry};}
+ };
+ try{
+  assert.equal(await game.startRaceTravel({raceName:'p1',carSelection:'specific',carRef:'player'}),true,game.lastRaceTravelError);
+  assert.equal(workers,1);assert.equal(starts,1);
+  assert.equal(calls.some(url=>url.includes('/cars/')),false);
+  assert.equal(calls.some(url=>url.includes('/doodads/Required%20Crate/document.json')),retry);
+ }finally{globalThis.fetch=fetchBefore;globalThis.Worker=workerBefore;clearCachedProjectFilesForTests();}
 });

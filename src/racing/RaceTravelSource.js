@@ -3,7 +3,8 @@
 // mutable main-thread state or transferred buffers enter this seam.
 export async function resolveRaceTravelSource(sourceRace,raceName,hydrate){
  if(sourceRace && typeof sourceRace==='object')return sourceRace;
- const payload=await hydrate('races',raceName||'');
+ // The worker hydrates typed scenery and artwork references itself.
+ const payload=await hydrate('races',raceName||'',{hydrateDependencies:false});
  if(!payload?.data)throw new Error(`Race could not load: ${raceName||'unnamed race'}`);
  return payload.data;
 }

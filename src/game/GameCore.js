@@ -1,5 +1,6 @@
 import {frozenDoorArrival,findFrozenDoorPassage} from './FrozenCoreDoorArrival.js';
 import {splitTravelCarArtRefs} from '../racing/RaceTravelArtRefs.js';
+import {hydrateSceneryDefinitions} from '../racing/RaceSceneryAssets.js';
 import {FrozenCoreSaves} from './FrozenCoreSaves.js';
 import {frozenRoomForGame,clipFrozenRoom,frozenDoorFade,frozenDoorMovement,frozenDoorCameraProgress,advanceDoorPassageFrame} from './FrozenCoreRoomPresentation.js';
 import {createFrozenCoreCampaign} from '../model3d/FrozenCoreCampaign.js';
@@ -2020,10 +2021,11 @@ export default class Game {
     if (!raceName) {
       return fail('Choose a race first.');
     }
+    let travelSourcePayload=null;
     if(params.menuFlow&&!params.motorsportEvent){
       const flow=params.menuFlow,generation=flow.generation;
       try{
-        const payload=await hydrateProjectFilePayload('races',raceName);
+        const payload=travelSourcePayload=await hydrateProjectFilePayload('races',raceName,{hydrateDependencies:false});
         if(!flow.active||flow!==this.menuPlayer?.flow||flow.generation!==generation)return false;
         const race=payload?.data?.race||payload?.data;
         const intro=String(race?.raceStart?.cutsceneRef||'').trim();
@@ -2084,6 +2086,7 @@ export default class Game {
     });
     let raceDocument = null;
     let loadedRaceSource = null;
+    let loadedRaceSourceIsStatic = false;
     let preparedWorldBake = null;
     let preparedArtAssets = [];
     let releaseDeferredRaceArt = null;
@@ -2097,8 +2100,12 @@ export default class Game {
       let soloWithoutTraffic = false;
       let gridRace = null;
       try {
-        const payload = await hydrateProjectFilePayload('races', raceName);
+        // This is a document-only roster prepass. The static generic dependency
+        // scanner can follow incidental names into unrelated car documents,
+        // before we even know whether this route has any opponents.
+        const payload = travelSourcePayload || await hydrateProjectFilePayload('races', raceName, {hydrateDependencies:false});
         loadedRaceSource = payload?.data || null;
+        loadedRaceSourceIsStatic = payload?.storageSource === 'static';
         gridRace = loadedRaceSource?.race || loadedRaceSource;
         if(params.motorsportEvent)gridRace=applyMotorsportRace(gridRace,params.motorsportEvent);
         const competition = gridRace?.competition;
@@ -2115,7 +2122,7 @@ export default class Game {
           {matchedCar:params.motorsportEvent ? runtimeCar : null});
         // The roster prepass downloads only original car data; native models
         // are needed for the selected player and the already-chosen grid only.
-        {
+        if(preparedAiCarIds.length){
           const nativeGrid=await this.raceEditor.prepareRaceTravelGridCarVersions?.(preparedAiCarIds)||[];
           if(this.raceTravelSession!==travelSession)return false;
           const byID=new Map(nativeGrid.map(candidate=>[this.raceEditor.getRaceCarProjectIdentity(candidate),candidate]));
@@ -2167,7 +2174,18 @@ export default class Game {
     }
     if (!raceDocument) {
       try {
-        raceDocument = loadedRaceSource || (await hydrateProjectFilePayload('races', raceName))?.data || null;
+        // A browser retry starts the normal bake worker, which loads typed
+        // artwork itself. Fill its main-thread scenery definitions, not the
+        // generic dependency graph that caused the unrelated timeout.
+        if(loadedRaceSourceIsStatic && loadedRaceSource && typeof Worker!=='undefined'){
+          raceDocument=loadedRaceSource;
+          await hydrateSceneryDefinitions(raceDocument.race||raceDocument,
+            ref=>hydrateProjectFilePayload('doodads',ref,{hydrateDependencies:false}));
+        }else{
+          // Without a worker retain the legacy static dependency hydration.
+          raceDocument = (!loadedRaceSourceIsStatic && loadedRaceSource)
+            || (await hydrateProjectFilePayload('races', raceName))?.data || null;
+        }
       } catch (fallbackError) {
         this.returnRaceTravelToOrigin({
           message: racePreparationError?.message

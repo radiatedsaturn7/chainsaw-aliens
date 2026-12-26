@@ -31,6 +31,6 @@ test('worker without a preloaded race still fetches normally and rejects missing
  const source={race:{id:'original',road:{nodes:[{x:0,y:0},{x:1,y:5}]}}};
  const calls=[];
  const result=await resolveRaceTravelSource(null,'x',async(...args)=>{calls.push(args);return {data:source};});
- assert.equal(result,source);assert.deepEqual(calls,[['races','x']]);
+ assert.equal(result,source);assert.deepEqual(calls,[['races','x',{hydrateDependencies:false}]]);
  await assert.rejects(resolveRaceTravelSource(null,'missing',async()=>null),/Race could not load: missing/);
 });
