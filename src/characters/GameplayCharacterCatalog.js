@@ -9,7 +9,8 @@ const descriptors=new Map(Object.entries(GAMEPLAY_CHARACTERS).map(([name,asset])
 export const nativeCharacterDescriptor=ref=>descriptors.get(ref)||null;
 export function gameplayLocomotion(entity){
  if(entity.dead)return 'dead';
- if(entity.hurtTimer>0)return 'hurt';
+ // Injury is a visual overlay, not a change in physical air/ground state.
+ if(entity.hurtTimer>0)return entity.onGround===false?(entity.vy<0?'jump':'fall'):'hurt';
  if(entity.dashTimer>0||entity.state==='dash'||entity.attackLungeTimer>0&&entity.onGround!==false)return 'dash';
  if(entity.onGround!==false&&(entity.ducking||['duck','crouch'].includes(entity.state)))return Math.abs(entity.vx||0)>5?'crouchWalk':'crouch';
  if(entity.state==='jump'&&entity.onGround!==true||entity.onGround===false&&entity.vy<0)return 'jump';
@@ -29,7 +30,7 @@ export function gameplayAction(entity){
  if(entity.attackTimer>0||entity.revving||entity.chainsawHeld)return 'chainsaw';
  return null;
 }
-export function gameplayVisualState(entity){const motion=gameplayLocomotion(entity);return gameplayAction(entity)||(motion==='crouchWalk'?'crouch':motion);}
+export function gameplayVisualState(entity){const motion=gameplayLocomotion(entity);if(!entity.dead&&entity.hurtTimer>0)return 'hurt';return gameplayAction(entity)||(motion==='crouchWalk'?'crouch':motion);}
 
 // Choose once per takeoff, then retain the choice through ascent and descent.
 export function updateJumpVariant(tracker,{locomotion,time,interrupted=false}){

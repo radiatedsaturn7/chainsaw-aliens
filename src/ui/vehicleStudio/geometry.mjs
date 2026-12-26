@@ -1751,7 +1751,7 @@ export function generateVehicle(input,{quality='preview',compact=0,unjoinedPrevi
  }:null;
  const structure=buildStructure({g,compact,quality:lod?'drive':quality,put,dims,sample:{side:bodySide,arch:(z,s)=>sampleLowerRail(lowerPanelRails[s],z)??bodySide(z,1,s),front:ends.front.face,rear:ends.rear.face,upperSkin,formedSill}});
  issues.push(...(structure.issues??[]));
- buildUtilitySuspension({put,dims,compact,amount:canopy.rallyTubework,tireWidth:d.tireWidth});
+ buildUtilitySuspension({put,dims,compact,amount:canopy.rallyTubework,tireWidth:d.tireWidth,rearTireWidth:rearFit.tireWidth});
  buildUtilityBumper({put,dims,cfg:canopy});
  buildRearSpare({put,dims,compact,cfg:canopy,finish:c.wheels.type==='stamped steel'?'wheel':'trim',tireWidth:d.tireWidth});
  if(cycles)for(const axle of [-L,L])for(const side of [-1,1]){

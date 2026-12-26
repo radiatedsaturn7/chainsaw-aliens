@@ -32,15 +32,18 @@ function spring(put,a,b,radius,coils,turnSegments,wireSides){
  put('suspension','caliper',g);
 }
 
-export function buildUtilitySuspension({put,dims,compact,amount,tireWidth}){
+export function buildUtilitySuspension({put,dims,compact,amount,tireWidth,rearTireWidth=tireWidth}){
  if(amount<=0)return;
  const {X,L,floor,tireTrack,rearTireTrack,wheelRadius:r}=dims,n=compact?5:8;
  const y=Math.min(r+.016,floor+.04),dy=.32*amount,inset=Math.max(.015,tireWidth*.5+.024);
+ // Preserve the same 24 mm nominal visual inset from each actual tire
+ // inner side, including independent rear widths and their normalized cap.
+ const rearInset=Math.max(.015,rearTireWidth*.5+.024);
  tube(put,'suspension','underbody',[-X*.52,y-.09,L-.17],[X*.52,y-.09,L-.17],.043,.043,n);
  // Drop the live axle's visual housing and shaft below the generic occlusion
  // tray. The tire anchors and physical collider stay in their normal roles.
  const axleY=y-.037*amount;
- tube(put,'suspension','rotor',[-rearTireTrack+inset,axleY,-L],[rearTireTrack-inset,axleY,-L],.039,.039,n);
+ tube(put,'suspension','rotor',[-rearTireTrack+rearInset,axleY,-L],[rearTireTrack-rearInset,axleY,-L],.039,.039,n);
  tube(put,'suspension','heatShield',[0,axleY-.005,-L-.083],[0,axleY-.006,-L+.092],.082,.074,n);
  tube(put,'suspension','heatShield',[0,axleY-.027,-L+.09],[0,floor-.040*amount,L*.18],.034,.026,n);
  const underplate=(w,len,h,z)=>put('suspension','heatShield',new T.BoxGeometry(X*w,.012,L*len).translate(0,floor-h*amount,L*z));
@@ -48,7 +51,7 @@ export function buildUtilitySuspension({put,dims,compact,amount,tireWidth}){
  underplate(.61,.39,.067,.675);
  for(const s of [-1,1])tube(put,'suspension','rotor',[s*X*.21,floor-.080*amount,L*.48],[s*X*.29,floor-.082*amount,L*1.25],.011,.011,n);
  for(const s of [-1,1]){
-  const front=tireTrack-inset,rear=rearTireTrack-inset,a=[s*front,y-.095,L],b=[s*front,y+.064,L-.038];
+  const front=tireTrack-inset,rear=rearTireTrack-rearInset,a=[s*front,y-.095,L],b=[s*front,y+.064,L-.038];
   const lowFront=[s*X*.48,y-.099,L+.238],lowRear=[s*X*.47,y-.108,L-.22];
   for(const q of [lowFront,lowRear])tube(put,'suspension','rotor',q,a,.023,.019,n);
   for(const z of [L-.146,L+.143])tube(put,'suspension','barrel',[s*X*.48,y+.083,z],b,.014,.012,n);

@@ -268,7 +268,7 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  const pull=Math.sin(gaitTime*9);
  const motionDriven=airborne&&Number.isFinite(velocityY);
  const airMix=airborne?(motionDriven?airborneFallWeight(velocityY):locomotion==='fall'?1:0):0;
- const fallWeight=['jump','fall'].includes(state)?airMix:0;
+ const fallWeight=['jump','fall'].includes(state)||state==='hurt'&&airborne?airMix:0;
  const {bones,root}=rig,t=Math.max(0,motionDriven&&['jump','fall'].includes(state)?gaitTime:time),breath=Math.sin(gaitTime*1.6);
  rig.mixer.stopAllAction();for(const [n,r] of rig.rest){const b=bones.get(n);b.position.copy(r.position);b.quaternion.copy(r.quaternion);b.scale.copy(r.scale);}
  if(state==='dead')return applyGameplayDeath(rig,time,facing);
@@ -290,7 +290,7 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
  const braking=locomotion==='brake',brakeWeight=braking?(weightPass?smooth(t/.055)*(1-smooth((t-.065)/.195)):1-smooth(t/.26)):0;
  const relaxed=(state==='idle'&&locomotion==='idle')||braking;
  const pivotWeight=weightPass&&!airborne?clamp(turnWeight,0,1):0;
- const injury=state==='hurt'&&weightPass&&!airborne?recoilBeat(t):0;
+ const injury=state==='hurt'&&weightPass?recoilBeat(t):0;
  const stationaryHeavyAttack=['chainsaw','flamethrower'].includes(state)&&['idle',state].includes(locomotion);
  const unarmed=!held&&weaponMode==='unarmed';
  const ready=held&&(relaxed||stationaryHeavyAttack)&&['chainsaw','flamethrower'].includes(weaponMode);
@@ -392,7 +392,7 @@ export function applyGameplayPose(rig,{state='idle',locomotion=state,time=0,gait
   }
  }
  if(pivotWeight){pelvis.position.y-=pivotWeight*.027;rotate('root',-.046*pivotWeight,facing*.065*pivotWeight);}
- if(injury){pelvis.position.y-=injury*.035;pelvis.position.z-=injury*.035;}
+ if(injury&&!airborne){pelvis.position.y-=injury*.035;pelvis.position.z-=injury*.035;}
  if(locomotion!=='walk'&&locomotion!=='dead')for(const foot of feet){
   foot.p.x=(foot.side==='L'?1:-1)*(ready?.105:relaxed?.16:.10);
   limb(rig,'upperleg01_'+foot.side,'lowerleg01_'+foot.side,'foot_'+foot.side,foot.p,ready&&foot.side===(facing<0?'L':'R')?new T.Vector3(facing<0?1:-1,0,1):new T.Vector3(0,0,1));
