@@ -1,6 +1,7 @@
 import {hydrateSceneryDefinitions,collectSceneryArtRefs} from '../racing/RaceSceneryAssets.js';
 import {timingLineArtRefs} from '../racing/RaceTimingLines.js';
 import {hydrateProjectFile} from './serverStorage.js';
+import {resolveRaceTravelSource} from '../racing/RaceTravelSource.js';
 import {extendCarEditorDefaultTrack} from '../racing/raceData.js';
 import {
   getPackedRaceTileMapTransferables,
@@ -402,9 +403,11 @@ if (workerScope) workerScope.onmessage = async (event) => {
     let preparedTravel = false;
     if (command === 'load-race') {
       reportProgress(0.06, 'race-fetch');
-      const payload = await hydrateProjectFile('races', raceName || '');
-      if (!payload?.data) throw new Error(`Race could not load: ${raceName || 'unnamed race'}`);
-      sourceRace = payload.data;
+      // A browser travel prepass already resolved the source, including
+      // compact document/asset placeholders. Worker postMessage clones it;
+      // explicit scenery hydration and critical/deferred art packing below
+      // still run normally. Older/no-prepass entry points can still fetch.
+      sourceRace = await resolveRaceTravelSource(sourceRace,raceName,hydrateProjectFile);
       preparedTravel = true;
     }
     if (!sourceRace) return;

@@ -2082,6 +2082,7 @@ export default class Game {
       else setTimeout(resolve, 0);
     });
     let raceDocument = null;
+    let loadedRaceSource = null;
     let preparedWorldBake = null;
     let preparedArtAssets = [];
     let missingArtRefs = [];
@@ -2095,7 +2096,8 @@ export default class Game {
       let gridRace = null;
       try {
         const payload = await hydrateProjectFilePayload('races', raceName);
-        gridRace = payload?.data?.race || payload?.data;
+        loadedRaceSource = payload?.data || null;
+        gridRace = loadedRaceSource?.race || loadedRaceSource;
         if(params.motorsportEvent)gridRace=applyMotorsportRace(gridRace,params.motorsportEvent);
         const competition = gridRace?.competition;
         soloWithoutTraffic = competition?.mode === 'solo'
@@ -2125,6 +2127,10 @@ export default class Game {
         }
       }
       const prepared = await this.raceEditor.loadRaceTravelDocument?.(raceName, {
+        // The roster prepass already hydrated this exact authored document.
+        // Hand it to the worker by structured clone; do not cold-fetch and
+        // recursively load every dependency again before reporting progress.
+        raceDocument:loadedRaceSource,
         artRefs: [...new Set([
           ...(this.raceEditor.collectRaceCarArtRefs?.(runtimeCar) || car.artRefs || []),
           ...savedCars.flatMap(candidate => this.raceEditor.collectRaceCarArtRefs?.(candidate) || [])
@@ -2150,10 +2156,14 @@ export default class Game {
         });
         return false;
       }
+      console.warn('Race travel worker fell back to local preparation', {
+        raceName, stage:error?.racePreparationStage || 'initializing',
+        progress:Number(error?.racePreparationProgress || 0),reason:String(error?.message || error)
+      });
     }
     if (!raceDocument) {
       try {
-        raceDocument = (await hydrateProjectFilePayload('races', raceName))?.data || null;
+        raceDocument = loadedRaceSource || (await hydrateProjectFilePayload('races', raceName))?.data || null;
       } catch (fallbackError) {
         this.returnRaceTravelToOrigin({
           message: racePreparationError?.message

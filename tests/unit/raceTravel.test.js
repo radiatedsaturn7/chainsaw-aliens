@@ -570,6 +570,7 @@ for(const opponents of [false,true])test(`race travel ${opponents?'hydrates oppo
   collectRaceCarArtRefs:car=>[car.id+'-art'],
   loadRaceTravelDocument:async(name,options)=>{
    assert.deepEqual(options.artRefs,opponents?['player-art','opponent-art']:['player-art']);
+   assert.deepEqual(options.raceDocument,{race},'worker receives original roster source');
    return {race};
   },
   applyLoadedRaceDocument:()=>true,
@@ -601,5 +602,33 @@ test('championship launch prepares a varied matched grid and retains series iden
   assert.equal(options.matchedAiCar,true);assert.deepEqual(options.preparedAiCarIds,['one','two','three','one','two']);
   assert.equal(options.runtimeCarOverrides.condition.mechanical.fuel,.41);assert.equal(options.preserveMechanicalCondition,true);
   assert.equal(game.raceEditor.playtestSession.menuConfiguration.motorsportId,'event');
+ }finally{clearCachedProjectFilesForTests();}
+});
+
+test('early race worker failure reuses the already hydrated authored document without a second storage read',async()=>{
+ clearCachedProjectFilesForTests();
+ const name='Snapshot fallback fixture';
+ const race={id:'snapshot-fixture',name,competition:{mode:'solo',trafficEnabled:false,aiDrivers:[]},road:{nodes:[{x:0,y:0},{x:55,y:26}]}};
+ const source={race};
+ upsertCachedProjectFile('races',name,JSON.stringify({version:1,folder:'races',name,savedAt:1,data:source}));
+ const game=Object.create(Game.prototype);game.state='menu-player';game.showSystemToast=()=>{};
+ game.resolveRaceTravelCarAsync=async()=>({id:'player',name:'Player'});
+ game.captureRaceTravelPlayerState=()=>({});game.transitionTo=state=>{game.state=state;};
+ game.setRevAudio=()=>{};game.prepareRacePlaytestAudio=async()=>true;
+ let applied=null,starts=0;
+ game.raceEditor={
+  selectRaceTravelGridCars:()=>[],
+  collectRaceCarArtRefs:()=>[],
+  loadRaceTravelDocument:async(_,options)=>{
+   assert.deepEqual(options.raceDocument,source);
+   clearCachedProjectFilesForTests(); // A subsequent storage read cannot supply this fixture.
+   throw Object.assign(new Error('simulated early worker failure'),{racePreparationProgress:.06,racePreparationStage:'race-fetch'});
+  },
+  applyLoadedRaceDocument(document){applied=document;return true;},
+  startPlaytest(_,options){assert.equal(options.preparedWorldBake,null);starts++;this.playtestSession={preparing:true};}
+ };
+ try{
+  assert.equal(await game.startRaceTravel({raceName:name,carSelection:'specific',carRef:'Player'}),true,game.lastRaceTravelError);
+  assert.deepEqual(applied,source);assert.equal(starts,1);
  }finally{clearCachedProjectFilesForTests();}
 });
