@@ -2,6 +2,7 @@ import {hydrateSceneryDefinitions,collectSceneryArtRefs} from '../racing/RaceSce
 import {timingLineArtRefs} from '../racing/RaceTimingLines.js';
 import {hydrateProjectFile} from './serverStorage.js';
 import {resolveRaceTravelSource} from '../racing/RaceTravelSource.js';
+import {addRequiredTravelArtRefs} from '../racing/RaceTravelArtRefs.js';
 import {extendCarEditorDefaultTrack} from '../racing/raceData.js';
 import {
   getPackedRaceTileMapTransferables,
@@ -179,6 +180,7 @@ export async function buildRaceTransferPackage(sourceRace = null, {
   sourceNormalized = false,
   carEditorDefaultTrack = false,
   artRefs = [],
+  deferredArtRefs = [],
   reportProgress = () => {}
 } = {}) {
   if (!sourceRace) throw new Error('Race document is required');
@@ -305,7 +307,10 @@ export async function buildRaceTransferPackage(sourceRace = null, {
   Object.values(editor.selectedRace?.road?.tileMap?.cells || {}).forEach((cell) => {
     addCritical(cell?.artRef || cell?.tileArtRef);
   });
-  (Array.isArray(artRefs) ? artRefs : []).forEach(addCritical);
+  // Smoke-only car effects have a real procedural fallback and are not
+  // needed for the parked-car intro. A ref already required by the route
+  // (road, sky, decal or near scenery) remains critical despite this hint.
+  addRequiredTravelArtRefs(criticalArtRefs,artRefs,deferredArtRefs);
   const requestedArtRefs = uniqueArtRefs([
     ...raceArtRefs,
     ...(Array.isArray(artRefs) ? artRefs : [])
@@ -384,6 +389,7 @@ if (workerScope) workerScope.onmessage = async (event) => {
     name,
     options,
     artRefs,
+    deferredArtRefs,
     includeArtAssets = true,
     sourceNormalized = false,
     carEditorDefaultTrack = false
@@ -419,6 +425,7 @@ if (workerScope) workerScope.onmessage = async (event) => {
       includeArtAssets: false,
       sourceNormalized: preparedTravel ? false : sourceNormalized,
       artRefs,
+      deferredArtRefs,
       reportProgress
     });
     sourceRace = null;

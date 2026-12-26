@@ -13011,7 +13011,7 @@ export default class RaceEditor {
     return true;
   }
 
-  loadRaceTravelDocument(raceName = 'race', { artRefs = [], raceDocument = null } = {}) {
+  loadRaceTravelDocument(raceName = 'race', { artRefs = [], deferredArtRefs = [], raceDocument = null } = {}) {
     const preparation = this.racePlaytestPreparation;
     if (!preparation || typeof Worker === 'undefined') {
       return Promise.reject(new Error('Race loading worker unavailable'));
@@ -13240,7 +13240,8 @@ export default class RaceEditor {
           command: 'load-race',
           raceName: String(raceName || ''),
           ...(raceDocument ? {race:raceDocument} : {}),
-          artRefs: Array.isArray(artRefs) ? artRefs : []
+          artRefs: Array.isArray(artRefs) ? artRefs : [],
+          deferredArtRefs: Array.isArray(deferredArtRefs) ? deferredArtRefs : []
         });
         this.armRacePreparationWatchdog(preparation, {
           progress: preparation.progress,

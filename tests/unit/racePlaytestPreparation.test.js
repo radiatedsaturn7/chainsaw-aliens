@@ -972,12 +972,13 @@ test('race travel worker preserves authored terrain cells while returning a pack
   try {
     const editor = createEditor();
     editor.beginRaceTravelLoading('Studio Sprint', 'car');
-    const loading = editor.loadRaceTravelDocument('Studio Sprint', { artRefs: ['car-body'] });
+    const loading = editor.loadRaceTravelDocument('Studio Sprint', { artRefs: ['car-body','smoke'],deferredArtRefs:['smoke'] });
     const worker = FakeWorker.instances[0];
 
     assert.equal(worker.request.command, 'load-race');
     assert.equal(worker.request.raceName, 'Studio Sprint');
-    assert.deepEqual(worker.request.artRefs, ['car-body']);
+    assert.deepEqual(worker.request.artRefs, ['car-body','smoke']);
+    assert.deepEqual(worker.request.deferredArtRefs,['smoke']);
     let resolved = false;
     loading.then(() => {
       resolved = true;

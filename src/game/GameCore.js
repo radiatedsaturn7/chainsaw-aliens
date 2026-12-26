@@ -1,4 +1,5 @@
 import {frozenDoorArrival,findFrozenDoorPassage} from './FrozenCoreDoorArrival.js';
+import {splitTravelCarArtRefs} from '../racing/RaceTravelArtRefs.js';
 import {FrozenCoreSaves} from './FrozenCoreSaves.js';
 import {frozenRoomForGame,clipFrozenRoom,frozenDoorFade,frozenDoorMovement,frozenDoorCameraProgress,advanceDoorPassageFrame} from './FrozenCoreRoomPresentation.js';
 import {createFrozenCoreCampaign} from '../model3d/FrozenCoreCampaign.js';
@@ -2127,15 +2128,16 @@ export default class Game {
           savedCars = savedCars.filter(candidate => selected.has(this.raceEditor.getRaceCarProjectIdentity(candidate)));
         }
       }
+      const travelArt=splitTravelCarArtRefs(
+        [{car:runtimeCar,fallback:car.artRefs},...savedCars.map(candidate=>({car:candidate}))],
+        (candidate,options)=>this.raceEditor.collectRaceCarArtRefs?.(candidate,options)
+      );
       const prepared = await this.raceEditor.loadRaceTravelDocument?.(raceName, {
         // The roster prepass already hydrated this exact authored document.
         // Hand it to the worker by structured clone; do not cold-fetch and
         // recursively load every dependency again before reporting progress.
         raceDocument:loadedRaceSource,
-        artRefs: [...new Set([
-          ...(this.raceEditor.collectRaceCarArtRefs?.(runtimeCar) || car.artRefs || []),
-          ...savedCars.flatMap(candidate => this.raceEditor.collectRaceCarArtRefs?.(candidate) || [])
-        ])]
+        ...travelArt
       });
       void engineSfxPreparation;
       if (prepared?.race && prepared?.bake) {

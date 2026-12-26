@@ -569,9 +569,10 @@ for(const opponents of [false,true])test(`race travel ${opponents?'hydrates oppo
   hydrateSavedRaceCarsForTravel:async()=>{catalogLoads++;return [{id:'opponent'},{id:'unused'}];},
   selectRaceTravelGridCars:()=>opponents?['opponent']:[],
   getRaceCarProjectIdentity:car=>car.id,
-  collectRaceCarArtRefs:car=>[car.id+'-art'],
+  collectRaceCarArtRefs:(car,{includeSmoke=true}={})=>[car.id+'-art',...(includeSmoke?['smoke-test']:[])],
   loadRaceTravelDocument:async(name,options)=>{
-   assert.deepEqual(options.artRefs,opponents?['player-art','opponent-art']:['player-art']);
+   assert.deepEqual(options.artRefs,opponents?['player-art','smoke-test','opponent-art']:['player-art','smoke-test']);
+   assert.deepEqual(options.deferredArtRefs,['smoke-test']);
    assert.deepEqual(options.raceDocument,{race},'worker receives original roster source');
    return {race};
   },
