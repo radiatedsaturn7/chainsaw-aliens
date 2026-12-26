@@ -40,7 +40,10 @@ export function buildStructure({g,quality='preview',compact=0,put,sample,dims}){
  const {X,L,Lf,Lr,floor,B,cabinFront,cabinRear,tireTrack,rearTireTrack=tireTrack,wheelRadius:R,archRadius,frontArchRadius=archRadius,rearArchRadius=archRadius}=dims;
  const W=g.dimensions.tireWidth,issues=[];
  const perf=quality==='drive',high=quality==='export';
- const envelope=(ax)=>structureTireEnvelope(R,ax>0?W:rearWheelDimensions(g.dimensions).tireWidth,ax>0?.63:.13,.054);
+ // Wheels are ground-referenced, so a staggered rear radius changes both
+ // its swept reach and its hub height. Keep the authored exterior rail intact.
+ const radiusAt=ax=>R+(ax<0?(g.dimensions.rearWheelRadiusDelta??0):0);
+ const envelope=(ax)=>structureTireEnvelope(radiusAt(ax),ax>0?W:rearWheelDimensions(g.dimensions).tireWidth,ax>0?.63:.13,.054);
  const wheelZ=[-L,L],parts=[];
  const add=(name,mat,rows,n)=>{
   const q=mesh(rows,n);if(!q.index.count){q.dispose();return;}
@@ -54,7 +57,7 @@ export function buildStructure({g,quality='preview',compact=0,put,sample,dims}){
  const rails=wheelZ.map(ax=>{
   const e=envelope(ax),openingRadius=ax>0?frontArchRadius:rearArchRadius,extent=Math.max(openingRadius+.018,e.fore+.032);
   const track=ax>0?tireTrack:rearTireTrack;
-  return {ax,e,extent,track,openingRadius,inside:Math.min(X*.83,track-e.lateral-.024)};
+  return {ax,e,extent,track,openingRadius,hubY:radiusAt(ax),inside:Math.min(X*.83,track-e.lateral-.024)};
  });
  for(const r of rails)if(r.inside<.11)issues.push('Tire sweep leaves too little room for a closed central tray.');
  const floorAt=(z,x)=>{
@@ -112,7 +115,7 @@ export function buildStructure({g,quality='preview',compact=0,put,sample,dims}){
     const [ox,oy,oz]=edge(z,s),innerX=s*widthAt(z,s);
     const isOpening=Math.abs(z-r.ax)<Math.min(r.openingRadius,r.e.fore);
     const th=cap(1-Math.abs(z-r.ax)/(r.e.fore+.019));
-    const targetTop=R+r.e.travel+Math.sqrt(Math.max(0,(r.e.fore+.012)**2-(z-r.ax)**2))+.014;
+    const targetTop=r.hubY+r.e.travel+Math.sqrt(Math.max(0,(r.e.fore+.012)**2-(z-r.ax)**2))+.014;
     // The perforated opening stays visible, but surfaces wrap up and back
     // from that exterior flange so the open bay doesn't reveal another wheel.
     const guard=.032*smooth(th*6), top=Math.max(oy-.002,Math.min(B+.021,targetTop));
