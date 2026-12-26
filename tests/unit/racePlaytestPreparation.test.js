@@ -1024,7 +1024,17 @@ test('race travel worker preserves authored terrain cells while returning a pack
     assert.equal(resolved, false);
     worker.emit({ type: 'prepared-race' });
 
-    assert.deepEqual(await loading, {
+    const adopted=[];
+    editor.adoptPreparedRaceArtAssetsIncrementally=async(assets,options)=>{
+      assert.equal(options.append,true);
+      assert.ok(options.shouldContinue());
+      adopted.push(...assets.map(a=>a.artRef));
+    };
+    // Deferred can arrive while transferred JSON is still decoding.
+    worker.emit({type:'prepared-art-item',priority:'deferred',asset:{artRef:'far-before-ready'}});
+    const {releaseDeferredArt,...prepared}=await loading;
+    assert.equal(typeof releaseDeferredArt,'function');
+    assert.deepEqual(prepared, {
       race: source,
       bake: {
         key: 'travel-bake',
@@ -1035,9 +1045,22 @@ test('race travel worker preserves authored terrain cells while returning a pack
       missingArtRefs: ['optional-missing'],
       normalizedRace: true
     });
+    // And after resolving, while GameCore still awaits required conversion.
+    worker.emit({type:'prepared-art-item',priority:'deferred',asset:{artRef:'far-after-ready'}});
+    await Promise.resolve();
+    assert.deepEqual(adopted,[]);
+    assert.deepEqual(prepared.artAssets,[preparedArt]);
+    const cache={artAssets:prepared.artAssets.slice(),deferredComplete:false};
+    const session={running:true};editor.playtestSession=session;
+    releaseDeferredArt(session,cache);
+    await new Promise(resolve=>setTimeout(resolve,0));
+    assert.deepEqual(adopted,['far-before-ready','far-after-ready']);
+    assert.deepEqual(cache.artAssets.map(a=>a.artRef),['ground','far-before-ready','far-after-ready']);
+    assert.deepEqual(prepared.artAssets,[preparedArt]);
     assert.equal(worker.terminated, false);
     worker.emit({ type: 'deferred-art-ready', missingArtRefs: [] });
     assert.equal(worker.terminated, true);
+    assert.equal(cache.deferredComplete,true);
   } finally {
     globalThis.Worker = previousWorker;
   }

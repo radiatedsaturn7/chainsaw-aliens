@@ -47,6 +47,7 @@ import {drawRaceDrivingLine, drawRaceDrivingAssistHud, raceTimingPanelBounds, sy
 import { appendRaceProjectedQuadPath, drawRaceProjectedVehicleQuad } from '../racing/RaceProjectedPolygon.js';
 import { acquireRaceTireFxProjection, projectRaceTireFxParticles, releaseRaceTireFxProjection, acquireRaceTireFxParticle, trimRaceTireFxParticles, advanceRaceTireFxParticles } from '../racing/RaceTireFxParticles.js';
 import { prepareRaceLoadingSurfaceSlice } from '../racing/RaceAheadPreparation.js';
+import {adoptRaceArtInBatches,createDeferredRaceArtStream} from '../racing/RaceArtAdoption.js';
 import { runBudgetedRaceFrame } from '../racing/RaceFrameBudget.js';
 import {
   getVisibleRaceDoodadSprites, getProjectedRaceScenerySprites,
@@ -11479,70 +11480,11 @@ export default class RaceEditor {
   adoptPreparedRaceArtAssetsIncrementally(assets = [], {
     missingArtRefs = [],
     append = false,
-    timeoutMs = RACE_ART_ADOPTION_TIMEOUT_MS
+    timeoutMs = RACE_ART_ADOPTION_TIMEOUT_MS,
+    shouldContinue = () => true
   } = {}) {
-    const queue = Array.isArray(assets) ? [...assets] : [];
-    if (!queue.length) {
-      return Promise.resolve(this.adoptPreparedRaceArtAssets([], {
-        missingArtRefs,
-        append
-      }));
-    }
-    const schedule = typeof requestAnimationFrame === 'function'
-      ? (callback) => requestAnimationFrame(() => callback())
-      : (callback) => setTimeout(callback, 0);
-    return new Promise((resolve, reject) => {
-      let first = true;
-      let assetCount = 0;
-      let frameCount = 0;
-      let textureCount = 0;
-      let settled = false;
-      const timeout = typeof setTimeout === 'function'
-        ? setTimeout(() => {
-          if (settled) return;
-          settled = true;
-          reject(new Error('Required race artwork conversion timed out'));
-        }, Math.max(1, Number(timeoutMs) || RACE_ART_ADOPTION_TIMEOUT_MS))
-        : null;
-      timeout?.unref?.();
-      const finish = (error = null, result = null) => {
-        if (settled) return;
-        settled = true;
-        if (timeout) clearTimeout(timeout);
-        if (error) reject(error);
-        else resolve(result);
-      };
-      const step = () => {
-        if (settled) return;
-        try {
-          const asset = queue.shift();
-          const result = this.adoptPreparedRaceArtAssets(asset ? [asset] : [], {
-            missingArtRefs: queue.length ? [] : missingArtRefs,
-            append: append || !first
-          });
-          first = false;
-          assetCount += Number(result?.assetCount || 0);
-          frameCount += Number(result?.frameCount || 0);
-          textureCount += Number(result?.textureCount || 0);
-          if (queue.length) {
-            schedule(step);
-            return;
-          }
-          finish(null, {
-            assetCount,
-            frameCount,
-            textureCount,
-            missingArtRefs: this.lastRaceRenderStats?.missingPreparedArtRefs || []
-          });
-        } catch (error) {
-          finish(error instanceof Error ? error : new Error(String(error || 'Race artwork conversion failed')));
-        }
-      };
-      try {
-        schedule(step);
-      } catch (error) {
-        finish(error instanceof Error ? error : new Error(String(error || 'Race artwork scheduling failed')));
-      }
+    return adoptRaceArtInBatches(assets,(batch,options)=>this.adoptPreparedRaceArtAssets(batch,options),{
+      missingArtRefs,append,timeoutMs,shouldContinue
     });
   }
 
@@ -13084,6 +13026,12 @@ export default class RaceEditor {
       let preparedBake = null;
       let preparedArtAssets = [];
       let missingArtRefs = [];
+      let deferredSession=null;
+      const deferredArt=createDeferredRaceArtStream({
+        adopt:(assets,options)=>this.adoptPreparedRaceArtAssetsIncrementally(assets,options),
+        isActive:()=>!preparation.cancelled&&deferredSession!==null&&this.playtestSession===deferredSession,
+        onError:error=>console.warn('Deferred race artwork conversion failed',String(error?.message||error))
+      });
       let receivedPreparedHeader = false;
       let receivedPreparedPhysics = false;
       let receivedPreparedTerrain = false;
@@ -13170,8 +13118,14 @@ export default class RaceEditor {
         finish(resolve, {
           race: loadedRaceDocument,
           bake: preparedBake,
-          artAssets: preparedArtAssets,
+          // This returned array is required artwork only. Deferred worker
+          // messages must not mutate it while GameCore awaits conversion.
+          artAssets: preparedArtAssets.slice(),
           missingArtRefs,
+          releaseDeferredArt:(session,runtimeCache)=>{
+            deferredSession=session;
+            deferredArt.release(runtimeCache);
+          },
           normalizedRace: loadedRaceDocumentNormalized
         }, {
           keepDeadline: true,
@@ -13228,12 +13182,7 @@ export default class RaceEditor {
             resolveWhenComplete();
           } else if (payload.type === 'prepared-art-item') {
             if (payload.priority === 'deferred') {
-              if (payload.asset) {
-                preparedArtAssets.push(payload.asset);
-                void this.adoptPreparedRaceArtAssetsIncrementally([payload.asset], {
-                  append: true
-                });
-              }
+              deferredArt.accept(payload.asset);
             } else if (payload.asset) {
               preparedArtAssets.push(payload.asset);
             }
@@ -13251,12 +13200,7 @@ export default class RaceEditor {
             receivedPreparedCore = true;
             resolveWhenComplete();
           } else if (payload.type === 'deferred-art-ready') {
-            if (Array.isArray(payload.missingArtRefs) && payload.missingArtRefs.length) {
-              this.adoptPreparedRaceArtAssets([], {
-                missingArtRefs: payload.missingArtRefs,
-                append: true
-              });
-            }
+            deferredArt.finish(payload.missingArtRefs);
             preparation.worker?.terminate?.();
             preparation.worker = null;
             preparation.deferredArtWorker?.terminate?.();

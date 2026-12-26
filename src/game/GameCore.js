@@ -2085,6 +2085,7 @@ export default class Game {
     let loadedRaceSource = null;
     let preparedWorldBake = null;
     let preparedArtAssets = [];
+    let releaseDeferredRaceArt = null;
     let missingArtRefs = [];
     let normalizedRaceDocument = false;
     let racePreparationError = null;
@@ -2141,6 +2142,7 @@ export default class Game {
         raceDocument = prepared.race;
         preparedWorldBake = prepared.bake;
         preparedArtAssets = Array.isArray(prepared.artAssets) ? prepared.artAssets : [];
+        releaseDeferredRaceArt = prepared.releaseDeferredArt || null;
         missingArtRefs = Array.isArray(prepared.missingArtRefs) ? prepared.missingArtRefs : [];
         normalizedRaceDocument = prepared.normalizedRace === true;
       } else {
@@ -2203,7 +2205,8 @@ export default class Game {
           preparedArtAssets,
           {
             missingArtRefs,
-            append: true
+            append: true,
+            shouldContinue:()=>this.raceTravelSession===travelSession
           }
         );
       } else {
@@ -2219,13 +2222,14 @@ export default class Game {
         preparedWorldBake,
         runtimeCar
       );
+      let cachedRuntimePackage=null;
       if (runtimeCacheKey && preparedWorldBake) {
-        this.raceEditor.cacheRaceRuntimePackage?.(runtimeCacheKey, {
+        cachedRuntimePackage=this.raceEditor.cacheRaceRuntimePackage?.(runtimeCacheKey, {
           worldBake: preparedWorldBake,
-          artAssets: preparedArtAssets,
+          artAssets: preparedArtAssets.slice(),
           missingArtRefs,
           deferredComplete: false
-        });
+        })||null;
       }
       this.raceEditor.setRaceTravelPreparationPhase?.('starting-race', 0.997);
       await new Promise((resolve) => {
@@ -2263,7 +2267,9 @@ export default class Game {
       if (startResult === false || (!session?.running && !session?.preparing)) {
         throw new Error(this.raceEditor.status || 'Race playtest did not enter the running state');
       }
+      releaseDeferredRaceArt?.(session,cachedRuntimePackage);
     } catch (error) {
+      if(this.raceTravelSession!==travelSession)return false;
       this.raceEditor.cancelRacePlaytestPreparation?.();
       this.returnRaceTravelToOrigin({
         message: `Race start failed: ${String(error?.message || error || raceName)}`

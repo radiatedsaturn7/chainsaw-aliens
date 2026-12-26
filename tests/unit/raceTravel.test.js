@@ -234,6 +234,7 @@ test('startup race travel yields to a loading screen before applying a dense rac
         bake: { packedTerrain: { packed: true, triangleCount: 2 } },
         artAssets: [{ artRef: 'providenceGround' }],
         missingArtRefs: ['optional-art'],
+        releaseDeferredArt(session){assert.equal(session,game.raceEditor.playtestSession);events.push('deferred');},
         normalizedRace: true
       };
     },
@@ -278,7 +279,8 @@ test('startup race travel yields to a loading screen before applying a dense rac
     'phase:transfer-art',
     'art',
     'phase:starting-race',
-    'start'
+    'start',
+    'deferred'
   ]);
   clearCachedProjectFilesForTests();
 });
