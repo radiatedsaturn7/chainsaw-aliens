@@ -81,3 +81,33 @@ test('real P1 apron artwork survives required batch with all packed pixels, fram
  });
  assert.equal(delivered.assetCount,1);assert.equal(delivered.frameCount,packed.frames.length);
 });
+
+test('timeout diagnostics distinguish task starvation from actual conversion and identify pending ref',async()=>{
+ const tasks=[];let clock=0;
+ const first={artRef:'apron',width:2,height:2,frames:[{pixels:new Uint8ClampedArray(16)}]};
+ first.texture={mipLevels:[{data:first.frames[0].pixels}],terrainMipLevels:[{data:new Uint8ClampedArray(4)}]};
+ const second={artRef:'pending-skybox',width:4,height:4,frames:[{pixels:new Uint8ClampedArray(64)}]};
+ const p=adoptRaceArtInBatches([first,second],(batch,opts)=>{
+  clock+=3;return counters(batch,opts);
+ },{schedule:step=>tasks.push(step),now:()=>clock,maxBatch:1,timeoutMs:12});
+ clock=8;tasks.shift()();assert.equal(tasks.length,1);
+ clock=33; // Scheduler never executes the next task.
+ await Promise.all([assert.rejects(p,error=>{
+  assert.equal(error.code,'RACE_ART_ADOPTION_TIMEOUT');
+  assert.match(error.message,/1\/2 assets, 1\/2 frames/);
+  const d=error.raceArtworkDiagnostics;
+  assert.equal(d.assets,1);assert.equal(d.totalFrames,2);assert.equal(d.framePixelsCompleted,4);assert.equal(d.totalFramePixels,20);
+  assert.equal(d.packedBytes,84,'shared frame/mip buffer counted once');
+  assert.equal(d.firstTaskWaitMs,8);assert.equal(d.conversionMs,3);
+  assert.equal(d.waitingMs,22);assert.equal(d.maxAsset.ref,'apron');assert.equal(d.maxAsset.ms,3);
+  assert.equal(d.lastAsset.ref,'apron');assert.equal(d.nextAsset.ref,'pending-skybox');
+  assert.equal(d.largest[0].ref,'pending-skybox');assert.deepEqual(d.pendingRefs,['pending-skybox']);
+  return true;
+ }),new Promise(resolve=>setTimeout(resolve,25))]);
+});
+test('conversion error identifies active asset without falsely counting it ready',async()=>{
+ await assert.rejects(adoptRaceArtInBatches([asset('failing-road')],()=>{throw Error('Canvas fault');}),error=>{
+  assert.equal(error.message,'Canvas fault');assert.equal(error.raceArtworkDiagnostics.assets,0);
+  assert.equal(error.raceArtworkDiagnostics.activeAsset.ref,'failing-road');return true;
+ });
+});

@@ -2270,6 +2270,7 @@ export default class Game {
       releaseDeferredRaceArt?.(session,cachedRuntimePackage);
     } catch (error) {
       if(this.raceTravelSession!==travelSession)return false;
+      if(error?.raceArtworkDiagnostics)console.error('RACE_ART_ADOPTION_DIAGNOSTICS',JSON.stringify(error.raceArtworkDiagnostics));
       this.raceEditor.cancelRacePlaytestPreparation?.();
       this.returnRaceTravelToOrigin({
         message: `Race start failed: ${String(error?.message || error || raceName)}`
