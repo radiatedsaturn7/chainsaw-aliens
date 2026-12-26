@@ -111,3 +111,42 @@ test('conversion error identifies active asset without falsely counting it ready
   assert.equal(error.raceArtworkDiagnostics.activeAsset.ref,'failing-road');return true;
  });
 });
+
+test('P1 critical startup coalesces cheap artwork across severely delayed scheduler slices',async()=>{
+ // Browser #15: 37 critical assets, 45 frames, first slice dispatched in
+ // 8ms, up to 3587ms between tasks; 28 assets took 41ms actual conversion.
+ // Model that observed workload without sleeping many seconds in unit tests.
+ const refs=Array.from({length:37},(_,i)=>({...asset('p1-critical-'+i),frames:Array.from({length:i===0?8:i===1?2:1},()=>({}))}));
+ async function replay(startupCritical){
+  let clock=0,slices=0;const tasks=[],seen=[];
+  const result=adoptRaceArtInBatches(refs,(batch,options)=>{
+   const index=seen.length;seen.push(batch[0].artRef);
+   clock+=index===2?24:.5;
+   return counters(batch,options);
+  },{startupCritical,now:()=>clock,schedule:callback=>tasks.push(callback)});
+  while(tasks.length){
+   clock+=slices===0?8:3587;slices++;
+   tasks.shift()();
+  }
+  const ready=await result;
+  assert.equal(ready.assetCount,37);assert.equal(ready.frameCount,45);
+  assert.deepEqual(seen,refs.map(a=>a.artRef));
+  return {clock,slices};
+ }
+ const activePlay=await replay(false),critical=await replay(true);
+ assert.ok(activePlay.clock>15000,'old four-asset scheduling would exceed startup deadline');
+ assert.ok(critical.clock<15000,'critical work fits unchanged startup deadline');
+ assert.ok(critical.slices<=3,'cheap sprites share the bounded CPU-time slice');
+ assert.ok(activePlay.slices>=10,'regular deferred work retains short active-play slices');
+});
+
+test('startup-critical batches still yield after real CPU time and stop on cancellation',async()=>{
+ const tasks=[],seen=[];let clock=0,active=true;
+ const result=adoptRaceArtInBatches([asset('large'),asset('next')],(batch,options)=>{
+  seen.push(batch[0].artRef);clock+=31;return counters(batch,options);
+ },{startupCritical:true,now:()=>clock,schedule:callback=>tasks.push(callback),shouldContinue:()=>active});
+ tasks.shift()();assert.deepEqual(seen,['large']);assert.equal(tasks.length,1);
+ active=false;tasks.shift()();
+ await assert.rejects(result,{code:'RACE_ART_ADOPTION_CANCELLED'});
+ assert.deepEqual(seen,['large']);
+});

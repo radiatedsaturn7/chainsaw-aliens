@@ -11481,10 +11481,11 @@ export default class RaceEditor {
     missingArtRefs = [],
     append = false,
     timeoutMs = RACE_ART_ADOPTION_TIMEOUT_MS,
-    shouldContinue = () => true
+    shouldContinue = () => true,
+    startupCritical = false
   } = {}) {
     return adoptRaceArtInBatches(assets,(batch,options)=>this.adoptPreparedRaceArtAssets(batch,options),{
-      missingArtRefs,append,timeoutMs,shouldContinue
+      missingArtRefs,append,timeoutMs,shouldContinue,startupCritical
     });
   }
 

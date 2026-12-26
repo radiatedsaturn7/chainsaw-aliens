@@ -2226,6 +2226,7 @@ export default class Game {
           {
             missingArtRefs,
             append: true,
+            startupCritical: true,
             shouldContinue:()=>this.raceTravelSession===travelSession
           }
         );

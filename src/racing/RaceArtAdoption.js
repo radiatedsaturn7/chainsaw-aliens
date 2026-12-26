@@ -20,7 +20,11 @@ export function adoptRaceArtInBatches(assets,adopt,{
  missingArtRefs=[],append=false,timeoutMs=15000,shouldContinue=()=>true,
  schedule=callback=>setTimeout(callback,0),
  now=()=>globalThis.performance?.now?.()??Date.now(),
- maxBatch=4,budgetMs=6
+ // Startup is covered by the loading screen. Yield by actual CPU time,
+ // not after every four tiny sprites: a heavily loaded main thread can
+ // take seconds to dispatch each task. Keep smaller batches during play.
+ startupCritical=false,
+ maxBatch=startupCritical?64:4,budgetMs=startupCritical?24:6
 }={}){
  const queue=Array.isArray(assets)?assets.slice():[];
  if(!queue.length)return Promise.resolve().then(()=>{
