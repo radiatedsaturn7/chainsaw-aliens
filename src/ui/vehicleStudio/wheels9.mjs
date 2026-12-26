@@ -204,7 +204,9 @@ function rallyForkAlloy(r,face,dish,weight,detail){
  return out;
 }
 
-export const rearWheelDimensions=d=>({tireWidth:clamp(d.tireWidth+(d.rearTireWidthOffset??0),.16,.36),rimRatio:clamp(d.rimRatio+(d.rearRimRatioOffset??0),.55,.86)});
+// Rear deltas are relative to the legal front settings. A radius-only
+// stagger must not silently widen a narrow tire or increase its rim ratio.
+export const rearWheelDimensions=d=>({tireWidth:clamp(d.tireWidth+(d.rearTireWidthOffset??0),.12,.36),rimRatio:clamp(d.rimRatio+(d.rearRimRatioOffset??0),.50,.86)});
 
 export function buildWheels(g,{quality='preview',compact=0,emit,rear=false}={}){
  const out=[];

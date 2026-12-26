@@ -1,3 +1,4 @@
+import {canonicalSpriteMotion,forwardTravelRunSpeed} from './GameplaySpritePose.js';
 import {applyCaitDoorBracePose} from './CaitDoorBracePose.js';
 import {stepGroundBrake} from './GameplayGroundBrake.js';
 import {sampleFinisher} from '../combat/CombatChoreography.js';
@@ -139,8 +140,8 @@ export class NativeGameplayCharacter {
   const turnWeight=this.turnAt!=null?groundTurnWeight(absolute-this.turnAt):0;
   const modelHeight=this.asset.bounds?.max.y-this.asset.bounds?.min.y;
   const travelRunSpeed=!visual.preview&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
-   state===locomotion&&['run','landRun'].includes(locomotion)&&visual.h>0&&modelHeight>0&&Number(visual.velocityX)*facing>0?
-   Math.abs(Number(visual.velocityX)||0)*modelHeight/visual.h:0;
+   state===locomotion&&['run','landRun'].includes(locomotion)?
+   forwardTravelRunSpeed(visual.velocityX,facing,modelHeight,visual.h):0;
   const smoothGround=(unarmed||travelRunSpeed>0)&&!visual.preview&&!contactDriven&&!visual.combatAnimation&&!visual.creatureReaction&&!visual.restraintWeight&&
    flipTime===null&&state===locomotion&&(state==='idle'||state==='brake'||gameplayGroundPeriod(state)!==null);
   if(smoothGround){
@@ -235,7 +236,7 @@ export class NativeCharacterSprites {
   const h=asset.bounds.max.y-asset.bounds.min.y,cx=(asset.bounds.max.x+asset.bounds.min.x)/2;
   entry.object.position.set(-cx,-asset.bounds.min.y,0);entry.object.rotation.y=Math.PI/2;
   // Canvas callers mirror the completed image for left-facing actors.
-  entry.update({...visual,facing:1,model:binding,time:time*(binding.speed??1),equipment,preview:visual.preview??!visual.animationState},resolveModel);
+  entry.update({...canonicalSpriteMotion(visual),model:binding,time:time*(binding.speed??1),equipment,preview:visual.preview??!visual.animationState},resolveModel);
   const padding=1.65;
   const w=Math.max(1,Math.min(768,Math.round(width))),heightPx=Math.max(1,Math.min(768,Math.round(height)));this.renderer.setSize(w,heightPx,false);
   const viewH=h*1.1*padding,viewW=viewH*w/heightPx,camera=new T.OrthographicCamera(-viewW/2,viewW/2,viewH/2,-viewH/2,.01,20);camera.position.set(0,h/2,6);camera.lookAt(0,h/2,0);this.renderer.render(this.scene,camera);this.renderer.domElement.nativePadding=padding;return this.renderer.domElement;
