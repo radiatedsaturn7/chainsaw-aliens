@@ -15,7 +15,7 @@ test('optional Scenery Tour is a distinct editable level with the exact stock ro
  assert.deepEqual(tour.enemies,[]);assert(stock.enemies.length>10);
  assert.equal(tour.creatureLab.enabled,false);assert.equal(stock.creatureLab.enabled,true);
  assert.equal(tour.combatTest.sceneryTour,true);assert.equal(stock.combatTest.sceneryTour,undefined);
- assert.equal(stock.combatTest.cycleFinishers,true);
+ assert.equal(stock.combatTest.cycleFinishers,false);
  const world={data:tour,scene3d:tour.scene3d,tileSize:tour.tileSize};
  assert.equal(animationLabPlayerModel(world,true),'Rob Lab Coat');
  tour.combatTest.previewPlayerModel='Cait Winter';

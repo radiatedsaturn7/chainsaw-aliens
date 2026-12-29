@@ -30,7 +30,7 @@ export function createCombatTestLevel(options={}){
  lab.structures=lab.structures.map(s=>({...s,tiles:s.tiles.map(shift)}));
  lab.ductPaths=lab.ductPaths.map(p=>({...p,startX:p.startX+offset*level.tileSize,endX:p.endX+offset*level.tileSize}));
  lab.ceilingPaths=lab.ceilingPaths.map(p=>({...p,minX:p.minX+offset*level.tileSize,maxX:p.maxX+offset*level.tileSize}));
- level.combatTest={enabled:true,cycleFinishers:true,maxAlive:3,spawnSeconds:2.5,floorY:21,spawnTiles:[7,24,35],maxPlayerX:offset*level.tileSize,description:'Left bay: repeating husks and Couch Robot, 35 finishers, fuel refill. To the right: all fifteen WIP creatures in authored test bays.'};
+ level.combatTest={enabled:true,cycleFinishers:false,maxAlive:3,spawnSeconds:2.5,floorY:21,spawnTiles:[7,24,35],maxPlayerX:offset*level.tileSize,description:'Left bay: repeating husks and Couch Robot, 35 finishers, fuel refill. To the right: all fifteen WIP creatures in authored test bays.'};
  return addAnimationLabRooms(dressAnimationLab(level));
 }
 // A separate editable document, not a change to stock encounter difficulty.
@@ -47,7 +47,7 @@ export function tickCombatTestArena(game,dt){
  if(game.combatArena?.data!==game.world.data){
   for(const definition of actors)game.registerRuntimeActorDefinition?.(definition);
   game.combatArena={data:game.world.data,timer:0,spawned:0};game.finisherSerial=0;
-  game.showSystemToast?.('Animation Lab: chainsaw attacks cycle finishers. Flame mode tests burning deaths.',6);
+  game.showSystemToast?.('Animation Lab: random finishers, with more Cait handoffs when available. Flame mode tests burning deaths.',6);
  }
  const state=game.combatArena,p=game.player;
  if(Number.isFinite(config.maxPlayerX)&&p.x>=config.maxPlayerX)return;

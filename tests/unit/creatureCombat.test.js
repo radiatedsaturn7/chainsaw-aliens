@@ -85,3 +85,11 @@ test('generic execution cannot bypass a component creature defeat condition',asy
  const game=Object.create(Game.prototype),enemy={creatureState:createCreatureState('demolisher'),health:1};
  game.executeEnemy(enemy,'front');assert(!enemy.dead);assert(!enemy.creatureState.neutralized);
 });
+
+test('Cait weighting increases selection frequency while retaining recent-use penalties',()=>{
+ const pool=[{id:'solo'},{id:'team',companion:true}],weight=f=>f.companion?3:1;
+ const count=history=>Array.from({length:1000},(_,i)=>selectVariedFinisher(pool,history,()=>(i+.5)/1000,weight)).filter(f=>f.companion).length;
+ assert.equal(count([]),750);
+ assert(count(['team'])<count([]));
+ assert.equal(selectVariedFinisher([pool[0]],[],()=>.99,weight).id,'solo');
+});

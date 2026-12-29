@@ -96,7 +96,7 @@ test('arena metadata survives the actual editor migration and save/playtest roun
  const previous=globalThis.window;globalThis.window={location:{search:''}};let GameCore;try{GameCore=(await import('../../src/game/GameCore.js')).default;}finally{globalThis.window=previous;}
  const {default:World}=await import('../../src/world/World.js');const game=Object.create(GameCore.prototype);game.world=new World();game.player={x:0,y:0};game.spawnPoint={x:0,y:0};
  for(const name of ['syncSpawnPoint','refreshWorldCaches','resetTriggerState'])game[name]=()=>{};
- game.applyWorldData(createCombatTestLevel());assert(game.world.data.combatTest.enabled);const saved=game.buildWorldData();assert.equal(saved.combatTest.cycleFinishers,true);game.applyWorldData(saved);assert.equal(game.world.data.combatTest.spawnTiles.length,3);
+ game.applyWorldData(createCombatTestLevel());assert(game.world.data.combatTest.enabled);const saved=game.buildWorldData();assert.equal(saved.combatTest.cycleFinishers,false);game.applyWorldData(saved);assert.equal(game.world.data.combatTest.spawnTiles.length,3);
 });
 test('authored death states remain authoritative',()=>{const {game,enemy}=fixture();game.enemyUsesCustomDeathState=()=>true;assert.equal(tryFinisher(game,enemy,'boot'),false);});
 test('fire death attribution follows the final hit, not an earlier burn',async()=>{const {default:ScriptedActor}=await import('../../src/entities/ScriptedActor.js');const actors=(await import('../../src/content/combat-test-actors.json',{with:{type:'json'}})).default;const e=new ScriptedActor(100,100,actors[0]);e.health=3;e.damage(1,'fire');assert.equal(e.lastDamageKind,'fire');e.damage(1);assert.equal(e.lastDamageKind,'impact');});
@@ -278,4 +278,17 @@ test('a new obstacle cancels active choreography before committing blocked motio
 test('blocked post-impact recovery cannot duplicate the reward or resurrect its target',()=>{
  const {game,enemy}=fixture();assert(tryFinisher(game,enemy,'boot'));tickFinisher(game,.23);assert(enemy.dead);assert.equal(game.awards,1);
  game.isPlayerPositionClear=()=>false;assert.equal(tickFinisher(game,.01),false);assert(enemy.dead);assert.equal(game.awards,1);assert.equal(game.combatFinisher,null);
+});
+
+test('legacy cycling lab saves can choose Cait on the first kill without advancing a list',t=>{
+ t.mock.method(Math,'random',()=>.99999);
+ const {game,enemy}=fixture();game.finisherSerial=0;
+ assert(tryFinisher(game,enemy));assert(FINISHERS.find(f=>f.id===game.combatFinisher.id).companion);
+});
+test('random Cait preference never bypasses companion availability',t=>{
+ t.mock.method(Math,'random',()=>.99999);
+ for(const change of [g=>g.friendlyCompanion=null,g=>g.friendlyCompanion.x=70,g=>g.friendlyCompanion.finisherLocked=true,g=>g.friendlyCompanion.onGround=false]){
+  const {game,enemy}=fixture();change(game);
+  assert(tryFinisher(game,enemy));assert(!FINISHERS.find(f=>f.id===game.combatFinisher.id).companion);
+ }
 });

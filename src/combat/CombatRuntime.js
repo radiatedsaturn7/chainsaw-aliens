@@ -40,15 +40,16 @@ export function tryFinisher(game,enemy,requested){
  // Do not select a choreography that carries either participant through a wall.
  const clear=pool.filter(f=>creaturePlans?.[f.id]||finisherPathClear(game,enemy,f));
  if(!clear.length)return false;
- const cycle=game.world?.data?.combatTest?.cycleFinishers;
- const clip=clear.find(f=>f.id===requested)||(cycle?clear[(game.finisherSerial||0)%clear.length]:(kind==='couchrobot'?clear.filter(f=>f.id!==game.lastFinisher)[Math.floor(Math.random()*Math.max(1,clear.filter(f=>f.id!==game.lastFinisher).length))]:selectVariedFinisher(clear,game.finisherHistory||[])))||clear[0];
+ // Ignore legacy lab cycleFinishers saves: gameplay uses weighted random choice.
+ // Cait gets three times the weight per eligible move; recent-use penalties still apply.
+ const clip=clear.find(f=>f.id===requested)||(kind==='couchrobot'?clear.filter(f=>f.id!==game.lastFinisher)[Math.floor(Math.random()*Math.max(1,clear.filter(f=>f.id!==game.lastFinisher).length))]:selectVariedFinisher(clear,game.finisherHistory||[],Math.random,f=>f.companion?3:1))||clear[0];
  game.finisherSerial=(game.finisherSerial||0)+1;game.lastFinisher=clip.id;
  if(kind!=='couchrobot')game.finisherHistory=[...(game.finisherHistory||[]),clip.id].slice(-6);
  game.combatFinisher={id:clip.id,time:0,enemy,eventIndex:0,companion:clip.companion?game.friendlyCompanion:null,companionX:game.friendlyCompanion?.x,companionY:game.friendlyCompanion?.y,secondary:clip.id==='carry'?carryTarget:null,player:p,originX:p.x,originY:p.y,enemyY:enemy.y,facing:p.facing,hit:false,secondaryHits:0,creatureBoot:clip.id==='boot'?creaturePlans?.boot:null,creatureCut:clip.id==='overhead-slash'?creaturePlans?.['overhead-slash']:null};
  if(game.combatFinisher.companion){const c=game.combatFinisher.companion;c.finisherLocked=true;c.finisherUnarmed=true;c.invulnTimer=Math.max(c.invulnTimer||0,clip.duration+.15);}
  enemy.finisherLocked=true;enemy.vx=enemy.vy=0;p.vx=p.vy=0;p.dashTimer=0;p.attackLungeTimer=0;p.invulnTimer=Math.max(p.invulnTimer||0,clip.duration+.15);
  p.teamFinisherCompanion=game.combatFinisher.companion;p.combatAnimation={id:clip.id,time:0};if(game.combatFinisher.creatureCut)enemy.groundedCutReaction={time:0};enemy.combatReaction=enemy.creatureState?null:{id:clip.id,time:0,flail:clip.id==='carry',partner:p};
- game.testHarness?.recordExecution(clip.id);if(cycle)game.showSystemToast?.(clip.name,1.5);return true;
+ game.testHarness?.recordExecution(clip.id);if(game.world?.data?.combatTest?.enabled)game.showSystemToast?.(clip.name,1.5);return true;
 }
 // A kill can precede the blade exit or landing. Protect that essential motion;
 // held controls can interrupt the cosmetic recovery after the authored release.

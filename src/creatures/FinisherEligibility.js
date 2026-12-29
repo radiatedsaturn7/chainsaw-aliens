@@ -41,10 +41,10 @@ export function finisherEligibility(enemy,id,{clearance=true}={}){
  if(!clearance)return {eligible:false,reason:'blocked'};
  return {eligible:true,reason:'eligible'};
 }
-export function selectVariedFinisher(pool,history=[],random=Math.random){
+export function selectVariedFinisher(pool,history=[],random=Math.random,baseWeight=()=>1){
  if(!pool.length)return null;
  // Filtering must happen first; history can never make an invalid move eligible.
- const weights=pool.map(clip=>{let weight=1;history.slice(-6).forEach((id,index,list)=>{if(id===clip.id)weight*=.15+.6*(list.length-1-index)/Math.max(1,list.length);});return weight;});
+ const weights=pool.map(clip=>{let weight=baseWeight(clip);history.slice(-6).forEach((id,index,list)=>{if(id===clip.id)weight*=.15+.6*(list.length-1-index)/Math.max(1,list.length);});return weight;});
  let pick=Math.max(0,Math.min(.999999,Number(random())||0))*weights.reduce((a,b)=>a+b,0);
  for(let i=0;i<pool.length;i++){pick-=weights[i];if(pick<0)return pool[i];}return pool.at(-1);
 }
