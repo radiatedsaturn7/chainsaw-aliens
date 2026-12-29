@@ -1,0 +1,2 @@
+export function sleeveCoverage(m){const covered=i=>{const [x,y]=m.position.slice(i*3,i*3+2),t=(Math.abs(x)-.15)*.625-(y-1.43)*.78;return Math.abs(x)>.155&&y<1.48&&t<.43;};const ix=[];for(let i=0;i<m.index.length;i+=3){const tri=m.index.slice(i,i+3);if(!tri.every(covered))ix.push(...tri);}m.index=ix;}
+export function closeWaist(m){for(let i=1;i<m.position.length;i+=3){let t=Math.max(0,Math.min(1,(m.position[i]-.90)/.05));m.position[i]+=.015*t*t*(3-2*t);}}

@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import World from '../../src/world/World.js';
+import Player from '../../src/entities/Player.js';
+import {createFrozenCoreCampaign} from '../../src/model3d/FrozenCoreCampaign.js';
+import {resetFrozenCore,tickFrozenCore,frozenCoreAction,respawnFrozenCore} from '../../src/game/FrozenCoreRuntime.js';
+test('final relay does not complete the campaign early and completes only after an earned Machine Core route',()=>{
+ const data=createFrozenCoreCampaign(),w=new World();w.applyData(data);let p=new Player(895.5*32,38*32-17);
+ const g={world:w,player:p,abilities:{},weaponSlots:[],removeFriendlyCompanion(){},audio:{hit(){},interact(){}},spawnEffect(){}};
+ resetFrozenCore(g);assert.equal(g.frozenCore.campaignComplete,false);assert.equal(frozenCoreAction(g),true);assert.equal(g.frozenCore.endingActive,false);
+ const s=g.frozenCore;Object.assign(s,{saw:true,battery:true,breached:true,recruited:true,flame:true,finished:true,reinforcedArms:true});assert.equal(frozenCoreAction(g),true);assert.equal(s.endingActive,false);
+ s.sacrifices.find(g=>g.config.id==='last-connection-pressure').released=true;
+ assert.equal(frozenCoreAction(g),true);assert.equal(s.endingActive,false);
+ s.sacrifices.find(g=>g.config.id==='machine-intake').released=true;
+ assert.equal(frozenCoreAction(g),true);assert.equal(s.endingActive,true);assert.equal(s.campaignComplete,false);
+ respawnFrozenCore(g);assert.equal(s.endingActive,false);assert.equal(s.campaignComplete,false);assert.equal(frozenCoreAction(g),true);
+ for(let i=0;i<481;i++)tickFrozenCore(g,1/60);
+ assert.equal(s.campaignComplete,true);assert.equal(s.endingActive,false);assert.match(g.objective,/Frozen Core complete/);assert.equal(s.subtitle.speaker,'CAMPAIGN COMPLETE');
+ respawnFrozenCore(g);assert.equal(s.campaignComplete,true);
+ resetFrozenCore(g);assert.equal(g.frozenCore.campaignComplete,false);
+});

@@ -1,0 +1,1366 @@
+{
+  "zygomaticProjection": {
+    "center": [
+      0.047,
+      1.55,
+      0.125
+    ],
+    "supportRadii": [
+      0.022,
+      0.019,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperCheekVolume": {
+    "center": [
+      0.043,
+      1.54,
+      0.12
+    ],
+    "supportRadii": [
+      0.026,
+      0.02,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerCheekVolume": {
+    "center": [
+      0.046,
+      1.518,
+      0.12
+    ],
+    "supportRadii": [
+      0.025,
+      0.022,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "mandibularAngle": {
+    "center": [
+      0.055,
+      1.49,
+      0.08
+    ],
+    "supportRadii": [
+      0.025,
+      0.022,
+      0.07
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "jawWidth": {
+    "center": [
+      0.045,
+      1.49,
+      0.1
+    ],
+    "supportRadii": [
+      0.04,
+      0.025,
+      0.08
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "chinWidth": {
+    "center": [
+      0.016,
+      1.468,
+      0.12
+    ],
+    "supportRadii": [
+      0.028,
+      0.018,
+      0.06
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "chinHeight": {
+    "center": [
+      0,
+      1.47,
+      0.12
+    ],
+    "supportRadii": [
+      0.035,
+      0.02,
+      0.06
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "chinProjection": {
+    "center": [
+      0,
+      1.47,
+      0.12
+    ],
+    "supportRadii": [
+      0.035,
+      0.02,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "templeDepth": {
+    "center": [
+      0.065,
+      1.6,
+      0.07
+    ],
+    "supportRadii": [
+      0.02,
+      0.03,
+      0.06
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "browRidge": {
+    "center": [
+      0.033,
+      1.585,
+      0.12
+    ],
+    "supportRadii": [
+      0.03,
+      0.014,
+      0.05
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "orbitalDepth": {
+    "center": [
+      0.032,
+      1.566,
+      0.11
+    ],
+    "supportRadii": [
+      0.027,
+      0.019,
+      0.05
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperEyelidCurvature": {
+    "center": [
+      0.032,
+      1.572,
+      0.12
+    ],
+    "supportRadii": [
+      0.02,
+      0.006,
+      0.04
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperEyelidHooding": {
+    "center": [
+      0.032,
+      1.578,
+      0.12
+    ],
+    "supportRadii": [
+      0.023,
+      0.009,
+      0.04
+    ],
+    "direction": [
+      0,
+      -1,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerEyelidCurvature": {
+    "center": [
+      0.032,
+      1.56,
+      0.12
+    ],
+    "supportRadii": [
+      0.02,
+      0.006,
+      0.04
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "innerCanthus": {
+    "center": [
+      0.013,
+      1.565,
+      0.12
+    ],
+    "supportRadii": [
+      0.017,
+      0.012,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "outerCanthus": {
+    "center": [
+      0.052,
+      1.566,
+      0.11
+    ],
+    "supportRadii": [
+      0.017,
+      0.012,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "nasalBridgeWidth": {
+    "center": [
+      0.008,
+      1.55,
+      0.14
+    ],
+    "supportRadii": [
+      0.012,
+      0.025,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "nasalBridgeProjection": {
+    "center": [
+      0,
+      1.55,
+      0.14
+    ],
+    "supportRadii": [
+      0.015,
+      0.026,
+      0.04
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "nasalTip": {
+    "center": [
+      0,
+      1.537,
+      0.155
+    ],
+    "supportRadii": [
+      0.015,
+      0.012,
+      0.035
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "nostrilOrientation": {
+    "center": [
+      0.012,
+      1.532,
+      0.14
+    ],
+    "supportRadii": [
+      0.008,
+      0.007,
+      0.03
+    ],
+    "direction": [
+      0,
+      -1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperLipVolume": {
+    "center": [
+      0,
+      1.512,
+      0.15
+    ],
+    "supportRadii": [
+      0.024,
+      0.008,
+      0.025
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerLipVolume": {
+    "center": [
+      0,
+      1.497,
+      0.145
+    ],
+    "supportRadii": [
+      0.024,
+      0.009,
+      0.025
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "mouthWidth": {
+    "center": [
+      0.022,
+      1.507,
+      0.14
+    ],
+    "supportRadii": [
+      0.012,
+      0.012,
+      0.04
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "cupidsBow": {
+    "center": [
+      0.006,
+      1.514,
+      0.15
+    ],
+    "supportRadii": [
+      0.006,
+      0.007,
+      0.03
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "philtrum": {
+    "center": [
+      0.004,
+      1.521,
+      0.14
+    ],
+    "supportRadii": [
+      0.005,
+      0.008,
+      0.035
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "mouthCorner": {
+    "center": [
+      0.023,
+      1.507,
+      0.14
+    ],
+    "supportRadii": [
+      0.009,
+      0.009,
+      0.035
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "clavicles": {
+    "center": [
+      0.1,
+      1.39,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "deltoids": {
+    "center": [
+      0.2,
+      1.34,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperRibCage": {
+    "center": [
+      0.11,
+      1.29,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerRibCage": {
+    "center": [
+      0.1,
+      1.18,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "chest": {
+    "center": [
+      0.07,
+      1.3,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "naturalWaist": {
+    "center": [
+      0.1,
+      1.07,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperPelvis": {
+    "center": [
+      0.13,
+      0.96,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.05,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerPelvis": {
+    "center": [
+      0.14,
+      0.86,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperThighs": {
+    "center": [
+      0.13,
+      0.72,
+      0.025
+    ],
+    "supportRadii": [
+      0.08,
+      0.1,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "knees": {
+    "center": [
+      0.14,
+      0.47,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.055,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "calves": {
+    "center": [
+      0.15,
+      0.31,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.08,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "ankles": {
+    "center": [
+      0.16,
+      0.11,
+      0.025
+    ],
+    "supportRadii": [
+      0.045,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "claviclesDepth": {
+    "center": [
+      0.1,
+      1.39,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "claviclesHeight": {
+    "center": [
+      0.1,
+      1.39,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "deltoidsDepth": {
+    "center": [
+      0.2,
+      1.34,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "deltoidsHeight": {
+    "center": [
+      0.2,
+      1.34,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperRibCageDepth": {
+    "center": [
+      0.11,
+      1.29,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperRibCageHeight": {
+    "center": [
+      0.11,
+      1.29,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerRibCageDepth": {
+    "center": [
+      0.1,
+      1.18,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerRibCageHeight": {
+    "center": [
+      0.1,
+      1.18,
+      0.025
+    ],
+    "supportRadii": [
+      0.09,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "chestDepth": {
+    "center": [
+      0.07,
+      1.3,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "chestHeight": {
+    "center": [
+      0.07,
+      1.3,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "naturalWaistDepth": {
+    "center": [
+      0.1,
+      1.07,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "naturalWaistHeight": {
+    "center": [
+      0.1,
+      1.07,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.07,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperPelvisDepth": {
+    "center": [
+      0.13,
+      0.96,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.05,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperPelvisHeight": {
+    "center": [
+      0.13,
+      0.96,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.05,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerPelvisDepth": {
+    "center": [
+      0.14,
+      0.86,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "lowerPelvisHeight": {
+    "center": [
+      0.14,
+      0.86,
+      0.025
+    ],
+    "supportRadii": [
+      0.07,
+      0.06,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperThighsDepth": {
+    "center": [
+      0.13,
+      0.72,
+      0.025
+    ],
+    "supportRadii": [
+      0.08,
+      0.1,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "upperThighsHeight": {
+    "center": [
+      0.13,
+      0.72,
+      0.025
+    ],
+    "supportRadii": [
+      0.08,
+      0.1,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "kneesDepth": {
+    "center": [
+      0.14,
+      0.47,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.055,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "kneesHeight": {
+    "center": [
+      0.14,
+      0.47,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.055,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "calvesDepth": {
+    "center": [
+      0.15,
+      0.31,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.08,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "calvesHeight": {
+    "center": [
+      0.15,
+      0.31,
+      0.025
+    ],
+    "supportRadii": [
+      0.06,
+      0.08,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "anklesDepth": {
+    "center": [
+      0.16,
+      0.11,
+      0.025
+    ],
+    "supportRadii": [
+      0.045,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      0,
+      1
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  },
+  "anklesHeight": {
+    "center": [
+      0.16,
+      0.11,
+      0.025
+    ],
+    "supportRadii": [
+      0.045,
+      0.04,
+      0.18
+    ],
+    "direction": [
+      0,
+      1,
+      0
+    ],
+    "rangeMetres": [
+      -0.008,
+      0.008
+    ],
+    "kernel": "C2 compact support; bilateral X symmetry; composed displacement bounded at 8 mm"
+  }
+}

@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {applyFabricRegions,validateFabric} from '../../src/ui/characterStudio/fabric-regions.js';
+import {fitSurfaceDetails} from '../../src/ui/characterStudio/surface-fitting.js';
+const mesh=name=>({name,material:'canvas',position:[0,0,0,1,0,0,0,1,0],index:[0,1,2],uv:[0,0,1,0,0,1],skinIndex:Array(12).fill(0),skinWeight:[1,0,0,0,1,0,0,0,1,0,0,0]});
+test('locked cloth copies source geometry, UVs and skinning without sharing mutable arrays',()=>{const source=mesh('jeans'),target=mesh('trousers');target.position[2]=.1;const d={meshes:[source,target]};applyFabricRegions(d,[{mesh:'trousers',sourceMesh:'jeans',regions:[]}]);for(const k of ['position','index','uv','skinIndex','skinWeight']){assert.deepEqual(target[k],source[k]);assert.notEqual(target[k],source[k]);}assert.equal(target.name,'trousers');assert.throws(()=>validateFabric([{mesh:'trousers',sourceMesh:'jeans',regions:[],crossSections:{}}]),/cannot be reshaped/);});
+test('outward garment contact resolves penetration without pulling loose cloth inward',()=>{const body=mesh('body'),cloth=mesh('shirt');cloth.position=[.2,.2,-.002,.3,.2,.02,.2,.3,.002];const d={meshes:[cloth],anatomy:body};fitSurfaceDetails(d,[{mesh:'shirt',target:'anatomy',onlyOutward:true,mode:'clearance',clearance:.005,radius:.05,maxMove:.04}]);assert.ok(Math.abs(cloth.position[2]-.005)<1e-9);assert.equal(cloth.position[5],.02);assert.ok(Math.abs(cloth.position[8]-.005)<1e-9);});
+
+test('neutral inspection clears contrapposto root rotation',async()=>{const T=await import('../../src/ui/characterStudio/vendor/three.module.js'),{neutralPose}=await import('../../src/ui/characterStudio/surface-diagnostics.js');const root=new T.Bone();root.name='root';root.rotation.z=.025;const c={bones:[root],byName:{root},rest:new Map([['root',new T.Vector3()]]),root};neutralPose(c,()=>{});assert.equal(root.quaternion.angleTo(new T.Quaternion()),0);});

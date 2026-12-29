@@ -1,3 +1,4 @@
+import {createRobotBreakdown,tickRobotBreakdown,drawRobotBreakdown} from './RobotBreakdownFX.js';
 export default class Effect {
   constructor(x, y, type, options = {}) {
     this.x = x;
@@ -6,6 +7,14 @@ export default class Effect {
     this.options = options || {};
     this.age = 0;
     this.life = 0.4;
+    if(type==='robot-breakdown'){this.life=1.8;this.breakdown=createRobotBreakdown(options.owner||{x,y},options.onBurst);tickRobotBreakdown(this.breakdown,0);}
+    if (['green-blood','metal-sparks'].includes(this.type)) {
+      const metal=this.type==='metal-sparks';this.life=metal?.38:.7;
+      this.fragments=Array.from({length:this.options.death?22:metal?10:7},()=>{
+        const angle=-Math.PI*.85+Math.random()*Math.PI*1.2,speed=(metal?100:55)+Math.random()*(metal?170:100);
+        return {x:0,y:0,vx:Math.cos(angle)*speed*(this.options.direction||1),vy:Math.sin(angle)*speed,size:metal?1:1.5+Math.random()*2.5};
+      });
+    }
     if (this.type === 'oil') {
       this.life = 0.6;
       this.drips = Array.from({ length: 5 }, () => ({
@@ -142,6 +151,9 @@ export default class Effect {
 
   update(dt) {
     this.age += dt;
+    if(this.breakdown)tickRobotBreakdown(this.breakdown,dt);
+    if(this.fragments)for(const p of this.fragments){p.vy+=360*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;}
+
     if (this.type === 'oil') {
       this.drips.forEach((drip) => {
         drip.vy += 240 * dt;
@@ -175,13 +187,17 @@ export default class Effect {
   }
 
   draw(ctx) {
+    if(this.breakdown){drawRobotBreakdown(ctx,this.breakdown);return;}
     const t = this.age / this.life;
     ctx.save();
     ctx.translate(this.x, this.y);
     ctx.globalAlpha = 1 - t;
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
-    if (this.type === 'dash') {
+    if(this.fragments){
+      const metal=this.type==='metal-sparks';ctx.strokeStyle=metal?'#ffd17a':'#64db3a';ctx.fillStyle='#64db3a';ctx.lineWidth=metal?1.5:2;
+      for(const p of this.fragments){ctx.beginPath();if(metal){ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-p.vx*.025,p.y-p.vy*.025);ctx.stroke();}else{ctx.ellipse(p.x,p.y,p.size,p.size*1.6,0,0,Math.PI*2);ctx.fill();}}
+    } else if (this.type === 'dash') {
       ctx.beginPath();
       ctx.moveTo(-16, -4);
       ctx.lineTo(16, 0);
@@ -561,4 +577,14 @@ export default class Effect {
     }
     ctx.restore();
   }
+}
+
+// One attached ribbon follows the live firing path. Emitted flame particles
+// remain independent, and the ribbon expires normally when firing stops.
+export function updatePlayerFlameStream(effects,x,y,path,dt=0){
+  let stream=effects.find(effect=>effect.playerFlameStream&&effect.alive);
+  if(!stream){stream=new Effect(x,y,'flamethrower-stream',{path,width:16,coreWidth:7});stream.playerFlameStream=true;effects.push(stream);}
+  stream.x=x;stream.y=y;stream.path=path;stream.age=0;
+  stream.flicker+=Math.max(0,Number(dt)||0)*18;
+  return stream;
 }

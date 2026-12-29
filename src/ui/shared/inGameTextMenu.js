@@ -19,13 +19,19 @@ export function drawInGameTextMenu(ctx, {
   rows = [],
   selectedIndex = 0,
   footer = '',
-  objective = ''
+  objective = '',
+  compact = false
 } = {}) {
   const width = Math.max(1, finite(bounds.w, REFERENCE_WIDTH));
   const height = Math.max(1, finite(bounds.h, REFERENCE_HEIGHT));
-  const scale = Math.max(0.001, Math.min(1, width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT));
-  const contentWidth = REFERENCE_WIDTH * scale;
-  const contentHeight = REFERENCE_HEIGHT * scale;
+  const small = compact && height < 360;
+  const referenceWidth = small ? width : REFERENCE_WIDTH, referenceHeight = small ? height : REFERENCE_HEIGHT;
+  const titleY = small ? 22 : TITLE_Y, rowStartY = small ? 48 : ROW_START_Y;
+  const rowWidth = small ? Math.min(320, width - 24) : ROW_WIDTH, inset = small ? 10 : ROW_TEXT_INSET;
+  const footerBottom = small ? 9 : FOOTER_BOTTOM, textSize = small ? (height < 240 ? 11 : 14) : 16;
+  const scale = small ? 1 : Math.max(0.001, Math.min(1, width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT));
+  const contentWidth = referenceWidth * scale;
+  const contentHeight = referenceHeight * scale;
   const originX = finite(bounds.x) + (width - contentWidth) * 0.5;
   const originY = finite(bounds.y) + (height - contentHeight) * 0.5;
   const contentBounds = { x: originX, y: originY, w: contentWidth, h: contentHeight };
@@ -36,26 +42,26 @@ export function drawInGameTextMenu(ctx, {
   ));
 
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.7)';
+  ctx.fillStyle = small ? 'rgba(0,0,0,0.92)' : 'rgba(0,0,0,0.7)';
   ctx.fillRect(finite(bounds.x), finite(bounds.y), width, height);
   ctx.fillStyle = '#fff';
-  ctx.font = `${22 * scale}px Courier New`;
+  ctx.font = `${(small ? 13 : 22) * scale}px Courier New`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.fillText(String(title || 'Paused'), originX + contentWidth / 2, originY + TITLE_Y * scale);
+  ctx.fillText(String(title || 'Paused'), originX + contentWidth / 2, originY + titleY * scale);
 
   const rowBounds = [];
   // Keep extended Settings/Debug menus above the footer, with non-overlapping hit areas.
-  const rowGap = Math.min(ROW_GAP, (REFERENCE_HEIGHT - FOOTER_BOTTOM - 30 - ROW_START_Y) / Math.max(1, safeRows.length - 1));
+  const rowGap = Math.min(small ? 30 : ROW_GAP, (referenceHeight - footerBottom - (small ? 22 : 30) - rowStartY) / Math.max(1, safeRows.length - 1));
   const rowHeight = Math.min(ROW_HEIGHT, rowGap - 4);
-  ctx.font = `${16 * scale}px Courier New`;
+  ctx.font = `${textSize * scale}px Courier New`;
   ctx.textAlign = 'left';
   safeRows.forEach((row, index) => {
-    const textY = originY + (ROW_START_Y + index * rowGap) * scale;
+    const textY = originY + (rowStartY + index * rowGap) * scale;
     const itemBounds = {
-      x: originX + (REFERENCE_WIDTH / 2 - ROW_WIDTH / 2) * scale,
+      x: originX + (referenceWidth / 2 - rowWidth / 2) * scale,
       y: textY - (rowHeight - 8) * scale,
-      w: ROW_WIDTH * scale,
+      w: rowWidth * scale,
       h: rowHeight * scale,
       id: row?.id
     };
@@ -67,10 +73,10 @@ export function drawInGameTextMenu(ctx, {
       ctx.strokeRect(itemBounds.x, itemBounds.y, itemBounds.w, itemBounds.h);
     }
     ctx.fillStyle = '#fff';
-    ctx.font = `${16 * scale}px Courier New`;
+    ctx.font = `${textSize * scale}px Courier New`;
     ctx.textAlign = 'left';
     const prefix = index === activeIndex ? '> ' : '  ';
-    ctx.fillText(`${prefix}${String(row?.label || '')}`, itemBounds.x + ROW_TEXT_INSET * scale, textY, (ROW_WIDTH - ROW_TEXT_INSET - 12) * scale);
+    ctx.fillText(`${prefix}${String(row?.label || '')}`, itemBounds.x + inset * scale, textY, (rowWidth - inset - 12) * scale);
     if (row?.value) {
       ctx.textAlign = 'right';
       ctx.fillText(`< ${String(row.value)} >`, itemBounds.x + itemBounds.w - 16 * scale, textY);
@@ -79,7 +85,7 @@ export function drawInGameTextMenu(ctx, {
 
   if (objective) {
     ctx.fillStyle = '#fff';
-    ctx.font = `${16 * scale}px Courier New`;
+    ctx.font = `${textSize * scale}px Courier New`;
     ctx.textAlign = 'center';
     ctx.fillText(
       `Objective: ${objective}`,
@@ -89,12 +95,13 @@ export function drawInGameTextMenu(ctx, {
   }
   if (footer) {
     ctx.fillStyle = 'rgba(255,255,255,0.8)';
-    ctx.font = `${16 * scale}px Courier New`;
+    ctx.font = `${textSize * scale}px Courier New`;
     ctx.textAlign = 'center';
     ctx.fillText(
       String(footer),
       originX + contentWidth / 2,
-      originY + contentHeight - FOOTER_BOTTOM * scale
+      originY + contentHeight - footerBottom * scale,
+      contentWidth - 12 * scale
     );
   }
   ctx.restore();

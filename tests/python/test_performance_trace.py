@@ -13,6 +13,13 @@ class TraceTests(unittest.TestCase):
         self.assertEqual((child['ts'], child['dur']), (3000, 3000))
         self.assertEqual(result['traceEvents'][-1]['args']['aiCars'], 12)
         self.assertEqual(result['droppedSpans'], 2)
+    def test_menu_capture_uses_same_trace_format_with_menu_context(self):
+        report = {'metadata': {'kind': 'menu'}, 'trace': {'names': ['cinematic.animation'], 'spans': [[0, 1, 2, 2, 0, 0]]}, 'frames': [{'atMs': 1, 'context': {'screen': 'saves-start', 'native3D': True}}]}
+        result = convert(report)
+        self.assertEqual(result['traceEvents'][0]['args']['name'], 'Menu main thread (instrumented)')
+        self.assertEqual(result['traceEvents'][1]['name'], 'cinematic.animation')
+        self.assertEqual(result['traceEvents'][-1]['args']['screen'], 'saves-start')
+
     def test_no_invented_spans(self):
         result = convert({'phases': {'physics': {'totalSelfMs': 25}}})
         self.assertFalse(any(e['ph'] == 'X' for e in result['traceEvents']))

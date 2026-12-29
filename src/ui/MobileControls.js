@@ -147,6 +147,10 @@ export default class MobileControls {
     return this.enabled && DEFAULT_STATE_LIST.includes(state);
   }
 
+  isActionHeld(action) {
+    return Boolean(this.buttonStates.get(action)) || [...this.pointerButtonMap.values()].includes(action) || (action === 'attack' && this.attackHold.id !== null);
+  }
+
   getVisibleButtons(state) {
     const visible = [...this.buttons];
     if (state === 'shop') {
@@ -175,20 +179,6 @@ export default class MobileControls {
       }
     }
 
-    const dx = payload.x - this.joystick.center.x;
-    const dy = payload.y - this.joystick.center.y;
-    if (Math.hypot(dx, dy) <= this.joystick.radius * 1.2) {
-      this.joystick.active = true;
-      this.joystick.id = id;
-      this.updateJoystick(payload.x, payload.y);
-      return true;
-    }
-
-    if (this.isInsideCircle(payload.x, payload.y, this.attackPad)) {
-      this.beginAttackHold(id, now);
-      return true;
-    }
-
     const buttons = this.getVisibleButtons(state);
     for (const button of buttons) {
       if (button.id === 'attack') continue;
@@ -205,6 +195,23 @@ export default class MobileControls {
         this.pointerButtonMap.set(id, button.action);
         return true;
       }
+    }
+
+    if (this.isInsideCircle(payload.x, payload.y, this.attackPad)) {
+      this.beginAttackHold(id, now);
+      return true;
+    }
+
+    // Visible controls take priority over the expanded thumbstick hit area.
+    const dx = payload.x - this.joystick.center.x;
+    const dy = payload.y - this.joystick.center.y;
+    if (Math.hypot(dx, dy) <= this.joystick.radius * 1.2) {
+      // A second finger must not steal movement from the original pointer.
+      if (this.joystick.active && this.joystick.id !== id) return true;
+      this.joystick.active = true;
+      this.joystick.id = id;
+      this.updateJoystick(payload.x, payload.y);
+      return true;
     }
 
     this.gesturePointers.set(id, {
@@ -271,7 +278,7 @@ export default class MobileControls {
       this.multiTouch.ids.delete(id);
       if (this.multiTouch.ids.size === 0) {
         const duration = now - this.multiTouch.startTime;
-        if (duration <= MULTI_TAP_WINDOW) {
+        if (state !== 'playing' && duration <= MULTI_TAP_WINDOW) {
           if (this.multiTouch.count >= 3) {
             this.pulseAction('pause');
           } else if (this.multiTouch.count === 2) {
@@ -325,15 +332,13 @@ export default class MobileControls {
       if (!this.attackHold.registered) {
         this.pulseAction('attack');
       }
-      const forward = this.joystick.dx * this.facing > 0.2 || this.lastMoveDir === this.facing;
-      if (forward && this.flameToggleEnabled) {
-        this.pulseAction('flame');
-      }
+
     }
     this.attackHold.id = null;
   }
 
   handleSwipeGesture(gesture, endX, endY, now, state) {
+    if(state==='playing')return; // Gameplay uses direction + G/R, no hidden swipe attacks.
     const dx = endX - gesture.startX;
     const dy = endY - gesture.startY;
     const dist = Math.hypot(dx, dy);

@@ -12,6 +12,7 @@ import {
   mapPitchToDrumRow
 } from '../audio/gm.js';
 import { buildMidiBytes, buildMultiTrackMidiBytes, parseMidi } from '../midi/midiParser.js';
+import { renderOfflineMidi } from '../midi/renderOfflineMidi.js';
 import { buildZipFromStems, loadZipSongFromBytes } from '../songs/songLoader.js';
 import { getGmSustainProfile } from '../game/Audio.js';
 import { openProjectBrowser } from './ProjectBrowserModal.js';
@@ -2285,7 +2286,9 @@ export default class MidiComposer {
       }
       const bankMSB = track.bankMSB ?? DEFAULT_BANK_MSB;
       const bankLSB = track.bankLSB ?? DEFAULT_BANK_LSB;
-      if (!Number.isInteger(bankMSB) || bankMSB < 0 || bankMSB > 127) {
+      // 128 is our SoundFont percussion bank, not a MIDI CC bank byte.
+      const maxBankMSB = drumTrack ? DRUM_BANK_MSB : 127;
+      if (!Number.isInteger(bankMSB) || bankMSB < 0 || bankMSB > maxBankMSB) {
         return { valid: false, error: `Track "${track.name || track.id}" has invalid bank MSB.` };
       }
       if (!Number.isInteger(bankLSB) || bankLSB < 0 || bankLSB > 127) {
@@ -2459,7 +2462,7 @@ export default class MidiComposer {
     const resolvedProgram = clamp(Number.isInteger(track.program) ? track.program : legacyProgram, 0, 127);
     const bankMSB = clamp(Number.isInteger(track.bankMSB)
       ? (drumTrack && track.bankMSB === DEFAULT_BANK_MSB ? DRUM_BANK_MSB : track.bankMSB)
-      : drumTrack ? DRUM_BANK_MSB : DEFAULT_BANK_MSB, 0, 127);
+      : drumTrack ? DRUM_BANK_MSB : DEFAULT_BANK_MSB, 0, drumTrack ? DRUM_BANK_MSB : 127);
     const bankLSB = clamp(Number.isInteger(track.bankLSB)
       ? track.bankLSB
       : drumTrack ? DRUM_BANK_LSB : DEFAULT_BANK_LSB, 0, 127);
@@ -11547,6 +11550,7 @@ export default class MidiComposer {
 
   cloneAudioBufferToContext(ctx, sourceBuffer) {
     if (!sourceBuffer) return null;
+    if (sourceBuffer.sampleRate === ctx.sampleRate) return sourceBuffer;
     if (!this.wavCloneCache) this.wavCloneCache = new WeakMap();
     let ctxCache = this.wavCloneCache.get(ctx);
     if (!ctxCache) {
@@ -11625,8 +11629,9 @@ export default class MidiComposer {
     } else {
       gain.connect(dryDestination);
     }
+    let reverbSend = null;
     if (reverbDestination) {
-      const reverbSend = ctx.createGain();
+      reverbSend = ctx.createGain();
       reverbSend.gain.value = 0.2;
       gain.connect(reverbSend);
       reverbSend.connect(reverbDestination);
@@ -11678,7 +11683,15 @@ export default class MidiComposer {
       gain.gain.exponentialRampToValueAtTime(0.0001, sustainUntil + release);
     }
     source.start(when);
-    source.stop(sustainUntil + release + 0.08);
+    const stopTime = sustainUntil + release + 0.08;
+    source.stop(stopTime);
+    // Plain voices have no local echo/reverb tails. Disconnect them at the next
+    // offline checkpoint; the shared reverb remains connected and keeps ringing.
+    if (!pedals.some(pedal => pedal && pedal.enabled !== false)) {
+      return { endTime: stopTime + 0.1, dispose: () => {
+        for (const node of [source, filter, gain, panNode, reverbSend]) node?.disconnect();
+      } };
+    }
   }
 
   buildWavRenderEvents(options = {}) {
@@ -11711,7 +11724,7 @@ export default class MidiComposer {
         const pedals = this.getPlaybackPedalsForTrack(track);
         const baseEvent = {
           startSec: (startTick - renderStartTick) / ticksPerSecond,
-          durationSec: Math.max(1, durationTicks) / this.ticksPerBeat,
+          durationSec: Math.max(1, durationTicks) / ticksPerSecond,
           pitch,
           volume: clamp((note.velocity ?? 0.8) * mix.volume, 0, 1),
           pan: clamp(mix.pan + clamp(track?._pedalPanOffset ?? 0, -1, 1), -1, 1),
@@ -12034,11 +12047,11 @@ export default class MidiComposer {
       } else {
         outputGain.connect(ctx.destination);
       }
-      events.forEach((event) => this.scheduleWavNote(ctx, { dry: master, reverb }, event));
       progress.update(60, 'Rendering audio...');
-      const renderPulse = window.setInterval(() => progress?.update(88, 'Rendering audio...'), 300);
-      const rendered = await ctx.startRendering();
-      window.clearInterval(renderPulse);
+      const rendered = await renderOfflineMidi(ctx, events,
+        event => this.scheduleWavNote(ctx, { dry: master, reverb }, event),
+        fraction => progress.update(60 + fraction * 30,
+          `Rendering audio... ${Math.round(fraction * 100)}%`));
       progress.update(92, 'Encoding WAV...');
       const filename = this.getTimestampedExportFilename('wav');
       const exportBuffer = loopRender.useFastLoop

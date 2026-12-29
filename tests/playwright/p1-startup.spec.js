@@ -5,7 +5,7 @@ for (const mobile of [false, true]) test(`${mobile ? 'portrait touch' : 'desktop
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = [];
   page.on('pageerror', error => {errors.push(error.stack || error.message);console.log('PAGE_ERROR',error.stack||error.message);});
-  page.on('console', message => { if (message.type() === 'error') console.log('BROWSER', message.text()); });
+  page.on('console', message => { if (['error','warning'].includes(message.type())) console.log('BROWSER',message.type(),message.text()); });
   await page.addInitScript(mobile => Object.defineProperty(navigator, 'userAgentData', { configurable: true, value: { mobile } }), mobile);
   // This test exercises race startup, not the optional fullscreen permission prompt.
   await page.goto('/index.html?hideFullscreenForTesting');
@@ -25,6 +25,57 @@ for (const mobile of [false, true]) test(`${mobile ? 'portrait touch' : 'desktop
     };
     const messages = [];
     const editor=game.raceEditor,finish=editor.finishRaceLoadingFrame.bind(editor);
+    // Report actual runtime objects and worker handoffs; lastDiagnostics can
+    // still describe the original travel pass after a local fallback starts.
+    const snapshot=()=>{
+      const p=editor.racePlaytestPreparation,s=editor.playtestSession,w=editor.raceLoadingWarmup;
+      return {state:game.state,status:editor.status,diagnostics:game.raceRuntimePreparation?.lastDiagnostics,
+        preparation:p?{id:p.id,phase:p.workerPhase,progress:p.progress,worker:!!p.worker,
+          deferredWorker:!!p.deferredArtWorker,bake:!!p.worldBake,elapsed:editor.getNowMs()-p.startedAtMs}:null,
+        session:s?{running:s.running,preparing:s.preparing,bake:!!s.worldBake,
+          pending:s.startupFramePending,phase:s.startupPhase,deferredWorker:!!s.deferredArtWorker,
+          intro:s.raceIntro?.active,elapsed:s.elapsedMs,countdown:s.countdownRemainingMs}:null,
+        loading:{ready:editor.raceLoadingPresentation?.ready,entry:!!editor.raceLoadingEntry,
+          fade:editor.raceLoadingEntry?.fade?.active,frames:w?.frames,surface:w?.surfacePrepared,
+          surfaceError:w?.surfacePreparationError,exit:!!w?.exit}};
+    };
+    const trace=(name,extra={})=>console.warn('P1_HANDOFF',JSON.stringify({name,...extra,...snapshot()}));
+    const loadTravel=editor.loadRaceTravelDocument.bind(editor);
+    editor.loadRaceTravelDocument=async(...args)=>{
+      trace('travel-worker-start');
+      try{
+        const r=await loadTravel(...args);
+        trace('travel-worker-return',{resultRace:!!r?.race,resultBake:!!r?.bake,artCount:r?.artAssets?.length});
+        return r;
+      }catch(error){
+        trace('travel-worker-error',{error:String(error?.message||error),
+          stage:error?.racePreparationStage,progress:error?.racePreparationProgress});
+        throw error;
+      }
+    };
+    const start=editor.startPlaytest.bind(editor);
+    editor.startPlaytest=(...args)=>{
+      trace('start-playtest-enter',{preparedWorldBake:!!args[1]?.preparedWorldBake});
+      const result=start(...args);trace('start-playtest-return',{returnedFalse:result===false});
+      return result;
+    };
+    const prep=editor.startRacePlaytestPreparation.bind(editor);
+    editor.startRacePlaytestPreparation=(...args)=>{
+      trace('second-preparation-start');return prep(...args);
+    };
+    const presented=editor.markRaceStartupFrameRendered.bind(editor);
+    editor.markRaceStartupFrameRendered=(...args)=>{
+      const completed=presented(...args);if(completed)trace('first-frame-rendered');return completed;
+    };
+    let last='';
+    const heartbeat=setInterval(()=>{
+      const state=snapshot();
+      const signature=JSON.stringify([state.status,state.preparation?.id,state.preparation?.phase,
+        Math.floor((state.preparation?.progress||0)*10),state.session?.phase,state.session?.pending,
+        state.loading.ready,state.loading.surface,state.loading.exit]);
+      if(signature!==last){last=signature;trace('progress');}
+      if(state.session?.running&&!state.session?.pending)clearInterval(heartbeat);
+    },1000);
     editor.finishRaceLoadingFrame=(...args)=>{
       if(editor.raceLoadingWarmup)window.__loadingWarmup={frames:editor.raceLoadingWarmup.frames,elapsed:editor.getNowMs()-editor.raceLoadingWarmup.started};
       return finish(...args);
@@ -34,7 +85,7 @@ for (const mobile of [false, true]) test(`${mobile ? 'portrait touch' : 'desktop
     const started = await game.startRaceTravel({ raceName: 'p1', carSelection: 'specific', carRef: 'RTG-001' });
     return { started, messages, status: game.raceEditor.status,
       diagnostics: game.raceRuntimePreparation?.lastDiagnostics,
-      phase: game.raceEditor.racePlaytestPreparation?.phase };
+      phase: game.raceEditor.racePlaytestPreparation?.phase, runtime:snapshot() };
   });
   console.log('P1_START', JSON.stringify(result));
   expect(result.started, JSON.stringify(result)).toBe(true);

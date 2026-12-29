@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "id": "rowan",
+  "name": "Rowan",
+  "modelURL": "./characters/rowan/character.json",
+  "profile": {
+    "height": 1.68,
+    "anatomy": {
+      "shoulders": 1.04,
+      "waist": 1.06,
+      "hips": 1.01,
+      "upperArm": 1.05,
+      "thigh": 1.02,
+      "knee": 1,
+      "calf": 1.02,
+      "neck": 1.02,
+      "chestDepth": 0.94,
+      "legLength": 1
+    },
+    "face": {
+      "jawReduction": 0,
+      "chinReduction": 0,
+      "cheekProjection": 0,
+      "lowerCheekReduction": 0,
+      "noseTipInset": 0,
+      "noseTipDrop": 0,
+      "lipProjection": 0,
+      "mouthCornerLift": 0
+    },
+    "morphs": {
+      "caucasian-female-young": 0.65,
+      "chin-width-decr": 0.04,
+      "nose-width2-decr": 0.04,
+      "head-oval": 0.03,
+      "mouth-angles-up": 0.05
+    },
+    "hair": {
+      "partOffset": 0.022,
+      "length": 0.175,
+      "primaryLocks": 48,
+      "secondaryLocks": 64,
+      "flyaways": 38,
+      "seed": 4129,
+      "strandDensity": 60,
+      "color": "#59362f",
+      "alphaCoverage": 0.95,
+      "gravity": 0.004,
+      "twistVariation": 0.35,
+      "rootColor": "#291d20",
+      "tipColor": "#70483d",
+      "guideAsset": "dist/hairstyles/cropped-layers.json"
+    },
+    "localMorphs": {
+      "chinProjection": 0.003,
+      "nasalBridgeProjection": 0.003,
+      "mouthWidth": 0.004,
+      "zygomaticProjection": -0.001
+    },
+    "sculpts": [],
+    "brows": {
+      "arch": 0.0038,
+      "archPosition": 0.6,
+      "innerHeight": 1.584,
+      "tailDrop": 0.003,
+      "thickness": 0.0065,
+      "taper": 0.72,
+      "innerSoftness": 0.12,
+      "hairDirection": 0.85
+    },
+    "garmentFit": {
+      "clearance": 0.0035,
+      "stiffness": 0.65,
+      "maxStretch": 1.12,
+      "iterations": 12
+    }
+  },
+  "appearance": {
+    "oralPigment": 0.85,
+    "pigmentation": 0.1,
+    "noseRedness": 0.12,
+    "browPigmentation": 0.15,
+    "pores": 0.7,
+    "skinRoughness": 0.58,
+    "eyeshadow": 0.04,
+    "eyeliner": 0.2,
+    "underEye": 0.16,
+    "lipPigment": 0.2,
+    "blush": 0.04,
+    "freckles": 0.12,
+    "weathering": 0.04,
+    "freckleDensity": 0.25,
+    "curves": {
+      "shadow": [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0.2
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "liner": [
+        [
+          0,
+          0
+        ],
+        [
+          0.4,
+          0.1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "lips": [
+        [
+          0,
+          0
+        ],
+        [
+          0.3,
+          0.18
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "blush": [
+        [
+          0,
+          0
+        ],
+        [
+          0.5,
+          0.3
+        ],
+        [
+          1,
+          1
+        ]
+      ]
+    }
+  },
+  "materialOverrides": {
+    "skin": {
+      "color": "#b8a58c"
+    },
+    "cotton": {
+      "color": "#416c79"
+    },
+    "eyes": {
+      "color": "#a5bad6"
+    },
+    "brows": {
+      "color": "#b7a994"
+    }
+  },
+  "outfit": "casual",
+  "wardrobe": [
+    "classic",
+    "casual"
+  ],
+  "localSculpts": [],
+  "notes": "Second adult feminine template character. Not a validated male or age model."
+}

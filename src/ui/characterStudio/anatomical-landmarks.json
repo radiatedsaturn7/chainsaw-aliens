@@ -1,0 +1,730 @@
+{
+  "eyeInner_R": {
+    "sourceVertex": 1155,
+    "position": [
+      -0.015937067287768412,
+      1.5649222663821174,
+      0.12261574692561189
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.009486349576052627,
+      0.9315013490369747,
+      0.07298556364619756
+    ]
+  },
+  "eyeOuter_R": {
+    "sourceVertex": 215,
+    "position": [
+      -0.055102716909583835,
+      1.5667577547098572,
+      0.11467093796174053
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.03279923625570467,
+      0.9325939016130103,
+      0.06825651069151223
+    ]
+  },
+  "lidUpper_R": {
+    "sourceVertex": 1055,
+    "position": [
+      -0.033085196243280136,
+      1.5704211382065683,
+      0.13196366114949779
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.019693569192428654,
+      0.9347744870277193,
+      0.0785497983032725
+    ]
+  },
+  "lidLower_R": {
+    "sourceVertex": 1120,
+    "position": [
+      -0.03371770910998546,
+      1.557774234827841,
+      0.12991080173587294
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.020070064946419917,
+      0.9272465683499054,
+      0.07732785817611484
+    ]
+  },
+  "browInner_R": {
+    "sourceVertex": 1152,
+    "position": [
+      -0.0192944404240165,
+      1.5750999396407006,
+      0.1255315964361086
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.011484785966676488,
+      0.9375594878813694,
+      0.07472118835482654
+    ]
+  },
+  "browArch_R": {
+    "sourceVertex": 1161,
+    "position": [
+      -0.03708252963332177,
+      1.579323539058406,
+      0.12062350305146932
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.022072934305548676,
+      0.9400735351538131,
+      0.07179970419730317
+    ]
+  },
+  "browOuter_R": {
+    "sourceVertex": 261,
+    "position": [
+      -0.05626153386844601,
+      1.5791876597482113,
+      0.11302511033290223
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.03348900825502739,
+      0.9399926546120305,
+      0.06727685138863228
+    ]
+  },
+  "nostril_R": {
+    "sourceVertex": 336,
+    "position": [
+      -0.014677826118565487,
+      1.5286522637832136,
+      0.14573488086948908
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.008736801261050885,
+      0.9099120617757224,
+      0.08674695289850541
+    ]
+  },
+  "mouthCorner_R": {
+    "sourceVertex": 368,
+    "position": [
+      -0.02144734947794809,
+      1.5072981150350362,
+      0.13725848683528483
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.012766279451159577,
+      0.8972012589494264,
+      0.08170148025909811
+    ]
+  },
+  "lipPeak_R": {
+    "sourceVertex": 355,
+    "position": [
+      -0.006309753553095395,
+      1.5133876454709139,
+      0.14872102226836714
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.0037558056863663068,
+      0.9008259794469726,
+      0.08852441801688521
+    ]
+  },
+  "cheekbone_R": {
+    "sourceVertex": 259,
+    "position": [
+      -0.055498238780242425,
+      1.5505857168823947,
+      0.12200136791962844
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.03303466594062049,
+      0.9229676886204731,
+      0.0726198618569217
+    ]
+  },
+  "jawAngle_R": {
+    "sourceVertex": 740,
+    "position": [
+      -0.04585723765003396,
+      1.4880068705121092,
+      0.07794001170500788
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.02729597479168688,
+      0.885718375304827,
+      0.046392864110123735
+    ]
+  },
+  "temple_R": {
+    "sourceVertex": 1011,
+    "position": [
+      -0.06709667090489856,
+      1.6152981381538405,
+      0.06929279722923022
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.039938494586249144,
+      0.9614869869963336,
+      0.04124571263644656
+    ]
+  },
+  "hairline_R": {
+    "sourceVertex": 976,
+    "position": [
+      -0.05165063701085167,
+      1.635314198210984,
+      0.10367775308005198
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.030744426792173617,
+      0.973401308458919,
+      0.061712948261935706
+    ]
+  },
+  "clavicle_R": {
+    "sourceVertex": 3752,
+    "position": [
+      -0.07842775402484863,
+      1.3788364395226802,
+      0.05597654151605959
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.046683186919552755,
+      0.8207359759063573,
+      0.03331936995003547
+    ]
+  },
+  "shoulder_R": {
+    "sourceVertex": 1355,
+    "position": [
+      -0.20519059014567415,
+      1.3556607653655792,
+      0.024267594509939573
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.12213725603909176,
+      0.8069409317652257,
+      0.014444996732106889
+    ]
+  },
+  "ribCage_R": {
+    "sourceVertex": 3938,
+    "position": [
+      -0.13946251760842007,
+      1.2186998772725948,
+      0.024790398314093087
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.08301340333834528,
+      0.7254165936146397,
+      0.014756189472674456
+    ]
+  },
+  "waist_R": {
+    "sourceVertex": 4036,
+    "position": [
+      -0.11676269227397482,
+      1.0768683742026075,
+      0.025997572208691297
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.06950160254403263,
+      0.6409930798825045,
+      0.015474745362316248
+    ]
+  },
+  "pelvis_R": {
+    "sourceVertex": 4296,
+    "position": [
+      -0.17801279006164605,
+      0.8746722814618386,
+      0.03993473139172692
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.10595999408431313,
+      0.520638262774904,
+      0.0237706734474565
+    ]
+  },
+  "elbow_R": {
+    "sourceVertex": 3316,
+    "position": [
+      -0.26723581116362627,
+      1.1703861944118732,
+      0.024953403774447235
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.15906893521644422,
+      0.6966584490546864,
+      0.014853216532409069
+    ]
+  },
+  "wrist_R": {
+    "sourceVertex": 3863,
+    "position": [
+      -0.364573293043339,
+      1.0863680860585792,
+      0.06473305126652404
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.21700791252579704,
+      0.6466476702729638,
+      0.03853157813483574
+    ]
+  },
+  "knee_R": {
+    "sourceVertex": 4650,
+    "position": [
+      -0.14526090295453653,
+      0.45731128499131624,
+      0.09019226150769602
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.08646482318722414,
+      0.2722090982091168,
+      0.053685869945057155
+    ]
+  },
+  "ankle_R": {
+    "sourceVertex": 6330,
+    "position": [
+      -0.1528498661035323,
+      0.13034491773889337,
+      0.02751863481331699
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.09098206315686447,
+      0.0775862605588651,
+      0.016380139769831544
+    ]
+  },
+  "eyeInner_L": {
+    "sourceVertex": 7847,
+    "position": [
+      0.015937067287768412,
+      1.5649222663821174,
+      0.12261574692561189
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.009486349576052627,
+      0.9315013490369747,
+      0.07298556364619756
+    ]
+  },
+  "eyeOuter_L": {
+    "sourceVertex": 6990,
+    "position": [
+      0.055102716909583835,
+      1.5667577547098572,
+      0.11467093796174053
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.03279923625570467,
+      0.9325939016130103,
+      0.06825651069151223
+    ]
+  },
+  "lidUpper_L": {
+    "sourceVertex": 7747,
+    "position": [
+      0.033085196243280136,
+      1.5704211382065683,
+      0.13196366114949779
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.019693569192428654,
+      0.9347744870277193,
+      0.0785497983032725
+    ]
+  },
+  "lidLower_L": {
+    "sourceVertex": 7812,
+    "position": [
+      0.03371770910998546,
+      1.557774234827841,
+      0.12991080173587294
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.020070064946419917,
+      0.9272465683499054,
+      0.07732785817611484
+    ]
+  },
+  "browInner_L": {
+    "sourceVertex": 7844,
+    "position": [
+      0.0192944404240165,
+      1.5750999396407006,
+      0.1255315964361086
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.011484785966676488,
+      0.9375594878813694,
+      0.07472118835482654
+    ]
+  },
+  "browArch_L": {
+    "sourceVertex": 7853,
+    "position": [
+      0.03708252963332177,
+      1.579323539058406,
+      0.12062350305146932
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.022072934305548676,
+      0.9400735351538131,
+      0.07179970419730317
+    ]
+  },
+  "browOuter_L": {
+    "sourceVertex": 7030,
+    "position": [
+      0.05626153386844601,
+      1.5791876597482113,
+      0.11302511033290223
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.03348900825502739,
+      0.9399926546120305,
+      0.06727685138863228
+    ]
+  },
+  "nostril_L": {
+    "sourceVertex": 7098,
+    "position": [
+      0.014677826118565487,
+      1.5286529314025479,
+      0.14573494720100078
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.008736801261050885,
+      0.9099124591681833,
+      0.08674699238154808
+    ]
+  },
+  "mouthCorner_L": {
+    "sourceVertex": 7128,
+    "position": [
+      0.02143029850171012,
+      1.5076069427483867,
+      0.13717014996218033
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.012756130060541737,
+      0.8973850849692778,
+      0.0816488987870121
+    ]
+  },
+  "lipPeak_L": {
+    "sourceVertex": 7116,
+    "position": [
+      0.006305716276293223,
+      1.5135807088937152,
+      0.14874484408676153
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.003753402545412633,
+      0.900940898151021,
+      0.08853859767069139
+    ]
+  },
+  "cheekbone_L": {
+    "sourceVertex": 7028,
+    "position": [
+      0.055498238780242425,
+      1.5505857168823922,
+      0.12200136791962853
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.03303466594062049,
+      0.9229676886204716,
+      0.07261986185692175
+    ]
+  },
+  "jawAngle_L": {
+    "sourceVertex": 7460,
+    "position": [
+      0.04585723765003396,
+      1.488006873937604,
+      0.07794001170500788
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.02729597479168688,
+      0.885718377343812,
+      0.046392864110123735
+    ]
+  },
+  "temple_L": {
+    "sourceVertex": 7705,
+    "position": [
+      0.06709667090489856,
+      1.6152981381538405,
+      0.06929279722923022
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.039938494586249144,
+      0.9614869869963336,
+      0.04124571263644656
+    ]
+  },
+  "hairline_L": {
+    "sourceVertex": 7672,
+    "position": [
+      0.05165063701085167,
+      1.635314198210984,
+      0.10367775308005198
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.030744426792173617,
+      0.973401308458919,
+      0.061712948261935706
+    ]
+  },
+  "clavicle_L": {
+    "sourceVertex": 10419,
+    "position": [
+      0.07842775402484863,
+      1.3788364395226802,
+      0.05597654151605959
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.046683186919552755,
+      0.8207359759063573,
+      0.03331936995003547
+    ]
+  },
+  "shoulder_L": {
+    "sourceVertex": 8047,
+    "position": [
+      0.20519059014567415,
+      1.3556607653655792,
+      0.024267594509939573
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.12213725603909176,
+      0.8069409317652257,
+      0.014444996732106889
+    ]
+  },
+  "ribCage_L": {
+    "sourceVertex": 10602,
+    "position": [
+      0.13946251760842007,
+      1.2186998772725948,
+      0.024790398314093087
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.08301340333834528,
+      0.7254165936146397,
+      0.014756189472674456
+    ]
+  },
+  "waist_L": {
+    "sourceVertex": 10693,
+    "position": [
+      0.11676269227397482,
+      1.0768683742026075,
+      0.025997572208691297
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.06950160254403263,
+      0.6409930798825045,
+      0.015474745362316248
+    ]
+  },
+  "pelvis_L": {
+    "sourceVertex": 10926,
+    "position": [
+      0.17801279006164605,
+      0.8746722814618386,
+      0.03993473139172692
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.10595999408431313,
+      0.520638262774904,
+      0.0237706734474565
+    ]
+  },
+  "elbow_L": {
+    "sourceVertex": 9984,
+    "position": [
+      0.26723581116362627,
+      1.1703861944118732,
+      0.024953403774447235
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.15906893521644422,
+      0.6966584490546864,
+      0.014853216532409069
+    ]
+  },
+  "wrist_L": {
+    "sourceVertex": 10528,
+    "position": [
+      0.364573293043339,
+      1.0863680860585792,
+      0.06473305126652404
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.21700791252579704,
+      0.6466476702729638,
+      0.03853157813483574
+    ]
+  },
+  "knee_L": {
+    "sourceVertex": 11268,
+    "position": [
+      0.14526090295453653,
+      0.45731128499131624,
+      0.09019226150769602
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.08646482318722414,
+      0.2722090982091168,
+      0.053685869945057155
+    ]
+  },
+  "ankle_L": {
+    "sourceVertex": 12927,
+    "position": [
+      0.1528498661035323,
+      0.13034491773889337,
+      0.02751863481331699
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.09098206315686447,
+      0.0775862605588651,
+      0.016380139769831544
+    ]
+  },
+  "cranialTop": {
+    "sourceVertex": 881,
+    "position": [
+      0.0,
+      1.68,
+      0.045951184896065214
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.0,
+      1.0,
+      0.02735189577146739
+    ]
+  },
+  "nasalBridge": {
+    "sourceVertex": 122,
+    "position": [
+      -0.005621363856420176,
+      1.5639147333091765,
+      0.14611709038318382
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      -0.0033460499145358193,
+      0.930901626969748,
+      0.08697445856141894
+    ]
+  },
+  "nasalTip": {
+    "sourceVertex": 5134,
+    "position": [
+      0.0,
+      1.535305201508465,
+      0.16300969481536232
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.0,
+      0.9138721437550387,
+      0.09702958024723948
+    ]
+  },
+  "upperLip": {
+    "sourceVertex": 362,
+    "position": [
+      0.0,
+      1.5127362446584427,
+      0.14930280705513024
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.0,
+      0.9004382408681206,
+      0.08887071848519658
+    ]
+  },
+  "lowerLip": {
+    "sourceVertex": 496,
+    "position": [
+      0.0,
+      1.4969939610276075,
+      0.14721357970181254
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.0,
+      0.8910678339450046,
+      0.08762713077488841
+    ]
+  },
+  "chin": {
+    "sourceVertex": 732,
+    "position": [
+      0.0,
+      1.4615906926366395,
+      0.12637326782292344
+    ],
+    "review": "surface anchor; inspect overlay before geometry optimization",
+    "normalizedPosition": [
+      0.0,
+      0.8699944599027617,
+      0.07522218322793062
+    ]
+  }
+}

@@ -1,3 +1,5 @@
+import {prepareCinematicMenu} from '../cinematics/CinematicScenes.js';
+import {modelAssets} from '../model3d/ModelAssets.js';
 import {resolveMenuBackground} from './MenuDocument.js';
 import {menuElementVisible} from './MenuLayout.js';
 import {drawMenuScreen} from './MenuRenderer.js';
@@ -10,8 +12,12 @@ export function prepareMenuScreen(resources,document,screen,parameters,{bounds={
   if(!ctx?.fillRect||!ctx?.measureText)return null;
   canvas.width=Math.max(1,Math.ceil(bounds.w));canvas.height=Math.max(1,Math.ceil(bounds.h));
   return (async()=>{
+    await prepareCinematicMenu(document,screen);
+    // Optional save thumbnails load after reveal, without blocking the scene on
+    // vehicle files, exterior sheets, or thumbnail rendering.
+    const preparationScreen={...screen,elements:screen.elements.filter(e=>!(e.type==='car-preview'&&e.catalogThumbnail))};
     const resolved=resolveMenuBackground(document,screen,parameters);
-    const elements=screen.elements.filter(e=>menuElementVisible(e,screen.elements));
+    const elements=preparationScreen.elements.filter(e=>menuElementVisible(e,screen.elements));
     const refs=new Set([resolved.backgroundArt]);
     for(const e of elements){
       refs.add(e.artRef);refs.add(e.cursorArtRef);
@@ -20,6 +26,7 @@ export function prepareMenuScreen(resources,document,screen,parameters,{bounds={
     }
     const art=ref=>resources.request(`art:${ref}`,()=>resources.prepareArt(ref));
     const visualLoads=[...refs].filter(Boolean).map(art);
+    for(const e of elements)if(e.type==='model'&&e.model?.ref)visualLoads.push(modelAssets.prepare(e.model.ref));
     const carRefs=new Set(),liveCarRefs=new Set(),fullArtRefs=new Set();
     const screenCar=ref=>liveCarRefs.has(ref)
       ?resources.car(ref,{prepareExterior:fullArtRefs.has(ref)})
@@ -58,7 +65,7 @@ export function prepareMenuScreen(resources,document,screen,parameters,{bounds={
     const priorErrors=new Set(resources.errors.keys());
     for(let pass=0;isCurrent();pass++){
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      drawMenuScreen(ctx,{x:0,y:0,w:bounds.w,h:bounds.h},document,screen,parameters,{resources,time:0});
+      drawMenuScreen(ctx,{x:0,y:0,w:bounds.w,h:bounds.h},document,preparationScreen,parameters,{resources,time:0});
       const appearance=[...resources.appearance.fonts.values(),...resources.appearance.images.values()];
       const appearanceError=appearance.find(f=>f.error);if(appearanceError)throw appearanceError.error;
       const pending=[...resources.pending.values(),...appearance.filter(f=>!f.ready).map(f=>f.pending).filter(Boolean)];

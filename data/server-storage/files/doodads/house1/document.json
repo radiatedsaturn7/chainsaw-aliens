@@ -1,16 +1,37 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1794253339973,
+  "savedAt": 1796606535910,
   "selectedDoodadId": "house1",
   "doodad": {
     "id": "house1",
     "name": "house1",
     "artRef": "house1",
     "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
     "itemType": "scenery",
     "unlockTrackId": "",
-    "model": null,
+    "model": {
+      "ref": "house1-3d",
+      "clip": "",
+      "speed": 1,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        3.141592653589793,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ]
+    },
     "widthM": 13.5,
     "heightM": 8.9912109375,
     "groundOffsetM": 0.369140625,
@@ -20,13 +41,34 @@
     "defaultRule": {
       "minSpeedMph": 0,
       "behavior": "collide",
-      "speedDrainPercent": 90,
+      "speedDrainPercent": 45,
       "damage": {
-        "panels": 20,
-        "suspension": 10,
-        "engine": 6
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
       }
     },
-    "rules": []
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
   }
 }

@@ -1,11 +1,18 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1794360760115,
+  "savedAt": 1795566551577,
+  "selectedDoodadId": "campaign-expanded-unfinished-human-building",
   "doodad": {
     "id": "campaign-expanded-unfinished-human-building",
     "name": "expanded-unfinished-human-building",
     "artRef": "expanded-unfinished-human-building",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
     "widthM": 21.020527859237536,
     "heightM": 14,
     "groundOffsetM": 0,
@@ -13,14 +20,36 @@
     "hitboxHeightM": 12.6,
     "weightKg": 100000,
     "defaultRule": {
+      "minSpeedMph": 0,
       "behavior": "collide",
-      "speedDrainPercent": 90,
+      "speedDrainPercent": 45,
       "damage": {
-        "panels": 20,
-        "suspension": 8,
-        "engine": 4
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
       }
     },
-    "rules": []
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
   }
 }

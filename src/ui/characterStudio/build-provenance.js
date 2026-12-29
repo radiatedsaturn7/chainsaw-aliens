@@ -1,0 +1,8 @@
+// Visible provenance describes installed assets separately from editable, unsaved drafts.
+export async function showBuildProvenance({source,draft,loaded}={}){
+ const manifest=await fetch('./build-manifest.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('Build manifest unavailable');return r.json()});
+ let el=document.querySelector('#build-provenance');if(!el){el=document.createElement('details');el.id='build-provenance';el.style.cssText='position:relative;background:#171e20;color:#dce5d8;padding:10px;font:11px/1.5 monospace;overflow-wrap:anywhere;z-index:2';(document.querySelector('aside')||document.body).append(el);}
+ const summary=document.createElement('summary');summary.textContent='Build '+manifest.build+' · '+(draft?'editable draft':'installed model');el.replaceChildren(summary);
+ const text=document.createElement('pre');text.style.cssText='white-space:pre-wrap';const paths=[source,manifest.preset,manifest.mesh].filter((v,i,a)=>v&&a.indexOf(v)===i);text.textContent=paths.map(p=>{const k=p.replace(/^\.\//,'');return k+'\nSHA256 '+(manifest.assets[k]?.sha256||'external/local draft — not in installed manifest');}).join('\n\n')+(loaded?'\n\nActually loaded: '+loaded.url+'\nSHA256 '+loaded.sha256:'')+'\n\nGenerated '+manifest.generatedAt+'\nTexture hashes: build-manifest.json';el.append(text);
+ const a=document.createElement('a');a.href='./build-manifest.json';a.textContent='Complete asset hashes';el.append(a);const componentLink=document.createElement('a');componentLink.href='./benchmark/component-versions.json';componentLink.textContent=' · Component versions and dependencies';el.append(componentLink);window.assetProvenance={manifest,source,draft,loaded};return manifest;
+}

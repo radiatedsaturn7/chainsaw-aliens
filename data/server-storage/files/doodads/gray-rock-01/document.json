@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/42Ry07DMBBF/8XrpErivHdFCIFQBSoVLBALN54kVhw7spOWqsq/Mw4FJNiwnDt3zrzOxFYt9OwZjBVakTL0SCcUJyUxrAKfa80ZJx6x7AB8PaIhK2JKc0rjIs88cjGUZyJcUcX6gYlG+Y1hJ9/oqvODEMsV6wHTv1Rmxi3Uf3Vhb0BVWFAzacEjtYt2rag6BdZuSBmsKLpG6HenwXFtBQrMCUsnJRGzw+G7OzcQSr3mIEmpJik9chR8bJEQroIkDKKUFlGRhnmW5h5pQTTtuOBxs8boSfGHurawaJgX416/v1wIwSovKM2imMZBmCVFQr8ctz+cFMXjEt432DRBCoeaTXLcThLc2XqhngYAvhnapckeWnYQ2rhjaikFB3d957g2TKhHMLgr/mFBsZ41C2VgCqTFDjGaJ7Srz3fiVqAaodAUzbNHDHZF2+ub9/2qtRmv3KbWcf57nnmePwBF+sjxOwIAAA=="}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1794959145454,
+  "selectedDoodadId": "campaign-gray-rock-01",
+  "doodad": {
+    "id": "campaign-gray-rock-01",
+    "name": "gray-rock-01",
+    "artRef": "gray-rock-01",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 1.0510263929618768,
+    "heightM": 0.7,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 0.8933724340175953,
+    "hitboxHeightM": 0.63,
+    "weightKg": 150,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

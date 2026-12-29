@@ -1,0 +1,104 @@
+{
+  "status": "Sculpt import correction accepted and browser-verified; all lip appearance candidates rejected.",
+  "materialTrials": [
+    {
+      "name": "gloss",
+      "change": "lipRoughness .29 to .18",
+      "finding": "Effective sampled lip roughness decreases from approximately .35 to .27, but no clear reduction of dark mouth band.",
+      "decision": "not accepted"
+    },
+    {
+      "name": "pigment",
+      "change": "Warmer upper/lower colors on gloss trial",
+      "finding": "Small color change does not resolve anatomy/lighting mismatch.",
+      "decision": "not accepted"
+    }
+  ],
+  "geometryTrials": [
+    {
+      "name": "reduced-projection",
+      "change": "upperLipVolume 3 mm to 1.5 mm",
+      "decision": "not accepted",
+      "finding": "Insufficient visible improvement"
+    },
+    {
+      "name": "vermilion-roll",
+      "change": "Localized 1.5 mm downward/forward edge sculpt",
+      "decision": "not accepted",
+      "finding": "Changes central mouth edge but does not resolve overall lip appearance"
+    }
+  ],
+  "invalidTrials": [
+    "pose-baseline",
+    "pose-roll",
+    "pose-seal",
+    "pose-seal-more"
+  ],
+  "invalidReason": "Full sculpt array was appended alongside existing slider values by custom Apply, doubling control-backed fields. Excluded from visual decisions.",
+  "implementation": "separateSculptControls preserves existing sliders for custom-only edits and replaces explicit imported controls. Custom Apply refreshes slider UI and removes recognized controls from the custom field list.",
+  "rigFinding": "Existing oris05 and oris03_L/R bones influence the upper lip; no additional bones required for skeletal calibration.",
+  "rigTrials": [
+    {
+      "name": "pose-roll",
+      "decision": "rejected",
+      "reason": "Expands dark mouth band and changes the contour without clear likeness gain."
+    },
+    {
+      "name": "pose-seal",
+      "decision": "rejected",
+      "reason": "Adds central downward contour; no clear reference improvement."
+    },
+    {
+      "name": "pose-seal-more",
+      "decision": "rejected",
+      "reason": "Stronger central contour change, not accepted as natural rest shape."
+    },
+    {
+      "name": "inward-roll",
+      "decision": "rejected",
+      "reason": "Weakens upper-lip volume without resolving overall appearance."
+    },
+    {
+      "name": "drop-only",
+      "decision": "rejected",
+      "reason": "Dark band remains; insufficient improvement."
+    },
+    {
+      "name": "inward-seal",
+      "decision": "rejected",
+      "reason": "No clear reference improvement at portrait/dialogue distance."
+    }
+  ],
+  "baselineValidation": {
+    "correctedPoseBaselinePNGMatches": {
+      "dialogue": true,
+      "portrait": true,
+      "lips": true
+    },
+    "geometryImportHashes": {
+      "before": "0e51e061969b97b93bd80ccb3f633dda9611e4482a1244192690018622b968db",
+      "after": "0e51e061969b97b93bd80ccb3f633dda9611e4482a1244192690018622b968db"
+    },
+    "unitTests": 77,
+    "browserImports": [
+      {
+        "name": "full-list",
+        "before": "0e51e061969b97b93bd80ccb3f633dda9611e4482a1244192690018622b968db",
+        "after": "0e51e061969b97b93bd80ccb3f633dda9611e4482a1244192690018622b968db",
+        "presetUnchanged": true
+      },
+      {
+        "name": "custom-only",
+        "before": "0e51e061969b97b93bd80ccb3f633dda9611e4482a1244192690018622b968db",
+        "after": "0e51e061969b97b93bd80ccb3f633dda9611e4482a1244192690018622b968db",
+        "presetUnchanged": true
+      }
+    ]
+  },
+  "preserved": [
+    "Canonical preset unchanged",
+    "Existing 163-bone rig and animation definitions unchanged",
+    "No geometry or materials accepted from trials",
+    "Prior hair and shadow fixes retained"
+  ]
+}

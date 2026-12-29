@@ -1,3 +1,9 @@
+import {playCreatureCue,stopCreatureAttackCues} from '../audio/CreatureSound.js';
+import {playFireCrackle} from '../audio/FireCrackle.js';
+import {playFlamethrower} from '../audio/FlamethrowerSound.js';
+import {ZombieVoices} from '../audio/ZombieVoice.js';
+import {ChainsawSound} from '../audio/ChainsawSound.js';
+import {RoadMotionSound} from '../audio/RoadMotionSound.js';
 import { ThunderPreparation } from '../audio/ThunderPreparation.js';
 import {thunderProfile} from '../racing/Thunderstorm.js';
 import {DEFAULT_MUSIC_VOLUME, DEFAULT_MASTER_VOLUME} from '../audio/musicVolume.js';
@@ -223,8 +229,7 @@ export default class AudioSystem {
     this.ctx = null;
     this.master = null;
     this.volume = DEFAULT_MASTER_VOLUME;
-    this.revOsc = null;
-    this.revGain = null;
+    this.chainsawSound = null;
     this.revActive = false;
     this.midiBus = null;
     this.midiLimiter = null;
@@ -2756,10 +2761,32 @@ export default class AudioSystem {
     this.noise(0.08, 0.12);
   }
 
+  weaponSwitch(id) {
+    this.ensure();if(!this.ctx)return;
+    if(id==='chainsaw'){
+      const sound=new ChainsawSound(this.ctx,this.effectsBus||this.master),now=this.ctx.currentTime;
+      sound.engine.frequency.setValueAtTime(35,now);
+      sound.engine.frequency.linearRampToValueAtTime(65,now+.10);
+      sound.engine.frequency.linearRampToValueAtTime(40,now+.17);
+      sound.engine.frequency.exponentialRampToValueAtTime(135,now+.35);
+      sound.engine.frequency.linearRampToValueAtTime(85,now+.62);
+      sound.output.gain.setValueAtTime(.0001,now);
+      sound.output.gain.linearRampToValueAtTime(.24,now+.03);
+      sound.stop(now+.65);
+    }else if(id==='flamethrower'){
+      this.tone(1800,.018,'square');this.noise(.20,.14);
+    }else if(id==='ignitir'){
+      this.tone(520,.06,'triangle');this.tone(1040,.16,'sine');
+    }else this.noise(.06,.06);
+  }
+
+  fireCrackle(intensity) {
+    this.ensure();if(this.ctx)playFireCrackle(this.ctx,this.effectsBus||this.master,intensity);
+  }
+
   flamethrower() {
-    this.tone(80, 0.28, 'sawtooth');
-    this.tone(120, 0.22, 'triangle');
-    this.noise(0.2, 0.12);
+    this.ensure();if(!this.ctx)return;
+    playFlamethrower(this.ctx,this.effectsBus||this.master);
   }
 
   menu() {
@@ -2775,33 +2802,27 @@ export default class AudioSystem {
     });
   }
 
+  creatureCue(kind,cue,options={}) { return playCreatureCue(this,kind,cue,options); }
+  stopCreatureAttackCues(owner) { return stopCreatureAttackCues(this,owner); }
+
+  zombieMoan(options = {}) {
+    this.ensure();
+    this.zombieVoices ||= new ZombieVoices(this.ctx,this.effectsBus || this.master);
+    return this.zombieVoices.play(options);
+  }
+
   setRev(active, intensity = 0.4) {
-    if (active) {
-      this.ensure();
-    }
-    if (active && !this.revActive) {
-      this.revOsc = this.ctx.createOscillator();
-      this.revGain = this.ctx.createGain();
-      this.revOsc.type = 'sawtooth';
-      this.revOsc.frequency.value = 110;
-      this.revGain.gain.value = 0.0001;
-      this.revOsc.connect(this.revGain);
-      this.revGain.connect(this.effectsBus || this.master);
-      this.revOsc.start();
-    }
-    if (active) {
-      const now = this.ctx.currentTime;
-      this.revGain.gain.exponentialRampToValueAtTime(Math.max(0.12, intensity), now + 0.03);
-      this.revOsc.frequency.setTargetAtTime(110 + intensity * 320, now, 0.02);
-    }
-    if (!active && this.revActive && this.revGain) {
-      const now = this.ctx.currentTime;
-      this.revGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
-      this.revOsc.stop(now + 0.1);
-      this.revOsc = null;
-      this.revGain = null;
-    }
-    this.revActive = active;
+    if(!active){this.chainsawSound?.stop();this.chainsawSound=null;this.revActive=false;return;}
+    this.ensure();if(!this.ctx)return;
+    this.chainsawSound ||= new ChainsawSound(this.ctx,this.effectsBus||this.master);
+    this.chainsawSound.update(intensity);this.revActive=true;
+  }
+
+  setRoadMotion(active, options={}) {
+    if(!active){this.roadMotion?.stop();this.roadMotion=null;return;}
+    this.ensure();if(!this.ctx)return;
+    this.roadMotion ||= new RoadMotionSound(this.ctx,this.effectsBus||this.master);
+    this.roadMotion.update(options);
   }
 
   setVehicleSound(active, options={}) {

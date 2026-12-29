@@ -1,0 +1,15 @@
+import {connect,activeDesigner} from './browser.mjs';import {readFile,writeFile,mkdir} from 'node:fs/promises';
+const out='artifacts/reference-pose';await mkdir(out,{recursive:true});const config=JSON.parse(await readFile('artifacts/head-likeness/references/warm-alignment-fitted.json')),b=await connect(),p=await activeDesigner(b);
+const result=await p.evaluate(async config=>{
+ const d=designer,original=d.snapshot(),neutral=document.getElementById('neutral').checked,mode=document.getElementById('diagnostic').value,hideHair=document.getElementById('hide-hair').checked;
+ document.getElementById('neutral').checked=true;document.getElementById('diagnostic').value='final';d.applyDiagnostic();
+ const {referenceAnchors,measureReference,fitReferenceCamera}=await import('/src/ui/characterStudio/reference-comparison.js'),{poseReferenceAnchors}=await import('/src/ui/characterStudio/reference-pose.js');
+ const source=await(await fetch('/src/ui/characterStudio/assets/character.json')).json(),rest=referenceAnchors(d.runtime.characterData(),source.anatomy,config),posed=poseReferenceAnchors(rest,d.character,config);
+ const before=measureReference(rest,config.camera,config),after=measureReference(posed.positions,config.camera,config),fit=fitReferenceCamera(posed.positions,config);
+ d.lighting.apply({preset:'neutral',quality:'low'});const lights=d.scene.getObjectByName('Character lighting'),key=lights.children.find(l=>l.isDirectionalLight);key.position.set(-1,3.5,4);key.color.set('#ffe1b9');key.intensity=2.4;lights.children.find(l=>l.isHemisphereLight).intensity=.65;
+ const images={};for(const [name,camera]of [['existing-camera',config.camera],['posed-fit',fit]])for(const material of ['final','clay']){document.getElementById('diagnostic').value=material;document.getElementById('hide-hair').checked=material==='clay';document.getElementById('reference-config').value=JSON.stringify({...config,camera});images[name+(material==='clay'?'-clay':'')]=await d.referenceComparison(false);document.getElementById('reference-dialog').close();}
+ document.getElementById('reference-config').value=JSON.stringify(original.referenceFit);await d.referenceComparison(false);document.getElementById('reference-dialog').close();document.getElementById('neutral').checked=neutral;document.getElementById('diagnostic').value=mode;document.getElementById('hide-hair').checked=hideHair;d.applyDiagnostic();
+ return {before,after,fit,attachments:posed.attachments,restAnchors:rest,posedAnchors:posed.positions,images,snapshot:d.snapshot()};
+},config);
+for(const [name,r]of Object.entries(result.images))for(const type of ['model','overlay'])await writeFile(`${out}/${name}-${type}.png`,Buffer.from(r[type].split(',')[1],'base64'));
+delete result.images;const snapshot=result.snapshot;delete result.snapshot;await writeFile(out+'/audit.json',JSON.stringify(result,null,2));await writeFile(out+'/snapshot.json',JSON.stringify(snapshot,null,2));console.log({fit:result.fit,maxAttachmentDistance:Math.max(...Object.values(result.attachments).map(x=>x.restAttachmentDistance))});await b.close();

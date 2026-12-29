@@ -1,0 +1,1 @@
+import {connect,activeDesigner} from './browser.mjs';const b=await connect(),p=await activeDesigner(b);await p.evaluate(()=>{const d=designer;document.getElementById('diagnostic').value='final';d.applyDiagnostic();const m=d.character.mats.face||d.character.mats.skin;m.specularIntensity=.65;m.needsUpdate=true;});await b.close();

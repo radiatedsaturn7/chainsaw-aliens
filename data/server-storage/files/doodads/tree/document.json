@@ -1,12 +1,18 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1784676014379,
+  "savedAt": 1796606535891,
   "selectedDoodadId": "new-doodad",
   "doodad": {
     "id": "new-doodad",
     "name": "tree",
     "artRef": "tree",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
     "widthM": 15.3,
     "heightM": 13.7,
     "groundOffsetM": 2.5,
@@ -26,7 +32,7 @@
     "rules": [
       {
         "minSpeedMph": 30,
-        "behavior": "collide",
+        "behavior": "flatten",
         "speedDrainPercent": 18,
         "damage": {
           "panels": 2.5,
@@ -36,7 +42,7 @@
       },
       {
         "minSpeedMph": 120,
-        "behavior": "collide",
+        "behavior": "fly-off",
         "speedDrainPercent": 16,
         "damage": {
           "panels": 4.5,

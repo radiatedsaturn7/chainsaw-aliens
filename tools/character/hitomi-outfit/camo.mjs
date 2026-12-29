@@ -1,0 +1,4 @@
+import {chromium} from '/data/data/com.termux/files/home/ticklemonster/node_modules/playwright-core/index.mjs';
+import fs from 'node:fs';
+const b=await chromium.connectOverCDP('http://127.0.0.1:9232'),p=await b.newPage();
+try{const png=await p.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#141923';x.fillRect(0,0,512,512);let seed=91;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};for(let i=0;i<210;i++){const cx=rand()*512,cy=rand()*512;x.fillStyle=['#384b31','#77334e','#252c3a'][i%3];for(let j=0;j<5;j++){x.beginPath();x.arc(cx+(rand()-.5)*26,cy+(rand()-.5)*27,3+rand()*9,0,Math.PI*2);x.fill();}}return c.toDataURL().split(',')[1];});fs.writeFileSync('artifacts/cait-hitomi/camo.png',Buffer.from(png,'base64'));}finally{await p.close();await b.close();}

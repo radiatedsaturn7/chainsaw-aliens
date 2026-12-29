@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/42QQU/DMAyF/0vOadWtabf1NsQBCU2gIcEBcfAat4lokypJO6Sp/x1nUG6TuFn252e/d2G+VtjDKzqvrWHVirNPbSSrmIMaE2mtBMk48zCh3AcCNjuRiywvRZ5vOfsFqgvTcamGfgDdmsQbe05qO6FDmQzaYJLlJGOgR8JuTMGFIza352ctgzrQD0WarURZrjdFWey2a0FfK9StCnGYpRlnrbOjkU9N4zE2qaN0ONmvt0ViaTwsezvSv9aPLavygjYkNjB24Th2GA322rwMiPIwqKvgCRVM2rpo23adlhhzisS9A22e0dVoKDFRkBT00F5VBjDYeXpAEDwSbn6CLzlD05JVOp4W88yZo7sEvn/wv1j3LtxFXz4q/TONeZ6/AUZDau3mAQAA"}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1795457091196,
+  "selectedDoodadId": "campaign-snow-covered-pine-03",
+  "doodad": {
+    "id": "campaign-snow-covered-pine-03",
+    "name": "snow-covered-pine-03",
+    "artRef": "snow-covered-pine-03",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 15.014662756598241,
+    "heightM": 10,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 1,
+    "hitboxHeightM": 9,
+    "weightKg": 350,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

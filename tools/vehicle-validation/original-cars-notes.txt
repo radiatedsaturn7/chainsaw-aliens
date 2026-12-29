@@ -1,0 +1,68 @@
+Original car correction — 2026-11-19
+
+Final selected references after user clarification:
+CT-86: 1995 Toyota MR2 GT SW20 coupe, Japan 1993-1996 specification.
+Mid-engine/RWD, 245 PS (~242 mechanical hp), 304 Nm, 1260 kg, 5MT.
+BUSE-019: 2010 Clio III R.S. 200 Sport, front-engine/FWD, 6MT.
+Same-generation February 2011 UK brochure is the detailed reference: 147.5 kW
+(~198 hp), 215 Nm, 1240 kg. NOT Clio V6, Cup or later turbo/EDC.
+PZ-24: 2008 BMW M3 E92 coupe US 6MT: naturally aspirated 4.0 V8,
+414 hp, 295 lb-ft, 1680 kg, RWD. User explicitly specified 2008.
+RTG-001 is unchanged.
+
+Sources:
+Toyota's factory catalog, 1993-1996 GT:
+https://gazoo.com/catalog/maker/TOYOTA/MR2/198910/1002280/
+Output, torque, mass, dimensions, tires, tank, reverse and final drive, stock LSD.
+Supplier's standard SW20 turbo gear table (not its aftermarket replacement set):
+https://www.cusco.co.jp/en/pdf/Differential%20Final%20Gear%20Set%20Letter.pdf
+
+Renault UK manufacturer brochure (archived, February 2011):
+https://device.report/m/446bfaedbe52b133746a262a1e2918a6774b107691e64b17f12ed562a0b2fc8a
+Existing detailed research: assets/car-catalog/vervain-200-2011/research.json.
+Output, torque, axle weights, nominal tires and road mph per 1000 rpm.
+Equivalent forward ratios preserve those speeds; 4.5 final-drive split and
+reverse are explicitly estimates, not claims about actual gearbox teeth.
+Manufacturer supplementary technical sheet (archived):
+https://www.allcarcentral.com/Renault-pdf/Clio_Renaultsport_200_2011.pdf
+CdA .725, tank55L, height, clearance. This sheet contains conflicting output/
+width labels; retain coherent 147.5kW brochure engine and estimated 1.768m body
+width instead of confusing its 2025mm mirror width with chassis width.
+
+BMW US 2008 coupe factory technical data (search-indexed attachment; direct
+opening now redirects to the press-kit page):
+https://www.press.bmwgroup.com/usa/article/attachment/T0017997EN_US/35557
+Output, gearing, mass1680kg, front48.8%, dimensions, tires, steering12.5,
+Cd .31/CdA .67, tank63L, EPA combined16mpg. US specification; no mixing of
+European DIN1580kg with US equipment. Not G80 or an xDrive variant.
+
+Engineering approximations, NOT measured manufacturer chassis data:
+CG heights, MR2 front43% distribution, inertia (solid-envelope estimate), MR2
+frontal area/drag, fixed brake biases, spring/damper/anti-roll rates, differential
+locking strengths, travel, detailed torque curves between published peaks,
+shift timing, MR2/Clio steering ratios and MR2 top-speed/0-60 targets. Fixed-rate
+suspension and differential models approximate more complex real behavior.
+No global physics, tire grip or adaptive input multiplier was changed.
+Existing Tarmac compound/pressure remain; tire dimensions match the references.
+Fuel tank capacities and consumption references are corrected for the selected
+generations; economy is a nominal game estimate, not realistic drive-cycle output.
+
+Automatic means game auto-shifting on the SAME gearbox. It does not install a
+different engine, change weight or silently substitute WRX CVT gearing.
+Artwork, camera, audio, gauges, lights, smoke and lore are unchanged.
+Unique editor IDs replace cloned starter-rwd IDs. Runtime saved-car identities
+and garage ownership use document names, which remain unchanged.
+
+The correction tool is explicit/offline and writes the existing car editor
+documents and cache timestamps. No runtime override or parallel car system.
+Installed upgrades/tunes still compose onto corrected base cars; reload a
+currently loaded car/race to read the new document.
+
+Historical benchmarks:
+artifacts/digital-pedals/* describes the OLD duplicate-WRX original cars.
+artifacts/original-car-correction/launch-stop.json is the provisional newer-model
+selection before the user clarified years. Neither is evidence for final cars.
+Final validation: all-tests-final.log and launch-stop-final.json in that folder.
+The 12 final smoke cases use actual saved cars, asphalt/gravel, ABS/TC on/off,
+quarter-mile acceleration followed by braking. They check function, not a claim
+that game acceleration times are calibrated to real instrumented road tests.

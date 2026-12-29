@@ -1,0 +1,12 @@
+{
+  "value": {
+    "enabled": true,
+    "strength": 1,
+    "road": 0.7,
+    "slip": 1,
+    "braking": 0.6,
+    "impacts": 1,
+    "phonePulse": 24,
+    "output": "auto"
+  }
+}

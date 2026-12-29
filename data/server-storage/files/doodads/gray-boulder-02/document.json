@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/22RTU/DMAyG/0vO6ZR+rV1vQwiB0AQaExwQh6xx26hpUiXtYJr633EKmybB0fbj1/brE3FlAx1/Beuk0aQIKWmlFqQglpcQCGMEF4QSxw8g1gMC2SqJE5akcciWlPwCxYlI31Tyruey1kFt+THYm1EJsAGLUEHzDpD4W+B22EL1b0m6O9AltlVcOaCk8tGukWWrwbkNKdgiRmqAbnfsvborQYM9YuuolSnbHV7RPvjNMNUZAYoUelSKkk8phgYV4kWeUNKArJthDhnFRcyoxVNVOfA5zDRy2Juvt0tPlEVhjiaEYZTl4eoM3J9lokWGI+bosUbTGEMRARUf1bAdFXjDOqlfegCx6Zt5xh4afpDGehuNUlKA990Tt5ZL/QwWj8MPpF6Kd7yeVXquQTkcgVe4EXH988icEtC11AhF00SJxamIvX/Qy5PWdrjxhzqvc+3HahklbMnClMVZml27M03TN4GMAZYzAgAA"}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1795219946120,
+  "selectedDoodadId": "campaign-gray-boulder-02",
+  "doodad": {
+    "id": "campaign-gray-boulder-02",
+    "name": "gray-boulder-02",
+    "artRef": "gray-boulder-02",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 3.84,
+    "heightM": 3,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 3.272180451127819,
+    "hitboxHeightM": 2.7,
+    "weightKg": 1000,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

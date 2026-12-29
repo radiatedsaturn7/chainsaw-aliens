@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import performance_capture_store as performance_store
-from project_manifest import build_manifest
+from project_manifest import build_manifest, is_character_model
 from media_ranges import MediaRangeMixin
 import argparse
 from race_track_import import handle_request as import_real_track
@@ -73,6 +73,16 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
     storage_response_cache_lock = threading.Lock()
     storage_response_cache_max_bytes = 64 * 1024 * 1024
     storage_response_cache_bytes = 0
+
+    def parse_request(self) -> bool:
+        if not super().parse_request():
+            return False
+        # Resolve versioned app URLs for every verb, including storage saves.
+        parsed = urlparse(self.path)
+        match = re.match(r"^/__build/[A-Za-z0-9_-]+(?=/|$)", parsed.path)
+        if match:
+            self.path = (parsed.path[match.end():] or "/") + ("?" + parsed.query if parsed.query else "")
+        return True
 
     def log_message(self, format: str, *args: object) -> None:
         if self.debug_logs:
@@ -560,6 +570,10 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
 
     def _list_exported_files(self, folder_filter: str | None = None) -> dict:
         index = self._empty_index()
+        try:
+            characters = set(json.loads((EXPORT_ROOT / "manifest.json").read_text()).get("characterModels", []))
+        except (OSError, ValueError):
+            characters = set()
         if not EXPORT_ROOT.exists():
             return index
         for folder_dir in EXPORT_ROOT.iterdir():
@@ -599,6 +613,7 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
                     "size": (document_path.stat().st_size if document_path.exists() else 0)
                         + self._directory_size(doc_dir / "assets"),
                     "deleted": not document_path.exists(),
+                    **({"editableCharacter": name in characters} if folder == "models" else {}),
                 }
         return index
 
@@ -629,6 +644,12 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
             entries.pop(name, None)
         else:
             entries[name] = f"{folder}/{quote(name, safe='-_.() ')}/document.json"
+        if folder == "models":
+            characters = set(manifest.get("characterModels", []))
+            characters.discard(name)
+            if not deleted and is_character_model(self._safe_doc_dir(folder, name) / "document.json"):
+                characters.add(name)
+            manifest["characterModels"] = sorted(characters)
         EXPORT_ROOT.mkdir(parents=True, exist_ok=True)
         manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -821,6 +842,17 @@ class DevHandler(MediaRangeMixin, SimpleHTTPRequestHandler):
         return value
 
     def do_GET(self) -> None:  # noqa: N802
+        if urlparse(self.path).path == "/__refresh":
+            # A fresh path versions the entire relative module/asset graph. Unlike
+            # clearing HTTP cache, this also bypasses Chrome's in-memory modules.
+            # The origin stays identical, preserving editor storage/preferences.
+            body = b'<!doctype html><meta charset="utf-8"><title>RTG Studio</title><p>Opening the latest RTG Studio...</p><script>location.replace("/__build/rob-cait-586/")</script><noscript><a href="/__build/rob-cait-586/">Open RTG Studio</a></noscript>'
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         parsed = urlparse(self.path)
         if parsed.path == "/__performance/captures":
             self._write_json(HTTPStatus.OK, {"ok": True, "captures": performance_store.listing()})

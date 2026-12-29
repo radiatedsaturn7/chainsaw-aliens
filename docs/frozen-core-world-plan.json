@@ -1,0 +1,5587 @@
+{
+  "title": "Frozen Core / Last on the Grid \u2014 Cait traversal floor plan",
+  "status": "concept blueprint; power-ups not all built",
+  "grid_units": "planning cells; not literal editor tiles or screens",
+  "room_target": 261,
+  "regions": [
+    {
+      "id": "H",
+      "name": "High-Rise & Radio Towers",
+      "rooms": 23,
+      "color": "#B6A168"
+    },
+    {
+      "id": "O",
+      "name": "Old Office Towers",
+      "rooms": 27,
+      "color": "#8EBC83"
+    },
+    {
+      "id": "C",
+      "name": "Core & Industrial Labs",
+      "rooms": 50,
+      "color": "#849AB9"
+    },
+    {
+      "id": "T",
+      "name": "Frozen Wasteland & Interstate",
+      "rooms": 37,
+      "color": "#D4C9AB"
+    },
+    {
+      "id": "I",
+      "name": "Ice Caves & Flooded Reservoir",
+      "rooms": 41,
+      "color": "#62A8CF"
+    },
+    {
+      "id": "D",
+      "name": "Digital Graveyard",
+      "rooms": 31,
+      "color": "#AB93CD"
+    },
+    {
+      "id": "F",
+      "name": "Deep Thermal Works",
+      "rooms": 34,
+      "color": "#CA745D"
+    },
+    {
+      "id": "M",
+      "name": "Machine Core / Final Upload",
+      "rooms": 18,
+      "color": "#C58C94"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "H01",
+      "region": "H",
+      "x": 12,
+      "y": 0,
+      "w": 4,
+      "h": 1,
+      "role": "ability",
+      "name": "Radio beacon battery pack"
+    },
+    {
+      "id": "H02",
+      "region": "H",
+      "x": 12,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H03",
+      "region": "H",
+      "x": 13,
+      "y": 1,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H04",
+      "region": "H",
+      "x": 15,
+      "y": 1,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H05",
+      "region": "H",
+      "x": 12,
+      "y": 2,
+      "w": 2,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "H06",
+      "region": "H",
+      "x": 14,
+      "y": 2,
+      "w": 2,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "H07",
+      "region": "H",
+      "x": 12,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H08",
+      "region": "H",
+      "x": 13,
+      "y": 3,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H09",
+      "region": "H",
+      "x": 8,
+      "y": 4,
+      "w": 3,
+      "h": 1,
+      "role": "checkpoint"
+    },
+    {
+      "id": "H10",
+      "region": "H",
+      "x": 11,
+      "y": 4,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "H11",
+      "region": "H",
+      "x": 12,
+      "y": 4,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H12",
+      "region": "H",
+      "x": 14,
+      "y": 4,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "H13",
+      "region": "H",
+      "x": 15,
+      "y": 4,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H14",
+      "region": "H",
+      "x": 17,
+      "y": 4,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H15",
+      "region": "H",
+      "x": 8,
+      "y": 5,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H16",
+      "region": "H",
+      "x": 10,
+      "y": 5,
+      "w": 1,
+      "h": 3,
+      "role": "checkpoint"
+    },
+    {
+      "id": "H17",
+      "region": "H",
+      "x": 12,
+      "y": 5,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "H18",
+      "region": "H",
+      "x": 13,
+      "y": 5,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "H19",
+      "region": "H",
+      "x": 15,
+      "y": 5,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H20",
+      "region": "H",
+      "x": 17,
+      "y": 5,
+      "w": 1,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "H21",
+      "region": "H",
+      "x": 11,
+      "y": 7,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "H22",
+      "region": "H",
+      "x": 12,
+      "y": 7,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "H23",
+      "region": "H",
+      "x": 13,
+      "y": 8,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O01",
+      "region": "O",
+      "x": 6,
+      "y": 7,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "O02",
+      "region": "O",
+      "x": 7,
+      "y": 7,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O03",
+      "region": "O",
+      "x": 8,
+      "y": 7,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "O04",
+      "region": "O",
+      "x": 9,
+      "y": 7,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "O05",
+      "region": "O",
+      "x": 7,
+      "y": 8,
+      "w": 1,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "O06",
+      "region": "O",
+      "x": 2,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O07",
+      "region": "O",
+      "x": 4,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O08",
+      "region": "O",
+      "x": 5,
+      "y": 9,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "O09",
+      "region": "O",
+      "x": 6,
+      "y": 9,
+      "w": 4,
+      "h": 1,
+      "role": "checkpoint"
+    },
+    {
+      "id": "O10",
+      "region": "O",
+      "x": 1,
+      "y": 10,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O11",
+      "region": "O",
+      "x": 2,
+      "y": 10,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O12",
+      "region": "O",
+      "x": 6,
+      "y": 10,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "O13",
+      "region": "O",
+      "x": 7,
+      "y": 10,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O14",
+      "region": "O",
+      "x": 1,
+      "y": 11,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O15",
+      "region": "O",
+      "x": 3,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O16",
+      "region": "O",
+      "x": 4,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O17",
+      "region": "O",
+      "x": 7,
+      "y": 11,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "O18",
+      "region": "O",
+      "x": 2,
+      "y": 12,
+      "w": 3,
+      "h": 1,
+      "role": "ability",
+      "name": "Chainsaw workshop"
+    },
+    {
+      "id": "O19",
+      "region": "O",
+      "x": 8,
+      "y": 12,
+      "w": 3,
+      "h": 1,
+      "role": "checkpoint"
+    },
+    {
+      "id": "O20",
+      "region": "O",
+      "x": 4,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O21",
+      "region": "O",
+      "x": 6,
+      "y": 13,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O22",
+      "region": "O",
+      "x": 8,
+      "y": 13,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "O23",
+      "region": "O",
+      "x": 9,
+      "y": 13,
+      "w": 1,
+      "h": 2,
+      "role": "cache"
+    },
+    {
+      "id": "O24",
+      "region": "O",
+      "x": 10,
+      "y": 13,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "O25",
+      "region": "O",
+      "x": 4,
+      "y": 14,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O26",
+      "region": "O",
+      "x": 6,
+      "y": 14,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "O27",
+      "region": "O",
+      "x": 8,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C01",
+      "region": "C",
+      "x": 13,
+      "y": 9,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "C02",
+      "region": "C",
+      "x": 14,
+      "y": 9,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "C03",
+      "region": "C",
+      "x": 15,
+      "y": 9,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C04",
+      "region": "C",
+      "x": 18,
+      "y": 9,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C05",
+      "region": "C",
+      "x": 19,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C06",
+      "region": "C",
+      "x": 21,
+      "y": 9,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C07",
+      "region": "C",
+      "x": 15,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C08",
+      "region": "C",
+      "x": 16,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C09",
+      "region": "C",
+      "x": 17,
+      "y": 10,
+      "w": 1,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "C10",
+      "region": "C",
+      "x": 19,
+      "y": 10,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C11",
+      "region": "C",
+      "x": 20,
+      "y": 10,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C12",
+      "region": "C",
+      "x": 11,
+      "y": 11,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C13",
+      "region": "C",
+      "x": 17,
+      "y": 11,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C14",
+      "region": "C",
+      "x": 18,
+      "y": 11,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C15",
+      "region": "C",
+      "x": 21,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C16",
+      "region": "C",
+      "x": 22,
+      "y": 11,
+      "w": 2,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C17",
+      "region": "C",
+      "x": 11,
+      "y": 12,
+      "w": 2,
+      "h": 4,
+      "role": "checkpoint"
+    },
+    {
+      "id": "C18",
+      "region": "C",
+      "x": 13,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C19",
+      "region": "C",
+      "x": 15,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C20",
+      "region": "C",
+      "x": 18,
+      "y": 12,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C21",
+      "region": "C",
+      "x": 13,
+      "y": 13,
+      "w": 4,
+      "h": 1,
+      "role": "start",
+      "name": "Core discard chamber \u2022 operating table and Cait"
+    },
+    {
+      "id": "C22",
+      "region": "C",
+      "x": 17,
+      "y": 13,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C23",
+      "region": "C",
+      "x": 20,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C24",
+      "region": "C",
+      "x": 13,
+      "y": 14,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C25",
+      "region": "C",
+      "x": 15,
+      "y": 14,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "C26",
+      "region": "C",
+      "x": 16,
+      "y": 14,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C27",
+      "region": "C",
+      "x": 18,
+      "y": 14,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C28",
+      "region": "C",
+      "x": 19,
+      "y": 14,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "C29",
+      "region": "C",
+      "x": 20,
+      "y": 14,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C30",
+      "region": "C",
+      "x": 21,
+      "y": 14,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C31",
+      "region": "C",
+      "x": 13,
+      "y": 15,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C32",
+      "region": "C",
+      "x": 14,
+      "y": 15,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "C33",
+      "region": "C",
+      "x": 16,
+      "y": 15,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "C34",
+      "region": "C",
+      "x": 17,
+      "y": 15,
+      "w": 1,
+      "h": 1,
+      "role": "checkpoint"
+    },
+    {
+      "id": "C35",
+      "region": "C",
+      "x": 17,
+      "y": 16,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C36",
+      "region": "C",
+      "x": 20,
+      "y": 16,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C37",
+      "region": "C",
+      "x": 22,
+      "y": 16,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C38",
+      "region": "C",
+      "x": 23,
+      "y": 16,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C39",
+      "region": "C",
+      "x": 17,
+      "y": 17,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C40",
+      "region": "C",
+      "x": 18,
+      "y": 17,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "C41",
+      "region": "C",
+      "x": 20,
+      "y": 17,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C42",
+      "region": "C",
+      "x": 21,
+      "y": 17,
+      "w": 1,
+      "h": 2,
+      "role": "cache"
+    },
+    {
+      "id": "C43",
+      "region": "C",
+      "x": 23,
+      "y": 17,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C44",
+      "region": "C",
+      "x": 17,
+      "y": 18,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C45",
+      "region": "C",
+      "x": 19,
+      "y": 18,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C46",
+      "region": "C",
+      "x": 20,
+      "y": 18,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C47",
+      "region": "C",
+      "x": 22,
+      "y": 18,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "C48",
+      "region": "C",
+      "x": 17,
+      "y": 19,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "C49",
+      "region": "C",
+      "x": 19,
+      "y": 19,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "C50",
+      "region": "C",
+      "x": 19,
+      "y": 20,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T01",
+      "region": "T",
+      "x": 28,
+      "y": 6,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T02",
+      "region": "T",
+      "x": 32,
+      "y": 6,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T03",
+      "region": "T",
+      "x": 25,
+      "y": 7,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T04",
+      "region": "T",
+      "x": 26,
+      "y": 7,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T05",
+      "region": "T",
+      "x": 28,
+      "y": 7,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T06",
+      "region": "T",
+      "x": 30,
+      "y": 7,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "T07",
+      "region": "T",
+      "x": 31,
+      "y": 7,
+      "w": 1,
+      "h": 5,
+      "role": "cache"
+    },
+    {
+      "id": "T08",
+      "region": "T",
+      "x": 33,
+      "y": 7,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T09",
+      "region": "T",
+      "x": 26,
+      "y": 8,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T10",
+      "region": "T",
+      "x": 32,
+      "y": 8,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T11",
+      "region": "T",
+      "x": 22,
+      "y": 9,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T12",
+      "region": "T",
+      "x": 26,
+      "y": 9,
+      "w": 3,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T13",
+      "region": "T",
+      "x": 29,
+      "y": 9,
+      "w": 1,
+      "h": 3,
+      "role": "checkpoint"
+    },
+    {
+      "id": "T14",
+      "region": "T",
+      "x": 32,
+      "y": 9,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "T15",
+      "region": "T",
+      "x": 22,
+      "y": 10,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T16",
+      "region": "T",
+      "x": 25,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T17",
+      "region": "T",
+      "x": 33,
+      "y": 10,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T18",
+      "region": "T",
+      "x": 24,
+      "y": 11,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "T19",
+      "region": "T",
+      "x": 26,
+      "y": 11,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T20",
+      "region": "T",
+      "x": 28,
+      "y": 11,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "T21",
+      "region": "T",
+      "x": 33,
+      "y": 11,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T22",
+      "region": "T",
+      "x": 35,
+      "y": 11,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T23",
+      "region": "T",
+      "x": 25,
+      "y": 12,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T24",
+      "region": "T",
+      "x": 26,
+      "y": 12,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T25",
+      "region": "T",
+      "x": 27,
+      "y": 12,
+      "w": 1,
+      "h": 3,
+      "role": "checkpoint"
+    },
+    {
+      "id": "T26",
+      "region": "T",
+      "x": 29,
+      "y": 12,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T27",
+      "region": "T",
+      "x": 30,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T28",
+      "region": "T",
+      "x": 22,
+      "y": 13,
+      "w": 2,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T29",
+      "region": "T",
+      "x": 25,
+      "y": 14,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T30",
+      "region": "T",
+      "x": 29,
+      "y": 14,
+      "w": 4,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "T31",
+      "region": "T",
+      "x": 29,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T32",
+      "region": "T",
+      "x": 31,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T33",
+      "region": "T",
+      "x": 33,
+      "y": 15,
+      "w": 1,
+      "h": 1,
+      "role": "boss",
+      "name": "Snowbound gas station \u2022 three-wave boss; Cait joins"
+    },
+    {
+      "id": "T34",
+      "region": "T",
+      "x": 34,
+      "y": 15,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "T35",
+      "region": "T",
+      "x": 29,
+      "y": 16,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T36",
+      "region": "T",
+      "x": 30,
+      "y": 16,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "T37",
+      "region": "T",
+      "x": 32,
+      "y": 16,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I01",
+      "region": "I",
+      "x": 28,
+      "y": 17,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "I02",
+      "region": "I",
+      "x": 29,
+      "y": 17,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I03",
+      "region": "I",
+      "x": 30,
+      "y": 17,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "I04",
+      "region": "I",
+      "x": 31,
+      "y": 17,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I05",
+      "region": "I",
+      "x": 32,
+      "y": 17,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "I06",
+      "region": "I",
+      "x": 33,
+      "y": 17,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I07",
+      "region": "I",
+      "x": 34,
+      "y": 17,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I08",
+      "region": "I",
+      "x": 25,
+      "y": 19,
+      "w": 1,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "I09",
+      "region": "I",
+      "x": 26,
+      "y": 19,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I10",
+      "region": "I",
+      "x": 29,
+      "y": 19,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I11",
+      "region": "I",
+      "x": 31,
+      "y": 19,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "I12",
+      "region": "I",
+      "x": 35,
+      "y": 19,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I13",
+      "region": "I",
+      "x": 36,
+      "y": 19,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I14",
+      "region": "I",
+      "x": 26,
+      "y": 20,
+      "w": 2,
+      "h": 2,
+      "role": "checkpoint"
+    },
+    {
+      "id": "I15",
+      "region": "I",
+      "x": 30,
+      "y": 20,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "I16",
+      "region": "I",
+      "x": 32,
+      "y": 20,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "I17",
+      "region": "I",
+      "x": 33,
+      "y": 21,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "I18",
+      "region": "I",
+      "x": 34,
+      "y": 21,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "I19",
+      "region": "I",
+      "x": 35,
+      "y": 21,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I20",
+      "region": "I",
+      "x": 31,
+      "y": 22,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I21",
+      "region": "I",
+      "x": 37,
+      "y": 22,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "I22",
+      "region": "I",
+      "x": 35,
+      "y": 23,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I23",
+      "region": "I",
+      "x": 36,
+      "y": 23,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I24",
+      "region": "I",
+      "x": 32,
+      "y": 25,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "I25",
+      "region": "I",
+      "x": 31,
+      "y": 26,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "I26",
+      "region": "I",
+      "x": 33,
+      "y": 26,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I27",
+      "region": "I",
+      "x": 34,
+      "y": 26,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "I28",
+      "region": "I",
+      "x": 27,
+      "y": 27,
+      "w": 3,
+      "h": 1,
+      "role": "checkpoint"
+    },
+    {
+      "id": "I29",
+      "region": "I",
+      "x": 30,
+      "y": 27,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "I30",
+      "region": "I",
+      "x": 33,
+      "y": 27,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I31",
+      "region": "I",
+      "x": 35,
+      "y": 27,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I32",
+      "region": "I",
+      "x": 28,
+      "y": 28,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I33",
+      "region": "I",
+      "x": 29,
+      "y": 28,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I34",
+      "region": "I",
+      "x": 35,
+      "y": 28,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I35",
+      "region": "I",
+      "x": 29,
+      "y": 29,
+      "w": 1,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "I36",
+      "region": "I",
+      "x": 33,
+      "y": 29,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I37",
+      "region": "I",
+      "x": 25,
+      "y": 30,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I38",
+      "region": "I",
+      "x": 26,
+      "y": 30,
+      "w": 2,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "I39",
+      "region": "I",
+      "x": 28,
+      "y": 30,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I40",
+      "region": "I",
+      "x": 25,
+      "y": 31,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "I41",
+      "region": "I",
+      "x": 28,
+      "y": 31,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D01",
+      "region": "D",
+      "x": 19,
+      "y": 21,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D02",
+      "region": "D",
+      "x": 22,
+      "y": 21,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "D03",
+      "region": "D",
+      "x": 23,
+      "y": 21,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D04",
+      "region": "D",
+      "x": 24,
+      "y": 21,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "D05",
+      "region": "D",
+      "x": 20,
+      "y": 22,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D06",
+      "region": "D",
+      "x": 21,
+      "y": 22,
+      "w": 1,
+      "h": 6,
+      "role": "cache"
+    },
+    {
+      "id": "D07",
+      "region": "D",
+      "x": 23,
+      "y": 22,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "D08",
+      "region": "D",
+      "x": 25,
+      "y": 22,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "D09",
+      "region": "D",
+      "x": 26,
+      "y": 22,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D10",
+      "region": "D",
+      "x": 24,
+      "y": 23,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "D11",
+      "region": "D",
+      "x": 26,
+      "y": 23,
+      "w": 4,
+      "h": 2,
+      "role": "checkpoint"
+    },
+    {
+      "id": "D12",
+      "region": "D",
+      "x": 30,
+      "y": 23,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "D13",
+      "region": "D",
+      "x": 22,
+      "y": 25,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "D14",
+      "region": "D",
+      "x": 24,
+      "y": 25,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D15",
+      "region": "D",
+      "x": 27,
+      "y": 25,
+      "w": 3,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "D16",
+      "region": "D",
+      "x": 23,
+      "y": 26,
+      "w": 4,
+      "h": 1,
+      "role": "ability",
+      "name": "Last Connection Ward \u2022 Cait reinforced arms"
+    },
+    {
+      "id": "D17",
+      "region": "D",
+      "x": 23,
+      "y": 27,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D18",
+      "region": "D",
+      "x": 24,
+      "y": 27,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "D19",
+      "region": "D",
+      "x": 25,
+      "y": 27,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D20",
+      "region": "D",
+      "x": 20,
+      "y": 28,
+      "w": 1,
+      "h": 6,
+      "role": "exploration"
+    },
+    {
+      "id": "D21",
+      "region": "D",
+      "x": 21,
+      "y": 28,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D22",
+      "region": "D",
+      "x": 23,
+      "y": 28,
+      "w": 1,
+      "h": 6,
+      "role": "checkpoint"
+    },
+    {
+      "id": "D23",
+      "region": "D",
+      "x": 25,
+      "y": 28,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D24",
+      "region": "D",
+      "x": 27,
+      "y": 28,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D25",
+      "region": "D",
+      "x": 21,
+      "y": 29,
+      "w": 2,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "D26",
+      "region": "D",
+      "x": 25,
+      "y": 29,
+      "w": 3,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "D27",
+      "region": "D",
+      "x": 24,
+      "y": 32,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D28",
+      "region": "D",
+      "x": 21,
+      "y": 33,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "D29",
+      "region": "D",
+      "x": 22,
+      "y": 33,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D30",
+      "region": "D",
+      "x": 24,
+      "y": 33,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "D31",
+      "region": "D",
+      "x": 22,
+      "y": 34,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F01",
+      "region": "F",
+      "x": 10,
+      "y": 18,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F02",
+      "region": "F",
+      "x": 12,
+      "y": 18,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F03",
+      "region": "F",
+      "x": 15,
+      "y": 18,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "F04",
+      "region": "F",
+      "x": 9,
+      "y": 19,
+      "w": 2,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "F05",
+      "region": "F",
+      "x": 11,
+      "y": 19,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F06",
+      "region": "F",
+      "x": 14,
+      "y": 19,
+      "w": 1,
+      "h": 4,
+      "role": "cache"
+    },
+    {
+      "id": "F07",
+      "region": "F",
+      "x": 16,
+      "y": 19,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "F08",
+      "region": "F",
+      "x": 11,
+      "y": 20,
+      "w": 3,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "F09",
+      "region": "F",
+      "x": 15,
+      "y": 21,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F10",
+      "region": "F",
+      "x": 17,
+      "y": 21,
+      "w": 2,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "F11",
+      "region": "F",
+      "x": 15,
+      "y": 22,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F12",
+      "region": "F",
+      "x": 16,
+      "y": 22,
+      "w": 1,
+      "h": 2,
+      "role": "checkpoint"
+    },
+    {
+      "id": "F13",
+      "region": "F",
+      "x": 5,
+      "y": 23,
+      "w": 3,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "F14",
+      "region": "F",
+      "x": 8,
+      "y": 23,
+      "w": 2,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "F15",
+      "region": "F",
+      "x": 10,
+      "y": 23,
+      "w": 1,
+      "h": 4,
+      "role": "ability",
+      "name": "Thermal vault \u2022 flamethrower"
+    },
+    {
+      "id": "F16",
+      "region": "F",
+      "x": 11,
+      "y": 23,
+      "w": 5,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F17",
+      "region": "F",
+      "x": 19,
+      "y": 23,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F18",
+      "region": "F",
+      "x": 11,
+      "y": 24,
+      "w": 2,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "F19",
+      "region": "F",
+      "x": 13,
+      "y": 24,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "F20",
+      "region": "F",
+      "x": 14,
+      "y": 24,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "F21",
+      "region": "F",
+      "x": 8,
+      "y": 26,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "F22",
+      "region": "F",
+      "x": 9,
+      "y": 26,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F23",
+      "region": "F",
+      "x": 14,
+      "y": 26,
+      "w": 1,
+      "h": 6,
+      "role": "exploration"
+    },
+    {
+      "id": "F24",
+      "region": "F",
+      "x": 15,
+      "y": 26,
+      "w": 4,
+      "h": 2,
+      "role": "checkpoint"
+    },
+    {
+      "id": "F25",
+      "region": "F",
+      "x": 19,
+      "y": 26,
+      "w": 1,
+      "h": 2,
+      "role": "exploration"
+    },
+    {
+      "id": "F26",
+      "region": "F",
+      "x": 9,
+      "y": 27,
+      "w": 2,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F27",
+      "region": "F",
+      "x": 10,
+      "y": 28,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F28",
+      "region": "F",
+      "x": 15,
+      "y": 28,
+      "w": 3,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "F29",
+      "region": "F",
+      "x": 10,
+      "y": 29,
+      "w": 3,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "F30",
+      "region": "F",
+      "x": 13,
+      "y": 29,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "F31",
+      "region": "F",
+      "x": 18,
+      "y": 30,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "F32",
+      "region": "F",
+      "x": 19,
+      "y": 30,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "F33",
+      "region": "F",
+      "x": 15,
+      "y": 31,
+      "w": 2,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "F34",
+      "region": "F",
+      "x": 17,
+      "y": 31,
+      "w": 2,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "M01",
+      "region": "M",
+      "x": 18,
+      "y": 35,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "M02",
+      "region": "M",
+      "x": 21,
+      "y": 35,
+      "w": 1,
+      "h": 5,
+      "role": "exploration"
+    },
+    {
+      "id": "M03",
+      "region": "M",
+      "x": 22,
+      "y": 35,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "M04",
+      "region": "M",
+      "x": 23,
+      "y": 35,
+      "w": 3,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "M05",
+      "region": "M",
+      "x": 26,
+      "y": 35,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "M06",
+      "region": "M",
+      "x": 27,
+      "y": 35,
+      "w": 2,
+      "h": 2,
+      "role": "checkpoint"
+    },
+    {
+      "id": "M07",
+      "region": "M",
+      "x": 18,
+      "y": 36,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "M08",
+      "region": "M",
+      "x": 19,
+      "y": 36,
+      "w": 2,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "M09",
+      "region": "M",
+      "x": 22,
+      "y": 36,
+      "w": 1,
+      "h": 4,
+      "role": "exploration"
+    },
+    {
+      "id": "M10",
+      "region": "M",
+      "x": 23,
+      "y": 36,
+      "w": 4,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "M11",
+      "region": "M",
+      "x": 23,
+      "y": 37,
+      "w": 2,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "M12",
+      "region": "M",
+      "x": 25,
+      "y": 37,
+      "w": 2,
+      "h": 1,
+      "role": "checkpoint"
+    },
+    {
+      "id": "M13",
+      "region": "M",
+      "x": 27,
+      "y": 37,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "M14",
+      "region": "M",
+      "x": 25,
+      "y": 38,
+      "w": 1,
+      "h": 3,
+      "role": "exploration"
+    },
+    {
+      "id": "M15",
+      "region": "M",
+      "x": 26,
+      "y": 38,
+      "w": 1,
+      "h": 1,
+      "role": "cache"
+    },
+    {
+      "id": "M16",
+      "region": "M",
+      "x": 26,
+      "y": 39,
+      "w": 1,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "M17",
+      "region": "M",
+      "x": 22,
+      "y": 40,
+      "w": 3,
+      "h": 1,
+      "role": "exploration"
+    },
+    {
+      "id": "M18",
+      "region": "M",
+      "x": 22,
+      "y": 41,
+      "w": 4,
+      "h": 1,
+      "role": "future",
+      "name": "Machine core \u2022 later story destination"
+    }
+  ],
+  "doors": [
+    {
+      "a": "C17",
+      "b": "O19",
+      "kind": "normal",
+      "note": "Initial westward route",
+      "x": 11,
+      "y": 12.5,
+      "axis": "x"
+    },
+    {
+      "a": "H16",
+      "b": "O04",
+      "kind": "saw",
+      "note": "Chainsaw clears collapsed timber and elevator barricade",
+      "x": 10,
+      "y": 7.5,
+      "axis": "x"
+    },
+    {
+      "a": "C01",
+      "b": "H23",
+      "kind": "switch",
+      "note": "Return switch can only be activated from tower side",
+      "x": 13.5,
+      "y": 9,
+      "axis": "y",
+      "open_from": "H23"
+    },
+    {
+      "a": "C16",
+      "b": "T28",
+      "kind": "story",
+      "note": "Cait breaks the right wall",
+      "x": 22.5,
+      "y": 13,
+      "axis": "y"
+    },
+    {
+      "a": "I02",
+      "b": "T35",
+      "kind": "normal",
+      "note": "Ice cave descent",
+      "x": 29.5,
+      "y": 17,
+      "axis": "y"
+    },
+    {
+      "a": "I07",
+      "b": "T34",
+      "kind": "normal",
+      "note": "Cave exit near gas station",
+      "x": 34.5,
+      "y": 17,
+      "axis": "y"
+    },
+    {
+      "a": "C33",
+      "b": "F07",
+      "kind": "steel",
+      "note": "Cait can breach steel after gas station",
+      "x": 16.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "C50",
+      "b": "D01",
+      "kind": "flame",
+      "note": "Thaw upload campus access",
+      "x": 20.5,
+      "y": 21,
+      "axis": "y"
+    },
+    {
+      "a": "D01",
+      "b": "F10",
+      "kind": "flame",
+      "note": "Thaw thermal/archives return link",
+      "x": 19,
+      "y": 21.5,
+      "axis": "x"
+    },
+    {
+      "a": "D12",
+      "b": "I20",
+      "kind": "flame",
+      "note": "Flooded archive shortcut",
+      "x": 31,
+      "y": 24.5,
+      "axis": "x"
+    },
+    {
+      "a": "D24",
+      "b": "I28",
+      "kind": "switch",
+      "note": "Archive relay releases this door only from the archive side",
+      "x": 27.5,
+      "y": 28,
+      "axis": "y",
+      "open_from": "D24"
+    },
+    {
+      "a": "D31",
+      "b": "M03",
+      "kind": "arm",
+      "note": "Reinforced arms destroy pressure door to Machine Core",
+      "x": 22.5,
+      "y": 35,
+      "axis": "y"
+    },
+    {
+      "a": "F34",
+      "b": "M01",
+      "kind": "arm",
+      "note": "Reinforced arms destroy the deep service door",
+      "x": 18.5,
+      "y": 35,
+      "axis": "y"
+    },
+    {
+      "a": "H01",
+      "b": "H03",
+      "kind": "normal",
+      "note": "",
+      "x": 14.5,
+      "y": 1,
+      "axis": "y"
+    },
+    {
+      "a": "H03",
+      "b": "H04",
+      "kind": "normal",
+      "note": "",
+      "x": 15,
+      "y": 1.5,
+      "axis": "x"
+    },
+    {
+      "a": "H04",
+      "b": "H06",
+      "kind": "normal",
+      "note": "",
+      "x": 15.5,
+      "y": 2,
+      "axis": "y"
+    },
+    {
+      "a": "H06",
+      "b": "H13",
+      "kind": "normal",
+      "note": "",
+      "x": 15.5,
+      "y": 4,
+      "axis": "y"
+    },
+    {
+      "a": "H13",
+      "b": "H14",
+      "kind": "normal",
+      "note": "",
+      "x": 17,
+      "y": 4.5,
+      "axis": "x"
+    },
+    {
+      "a": "H14",
+      "b": "H20",
+      "kind": "normal",
+      "note": "",
+      "x": 17.5,
+      "y": 5,
+      "axis": "y"
+    },
+    {
+      "a": "H19",
+      "b": "H20",
+      "kind": "normal",
+      "note": "",
+      "x": 17,
+      "y": 5.5,
+      "axis": "x"
+    },
+    {
+      "a": "H12",
+      "b": "H19",
+      "kind": "normal",
+      "note": "",
+      "x": 15,
+      "y": 5.5,
+      "axis": "x"
+    },
+    {
+      "a": "H12",
+      "b": "H18",
+      "kind": "normal",
+      "note": "",
+      "x": 14,
+      "y": 6.5,
+      "axis": "x"
+    },
+    {
+      "a": "H18",
+      "b": "H23",
+      "kind": "normal",
+      "note": "",
+      "x": 13.5,
+      "y": 8,
+      "axis": "y"
+    },
+    {
+      "a": "H22",
+      "b": "H23",
+      "kind": "normal",
+      "note": "",
+      "x": 13,
+      "y": 8.5,
+      "axis": "x"
+    },
+    {
+      "a": "H21",
+      "b": "H22",
+      "kind": "normal",
+      "note": "",
+      "x": 12,
+      "y": 7.5,
+      "axis": "x"
+    },
+    {
+      "a": "H16",
+      "b": "H21",
+      "kind": "normal",
+      "note": "",
+      "x": 11,
+      "y": 7.5,
+      "axis": "x"
+    },
+    {
+      "a": "H09",
+      "b": "H16",
+      "kind": "normal",
+      "note": "",
+      "x": 10.5,
+      "y": 5,
+      "axis": "y"
+    },
+    {
+      "a": "H09",
+      "b": "H15",
+      "kind": "normal",
+      "note": "",
+      "x": 9.5,
+      "y": 5,
+      "axis": "y"
+    },
+    {
+      "a": "H09",
+      "b": "H10",
+      "kind": "normal",
+      "note": "",
+      "x": 11,
+      "y": 4.5,
+      "axis": "x"
+    },
+    {
+      "a": "H10",
+      "b": "H17",
+      "kind": "normal",
+      "note": "",
+      "x": 12,
+      "y": 6.5,
+      "axis": "x"
+    },
+    {
+      "a": "H11",
+      "b": "H17",
+      "kind": "normal",
+      "note": "",
+      "x": 12.5,
+      "y": 5,
+      "axis": "y"
+    },
+    {
+      "a": "H07",
+      "b": "H11",
+      "kind": "normal",
+      "note": "",
+      "x": 12.5,
+      "y": 4,
+      "axis": "y"
+    },
+    {
+      "a": "H05",
+      "b": "H07",
+      "kind": "normal",
+      "note": "",
+      "x": 12.5,
+      "y": 3,
+      "axis": "y"
+    },
+    {
+      "a": "H05",
+      "b": "H08",
+      "kind": "normal",
+      "note": "",
+      "x": 13.5,
+      "y": 3,
+      "axis": "y"
+    },
+    {
+      "a": "H02",
+      "b": "H05",
+      "kind": "normal",
+      "note": "",
+      "x": 12.5,
+      "y": 2,
+      "axis": "y"
+    },
+    {
+      "a": "H07",
+      "b": "H08",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 13,
+      "y": 3.5,
+      "axis": "x"
+    },
+    {
+      "a": "H10",
+      "b": "H21",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 11.5,
+      "y": 7,
+      "axis": "y"
+    },
+    {
+      "a": "H17",
+      "b": "H18",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 13,
+      "y": 6.5,
+      "axis": "x"
+    },
+    {
+      "a": "H06",
+      "b": "H12",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 14.5,
+      "y": 4,
+      "axis": "y"
+    },
+    {
+      "a": "H01",
+      "b": "H04",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 15.5,
+      "y": 1,
+      "axis": "y"
+    },
+    {
+      "a": "H05",
+      "b": "H06",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 14,
+      "y": 2.5,
+      "axis": "x"
+    },
+    {
+      "a": "O15",
+      "b": "O18",
+      "kind": "normal",
+      "note": "",
+      "x": 3.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "O15",
+      "b": "O16",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 4,
+      "y": 11.5,
+      "axis": "x"
+    },
+    {
+      "a": "O08",
+      "b": "O16",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 5,
+      "y": 11.5,
+      "axis": "x"
+    },
+    {
+      "a": "O08",
+      "b": "O09",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 6,
+      "y": 9.5,
+      "axis": "x"
+    },
+    {
+      "a": "O09",
+      "b": "O12",
+      "kind": "normal",
+      "note": "",
+      "x": 6.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "O12",
+      "b": "O13",
+      "kind": "normal",
+      "note": "",
+      "x": 7,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "O13",
+      "b": "O17",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 7.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "O17",
+      "b": "O26",
+      "kind": "normal",
+      "note": "",
+      "x": 7.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "O21",
+      "b": "O26",
+      "kind": "normal",
+      "note": "",
+      "x": 6.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "O20",
+      "b": "O21",
+      "kind": "normal",
+      "note": "",
+      "x": 6,
+      "y": 13.5,
+      "axis": "x"
+    },
+    {
+      "a": "O20",
+      "b": "O25",
+      "kind": "normal",
+      "note": "",
+      "x": 5.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "O22",
+      "b": "O26",
+      "kind": "normal",
+      "note": "",
+      "x": 8,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "O22",
+      "b": "O27",
+      "kind": "normal",
+      "note": "",
+      "x": 8.5,
+      "y": 15,
+      "axis": "y"
+    },
+    {
+      "a": "O23",
+      "b": "O27",
+      "kind": "normal",
+      "note": "",
+      "x": 9.5,
+      "y": 15,
+      "axis": "y"
+    },
+    {
+      "a": "O19",
+      "b": "O23",
+      "kind": "normal",
+      "note": "",
+      "x": 9.5,
+      "y": 13,
+      "axis": "y"
+    },
+    {
+      "a": "O19",
+      "b": "O24",
+      "kind": "normal",
+      "note": "",
+      "x": 10.5,
+      "y": 13,
+      "axis": "y"
+    },
+    {
+      "a": "O04",
+      "b": "O09",
+      "kind": "normal",
+      "note": "",
+      "x": 9.5,
+      "y": 9,
+      "axis": "y"
+    },
+    {
+      "a": "O03",
+      "b": "O04",
+      "kind": "normal",
+      "note": "",
+      "x": 9,
+      "y": 8.5,
+      "axis": "x"
+    },
+    {
+      "a": "O02",
+      "b": "O03",
+      "kind": "normal",
+      "note": "",
+      "x": 8,
+      "y": 7.5,
+      "axis": "x"
+    },
+    {
+      "a": "O01",
+      "b": "O02",
+      "kind": "normal",
+      "note": "",
+      "x": 7,
+      "y": 7.5,
+      "axis": "x"
+    },
+    {
+      "a": "O01",
+      "b": "O05",
+      "kind": "normal",
+      "note": "",
+      "x": 7,
+      "y": 8.5,
+      "axis": "x"
+    },
+    {
+      "a": "O08",
+      "b": "O11",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 5,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "O07",
+      "b": "O11",
+      "kind": "normal",
+      "note": "",
+      "x": 4.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "O06",
+      "b": "O07",
+      "kind": "normal",
+      "note": "",
+      "x": 4,
+      "y": 9.5,
+      "axis": "x"
+    },
+    {
+      "a": "O11",
+      "b": "O14",
+      "kind": "normal",
+      "note": "",
+      "x": 2.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "O10",
+      "b": "O14",
+      "kind": "normal",
+      "note": "",
+      "x": 1.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "O05",
+      "b": "O09",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 7.5,
+      "y": 9,
+      "axis": "y"
+    },
+    {
+      "a": "O18",
+      "b": "O20",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 4.5,
+      "y": 13,
+      "axis": "y"
+    },
+    {
+      "a": "O17",
+      "b": "O21",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 7,
+      "y": 13.5,
+      "axis": "x"
+    },
+    {
+      "a": "O25",
+      "b": "O26",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 6,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "O19",
+      "b": "O22",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 8.5,
+      "y": 13,
+      "axis": "y"
+    },
+    {
+      "a": "O08",
+      "b": "O18",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 5,
+      "y": 12.5,
+      "axis": "x"
+    },
+    {
+      "a": "O06",
+      "b": "O11",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 3.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "C07",
+      "b": "C19",
+      "kind": "normal",
+      "note": "",
+      "x": 15.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "C03",
+      "b": "C07",
+      "kind": "normal",
+      "note": "",
+      "x": 15.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "C03",
+      "b": "C08",
+      "kind": "normal",
+      "note": "",
+      "x": 16.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "C08",
+      "b": "C09",
+      "kind": "normal",
+      "note": "",
+      "x": 17,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "C09",
+      "b": "C13",
+      "kind": "normal",
+      "note": "",
+      "x": 17.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "C13",
+      "b": "C22",
+      "kind": "normal",
+      "note": "",
+      "x": 17.5,
+      "y": 13,
+      "axis": "y"
+    },
+    {
+      "a": "C22",
+      "b": "C26",
+      "kind": "normal",
+      "note": "",
+      "x": 17.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "C26",
+      "b": "C33",
+      "kind": "normal",
+      "note": "",
+      "x": 16.5,
+      "y": 15,
+      "axis": "y"
+    },
+    {
+      "a": "C33",
+      "b": "C44",
+      "kind": "normal",
+      "note": "",
+      "x": 17,
+      "y": 18.5,
+      "axis": "x"
+    },
+    {
+      "a": "C44",
+      "b": "C48",
+      "kind": "normal",
+      "note": "",
+      "x": 17.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "C40",
+      "b": "C48",
+      "kind": "normal",
+      "note": "",
+      "x": 18,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "C35",
+      "b": "C40",
+      "kind": "normal",
+      "note": "",
+      "x": 18.5,
+      "y": 17,
+      "axis": "y"
+    },
+    {
+      "a": "C27",
+      "b": "C35",
+      "kind": "normal",
+      "note": "",
+      "x": 18.5,
+      "y": 16,
+      "axis": "y"
+    },
+    {
+      "a": "C27",
+      "b": "C34",
+      "kind": "normal",
+      "note": "",
+      "x": 18,
+      "y": 15.5,
+      "axis": "x"
+    },
+    {
+      "a": "C27",
+      "b": "C28",
+      "kind": "normal",
+      "note": "",
+      "x": 19,
+      "y": 15.5,
+      "axis": "x"
+    },
+    {
+      "a": "C28",
+      "b": "C45",
+      "kind": "normal",
+      "note": "",
+      "x": 19.5,
+      "y": 18,
+      "axis": "y"
+    },
+    {
+      "a": "C45",
+      "b": "C49",
+      "kind": "normal",
+      "note": "",
+      "x": 19.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "C47",
+      "b": "C49",
+      "kind": "normal",
+      "note": "",
+      "x": 22,
+      "y": 19.5,
+      "axis": "x"
+    },
+    {
+      "a": "C47",
+      "b": "C50",
+      "kind": "normal",
+      "note": "",
+      "x": 22,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "C42",
+      "b": "C47",
+      "kind": "normal",
+      "note": "",
+      "x": 22,
+      "y": 18.5,
+      "axis": "x"
+    },
+    {
+      "a": "C36",
+      "b": "C42",
+      "kind": "normal",
+      "note": "",
+      "x": 21.5,
+      "y": 17,
+      "axis": "y"
+    },
+    {
+      "a": "C36",
+      "b": "C41",
+      "kind": "normal",
+      "note": "",
+      "x": 20.5,
+      "y": 17,
+      "axis": "y"
+    },
+    {
+      "a": "C41",
+      "b": "C46",
+      "kind": "normal",
+      "note": "",
+      "x": 20.5,
+      "y": 18,
+      "axis": "y"
+    },
+    {
+      "a": "C36",
+      "b": "C37",
+      "kind": "normal",
+      "note": "",
+      "x": 22,
+      "y": 16.5,
+      "axis": "x"
+    },
+    {
+      "a": "C37",
+      "b": "C38",
+      "kind": "normal",
+      "note": "",
+      "x": 23,
+      "y": 16.5,
+      "axis": "x"
+    },
+    {
+      "a": "C38",
+      "b": "C43",
+      "kind": "normal",
+      "note": "",
+      "x": 23.5,
+      "y": 17,
+      "axis": "y"
+    },
+    {
+      "a": "C29",
+      "b": "C36",
+      "kind": "normal",
+      "note": "",
+      "x": 20.5,
+      "y": 16,
+      "axis": "y"
+    },
+    {
+      "a": "C29",
+      "b": "C30",
+      "kind": "normal",
+      "note": "",
+      "x": 21,
+      "y": 15.5,
+      "axis": "x"
+    },
+    {
+      "a": "C23",
+      "b": "C30",
+      "kind": "normal",
+      "note": "",
+      "x": 21.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "C20",
+      "b": "C23",
+      "kind": "normal",
+      "note": "",
+      "x": 21.5,
+      "y": 13,
+      "axis": "y"
+    },
+    {
+      "a": "C14",
+      "b": "C20",
+      "kind": "normal",
+      "note": "",
+      "x": 19.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "C14",
+      "b": "C15",
+      "kind": "normal",
+      "note": "",
+      "x": 21,
+      "y": 11.5,
+      "axis": "x"
+    },
+    {
+      "a": "C11",
+      "b": "C15",
+      "kind": "normal",
+      "note": "",
+      "x": 21.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "C10",
+      "b": "C11",
+      "kind": "normal",
+      "note": "",
+      "x": 20,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "C05",
+      "b": "C10",
+      "kind": "normal",
+      "note": "",
+      "x": 19.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "C04",
+      "b": "C05",
+      "kind": "normal",
+      "note": "",
+      "x": 19,
+      "y": 9.5,
+      "axis": "x"
+    },
+    {
+      "a": "C05",
+      "b": "C06",
+      "kind": "normal",
+      "note": "",
+      "x": 21,
+      "y": 9.5,
+      "axis": "x"
+    },
+    {
+      "a": "C15",
+      "b": "C16",
+      "kind": "normal",
+      "note": "",
+      "x": 22,
+      "y": 11.5,
+      "axis": "x"
+    },
+    {
+      "a": "C35",
+      "b": "C39",
+      "kind": "normal",
+      "note": "",
+      "x": 17.5,
+      "y": 17,
+      "axis": "y"
+    },
+    {
+      "a": "C25",
+      "b": "C33",
+      "kind": "normal",
+      "note": "",
+      "x": 16,
+      "y": 16.5,
+      "axis": "x"
+    },
+    {
+      "a": "C24",
+      "b": "C25",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 15,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "C17",
+      "b": "C24",
+      "kind": "normal",
+      "note": "",
+      "x": 13,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "C12",
+      "b": "C17",
+      "kind": "normal",
+      "note": "",
+      "x": 12.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "C01",
+      "b": "C12",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 13,
+      "y": 11.5,
+      "axis": "x"
+    },
+    {
+      "a": "C01",
+      "b": "C18",
+      "kind": "normal",
+      "note": "",
+      "x": 13.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "C02",
+      "b": "C18",
+      "kind": "normal",
+      "note": "",
+      "x": 14.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "C17",
+      "b": "C31",
+      "kind": "normal",
+      "note": "",
+      "x": 13,
+      "y": 15.5,
+      "axis": "x"
+    },
+    {
+      "a": "C31",
+      "b": "C32",
+      "kind": "saw",
+      "note": "Damaged barricade: return with the chainsaw",
+      "x": 14,
+      "y": 15.5,
+      "axis": "x"
+    },
+    {
+      "a": "C24",
+      "b": "C31",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 13.5,
+      "y": 15,
+      "axis": "y"
+    },
+    {
+      "a": "C25",
+      "b": "C26",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 16,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "C28",
+      "b": "C36",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 20,
+      "y": 16.5,
+      "axis": "x"
+    },
+    {
+      "a": "C46",
+      "b": "C49",
+      "kind": "steel",
+      "note": "Optional shortcut",
+      "x": 20.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "C21",
+      "b": "C22",
+      "kind": "story",
+      "note": "Cait breaches the east wall in the operating-table scene",
+      "x": 17,
+      "y": 13.5,
+      "axis": "x"
+    },
+    {
+      "a": "C04",
+      "b": "C09",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 18,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "C21",
+      "b": "C24",
+      "kind": "boost",
+      "note": "Return to discard chamber for a high storage hatch after Cait joins",
+      "x": 14.5,
+      "y": 14,
+      "axis": "y",
+      "approach": "C24"
+    },
+    {
+      "a": "C42",
+      "b": "C46",
+      "kind": "steel",
+      "note": "Optional shortcut",
+      "x": 21,
+      "y": 18.5,
+      "axis": "x"
+    },
+    {
+      "a": "C25",
+      "b": "C32",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 15,
+      "y": 16.5,
+      "axis": "x"
+    },
+    {
+      "a": "C33",
+      "b": "C34",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 17,
+      "y": 15.5,
+      "axis": "x"
+    },
+    {
+      "a": "C02",
+      "b": "C03",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 15,
+      "y": 9.5,
+      "axis": "x"
+    },
+    {
+      "a": "C06",
+      "b": "C11",
+      "kind": "steel",
+      "note": "Optional shortcut",
+      "x": 21.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "C22",
+      "b": "C28",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 19.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "C28",
+      "b": "C41",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 20,
+      "y": 17.5,
+      "axis": "x"
+    },
+    {
+      "a": "T33",
+      "b": "T34",
+      "kind": "normal",
+      "note": "",
+      "x": 34,
+      "y": 15.5,
+      "axis": "x"
+    },
+    {
+      "a": "T34",
+      "b": "T37",
+      "kind": "normal",
+      "note": "",
+      "x": 34,
+      "y": 16.5,
+      "axis": "x"
+    },
+    {
+      "a": "T32",
+      "b": "T37",
+      "kind": "normal",
+      "note": "",
+      "x": 32.5,
+      "y": 16,
+      "axis": "y"
+    },
+    {
+      "a": "T32",
+      "b": "T36",
+      "kind": "normal",
+      "note": "",
+      "x": 31.5,
+      "y": 16,
+      "axis": "y"
+    },
+    {
+      "a": "T31",
+      "b": "T36",
+      "kind": "normal",
+      "note": "",
+      "x": 30.5,
+      "y": 16,
+      "axis": "y"
+    },
+    {
+      "a": "T31",
+      "b": "T35",
+      "kind": "normal",
+      "note": "",
+      "x": 29.5,
+      "y": 16,
+      "axis": "y"
+    },
+    {
+      "a": "T30",
+      "b": "T31",
+      "kind": "normal",
+      "note": "",
+      "x": 30.5,
+      "y": 15,
+      "axis": "y"
+    },
+    {
+      "a": "T26",
+      "b": "T30",
+      "kind": "normal",
+      "note": "",
+      "x": 29.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "T20",
+      "b": "T26",
+      "kind": "normal",
+      "note": "",
+      "x": 29,
+      "y": 13.5,
+      "axis": "x"
+    },
+    {
+      "a": "T12",
+      "b": "T20",
+      "kind": "normal",
+      "note": "",
+      "x": 28.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "T12",
+      "b": "T19",
+      "kind": "normal",
+      "note": "",
+      "x": 27.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "T19",
+      "b": "T24",
+      "kind": "normal",
+      "note": "",
+      "x": 26.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "T24",
+      "b": "T29",
+      "kind": "normal",
+      "note": "",
+      "x": 26.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "T23",
+      "b": "T29",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 14,
+      "axis": "y"
+    },
+    {
+      "a": "T16",
+      "b": "T23",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 12,
+      "axis": "y"
+    },
+    {
+      "a": "T11",
+      "b": "T16",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "T11",
+      "b": "T15",
+      "kind": "normal",
+      "note": "",
+      "x": 23.5,
+      "y": 10,
+      "axis": "y"
+    },
+    {
+      "a": "T15",
+      "b": "T18",
+      "kind": "normal",
+      "note": "",
+      "x": 24.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "T18",
+      "b": "T28",
+      "kind": "normal",
+      "note": "",
+      "x": 24,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "T03",
+      "b": "T11",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 9,
+      "axis": "y"
+    },
+    {
+      "a": "T03",
+      "b": "T09",
+      "kind": "normal",
+      "note": "",
+      "x": 26,
+      "y": 8.5,
+      "axis": "x"
+    },
+    {
+      "a": "T09",
+      "b": "T13",
+      "kind": "normal",
+      "note": "",
+      "x": 29.5,
+      "y": 9,
+      "axis": "y"
+    },
+    {
+      "a": "T06",
+      "b": "T13",
+      "kind": "normal",
+      "note": "",
+      "x": 30,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "T01",
+      "b": "T06",
+      "kind": "normal",
+      "note": "",
+      "x": 30.5,
+      "y": 7,
+      "axis": "y"
+    },
+    {
+      "a": "T01",
+      "b": "T05",
+      "kind": "normal",
+      "note": "",
+      "x": 29.5,
+      "y": 7,
+      "axis": "y"
+    },
+    {
+      "a": "T04",
+      "b": "T05",
+      "kind": "normal",
+      "note": "",
+      "x": 28,
+      "y": 7.5,
+      "axis": "x"
+    },
+    {
+      "a": "T01",
+      "b": "T07",
+      "kind": "normal",
+      "note": "",
+      "x": 31.5,
+      "y": 7,
+      "axis": "y"
+    },
+    {
+      "a": "T02",
+      "b": "T07",
+      "kind": "normal",
+      "note": "",
+      "x": 32,
+      "y": 7.5,
+      "axis": "x"
+    },
+    {
+      "a": "T02",
+      "b": "T10",
+      "kind": "normal",
+      "note": "",
+      "x": 32.5,
+      "y": 8,
+      "axis": "y"
+    },
+    {
+      "a": "T10",
+      "b": "T14",
+      "kind": "normal",
+      "note": "",
+      "x": 32.5,
+      "y": 9,
+      "axis": "y"
+    },
+    {
+      "a": "T14",
+      "b": "T17",
+      "kind": "normal",
+      "note": "",
+      "x": 33,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "T17",
+      "b": "T22",
+      "kind": "normal",
+      "note": "",
+      "x": 35.5,
+      "y": 11,
+      "axis": "y"
+    },
+    {
+      "a": "T21",
+      "b": "T22",
+      "kind": "normal",
+      "note": "",
+      "x": 35,
+      "y": 11.5,
+      "axis": "x"
+    },
+    {
+      "a": "T14",
+      "b": "T27",
+      "kind": "normal",
+      "note": "",
+      "x": 32,
+      "y": 12.5,
+      "axis": "x"
+    },
+    {
+      "a": "T08",
+      "b": "T10",
+      "kind": "normal",
+      "note": "",
+      "x": 34.5,
+      "y": 8,
+      "axis": "y"
+    },
+    {
+      "a": "T25",
+      "b": "T29",
+      "kind": "normal",
+      "note": "",
+      "x": 27,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "T09",
+      "b": "T12",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 27.5,
+      "y": 9,
+      "axis": "y"
+    },
+    {
+      "a": "T24",
+      "b": "T25",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 27,
+      "y": 13.5,
+      "axis": "x"
+    },
+    {
+      "a": "T11",
+      "b": "T12",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 26,
+      "y": 9.5,
+      "axis": "x"
+    },
+    {
+      "a": "T07",
+      "b": "T10",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 32,
+      "y": 8.5,
+      "axis": "x"
+    },
+    {
+      "a": "T12",
+      "b": "T16",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 26,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "T20",
+      "b": "T30",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 29,
+      "y": 14.5,
+      "axis": "x"
+    },
+    {
+      "a": "T05",
+      "b": "T09",
+      "kind": "boost",
+      "note": "Roof hatch leads to optional cache; approach from lower floor",
+      "x": 29.5,
+      "y": 8,
+      "axis": "y",
+      "approach": "T09"
+    },
+    {
+      "a": "T26",
+      "b": "T27",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 30,
+      "y": 12.5,
+      "axis": "x"
+    },
+    {
+      "a": "T01",
+      "b": "T02",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 32,
+      "y": 6.5,
+      "axis": "x"
+    },
+    {
+      "a": "T07",
+      "b": "T14",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 32,
+      "y": 10.5,
+      "axis": "x"
+    },
+    {
+      "a": "I01",
+      "b": "I14",
+      "kind": "normal",
+      "note": "",
+      "x": 28,
+      "y": 21.5,
+      "axis": "x"
+    },
+    {
+      "a": "I09",
+      "b": "I14",
+      "kind": "normal",
+      "note": "",
+      "x": 27.5,
+      "y": 20,
+      "axis": "y"
+    },
+    {
+      "a": "I08",
+      "b": "I09",
+      "kind": "normal",
+      "note": "",
+      "x": 26,
+      "y": 19.5,
+      "axis": "x"
+    },
+    {
+      "a": "I01",
+      "b": "I02",
+      "kind": "normal",
+      "note": "",
+      "x": 29,
+      "y": 18.5,
+      "axis": "x"
+    },
+    {
+      "a": "I02",
+      "b": "I10",
+      "kind": "normal",
+      "note": "",
+      "x": 29.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "I10",
+      "b": "I15",
+      "kind": "normal",
+      "note": "",
+      "x": 30,
+      "y": 21.5,
+      "axis": "x"
+    },
+    {
+      "a": "I03",
+      "b": "I15",
+      "kind": "normal",
+      "note": "",
+      "x": 30.5,
+      "y": 20,
+      "axis": "y"
+    },
+    {
+      "a": "I03",
+      "b": "I04",
+      "kind": "normal",
+      "note": "",
+      "x": 31,
+      "y": 18.5,
+      "axis": "x"
+    },
+    {
+      "a": "I04",
+      "b": "I11",
+      "kind": "normal",
+      "note": "",
+      "x": 31.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "I11",
+      "b": "I20",
+      "kind": "normal",
+      "note": "",
+      "x": 31.5,
+      "y": 22,
+      "axis": "y"
+    },
+    {
+      "a": "I20",
+      "b": "I25",
+      "kind": "normal",
+      "note": "",
+      "x": 31.5,
+      "y": 26,
+      "axis": "y"
+    },
+    {
+      "a": "I25",
+      "b": "I39",
+      "kind": "normal",
+      "note": "",
+      "x": 31.5,
+      "y": 30,
+      "axis": "y"
+    },
+    {
+      "a": "I35",
+      "b": "I39",
+      "kind": "normal",
+      "note": "",
+      "x": 29.5,
+      "y": 30,
+      "axis": "y"
+    },
+    {
+      "a": "I33",
+      "b": "I35",
+      "kind": "normal",
+      "note": "",
+      "x": 29.5,
+      "y": 29,
+      "axis": "y"
+    },
+    {
+      "a": "I32",
+      "b": "I33",
+      "kind": "normal",
+      "note": "",
+      "x": 29,
+      "y": 28.5,
+      "axis": "x"
+    },
+    {
+      "a": "I28",
+      "b": "I32",
+      "kind": "normal",
+      "note": "",
+      "x": 28.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "I28",
+      "b": "I29",
+      "kind": "normal",
+      "note": "",
+      "x": 30,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "I38",
+      "b": "I39",
+      "kind": "normal",
+      "note": "",
+      "x": 28,
+      "y": 30.5,
+      "axis": "x"
+    },
+    {
+      "a": "I38",
+      "b": "I40",
+      "kind": "normal",
+      "note": "",
+      "x": 26,
+      "y": 31.5,
+      "axis": "x"
+    },
+    {
+      "a": "I37",
+      "b": "I40",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 31,
+      "axis": "y"
+    },
+    {
+      "a": "I38",
+      "b": "I41",
+      "kind": "normal",
+      "note": "",
+      "x": 28,
+      "y": 31.5,
+      "axis": "x"
+    },
+    {
+      "a": "I24",
+      "b": "I25",
+      "kind": "normal",
+      "note": "",
+      "x": 32,
+      "y": 28.5,
+      "axis": "x"
+    },
+    {
+      "a": "I17",
+      "b": "I24",
+      "kind": "normal",
+      "note": "",
+      "x": 33,
+      "y": 25.5,
+      "axis": "x"
+    },
+    {
+      "a": "I17",
+      "b": "I26",
+      "kind": "normal",
+      "note": "",
+      "x": 33.5,
+      "y": 26,
+      "axis": "y"
+    },
+    {
+      "a": "I26",
+      "b": "I30",
+      "kind": "normal",
+      "note": "",
+      "x": 33.5,
+      "y": 27,
+      "axis": "y"
+    },
+    {
+      "a": "I27",
+      "b": "I30",
+      "kind": "normal",
+      "note": "",
+      "x": 34,
+      "y": 28.5,
+      "axis": "x"
+    },
+    {
+      "a": "I18",
+      "b": "I27",
+      "kind": "normal",
+      "note": "",
+      "x": 34.5,
+      "y": 26,
+      "axis": "y"
+    },
+    {
+      "a": "I18",
+      "b": "I22",
+      "kind": "normal",
+      "note": "",
+      "x": 35,
+      "y": 24.5,
+      "axis": "x"
+    },
+    {
+      "a": "I22",
+      "b": "I23",
+      "kind": "normal",
+      "note": "",
+      "x": 36,
+      "y": 25.5,
+      "axis": "x"
+    },
+    {
+      "a": "I23",
+      "b": "I31",
+      "kind": "normal",
+      "note": "",
+      "x": 36.5,
+      "y": 27,
+      "axis": "y"
+    },
+    {
+      "a": "I31",
+      "b": "I34",
+      "kind": "normal",
+      "note": "",
+      "x": 35.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "I34",
+      "b": "I36",
+      "kind": "normal",
+      "note": "",
+      "x": 35,
+      "y": 29.5,
+      "axis": "x"
+    },
+    {
+      "a": "I13",
+      "b": "I23",
+      "kind": "normal",
+      "note": "",
+      "x": 36.5,
+      "y": 23,
+      "axis": "y"
+    },
+    {
+      "a": "I12",
+      "b": "I13",
+      "kind": "normal",
+      "note": "",
+      "x": 36,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "I12",
+      "b": "I19",
+      "kind": "normal",
+      "note": "",
+      "x": 35.5,
+      "y": 21,
+      "axis": "y"
+    },
+    {
+      "a": "I07",
+      "b": "I12",
+      "kind": "normal",
+      "note": "",
+      "x": 35,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "I06",
+      "b": "I07",
+      "kind": "normal",
+      "note": "",
+      "x": 34,
+      "y": 19.5,
+      "axis": "x"
+    },
+    {
+      "a": "I06",
+      "b": "I16",
+      "kind": "normal",
+      "note": "",
+      "x": 33,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "I05",
+      "b": "I16",
+      "kind": "normal",
+      "note": "",
+      "x": 32.5,
+      "y": 20,
+      "axis": "y"
+    },
+    {
+      "a": "I13",
+      "b": "I21",
+      "kind": "normal",
+      "note": "",
+      "x": 37,
+      "y": 22.5,
+      "axis": "x"
+    },
+    {
+      "a": "I03",
+      "b": "I11",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 31,
+      "y": 19.5,
+      "axis": "x"
+    },
+    {
+      "a": "I01",
+      "b": "I09",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 28,
+      "y": 19.5,
+      "axis": "x"
+    },
+    {
+      "a": "I20",
+      "b": "I24",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 32,
+      "y": 25.5,
+      "axis": "x"
+    },
+    {
+      "a": "I27",
+      "b": "I31",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 35,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "I25",
+      "b": "I29",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 31,
+      "y": 28.5,
+      "axis": "x"
+    },
+    {
+      "a": "I05",
+      "b": "I06",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 33,
+      "y": 18.5,
+      "axis": "x"
+    },
+    {
+      "a": "I24",
+      "b": "I36",
+      "kind": "boost",
+      "note": "Flooded reservoir upper exit: boost from a dry landing",
+      "x": 33,
+      "y": 29.5,
+      "axis": "x",
+      "approach": "I36"
+    },
+    {
+      "a": "I29",
+      "b": "I35",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 30,
+      "y": 29.5,
+      "axis": "x"
+    },
+    {
+      "a": "I07",
+      "b": "I18",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 34.5,
+      "y": 21,
+      "axis": "y"
+    },
+    {
+      "a": "I29",
+      "b": "I39",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 30.5,
+      "y": 30,
+      "axis": "y"
+    },
+    {
+      "a": "I13",
+      "b": "I19",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 36,
+      "y": 22.5,
+      "axis": "x"
+    },
+    {
+      "a": "D16",
+      "b": "D19",
+      "kind": "hold",
+      "note": "Cait braces a pressure hatch while Rob crosses alone; recover her arm assembly, then use a mechanical relief control to reunite",
+      "x": 26.5,
+      "y": 27,
+      "axis": "y",
+      "approach": "D19",
+      "release_from": "D16"
+    },
+    {
+      "a": "D19",
+      "b": "D23",
+      "kind": "normal",
+      "note": "",
+      "x": 26.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "D23",
+      "b": "D26",
+      "kind": "normal",
+      "note": "",
+      "x": 26.5,
+      "y": 29,
+      "axis": "y"
+    },
+    {
+      "a": "D18",
+      "b": "D26",
+      "kind": "normal",
+      "note": "",
+      "x": 25,
+      "y": 29.5,
+      "axis": "x"
+    },
+    {
+      "a": "D18",
+      "b": "D27",
+      "kind": "normal",
+      "note": "",
+      "x": 24.5,
+      "y": 32,
+      "axis": "y"
+    },
+    {
+      "a": "D27",
+      "b": "D30",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 33,
+      "axis": "y"
+    },
+    {
+      "a": "D30",
+      "b": "D31",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 34,
+      "axis": "y"
+    },
+    {
+      "a": "D29",
+      "b": "D31",
+      "kind": "normal",
+      "note": "",
+      "x": 22.5,
+      "y": 34,
+      "axis": "y"
+    },
+    {
+      "a": "D25",
+      "b": "D29",
+      "kind": "normal",
+      "note": "",
+      "x": 22.5,
+      "y": 33,
+      "axis": "y"
+    },
+    {
+      "a": "D21",
+      "b": "D25",
+      "kind": "normal",
+      "note": "",
+      "x": 21.5,
+      "y": 29,
+      "axis": "y"
+    },
+    {
+      "a": "D06",
+      "b": "D21",
+      "kind": "normal",
+      "note": "",
+      "x": 21.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "D01",
+      "b": "D06",
+      "kind": "normal",
+      "note": "",
+      "x": 21.5,
+      "y": 22,
+      "axis": "y"
+    },
+    {
+      "a": "D01",
+      "b": "D05",
+      "kind": "normal",
+      "note": "",
+      "x": 20.5,
+      "y": 22,
+      "axis": "y"
+    },
+    {
+      "a": "D01",
+      "b": "D02",
+      "kind": "normal",
+      "note": "",
+      "x": 22,
+      "y": 21.5,
+      "axis": "x"
+    },
+    {
+      "a": "D02",
+      "b": "D03",
+      "kind": "normal",
+      "note": "",
+      "x": 23,
+      "y": 21.5,
+      "axis": "x"
+    },
+    {
+      "a": "D03",
+      "b": "D04",
+      "kind": "normal",
+      "note": "",
+      "x": 24,
+      "y": 21.5,
+      "axis": "x"
+    },
+    {
+      "a": "D04",
+      "b": "D10",
+      "kind": "normal",
+      "note": "",
+      "x": 24.5,
+      "y": 23,
+      "axis": "y"
+    },
+    {
+      "a": "D10",
+      "b": "D14",
+      "kind": "normal",
+      "note": "",
+      "x": 24.5,
+      "y": 25,
+      "axis": "y"
+    },
+    {
+      "a": "D08",
+      "b": "D14",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 25,
+      "axis": "y"
+    },
+    {
+      "a": "D08",
+      "b": "D11",
+      "kind": "normal",
+      "note": "",
+      "x": 26,
+      "y": 24.5,
+      "axis": "x"
+    },
+    {
+      "a": "D11",
+      "b": "D15",
+      "kind": "normal",
+      "note": "",
+      "x": 28.5,
+      "y": 25,
+      "axis": "y"
+    },
+    {
+      "a": "D12",
+      "b": "D15",
+      "kind": "normal",
+      "note": "",
+      "x": 30,
+      "y": 26.5,
+      "axis": "x"
+    },
+    {
+      "a": "D09",
+      "b": "D11",
+      "kind": "normal",
+      "note": "",
+      "x": 27.5,
+      "y": 23,
+      "axis": "y"
+    },
+    {
+      "a": "D07",
+      "b": "D14",
+      "kind": "normal",
+      "note": "",
+      "x": 24,
+      "y": 25.5,
+      "axis": "x"
+    },
+    {
+      "a": "D07",
+      "b": "D13",
+      "kind": "normal",
+      "note": "",
+      "x": 23,
+      "y": 25.5,
+      "axis": "x"
+    },
+    {
+      "a": "D13",
+      "b": "D17",
+      "kind": "normal",
+      "note": "",
+      "x": 23,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "D17",
+      "b": "D22",
+      "kind": "normal",
+      "note": "",
+      "x": 23.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "D20",
+      "b": "D21",
+      "kind": "normal",
+      "note": "",
+      "x": 21,
+      "y": 28.5,
+      "axis": "x"
+    },
+    {
+      "a": "D20",
+      "b": "D28",
+      "kind": "normal",
+      "note": "",
+      "x": 21,
+      "y": 33.5,
+      "axis": "x"
+    },
+    {
+      "a": "D24",
+      "b": "D26",
+      "kind": "normal",
+      "note": "",
+      "x": 27.5,
+      "y": 29,
+      "axis": "y"
+    },
+    {
+      "a": "D04",
+      "b": "D07",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 24,
+      "y": 22.5,
+      "axis": "x"
+    },
+    {
+      "a": "D07",
+      "b": "D10",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 24,
+      "y": 24.5,
+      "axis": "x"
+    },
+    {
+      "a": "D22",
+      "b": "D29",
+      "kind": "hold",
+      "note": "Optional old upload machinery service shortcut",
+      "x": 23,
+      "y": 33.5,
+      "axis": "x",
+      "approach": "D22",
+      "release_from": "D29"
+    },
+    {
+      "a": "D28",
+      "b": "D29",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 22,
+      "y": 33.5,
+      "axis": "x"
+    },
+    {
+      "a": "D11",
+      "b": "D14",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 26.5,
+      "y": 25,
+      "axis": "y"
+    },
+    {
+      "a": "D06",
+      "b": "D13",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 22,
+      "y": 26.5,
+      "axis": "x"
+    },
+    {
+      "a": "D13",
+      "b": "D22",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 23,
+      "y": 28.5,
+      "axis": "x"
+    },
+    {
+      "a": "D17",
+      "b": "D18",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 24,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "F15",
+      "b": "F16",
+      "kind": "boost",
+      "note": "Mandatory raised service ledge in F16 before the flame vault; no unassisted air jump",
+      "x": 11,
+      "y": 23.5,
+      "axis": "x",
+      "approach": "F16"
+    },
+    {
+      "a": "F11",
+      "b": "F16",
+      "kind": "normal",
+      "note": "",
+      "x": 15.5,
+      "y": 23,
+      "axis": "y"
+    },
+    {
+      "a": "F09",
+      "b": "F11",
+      "kind": "normal",
+      "note": "",
+      "x": 15.5,
+      "y": 22,
+      "axis": "y"
+    },
+    {
+      "a": "F07",
+      "b": "F09",
+      "kind": "normal",
+      "note": "",
+      "x": 16.5,
+      "y": 21,
+      "axis": "y"
+    },
+    {
+      "a": "F03",
+      "b": "F07",
+      "kind": "normal",
+      "note": "",
+      "x": 16,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "F03",
+      "b": "F06",
+      "kind": "normal",
+      "note": "",
+      "x": 15,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "F02",
+      "b": "F06",
+      "kind": "normal",
+      "note": "",
+      "x": 14.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "F02",
+      "b": "F05",
+      "kind": "normal",
+      "note": "",
+      "x": 13.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "F05",
+      "b": "F08",
+      "kind": "normal",
+      "note": "",
+      "x": 12.5,
+      "y": 20,
+      "axis": "y"
+    },
+    {
+      "a": "F04",
+      "b": "F08",
+      "kind": "normal",
+      "note": "",
+      "x": 11,
+      "y": 20.5,
+      "axis": "x"
+    },
+    {
+      "a": "F01",
+      "b": "F04",
+      "kind": "normal",
+      "note": "",
+      "x": 10.5,
+      "y": 19,
+      "axis": "y"
+    },
+    {
+      "a": "F09",
+      "b": "F10",
+      "kind": "normal",
+      "note": "",
+      "x": 17,
+      "y": 21.5,
+      "axis": "x"
+    },
+    {
+      "a": "F10",
+      "b": "F17",
+      "kind": "normal",
+      "note": "",
+      "x": 19,
+      "y": 23.5,
+      "axis": "x"
+    },
+    {
+      "a": "F10",
+      "b": "F12",
+      "kind": "normal",
+      "note": "",
+      "x": 17,
+      "y": 23.5,
+      "axis": "x"
+    },
+    {
+      "a": "F16",
+      "b": "F18",
+      "kind": "normal",
+      "note": "",
+      "x": 12.5,
+      "y": 24,
+      "axis": "y"
+    },
+    {
+      "a": "F18",
+      "b": "F19",
+      "kind": "normal",
+      "note": "",
+      "x": 13,
+      "y": 26.5,
+      "axis": "x"
+    },
+    {
+      "a": "F19",
+      "b": "F23",
+      "kind": "normal",
+      "note": "",
+      "x": 14,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "F23",
+      "b": "F27",
+      "kind": "normal",
+      "note": "",
+      "x": 14,
+      "y": 28.5,
+      "axis": "x"
+    },
+    {
+      "a": "F27",
+      "b": "F29",
+      "kind": "normal",
+      "note": "",
+      "x": 11.5,
+      "y": 29,
+      "axis": "y"
+    },
+    {
+      "a": "F29",
+      "b": "F30",
+      "kind": "normal",
+      "note": "",
+      "x": 13,
+      "y": 29.5,
+      "axis": "x"
+    },
+    {
+      "a": "F26",
+      "b": "F27",
+      "kind": "normal",
+      "note": "",
+      "x": 10.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "F22",
+      "b": "F26",
+      "kind": "normal",
+      "note": "",
+      "x": 9.5,
+      "y": 27,
+      "axis": "y"
+    },
+    {
+      "a": "F14",
+      "b": "F22",
+      "kind": "normal",
+      "note": "",
+      "x": 9.5,
+      "y": 26,
+      "axis": "y"
+    },
+    {
+      "a": "F13",
+      "b": "F14",
+      "kind": "normal",
+      "note": "",
+      "x": 8,
+      "y": 24.5,
+      "axis": "x"
+    },
+    {
+      "a": "F14",
+      "b": "F21",
+      "kind": "normal",
+      "note": "",
+      "x": 8.5,
+      "y": 26,
+      "axis": "y"
+    },
+    {
+      "a": "F23",
+      "b": "F24",
+      "kind": "normal",
+      "note": "",
+      "x": 15,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "F24",
+      "b": "F25",
+      "kind": "normal",
+      "note": "",
+      "x": 19,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "F24",
+      "b": "F28",
+      "kind": "normal",
+      "note": "",
+      "x": 16.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "F28",
+      "b": "F33",
+      "kind": "normal",
+      "note": "",
+      "x": 16.5,
+      "y": 31,
+      "axis": "y"
+    },
+    {
+      "a": "F33",
+      "b": "F34",
+      "kind": "normal",
+      "note": "",
+      "x": 17,
+      "y": 33.5,
+      "axis": "x"
+    },
+    {
+      "a": "F32",
+      "b": "F34",
+      "kind": "normal",
+      "note": "",
+      "x": 19,
+      "y": 33.5,
+      "axis": "x"
+    },
+    {
+      "a": "F31",
+      "b": "F32",
+      "kind": "normal",
+      "note": "",
+      "x": 19,
+      "y": 30.5,
+      "axis": "x"
+    },
+    {
+      "a": "F20",
+      "b": "F23",
+      "kind": "normal",
+      "note": "",
+      "x": 14.5,
+      "y": 26,
+      "axis": "y"
+    },
+    {
+      "a": "F19",
+      "b": "F27",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 13.5,
+      "y": 28,
+      "axis": "y"
+    },
+    {
+      "a": "F21",
+      "b": "F26",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 9,
+      "y": 27.5,
+      "axis": "x"
+    },
+    {
+      "a": "F23",
+      "b": "F28",
+      "kind": "hold",
+      "note": "Optional pressure-door shortcut; Cait must hold it until Rob unlatches the far side",
+      "x": 15,
+      "y": 29.5,
+      "axis": "x",
+      "approach": "F23",
+      "release_from": "F28"
+    },
+    {
+      "a": "F28",
+      "b": "F31",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 18,
+      "y": 30.5,
+      "axis": "x"
+    },
+    {
+      "a": "F05",
+      "b": "F06",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 14,
+      "y": 19.5,
+      "axis": "x"
+    },
+    {
+      "a": "F02",
+      "b": "F03",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 15,
+      "y": 18.5,
+      "axis": "x"
+    },
+    {
+      "a": "F27",
+      "b": "F30",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 13.5,
+      "y": 29,
+      "axis": "y"
+    },
+    {
+      "a": "F15",
+      "b": "F22",
+      "kind": "flame",
+      "note": "Optional shortcut",
+      "x": 10,
+      "y": 26.5,
+      "axis": "x"
+    },
+    {
+      "a": "F23",
+      "b": "F33",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 15,
+      "y": 31.5,
+      "axis": "x"
+    },
+    {
+      "a": "M17",
+      "b": "M18",
+      "kind": "normal",
+      "note": "",
+      "x": 23.5,
+      "y": 41,
+      "axis": "y"
+    },
+    {
+      "a": "M11",
+      "b": "M17",
+      "kind": "normal",
+      "note": "",
+      "x": 24.5,
+      "y": 40,
+      "axis": "y"
+    },
+    {
+      "a": "M11",
+      "b": "M12",
+      "kind": "normal",
+      "note": "",
+      "x": 25,
+      "y": 37.5,
+      "axis": "x"
+    },
+    {
+      "a": "M12",
+      "b": "M14",
+      "kind": "normal",
+      "note": "",
+      "x": 25.5,
+      "y": 38,
+      "axis": "y"
+    },
+    {
+      "a": "M14",
+      "b": "M16",
+      "kind": "normal",
+      "note": "",
+      "x": 26,
+      "y": 39.5,
+      "axis": "x"
+    },
+    {
+      "a": "M13",
+      "b": "M16",
+      "kind": "normal",
+      "note": "",
+      "x": 27,
+      "y": 39.5,
+      "axis": "x"
+    },
+    {
+      "a": "M06",
+      "b": "M13",
+      "kind": "normal",
+      "note": "",
+      "x": 27.5,
+      "y": 37,
+      "axis": "y"
+    },
+    {
+      "a": "M05",
+      "b": "M06",
+      "kind": "normal",
+      "note": "",
+      "x": 27,
+      "y": 35.5,
+      "axis": "x"
+    },
+    {
+      "a": "M04",
+      "b": "M05",
+      "kind": "normal",
+      "note": "",
+      "x": 26,
+      "y": 35.5,
+      "axis": "x"
+    },
+    {
+      "a": "M04",
+      "b": "M10",
+      "kind": "normal",
+      "note": "",
+      "x": 24.5,
+      "y": 36,
+      "axis": "y"
+    },
+    {
+      "a": "M09",
+      "b": "M10",
+      "kind": "normal",
+      "note": "",
+      "x": 23,
+      "y": 36.5,
+      "axis": "x"
+    },
+    {
+      "a": "M03",
+      "b": "M09",
+      "kind": "normal",
+      "note": "",
+      "x": 22.5,
+      "y": 36,
+      "axis": "y"
+    },
+    {
+      "a": "M02",
+      "b": "M03",
+      "kind": "normal",
+      "note": "",
+      "x": 22,
+      "y": 35.5,
+      "axis": "x"
+    },
+    {
+      "a": "M02",
+      "b": "M08",
+      "kind": "normal",
+      "note": "",
+      "x": 21,
+      "y": 37.5,
+      "axis": "x"
+    },
+    {
+      "a": "M01",
+      "b": "M08",
+      "kind": "normal",
+      "note": "",
+      "x": 20.5,
+      "y": 36,
+      "axis": "y"
+    },
+    {
+      "a": "M01",
+      "b": "M07",
+      "kind": "normal",
+      "note": "",
+      "x": 18.5,
+      "y": 36,
+      "axis": "y"
+    },
+    {
+      "a": "M13",
+      "b": "M15",
+      "kind": "normal",
+      "note": "",
+      "x": 27,
+      "y": 38.5,
+      "axis": "x"
+    },
+    {
+      "a": "M14",
+      "b": "M15",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 26,
+      "y": 38.5,
+      "axis": "x"
+    },
+    {
+      "a": "M12",
+      "b": "M15",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 26.5,
+      "y": 38,
+      "axis": "y"
+    },
+    {
+      "a": "M15",
+      "b": "M16",
+      "kind": "switch",
+      "note": "Optional shortcut",
+      "x": 26.5,
+      "y": 39,
+      "axis": "y"
+    },
+    {
+      "a": "M14",
+      "b": "M18",
+      "kind": "steel",
+      "note": "Optional shortcut",
+      "x": 25.5,
+      "y": 41,
+      "axis": "y"
+    },
+    {
+      "a": "M07",
+      "b": "M08",
+      "kind": "normal",
+      "note": "Alternate loop",
+      "x": 19,
+      "y": 36.5,
+      "axis": "x"
+    },
+    {
+      "a": "C17",
+      "b": "C21",
+      "kind": "normal",
+      "note": "First exit from the discard chamber; west toward offices",
+      "x": 13,
+      "y": 13.5,
+      "axis": "x"
+    }
+  ],
+  "story_beats": [
+    {
+      "marker": "START",
+      "room": "C21",
+      "name": "Core discard chamber \u2022 operating table and Cait",
+      "kind": "start"
+    },
+    {
+      "marker": "SAW",
+      "room": "O18",
+      "name": "Chainsaw workshop",
+      "kind": "ability"
+    },
+    {
+      "marker": "BAT",
+      "room": "H01",
+      "name": "Radio beacon battery pack",
+      "kind": "ability"
+    },
+    {
+      "marker": "GAS",
+      "room": "T33",
+      "name": "Snowbound gas station \u2022 three-wave boss; Cait joins",
+      "kind": "boss"
+    },
+    {
+      "marker": "FLAME",
+      "room": "F15",
+      "name": "Thermal vault \u2022 flamethrower",
+      "kind": "ability"
+    },
+    {
+      "marker": "UPLOAD",
+      "room": "D16",
+      "name": "Digital Graveyard \u2022 last connection ward",
+      "kind": "story"
+    },
+    {
+      "marker": "ARM",
+      "room": "D16",
+      "name": "Recover a reinforced industrial arm assembly for Cait",
+      "kind": "ability"
+    },
+    {
+      "marker": "FINAL",
+      "room": "M18",
+      "name": "Machine core \u2022 later story destination",
+      "kind": "future"
+    }
+  ],
+  "ability_progression": [
+    {
+      "id": "saw",
+      "unlocked_at": "O18",
+      "gate": "saw",
+      "verb": "cut damaged barricades",
+      "status": "existing"
+    },
+    {
+      "id": "battery",
+      "unlocked_at": "H01",
+      "verb": "reanimate operating-table robot; triggers story breach",
+      "status": "existing"
+    },
+    {
+      "id": "cait",
+      "unlocked_at": "T33",
+      "verb": "breach ordinary steel; grounded boost after holding Up three seconds; brace heavy pressure doors via contextual Use",
+      "status": "boost and hold prototype under development"
+    },
+    {
+      "id": "flame",
+      "unlocked_at": "F15",
+      "gate": "flame",
+      "verb": "thaw frozen machinery",
+      "status": "existing"
+    },
+    {
+      "id": "arm",
+      "unlocked_at": "D16",
+      "gate": "arm",
+      "verb": "permanently break reinforced pressure doors previously requiring Cait to brace them",
+      "status": "planned later upgrade"
+    }
+  ],
+  "reachability": [
+    {
+      "after": "No upgrades",
+      "reachable_rooms": 18
+    },
+    {
+      "after": "Chainsaw",
+      "reachable_rooms": 100
+    },
+    {
+      "after": "Battery and story breach",
+      "reachable_rooms": 178
+    },
+    {
+      "after": "Cait recruited",
+      "reachable_rooms": 212
+    },
+    {
+      "after": "Flamethrower",
+      "reachable_rooms": 243
+    },
+    {
+      "after": "Reinforced arms",
+      "reachable_rooms": 261
+    }
+  ],
+  "sequence": [
+    "Core: only west opens",
+    "Office chainsaw required to reach high-rises",
+    "High-rise radio battery",
+    "Return to operating table; Cait wakes and breaks right wall",
+    "Tundra, interstate, cave, gas-station boss; Cait joins",
+    "Return to labs. Cait breaches steel and boosts Rob to the raised vault entrance",
+    "Recover flamethrower in Deep Thermal Works",
+    "Thaw Digital Graveyard: Cait holds a pressure hatch; Rob crosses alone and releases the mechanism",
+    "Cait receives reinforced arms in the Last Connection Ward",
+    "Reinforced doors unlock Machine Core; final story still to be authored"
+  ],
+  "mechanic_requirements": [
+    "Boost: hold Up for three seconds, grounded Rob; Cait must be recruited, alive, available and close enough; no midair repeat; a deliberate visible lift launches Rob. Reflowed pre-recruit rooms must be passable without ordinary double jump.",
+    "Hold: use the existing contextual interaction; Cait braces the door at its authored side, Rob traverses alone, and uses a clearly marked far-side bypass to release her. No free companion teleport while holding; provide accessible cancel and death recovery.",
+    "Arm: acquired later, permanent strengthened arms allow Cait to break pressure doors rather than hold them. Ordinary steel breach stays available after recruitment; upgraded doors use distinct visual construction and feedback.",
+    "No new permanent ability is awarded by simply entering a room; story beats and pickup gates remain explicit."
+  ],
+  "notes": [
+    "Build and verify one tier at a time, preserve story and save behavior.",
+    "Do not copy Metroid maps or room art.",
+    "Existing 51 staged rooms and 7-room vertical prototype are reference assets; coordinates here are target planning cells, not in-game coordinates.",
+    "Reachability is a graph-level check, not a geometry/physics playtest. Interior boost ledges and pressure gates must be authored and physically tested."
+  ]
+}

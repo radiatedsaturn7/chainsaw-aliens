@@ -1,0 +1,13 @@
+import {openEditorForm} from './editorForm.js';
+import {ensureProjectFileIndex,listProjectFiles} from '../projectFiles.js';
+import {normalizeTravelDestination,TRAVEL_TYPES} from '../../shooter/TravelDestination.js';
+export async function projectChoice(id,label,value,folder,empty='None'){
+  await ensureProjectFileIndex();const options=listProjectFiles(folder).map(f=>({value:f.name,label:f.name}));
+  if(value&&!options.some(o=>o.value===value))options.unshift({value,label:value});
+  return {id,label,value:value||'',options:[{value:'',label:empty},...options]};
+}
+export async function editTravelDestination(value={},title='Travel Destination',{allowContinue=false}={}){
+  const d=normalizeTravelDestination(value),labels={continue:'Play cutscene, then continue','return-to-origin':'Return to where the journey started','return-to-ship':'Resume previous rail mission',shooter:'Fly rail mission',race:'Drive race',level:'Load level',menu:'Open menu'};
+  const result=await openEditorForm(title,[{id:'type',label:'Destination',value:d.type,options:TRAVEL_TYPES.filter(type=>allowContinue||type!=='continue').map(value=>({value,label:labels[value]}))},await projectChoice('targetShooter','Rail mission',d.targetShooter,'shooter-levels'),await projectChoice('targetRace','Race',d.targetRace,'races'),await projectChoice('targetLevel','Level',d.targetLevel,'levels'),await projectChoice('menuRef','Menu',d.menuRef,'menus','Current menu'),{id:'menuScreen',label:'Menu screen',type:'text',value:d.menuScreen},await projectChoice('cutsceneRef','Cutscene before traveling',d.cutsceneRef,'cutscenes'),await projectChoice('carRef','Race car',d.carRef,'cars','Choose when starting race'),...['spawnX','spawnY'].map(id=>({id,label:`Level ${id==='spawnX'?'X':'Y'} tile (blank = default)`,value:d[id]??'',type:'text',required:false}))],{validate:values=>{const key={shooter:'targetShooter',race:'targetRace',level:'targetLevel'}[values.type];if(key&&!values[key])return 'Choose a saved destination first';if(values.type==='level'&&((values.spawnX==='')!==(values.spawnY==='')||[values.spawnX,values.spawnY].some(v=>v!==''&&(!Number.isFinite(Number(v))||Number(v)<0))))return 'Use two nonnegative spawn coordinates, or leave both blank';return null;},description:'Triggers switch modes directly; no landing mechanic is required. Only the selected destination is used. Resume previous rail mission resumes flight after the transition trigger. A new rail mission carries the same ship’s equipment forward.'});
+  if(!result)return null;const next=normalizeTravelDestination(result),key={shooter:'targetShooter',race:'targetRace',level:'targetLevel'}[next.type];if(key&&!next[key])throw Error('Choose a saved destination first');return {...value,...next};
+}

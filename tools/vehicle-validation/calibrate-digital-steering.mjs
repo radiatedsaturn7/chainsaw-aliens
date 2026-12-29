@@ -41,7 +41,7 @@ export function measureDigitalManeuver({config,tuning,speed=25,grip=1,maneuver='
   const t=i/120;
   const intent=sign*(maneuver==='tap'?(t<.1?1:0):maneuver==='reverse'?(t<.35?1:t<.7?-1:0):(t<1?1:0));
   output=legacy?assist.stepControllerToRackInput({mode:'gamepad',intent,currentOutput:output,seconds:1/120})
-   :assist.stepDigitalSteering({intent,currentOutput:output,speedMps:runner.state.groundSpeedMps,seconds:1/120,calibration:profile});
+   :assist.stepDigitalSteering({intent,currentOutput:output,speedMps:runner.state.groundSpeedMps,seconds:1/120,calibration:profile,state:runner.state,vehicleConfig:config});
   if(i===11)tapOutput=output;
   if(maneuver==='reverse'&&t>=.35&&centerTime===null&&output*sign<=0)centerTime=t-.35;
   runner.addInputSample(t,{steering:output,steeringInputMode:legacy?'gamepad':'digital',throttle:maneuver==='power-turn'?.85:.15,
@@ -60,14 +60,14 @@ export function measureDigitalManeuver({config,tuning,speed=25,grip=1,maneuver='
 // Begin with a known mild slide, detect arrest of the initial yaw, then delay
 // releasing countersteer. A fixed-time reversal alone cannot test late release.
 export function measureRecoveryOverhold({config,tuning,speed=25,grip=.65,profile,
- delay=.2,sign=1,recoveryGuard=true,absEnabled=true,tractionControlEnabled=true,stabilityControlEnabled=true}) {
+ delay=.2,sign=1,recoveryGuard=true,recoveryResponse=true,initialSlipDeg=5,initialYawRate=.4,absEnabled=true,tractionControlEnabled=true,stabilityControlEnabled=true}) {
  const runner=new VehicleDynamicsRunner({config:{...config,handlingPreset:'sport',chassisHz:120,tireHz:120},initialState:{heightM:config.cgHeightM},
   environmentProvider:()=>({groundHeightM:0,sampleTerrainAtWorldPoint:()=>({heightM:0,normal:{x:0,y:1,z:0}}),surfaceHeightByWheel:{fl:0,fr:0,rl:0,rr:0},gripByWheel:Object.fromEntries(wheels.map(id=>[id,grip]))})});
  installVehicleValidationInitialState({runner,tuning,speedMps:speed});
  runner.replaceAuthoritativeState({...runner.createStateSnapshot(),
-  velocity:{x:-sign*speed*Math.tan(5*Math.PI/180),y:0,z:speed},
-  bodyLateralSpeedMps:-sign*speed*Math.tan(5*Math.PI/180),
-  yawRateRadps:sign*.4,angularVelocityWorld:{x:0,y:sign*.4,z:0}});
+  velocity:{x:-sign*speed*Math.tan(initialSlipDeg*Math.PI/180),y:0,z:speed},
+  bodyLateralSpeedMps:-sign*speed*Math.tan(initialSlipDeg*Math.PI/180),
+  yawRateRadps:sign*initialYawRate,angularVelocityWorld:{x:0,y:sign*initialYawRate,z:0}});
  const assist=new HandlingAssist(RACE_CONTROLLER_STEERING);
  let output=0,correctedAt=null,oppositeSlipDeg=0,oppositeYaw=0,maxSlipDeg=0;
  let releasedAt=null,slipAtCorrectionDeg=null;
@@ -78,7 +78,7 @@ export function measureRecoveryOverhold({config,tuning,speed=25,grip=.65,profile
   const release=correctedAt!==null&&t>=correctedAt+delay;
   if(release&&releasedAt===null)releasedAt=t;
   const intent=release?0:-sign;
-  output=assist.stepDigitalSteering({intent,currentOutput:output,speedMps:s.groundSpeedMps,seconds:1/120,calibration:profile});
+  output=assist.stepDigitalSteering({intent,currentOutput:output,speedMps:s.groundSpeedMps,seconds:1/120,calibration:profile,state:recoveryResponse?s:null,vehicleConfig:config});
   runner.addInputSample(t,{steering:output,steeringInputMode:recoveryGuard?'digital':'normalized',throttle:.25,
    assists:{absEnabled,tractionControlEnabled,stabilityControlEnabled}});
   runner.advance(1/120);

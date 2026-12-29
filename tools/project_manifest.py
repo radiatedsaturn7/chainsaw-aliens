@@ -4,14 +4,35 @@ import base64
 import gzip
 import json
 import re
+from functools import lru_cache
 from pathlib import Path
 from urllib.parse import unquote
 
 DEFAULT_ROOT = Path(__file__).resolve().parents[1] / 'data/server-storage/files'
 
 
+def is_character_model(document):
+    if not document.exists():
+        return False
+    stat = document.stat()
+    return _is_character_model(str(document), stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=1024)
+def _is_character_model(path, modified, size):
+    try:
+        data = json.loads(Path(path).read_text())
+        if isinstance(data, dict) and data.get('__chainsawStorage') == 'compact-v1':
+            data = json.loads(gzip.decompress(base64.b64decode(data['data'])))
+        return (isinstance(data, dict) and data.get('kind') in ('rtg-model', 'rtg-model-archive')
+                and isinstance(data.get('characterPreset'), dict) and bool(data['characterPreset']))
+    except (ValueError, KeyError, OSError):
+        return False
+
+
 def build_manifest(root):
     folders = {}
+    characters = []
     for folder in sorted(root.iterdir()):
         if not folder.is_dir():
             continue
@@ -26,8 +47,10 @@ def build_manifest(root):
                 raise ValueError(f'Duplicate project name: {folder.name}/{name}')
             # Use the actual filesystem path, not a reconstructed/encoded name.
             entries[name] = document.relative_to(root).as_posix()
+            if folder.name == "models" and is_character_model(document):
+                characters.append(name)
         folders[folder.name] = entries
-    return {'folders': folders}
+    return {'folders': folders, **({'characterModels': characters} if characters else {})}
 
 
 def validate_assets(root, manifest, *, shared_assets=False):
@@ -90,6 +113,8 @@ def main():
             old = actual.get('folders', {}).get(folder, {})
             current = expected['folders'][folder]
             ordered['folders'][folder] = {name: current[name] for name in dict.fromkeys([*old, *current]) if name in current}
+        if expected.get('characterModels'):
+            ordered['characterModels'] = expected['characterModels']
         path.write_text(json.dumps(ordered, ensure_ascii=False, indent=2) + '\n')
         print(f'Updated {path}')
 

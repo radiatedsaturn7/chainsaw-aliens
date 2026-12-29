@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "stage": "development-paint-kits",
+  "creatures": [
+    {
+      "id": "demolisher",
+      "path": "assets/creatures/paint-kits/demolisher-lod0.zip",
+      "triangles": 10816,
+      "islands": 102,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "residual",
+      "path": "assets/creatures/paint-kits/residual-lod0.zip",
+      "triangles": 3294,
+      "islands": 33,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "excavator",
+      "path": "assets/creatures/paint-kits/excavator-lod0.zip",
+      "triangles": 2136,
+      "islands": 28,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "caretaker",
+      "path": "assets/creatures/paint-kits/caretaker-lod0.zip",
+      "triangles": 3872,
+      "islands": 49,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "employee",
+      "path": "assets/creatures/paint-kits/employee-lod0.zip",
+      "triangles": 17940,
+      "islands": 169,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "loader",
+      "path": "assets/creatures/paint-kits/loader-lod0.zip",
+      "triangles": 2048,
+      "islands": 17,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "watcher",
+      "path": "assets/creatures/paint-kits/watcher-lod0.zip",
+      "triangles": 11496,
+      "islands": 109,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "scroller",
+      "path": "assets/creatures/paint-kits/scroller-lod0.zip",
+      "triangles": 2848,
+      "islands": 23,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "compactor",
+      "path": "assets/creatures/paint-kits/compactor-lod0.zip",
+      "triangles": 3272,
+      "islands": 40,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "display",
+      "path": "assets/creatures/paint-kits/display-lod0.zip",
+      "triangles": 6136,
+      "islands": 60,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "conduit",
+      "path": "assets/creatures/paint-kits/conduit-lod0.zip",
+      "triangles": 6352,
+      "islands": 58,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "broadcaster",
+      "path": "assets/creatures/paint-kits/broadcaster-lod0.zip",
+      "triangles": 4888,
+      "islands": 45,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "extinguisher",
+      "path": "assets/creatures/paint-kits/extinguisher-lod0.zip",
+      "triangles": 9156,
+      "islands": 112,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "assembler",
+      "path": "assets/creatures/paint-kits/assembler-lod0.zip",
+      "triangles": 8456,
+      "islands": 70,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    },
+    {
+      "id": "unfinished",
+      "path": "assets/creatures/paint-kits/unfinished-lod0.zip",
+      "triangles": 1052,
+      "islands": 16,
+      "size": 1024,
+      "padding": 4,
+      "ready": false
+    }
+  ]
+}

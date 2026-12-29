@@ -1,0 +1,4 @@
+import {connect,activeDesigner} from './browser.mjs';import {readFile} from 'node:fs/promises';
+const base=JSON.parse(await readFile('src/ui/characterStudio/presets/cait.json'));
+for(const [name,y,region] of [['Upper',1.5055,[1.5048,1.510]],['Lower',1.5032,[1.498,1.5048]]])base.localSculpts.push({name:name+' lip margin projection trial',center:[0,y,.146],radius:[.026,.0035,.018],region:{y:region,fade:.0003},direction:[0,0,1],magnitude:Number(process.env.LIP_MARGIN||.004),symmetry:'x',falloff:'smooth',affectSkeleton:false,meshes:['anatomy','Classic_body','Casual_body']});
+const b=await connect(),p=await activeDesigner(b);await p.evaluate(s=>{document.getElementById('sculpts').value=JSON.stringify(s);document.getElementById('apply-sculpts').onclick();designer.renderer.setAnimationLoop(null);},base.localSculpts);console.log('Applied paired lip margin projection');await b.close();

@@ -392,7 +392,7 @@
                   "fontWeight": 400,
                   "fontItalic": false,
                   "fontUnderline": false,
-                  "textColor": "#ffffff",
+                  "textColor": "#d5f7e9",
                   "outline": 1
                 }
               },
@@ -404,155 +404,30 @@
               "fuelIconAngle": null,
               "safeArcArtRef": "",
               "dangerArcArtRef": "",
-              "id": "cockpit-speed",
-              "source": "speed",
-              "format": "number",
-              "textAlign": "center",
-              "name": "Speed (MPH)",
-              "enabled": true,
-              "x": 0.22099447513812154,
-              "y": 0.47651933701657456,
-              "width": 0.08287292817679558,
-              "height": 0.06906077348066299,
-              "min": 0,
-              "max": 200,
-              "units": "MPH",
-              "color": "#d5f7e9",
-              "background": "rgba(0,0,0,0)",
-              "fontFamily": "monospace",
-              "fontData": "",
-              "fontFileName": "",
-              "fontSize": 18,
-              "fontWeight": 700,
-              "fontItalic": false,
-              "fontUnderline": false,
-              "textColor": "#d5f7e9",
-              "outline": 2,
-              "highBeamArtRef": "",
-              "markerArtRef": "",
-              "artRef": "",
-              "needleArtRef": "",
-              "overlayArtRef": "",
-              "frameIndex": 0,
-              "startAngle": 135,
-              "sweepAngle": 270,
-              "needlePivotX": 0.5,
-              "needlePivotY": 0.85,
-              "lapTextTemplate": "",
-              "progressTextTemplate": "",
-              "textTemplate": "",
-              "showValue": true,
-              "vertical": false
-            },
-            {
-              "opacity": 1,
-              "damageArtTint": false,
-              "artCrop": null,
-              "mapScreenX": 0,
-              "mapScreenY": 0,
-              "mapScreenWidth": 1,
-              "mapScreenHeight": 1,
-              "mapOpacity": 1,
-              "mapOrientation": "north",
-              "mapProjection": "flat",
-              "mapPitch": 45,
-              "mapPlayerY": 0.75,
-              "mapMode": "whole",
-              "mapRangeM": 300,
-              "mapLineColor": "#d9e6d2",
-              "mapLineWidth": 2,
-              "mapLineBorderColor": "#101916",
-              "mapLineBorderWidth": 1,
-              "mapBorderColor": "#101916",
-              "mapBorderWidth": 0,
-              "playerMarkerShape": "circle",
-              "playerMarkerColor": "#58d6ff",
-              "playerMarkerSize": 10,
-              "carMarkerShape": "circle",
-              "carMarkerColor": "#f2d45c",
-              "carMarkerSize": 6,
-              "startMarkerShape": "square",
-              "startMarkerColor": "#61e79a",
-              "startMarkerSize": 6,
-              "finishMarkerShape": "square",
-              "finishMarkerColor": "#ff4f4f",
-              "finishMarkerSize": 6,
-              "circuitMarkerShape": "line",
-              "circuitMarkerColor": "#ffd34d",
-              "circuitMarkerSize": 10,
-              "carMarkerArtRef": "",
-              "startMarkerArtRef": "",
-              "finishMarkerArtRef": "",
-              "circuitMarkerArtRef": "",
-              "tachometer": {
-                "displayMode": "needle",
-                "darkColor": "#252525",
-                "darkOpacity": 1,
-                "majorCutout": false,
-                "minorCutout": false,
-                "autoScale": true,
-                "autoRedline": true,
-                "redline": 6500,
-                "showFace": true,
-                "safeColor": "#ffffff",
-                "dangerColor": "#ff3030",
-                "arcWidth": 8,
-                "radius": 0.9,
-                "majorInterval": 1000,
-                "minorInterval": 100,
-                "majorLength": 0.16,
-                "minorLength": 0.08,
-                "majorWidth": 2,
-                "minorWidth": 1,
-                "majorColor": "#ffffff",
-                "minorColor": "#bbbbbb",
-                "showLabels": true,
-                "labelRadius": 0.65,
-                "labelDivisor": 1000,
-                "font": {
-                  "fontFamily": "monospace",
-                  "fontData": "",
-                  "fontFileName": "",
-                  "fontSize": 10,
-                  "fontWeight": 400,
-                  "fontItalic": false,
-                  "fontUnderline": false,
-                  "textColor": "#ffffff",
-                  "outline": 1
-                }
-              },
-              "fuelIconArtRef": "",
-              "fuelShowIcon": true,
-              "fuelIconOffsetX": 0,
-              "fuelIconOffsetY": 0,
-              "fuelIconScale": 1,
-              "fuelIconAngle": null,
-              "safeArcArtRef": "",
-              "dangerArcArtRef": "",
-              "id": "cockpit-tractionBattery.powerKw",
+              "id": "catalog-cluster-tractionBattery.powerKw",
               "source": "tractionBattery.powerKw",
               "format": "number",
               "textAlign": "center",
               "name": "Motor power (kW)",
               "enabled": true,
-              "x": 0.17495395948434622,
-              "y": 0.6560773480662984,
-              "width": 0.06906077348066299,
-              "height": 0.08977900552486189,
+              "x": 0.16058931860036832,
+              "y": 0.6530386740331492,
+              "width": 0.06077348066298342,
+              "height": 0.13535911602209943,
               "min": 0,
               "max": 200,
-              "units": "",
+              "units": "kW",
               "color": "#d5f7e9",
               "background": "rgba(0,0,0,0)",
               "fontFamily": "monospace",
               "fontData": "",
               "fontFileName": "",
-              "fontSize": 18,
+              "fontSize": 24.364640883977895,
               "fontWeight": 700,
               "fontItalic": false,
               "fontUnderline": false,
               "textColor": "#d5f7e9",
-              "outline": 2,
+              "outline": 0,
               "highBeamArtRef": "",
               "markerArtRef": "",
               "artRef": "",
@@ -642,7 +517,7 @@
                   "fontWeight": 400,
                   "fontItalic": false,
                   "fontUnderline": false,
-                  "textColor": "#ffffff",
+                  "textColor": "#d5f7e9",
                   "outline": 1
                 }
               },
@@ -654,30 +529,155 @@
               "fuelIconAngle": null,
               "safeArcArtRef": "",
               "dangerArcArtRef": "",
-              "id": "cockpit-gear",
+              "id": "catalog-cluster-speed",
+              "source": "speed",
+              "format": "number",
+              "textAlign": "center",
+              "name": "speed",
+              "enabled": true,
+              "x": 0.225414364640884,
+              "y": 0.6549723756906077,
+              "width": 0.07697974217311233,
+              "height": 0.07348066298342541,
+              "min": 0,
+              "max": 200,
+              "units": "MPH",
+              "color": "#d5f7e9",
+              "background": "#16251f",
+              "fontFamily": "sans-serif",
+              "fontData": "data:font/ttf;base64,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cnIAAwAtAAACZwMeABkAHwAlAAATPQM7AxUzFRUjFTMVFSMVKwM1NRMVMzU1IxEVMzU1Iy1ycnJycnJycnJycnLkcnJycgFWcnJycnJycnJycnJycgFWcnJy/jhycnIAAAEALQAAAmcDHgAdAAA3Iz0EMzU7AxUrAh0EOwIVKwOfcnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyAAACAC0AAAJnAx4AFwAjAAATPQM7AxUzHQQjFSsDNTUTHQMzPQQjLXJycnJycnJycnLkcnIBVnJycnJycnJycnJycnIBVnJycnJycnJycgABAC0AAAJnAx4AIQAAEz0DOwQVKwIVFTMzFSMjFRU7AhUrBDU1LXJycnJycnJycnJycnJycnJycnJyAVZycnJycnJycnJycnJyAAEALQAAAmcDHgAbAAATPQM7BBUrAhUVMzMVIyMdAiMjNTUtcnJycnJycnJycnJycnIBVnJycnJycnJycnJycnIAAAEALQAAAmcDHgAjAAA3PQQzNTsDFSsCHQQzPQIzMx0DKwM1LXJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeACMAABM9AzMzHQIzPQIzMx0GIyM9AiMdAiMjNTUtcnJycnJycnJycgFWcnJycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeAB8AADczPQQjIzU7BBUjIx0EMzMVKwQ1n3JycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyAAABAC0AAAJnAx4AHQAANzUzMxUVMz0EIzU7Ah0FIxUrAjUjLXJycnJycnJycnJycuRycnJycnJycnJycnJycnJycgABAC0AAAJnAx4AIwAAEz0DMzMVFTM1NTMzFRUjFSMVMxUzFRUjIzU1IxUVIyM1NS1ycnJycnJycnJycnJycgFWcnJycnJycnJycnJycnJycnJycnJyAAEALQAAAmcDHgAXAAATPQMzMx0FOwIVKwQ1NS1ycnJycnJycnJyAVZycnJycnJycnJycnJyAAEALQAAAmcDHgAhAAATPQMzMxUzNTMzHQYjIz0DIx0DIyM1NS1ycnJycnJycnJyAVZycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeAB8AABM9AzMzFTM1MzMdBiMjPQIjHQIjIzU1LXJycnJycnJycnIBVnJycnJycnJycnJycnJycnJycnJycgAAAgAtAAACZwMeABcAIwAAISM1Iz0EMzU7AhUzHQQjFSMDHQMzPQQjARFycnJycnJycnJycnJycnJycnJycnJycnJycgI6cnJycnJycnJyAAACAC0AAAJnAx4AFwAdAAATPQM7AxUzFRUjFSMjHQIjIzU1NzM1NSMVLXJycnJycnJycnLkcnIBVnJycnJycnJycnJycnLkcnJyAAIALQAAAmcDHgAZACEAADc1Iz0DMzU7AhUzHQMjFTMVIyM1IxEVFTM9AiOfcnJycnJycnJycnJycnJycnJycnJycnJycnJycgHIcnJycnIAAwAtAAACZwMeABcAHQAlAAATPQM7AxUzFRUjFSMVIxUVIyM1NTczNTUjFRMVMxUjIzU1LXJycnJycnJycnLkcnLkcnJyAVZycnJycnJycnJycnJy5HJycv6qcnJycgAAAQAtAAACZwMeACMAACUzNTUjIzUjNTUzNTsDFSsCFRUzMxUzFRUjFSsDNTMBEXJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeABcAAAE1NSMjNTsEFSMjHQUjPQIBEXJycnJycnJycnIByHJycnJycnJycnJycnIAAAEALQAAAmcDHgAjAAAhIzUjPQUzMx0FMz0FMzMdBSMVIwERcnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnIAAAMALQAAAmcDHgADABMAIwAAJTMVIwM9AzMzHQUjNSMlPQIzMx0EIxUjNTUBEXJy5HJycnIBVnJycnJycgFWcnJycnJycnJycnLkcnJycnJycnJycnIAAQAtAAACZwMeACEAABM9AzMzHQMzPQMzMx0GIyM1IxUjIzU1LXJycnJycnJycnIBVnJycnJycnJycnJycnJycnJycnJycnJyAAAFAC0AAAJnAx4ACQANABcAIQArAAA3NTMdAiMjNTU3MxUjAzUzMx0CIzUjBTMVMxUVIyM1NREzMxUVIxUjNTWfcnJy5HJy5HJycnIBVnJycnJycnJy5HJycnJycuRyAVZycnJycuRycnJycgI6cnJycnIAAAEALQAAAmcDHgAdAAABIzUjPQIzMx0CMz0CMzMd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MDAzMgd1bmkwMDMzB3VuaTAwMzQHdW5pMDAzNQd1bmkwMDM2B3VuaTAwMzcHdW5pMDAzOAd1bmkwMDM5B3VuaTAwM0EHdW5pMDAyRQd1bmkwMDJGB3VuaTAwMkMHdW5pMDAyRAd1bmkwMDJCB3VuaTAwMjUHdW5pMDAyMAd1bmkwMDQxB3VuaTAwNDIHdW5pMDA0Mwd1bmkwMDQ0B3VuaTAwNDUHdW5pMDA0Ngd1bmkwMDQ3B3VuaTAwNDgHdW5pMDA0OQd1bmkwMDRBB3VuaTAwNEIHdW5pMDA0Qwd1bmkwMDREB3VuaTAwNEUHdW5pMDA0Rgd1bmkwMDUwB3VuaTAwNTEHdW5pMDA1Mgd1bmkwMDUzB3VuaTAwNTQHdW5pMDA1NQd1bmkwMDU2B3VuaTAwNTcHdW5pMDA1OAd1bmkwMDU5B3VuaTAwNUEHdW5pMDA2MQd1bmkwMDYyB3VuaTAwNjMHdW5pMDA2NAd1bmkwMDY1B3VuaTAwNjYHdW5pMDA2Nwd1bmkwMDY4B3VuaTAwNjkHdW5pMDA2QQd1bmkwMDZCB3VuaTAwNkMHdW5pMDA2RAd1bmkwMDZFB3VuaTAwNkYHdW5pMDA3MAd1bmkwMDcxB3VuaTAwNzIHdW5pMDA3Mwd1bmkwMDc0B3VuaTAwNzUHdW5pMDA3Ngd1bmkwMDc3B3VuaTAwNzgHdW5pMDA3OQd1bmkwMDdB",
+              "fontFileName": "RTG_Racing_HUD_MkII.ttf",
+              "fontSize": 13.226519337016574,
+              "fontWeight": 700,
+              "fontItalic": true,
+              "fontUnderline": false,
+              "textColor": "#d5f7e9",
+              "outline": 0,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": true,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": null,
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": true,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#d5f7e9",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-gear",
               "source": "gear",
               "format": "number",
               "textAlign": "center",
-              "name": "Gear",
+              "name": "gear",
               "enabled": true,
-              "x": 0.31307550644567217,
-              "y": 0.669889502762431,
-              "width": 0.03222836095764273,
-              "height": 0.07596685082872928,
+              "x": 0.24364640883977903,
+              "y": 0.7323204419889503,
+              "width": 0.034438305709023946,
+              "height": 0.058011049723756904,
               "min": 0,
               "max": 200,
               "units": "",
               "color": "#d5f7e9",
-              "background": "rgba(0,0,0,0)",
-              "fontFamily": "monospace",
-              "fontData": "",
-              "fontFileName": "",
-              "fontSize": 12,
-              "fontWeight": 700,
+              "background": "#16251f",
+              "fontFamily": "sans-serif",
+              "fontData": "data:font/ttf;base64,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cnIAAwAtAAACZwMeABkAHwAlAAATPQM7AxUzFRUjFTMVFSMVKwM1NRMVMzU1IxEVMzU1Iy1ycnJycnJycnJycnLkcnJycgFWcnJycnJycnJycnJycgFWcnJy/jhycnIAAAEALQAAAmcDHgAdAAA3Iz0EMzU7AxUrAh0EOwIVKwOfcnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyAAACAC0AAAJnAx4AFwAjAAATPQM7AxUzHQQjFSsDNTUTHQMzPQQjLXJycnJycnJycnLkcnIBVnJycnJycnJycnJycnIBVnJycnJycnJycgABAC0AAAJnAx4AIQAAEz0DOwQVKwIVFTMzFSMjFRU7AhUrBDU1LXJycnJycnJycnJycnJycnJycnJyAVZycnJycnJycnJycnJyAAEALQAAAmcDHgAbAAATPQM7BBUrAhUVMzMVIyMdAiMjNTUtcnJycnJycnJycnJycnIBVnJycnJycnJycnJycnIAAAEALQAAAmcDHgAjAAA3PQQzNTsDFSsCHQQzPQIzMx0DKwM1LXJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeACMAABM9AzMzHQIzPQIzMx0GIyM9AiMdAiMjNTUtcnJycnJycnJycgFWcnJycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeAB8AADczPQQjIzU7BBUjIx0EMzMVKwQ1n3JycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJyAAABAC0AAAJnAx4AHQAANzUzMxUVMz0EIzU7Ah0FIxUrAjUjLXJycnJycnJycnJycuRycnJycnJycnJycnJycnJycgABAC0AAAJnAx4AIwAAEz0DMzMVFTM1NTMzFRUjFSMVMxUzFRUjIzU1IxUVIyM1NS1ycnJycnJycnJycnJycgFWcnJycnJycnJycnJycnJycnJycnJyAAEALQAAAmcDHgAXAAATPQMzMx0FOwIVKwQ1NS1ycnJycnJycnJyAVZycnJycnJycnJycnJyAAEALQAAAmcDHgAhAAATPQMzMxUzNTMzHQYjIz0DIx0DIyM1NS1ycnJycnJycnJyAVZycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeAB8AABM9AzMzFTM1MzMdBiMjPQIjHQIjIzU1LXJycnJycnJycnIBVnJycnJycnJycnJycnJycnJycnJycgAAAgAtAAACZwMeABcAIwAAISM1Iz0EMzU7AhUzHQQjFSMDHQMzPQQjARFycnJycnJycnJycnJycnJycnJycnJycnJycgI6cnJycnJycnJyAAACAC0AAAJnAx4AFwAdAAATPQM7AxUzFRUjFSMjHQIjIzU1NzM1NSMVLXJycnJycnJycnLkcnIBVnJycnJycnJycnJycnLkcnJyAAIALQAAAmcDHgAZACEAADc1Iz0DMzU7AhUzHQMjFTMVIyM1IxEVFTM9AiOfcnJycnJycnJycnJycnJycnJycnJycnJycnJycgHIcnJycnIAAwAtAAACZwMeABcAHQAlAAATPQM7AxUzFRUjFSMVIxUVIyM1NTczNTUjFRMVMxUjIzU1LXJycnJycnJycnLkcnLkcnJyAVZycnJycnJycnJycnJy5HJycv6qcnJycgAAAQAtAAACZwMeACMAACUzNTUjIzUjNTUzNTsDFSsCFRUzMxUzFRUjFSsDNTMBEXJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycgAAAQAtAAACZwMeABcAAAE1NSMjNTsEFSMjHQUjPQIBEXJycnJycnJycnIByHJycnJycnJycnJycnIAAAEALQAAAmcDHgAjAAAhIzUjPQUzMx0FMz0FMzMdBSMVIwERcnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnJycnIAAAMALQAAAmcDHgADABMAIwAAJTMVIwM9AzMzHQUjNSMlPQIzMx0EIxUjNTUBEXJy5HJycnIBVnJycnJycgFWcnJycnJycnJycnLkcnJycnJycnJycnIAAQAtAAACZwMeACEAABM9AzMzHQMzPQMzMx0GIyM1IxUjIzU1LXJycnJycnJycnIBVnJycnJycnJycnJycnJycnJycnJycnJyAAAFAC0AAAJnAx4ACQANABcAIQArAAA3NTMdAiMjNTU3MxUjAzUzMx0CIzUjBTMVMxUVIyM1NREzMxUVIxUjNTWfcnJy5HJy5HJycnIBVnJycnJycnJy5HJycnJycuRyAVZycnJycuRycnJycgI6cnJycnIAAAEALQAAAmcDHgAdAAABIzUjPQIzMx0CMz0CMzMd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MDAzMgd1bmkwMDMzB3VuaTAwMzQHdW5pMDAzNQd1bmkwMDM2B3VuaTAwMzcHdW5pMDAzOAd1bmkwMDM5B3VuaTAwM0EHdW5pMDAyRQd1bmkwMDJGB3VuaTAwMkMHdW5pMDAyRAd1bmkwMDJCB3VuaTAwMjUHdW5pMDAyMAd1bmkwMDQxB3VuaTAwNDIHdW5pMDA0Mwd1bmkwMDQ0B3VuaTAwNDUHdW5pMDA0Ngd1bmkwMDQ3B3VuaTAwNDgHdW5pMDA0OQd1bmkwMDRBB3VuaTAwNEIHdW5pMDA0Qwd1bmkwMDREB3VuaTAwNEUHdW5pMDA0Rgd1bmkwMDUwB3VuaTAwNTEHdW5pMDA1Mgd1bmkwMDUzB3VuaTAwNTQHdW5pMDA1NQd1bmkwMDU2B3VuaTAwNTcHdW5pMDA1OAd1bmkwMDU5B3VuaTAwNUEHdW5pMDA2MQd1bmkwMDYyB3VuaTAwNjMHdW5pMDA2NAd1bmkwMDY1B3VuaTAwNjYHdW5pMDA2Nwd1bmkwMDY4B3VuaTAwNjkHdW5pMDA2QQd1bmkwMDZCB3VuaTAwNkMHdW5pMDA2RAd1bmkwMDZFB3VuaTAwNkYHdW5pMDA3MAd1bmkwMDcxB3VuaTAwNzIHdW5pMDA3Mwd1bmkwMDc0B3VuaTAwNzUHdW5pMDA3Ngd1bmkwMDc3B3VuaTAwNzgHdW5pMDA3OQd1bmkwMDdB",
+              "fontFileName": "RTG_Racing_HUD_MkII.ttf",
+              "fontSize": 10.441988950276242,
+              "fontWeight": 400,
               "fontItalic": false,
               "fontUnderline": false,
               "textColor": "#d5f7e9",
-              "outline": 2,
+              "outline": 0,
               "highBeamArtRef": "",
               "markerArtRef": "",
               "artRef": "",
@@ -767,7 +767,7 @@
                   "fontWeight": 400,
                   "fontItalic": false,
                   "fontUnderline": false,
-                  "textColor": "#ffffff",
+                  "textColor": "#d5f7e9",
                   "outline": 1
                 }
               },
@@ -779,16 +779,16 @@
               "fuelIconAngle": null,
               "safeArcArtRef": "",
               "dangerArcArtRef": "",
-              "id": "cockpit-reserve",
+              "id": "catalog-cluster-tractionBattery.percent",
               "source": "tractionBattery.percent",
               "format": "bar",
               "textAlign": "center",
               "name": "Battery reserve (0–100%)",
               "enabled": true,
-              "x": 0.16114180478821363,
-              "y": 0.8080110497237569,
-              "width": 0.05064456721915286,
-              "height": 0.013812154696132596,
+              "x": 0.3104972375690608,
+              "y": 0.6878453038674033,
+              "width": 0.042541436464088395,
+              "height": 0.09281767955801105,
               "min": 0,
               "max": 100,
               "units": "",
@@ -797,12 +797,12 @@
               "fontFamily": "monospace",
               "fontData": "",
               "fontFileName": "",
-              "fontSize": 18,
+              "fontSize": 16.70718232044199,
               "fontWeight": 400,
               "fontItalic": false,
               "fontUnderline": false,
               "textColor": "#d5f7e9",
-              "outline": 2,
+              "outline": 0,
               "highBeamArtRef": "",
               "markerArtRef": "",
               "artRef": "",
@@ -818,10 +818,2936 @@
               "textTemplate": "",
               "showValue": false,
               "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 215,
+                "y": 74,
+                "width": 89,
+                "height": 102
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-coolantlight",
+              "source": "coolantlight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Coolant temperature",
+              "enabled": true,
+              "x": 0.16058931860036832,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 312,
+                "y": 85,
+                "width": 94,
+                "height": 91
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-batterylight",
+              "source": "batterylight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Battery / charging",
+              "enabled": true,
+              "x": 0.18003683241252302,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 416,
+                "y": 80,
+                "width": 93,
+                "height": 96
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-brakelight",
+              "source": "brakelight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Brake fault",
+              "enabled": true,
+              "x": 0.1994843462246777,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 13,
+                "y": 208,
+                "width": 85,
+                "height": 99
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-tirelight",
+              "source": "tirelight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Tire pressure / condition",
+              "enabled": true,
+              "x": 0.2189318600368324,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 117,
+                "y": 203,
+                "width": 96,
+                "height": 104
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-transmissionlight",
+              "source": "transmissionlight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Transmission",
+              "enabled": true,
+              "x": 0.2383793738489871,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 213,
+                "y": 207,
+                "width": 96,
+                "height": 100
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-absofflight",
+              "source": "absofflight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "ABS Off",
+              "enabled": true,
+              "x": 0.2578268876611418,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 309,
+                "y": 206,
+                "width": 107,
+                "height": 101
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-tractioncontrolofflight",
+              "source": "tractioncontrolofflight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Traction Control Off",
+              "enabled": true,
+              "x": 0.2772744014732965,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": {
+                "x": 416,
+                "y": 208,
+                "width": 93,
+                "height": 99
+              },
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-handbrakelight",
+              "source": "handbrakelight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Handbrake / E-brake",
+              "enabled": true,
+              "x": 0.2967219152854512,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicators",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": null,
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-headlightslight",
+              "source": "headlightslight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Headlights on",
+              "enabled": true,
+              "x": 0.3161694290976059,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "indicator-high-beams",
+              "markerArtRef": "",
+              "artRef": "indicator-headlights",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": null,
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-auxlightslight",
+              "source": "auxlightslight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "AUX lights",
+              "enabled": true,
+              "x": 0.33561694290976063,
+              "y": 0.8019337016574586,
+              "width": 0.012246777163904236,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicator-aux-lights",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": null,
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-leftsignallight",
+              "source": "leftsignallight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Left turn signal",
+              "enabled": true,
+              "x": 0.2233885819521179,
+              "y": 0.7419889502762431,
+              "width": 0.0141804788213628,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicator-turn-left",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
+            },
+            {
+              "opacity": 1,
+              "damageArtTint": false,
+              "artCrop": null,
+              "mapScreenX": 0,
+              "mapScreenY": 0,
+              "mapScreenWidth": 1,
+              "mapScreenHeight": 1,
+              "mapOpacity": 1,
+              "mapOrientation": "north",
+              "mapProjection": "flat",
+              "mapPitch": 45,
+              "mapPlayerY": 0.75,
+              "mapMode": "whole",
+              "mapRangeM": 300,
+              "mapLineColor": "#d9e6d2",
+              "mapLineWidth": 2,
+              "mapLineBorderColor": "#101916",
+              "mapLineBorderWidth": 1,
+              "mapBorderColor": "#101916",
+              "mapBorderWidth": 0,
+              "playerMarkerShape": "circle",
+              "playerMarkerColor": "#58d6ff",
+              "playerMarkerSize": 10,
+              "carMarkerShape": "circle",
+              "carMarkerColor": "#f2d45c",
+              "carMarkerSize": 6,
+              "startMarkerShape": "square",
+              "startMarkerColor": "#61e79a",
+              "startMarkerSize": 6,
+              "finishMarkerShape": "square",
+              "finishMarkerColor": "#ff4f4f",
+              "finishMarkerSize": 6,
+              "circuitMarkerShape": "line",
+              "circuitMarkerColor": "#ffd34d",
+              "circuitMarkerSize": 10,
+              "carMarkerArtRef": "",
+              "startMarkerArtRef": "",
+              "finishMarkerArtRef": "",
+              "circuitMarkerArtRef": "",
+              "tachometer": {
+                "displayMode": "needle",
+                "darkColor": "#252525",
+                "darkOpacity": 1,
+                "majorCutout": false,
+                "minorCutout": false,
+                "autoScale": true,
+                "autoRedline": true,
+                "redline": 6500,
+                "showFace": false,
+                "safeColor": "#ffffff",
+                "dangerColor": "#ff3030",
+                "arcWidth": 8,
+                "radius": 0.9,
+                "majorInterval": 1000,
+                "minorInterval": 100,
+                "majorLength": 0.16,
+                "minorLength": 0.08,
+                "majorWidth": 2,
+                "minorWidth": 1,
+                "majorColor": "#ffffff",
+                "minorColor": "#bbbbbb",
+                "showLabels": true,
+                "labelRadius": 0.65,
+                "labelDivisor": 1000,
+                "font": {
+                  "fontFamily": "monospace",
+                  "fontData": "",
+                  "fontFileName": "",
+                  "fontSize": 10,
+                  "fontWeight": 400,
+                  "fontItalic": false,
+                  "fontUnderline": false,
+                  "textColor": "#ffffff",
+                  "outline": 1
+                }
+              },
+              "fuelIconArtRef": "",
+              "fuelShowIcon": true,
+              "fuelIconOffsetX": 0,
+              "fuelIconOffsetY": 0,
+              "fuelIconScale": 1,
+              "fuelIconAngle": null,
+              "safeArcArtRef": "",
+              "dangerArcArtRef": "",
+              "id": "catalog-cluster-rightsignallight",
+              "source": "rightsignallight",
+              "format": "icon",
+              "textAlign": "center",
+              "name": "Right turn signal",
+              "enabled": true,
+              "x": 0.2882136279926335,
+              "y": 0.7419889502762431,
+              "width": 0.0141804788213628,
+              "height": 0.036740331491712706,
+              "min": 0,
+              "max": 2,
+              "units": "",
+              "color": "#ffffff",
+              "background": "#16251f",
+              "fontFamily": "monospace",
+              "fontData": "",
+              "fontFileName": "",
+              "fontSize": 18,
+              "fontWeight": 400,
+              "fontItalic": false,
+              "fontUnderline": false,
+              "textColor": "#ffffff",
+              "outline": 2,
+              "highBeamArtRef": "",
+              "markerArtRef": "",
+              "artRef": "indicator-turn-right",
+              "needleArtRef": "",
+              "overlayArtRef": "",
+              "frameIndex": 0,
+              "startAngle": 135,
+              "sweepAngle": 270,
+              "needlePivotX": 0.5,
+              "needlePivotY": 0.85,
+              "lapTextTemplate": "",
+              "progressTextTemplate": "",
+              "textTemplate": "",
+              "showValue": false,
+              "vertical": false
             }
           ]
         }
-      }
+      },
+      "fx": [
+        {
+          "anchor": "body",
+          "id": "catalog-tail",
+          "artRef": "taillight",
+          "name": "Tail lights",
+          "enabled": true,
+          "triggers": [
+            "headlights"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.40871681415929195,
+                  "y": 0.007067137809187329
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.06985619469026548,
+              "height": 0.11157243816254417,
+              "rotation": 0,
+              "opacity": 0.38,
+              "mirror": false
+            },
+            "right": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.4679203539823009,
+                  "y": 0.006466431095406344
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07466814159292036,
+              "height": 0.11925795053003534,
+              "rotation": 0,
+              "opacity": 0.38,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.09203539823008855,
+                  "y": 0.06208480565371022
+                },
+                {
+                  "x": 0.3900884955752212,
+                  "y": 0.06208480565371022
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.06985619469026548,
+              "height": 0.11157243816254417,
+              "rotation": 0,
+              "opacity": 0.38,
+              "mirror": false
+            },
+            "rear": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.23418141592920355,
+                  "y": 0.07625441696113067
+                },
+                {
+                  "x": 0.23196902654867257,
+                  "y": 0.07625441696113067
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04994469026548672,
+              "height": 0.07977031802120141,
+              "rotation": 0,
+              "opacity": 0.38,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4014159292035398,
+                  "y": 0.058091872791519394
+                },
+                {
+                  "x": -0.09557522123893802,
+                  "y": 0.058091872791519394
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07168141592920353,
+              "height": 0.11448763250883391,
+              "rotation": 0,
+              "opacity": 0.38,
+              "mirror": false
+            },
+            "left": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4659070796460177,
+                  "y": 0.004734982332155524
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07417035398230089,
+              "height": 0.11846289752650176,
+              "rotation": 0,
+              "opacity": 0.38,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.41482300884955753,
+                  "y": 0.007067137809187329
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07051991150442478,
+              "height": 0.11263250883392226,
+              "rotation": 0,
+              "opacity": 0.38,
+              "mirror": false
+            }
+          }
+        },
+        {
+          "anchor": "body",
+          "id": "catalog-brake",
+          "artRef": "taillight",
+          "name": "Brake lights",
+          "enabled": true,
+          "triggers": [
+            "braking"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.40871681415929195,
+                  "y": 0.007067137809187329
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07917035398230089,
+              "height": 0.12644876325088342,
+              "rotation": 0,
+              "opacity": 0.85,
+              "mirror": false
+            },
+            "right": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.4679203539823009,
+                  "y": 0.006466431095406344
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.08462389380530974,
+              "height": 0.1351590106007067,
+              "rotation": 0,
+              "opacity": 0.85,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.09203539823008855,
+                  "y": 0.06208480565371022
+                },
+                {
+                  "x": 0.3900884955752212,
+                  "y": 0.06208480565371022
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07917035398230089,
+              "height": 0.12644876325088342,
+              "rotation": 0,
+              "opacity": 0.85,
+              "mirror": false
+            },
+            "rear": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.23418141592920355,
+                  "y": 0.07625441696113067
+                },
+                {
+                  "x": 0.23196902654867257,
+                  "y": 0.07625441696113067
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.05660398230088496,
+              "height": 0.09040636042402828,
+              "rotation": 0,
+              "opacity": 0.85,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4014159292035398,
+                  "y": 0.058091872791519394
+                },
+                {
+                  "x": -0.09557522123893802,
+                  "y": 0.058091872791519394
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.08123893805309736,
+              "height": 0.12975265017667847,
+              "rotation": 0,
+              "opacity": 0.85,
+              "mirror": false
+            },
+            "left": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4659070796460177,
+                  "y": 0.004734982332155524
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.08405973451327435,
+              "height": 0.13425795053003536,
+              "rotation": 0,
+              "opacity": 0.85,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.41482300884955753,
+                  "y": 0.007067137809187329
+                }
+              ],
+              "artRef": "taillight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07992256637168142,
+              "height": 0.12765017667844522,
+              "rotation": 0,
+              "opacity": 0.85,
+              "mirror": false
+            }
+          }
+        },
+        {
+          "anchor": "body",
+          "id": "catalog-low",
+          "artRef": "headlight",
+          "name": "Headlights",
+          "enabled": true,
+          "triggers": [
+            "low-beams"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "front": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.17920353982300885,
+                  "y": 0.11484098939929333
+                },
+                {
+                  "x": 0.17699115044247793,
+                  "y": 0.11484098939929333
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.05415929203539823,
+              "height": 0.0865017667844523,
+              "rotation": 0,
+              "opacity": 0.55,
+              "mirror": false
+            },
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.3915929203539823,
+                  "y": 0.0795053003533569
+                },
+                {
+                  "x": -0.11725663716814161,
+                  "y": 0.09363957597173145
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07451327433628319,
+              "height": 0.11901060070671378,
+              "rotation": 0,
+              "opacity": 0.55,
+              "mirror": false
+            },
+            "right": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.37831858407079644,
+                  "y": 0.012367491166077715
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07964601769911504,
+              "height": 0.127208480565371,
+              "rotation": 0,
+              "opacity": 0.55,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4092920353982301,
+                  "y": -0.030035335689045928
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07451327433628319,
+              "height": 0.11901060070671378,
+              "rotation": 0,
+              "opacity": 0.55,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.41371681415929207,
+                  "y": -0.0371024734982332
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07646017699115044,
+              "height": 0.12212014134275619,
+              "rotation": 0,
+              "opacity": 0.55,
+              "mirror": false
+            },
+            "left": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.38053097345132747,
+                  "y": 0.012367491166077715
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.0791150442477876,
+              "height": 0.12636042402826855,
+              "rotation": 0,
+              "opacity": 0.55,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.11946902654867253,
+                  "y": 0.08657243816254412
+                },
+                {
+                  "x": 0.3915929203539823,
+                  "y": 0.07243816254416957
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.0752212389380531,
+              "height": 0.12014134275618374,
+              "rotation": 0,
+              "opacity": 0.55,
+              "mirror": false
+            }
+          }
+        },
+        {
+          "anchor": "body",
+          "id": "catalog-high",
+          "artRef": "headlight",
+          "name": "High beams",
+          "enabled": true,
+          "triggers": [
+            "high-beams"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "front": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.17920353982300885,
+                  "y": 0.11484098939929333
+                },
+                {
+                  "x": 0.17699115044247793,
+                  "y": 0.11484098939929333
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.07446902654867257,
+              "height": 0.11893992932862192,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.3915929203539823,
+                  "y": 0.0795053003533569
+                },
+                {
+                  "x": -0.11725663716814161,
+                  "y": 0.09363957597173145
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.10245575221238938,
+              "height": 0.16363957597173145,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "right": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.37831858407079644,
+                  "y": 0.012367491166077715
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.10951327433628319,
+              "height": 0.17491166077738515,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4092920353982301,
+                  "y": -0.030035335689045928
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.10245575221238938,
+              "height": 0.16363957597173145,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.41371681415929207,
+                  "y": -0.0371024734982332
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.10513274336283186,
+              "height": 0.16791519434628976,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "left": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.38053097345132747,
+                  "y": 0.012367491166077715
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.10878318584070797,
+              "height": 0.17374558303886925,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.11946902654867253,
+                  "y": 0.08657243816254412
+                },
+                {
+                  "x": 0.3915929203539823,
+                  "y": 0.07243816254416957
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.103429203539823,
+              "height": 0.16519434628975266,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            }
+          }
+        },
+        {
+          "anchor": "body",
+          "id": "catalog-aux",
+          "artRef": "headlight",
+          "name": "Auxiliary lights",
+          "enabled": true,
+          "triggers": [
+            "aux-lights"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "front": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.17920353982300885,
+                  "y": 0.11484098939929333
+                },
+                {
+                  "x": 0.17699115044247793,
+                  "y": 0.11484098939929333
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.08123893805309734,
+              "height": 0.12975265017667845,
+              "rotation": 0,
+              "opacity": 0.65,
+              "mirror": false
+            },
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.3915929203539823,
+                  "y": 0.0795053003533569
+                },
+                {
+                  "x": -0.11725663716814161,
+                  "y": 0.09363957597173145
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.11176991150442477,
+              "height": 0.17851590106007065,
+              "rotation": 0,
+              "opacity": 0.65,
+              "mirror": false
+            },
+            "right": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.37831858407079644,
+                  "y": 0.012367491166077715
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.11946902654867257,
+              "height": 0.19081272084805653,
+              "rotation": 0,
+              "opacity": 0.65,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4092920353982301,
+                  "y": -0.030035335689045928
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.11176991150442477,
+              "height": 0.17851590106007065,
+              "rotation": 0,
+              "opacity": 0.65,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.41371681415929207,
+                  "y": -0.0371024734982332
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.11469026548672566,
+              "height": 0.18318021201413426,
+              "rotation": 0,
+              "opacity": 0.65,
+              "mirror": false
+            },
+            "left": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.38053097345132747,
+                  "y": 0.012367491166077715
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.11867256637168141,
+              "height": 0.18954063604240282,
+              "rotation": 0,
+              "opacity": 0.65,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.11946902654867253,
+                  "y": 0.08657243816254412
+                },
+                {
+                  "x": 0.3915929203539823,
+                  "y": 0.07243816254416957
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.11283185840707964,
+              "height": 0.18021201413427562,
+              "rotation": 0,
+              "opacity": 0.65,
+              "mirror": false
+            }
+          }
+        },
+        {
+          "anchor": "body",
+          "id": "catalog-reverse",
+          "artRef": "headlight",
+          "name": "Reverse lights",
+          "enabled": true,
+          "triggers": [
+            "reverse"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.40871681415929195,
+                  "y": 0.03798586572438167
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04191371681415929,
+              "height": 0.0669434628975265,
+              "rotation": 0,
+              "opacity": 0.6,
+              "mirror": false
+            },
+            "right": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.4679203539823009,
+                  "y": 0.029098939929328608
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04480088495575221,
+              "height": 0.0715547703180212,
+              "rotation": 0,
+              "opacity": 0.6,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.09203539823008855,
+                  "y": 0.09312720848056534
+                },
+                {
+                  "x": 0.3900884955752212,
+                  "y": 0.09312720848056534
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04191371681415929,
+              "height": 0.0669434628975265,
+              "rotation": 0,
+              "opacity": 0.6,
+              "mirror": false
+            },
+            "rear": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.23418141592920355,
+                  "y": 0.11038869257950523
+                },
+                {
+                  "x": 0.23196902654867257,
+                  "y": 0.11038869257950523
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.029966814159292036,
+              "height": 0.04786219081272085,
+              "rotation": 0,
+              "opacity": 0.6,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4014159292035398,
+                  "y": 0.08802120141342752
+                },
+                {
+                  "x": -0.09557522123893802,
+                  "y": 0.08802120141342752
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04300884955752212,
+              "height": 0.06869257950530035,
+              "rotation": 0,
+              "opacity": 0.6,
+              "mirror": false
+            },
+            "left": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4659070796460177,
+                  "y": 0.027491166077738563
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04450221238938053,
+              "height": 0.07107773851590106,
+              "rotation": 0,
+              "opacity": 0.6,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.41482300884955753,
+                  "y": 0.03798586572438167
+                }
+              ],
+              "artRef": "headlight",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04231194690265487,
+              "height": 0.06757950530035335,
+              "rotation": 0,
+              "opacity": 0.6,
+              "mirror": false
+            }
+          }
+        },
+        {
+          "anchor": "body",
+          "id": "catalog-left",
+          "artRef": "turnsignal-amber",
+          "name": "Left turn signal",
+          "enabled": true,
+          "triggers": [
+            "turn-left"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "front": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.17699115044247793,
+                  "y": 0.11484098939929333
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.030464601769911503,
+              "height": 0.048657243816254414,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.3915929203539823,
+                  "y": 0.0795053003533569
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04191371681415929,
+              "height": 0.0669434628975265,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.3900884955752212,
+                  "y": 0.06208480565371022
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04191371681415929,
+              "height": 0.0669434628975265,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rear": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.23418141592920355,
+                  "y": 0.07625441696113067
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.029966814159292036,
+              "height": 0.04786219081272085,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.09557522123893802,
+                  "y": 0.058091872791519394
+                },
+                {
+                  "x": 0.41371681415929207,
+                  "y": -0.0371024734982332
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04300884955752212,
+              "height": 0.06869257950530035,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "left": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.38053097345132747,
+                  "y": 0.012367491166077715
+                },
+                {
+                  "x": -0.4659070796460177,
+                  "y": 0.004734982332155524
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04450221238938053,
+              "height": 0.07107773851590106,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.11946902654867253,
+                  "y": 0.08657243816254412
+                },
+                {
+                  "x": -0.41482300884955753,
+                  "y": 0.007067137809187329
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04231194690265487,
+              "height": 0.06757950530035335,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            }
+          }
+        },
+        {
+          "anchor": "body",
+          "id": "catalog-right",
+          "artRef": "turnsignal-amber",
+          "name": "Right turn signal",
+          "enabled": true,
+          "triggers": [
+            "turn-right"
+          ],
+          "coldBelowC": 5,
+          "damageLevels": {
+            "engine": {
+              "min": 25,
+              "max": 100
+            },
+            "suspension": {
+              "min": 25,
+              "max": 100
+            },
+            "transmission": {
+              "min": 25,
+              "max": 100
+            },
+            "body": {
+              "min": 25,
+              "max": 100
+            },
+            "tire": {
+              "min": 25,
+              "max": 100
+            }
+          },
+          "views": {
+            "front": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.17920353982300885,
+                  "y": 0.11484098939929333
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.030464601769911503,
+              "height": 0.048657243816254414,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "frontRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.11725663716814161,
+                  "y": 0.09363957597173145
+                },
+                {
+                  "x": 0.40871681415929195,
+                  "y": 0.007067137809187329
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04191371681415929,
+              "height": 0.0669434628975265,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "right": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.37831858407079644,
+                  "y": 0.012367491166077715
+                },
+                {
+                  "x": 0.4679203539823009,
+                  "y": 0.006466431095406344
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04480088495575221,
+              "height": 0.0715547703180212,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rearRight": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.09203539823008855,
+                  "y": 0.06208480565371022
+                },
+                {
+                  "x": -0.4092920353982301,
+                  "y": -0.030035335689045928
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04191371681415929,
+              "height": 0.0669434628975265,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rear": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.23196902654867257,
+                  "y": 0.07625441696113067
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.029966814159292036,
+              "height": 0.04786219081272085,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "rearLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": -0.4014159292035398,
+                  "y": 0.058091872791519394
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04300884955752212,
+              "height": 0.06869257950530035,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            },
+            "frontLeft": {
+              "sizeAnchor": "placement",
+              "placements": [
+                {
+                  "x": 0.3915929203539823,
+                  "y": 0.07243816254416957
+                }
+              ],
+              "artRef": "turnsignal-amber",
+              "frameIndex": 0,
+              "x": 0,
+              "y": 0,
+              "width": 0.04231194690265487,
+              "height": 0.06757950530035335,
+              "rotation": 0,
+              "opacity": 0.8,
+              "mirror": false
+            }
+          }
+        }
+      ]
     },
     "camera": {
       "trackingMode": "fixed-rear"
@@ -834,7 +3760,10 @@
       "trackRearM": 1.53416
     },
     "audio": {
-      "engineSoundId": null
+      "engineSoundId": null,
+      "engineProfile": null,
+      "turboEnabled": false,
+      "backfireEnabled": false
     },
     "setup": {
       "defaultTireCompound": "street",
@@ -1200,6 +4129,164 @@
         "x": 2095,
         "y": 590,
         "radius": 33
+      }
+    ]
+  },
+  "equipmentCalibration": {
+    "version": 1,
+    "method": "Authored dashboard region and color; lamp-zone pixel fitting with silhouette fallback",
+    "cluster": {
+      "color": "#d5f7e9",
+      "driveSide": "left",
+      "electric": true,
+      "battery": true,
+      "cluster": [
+        340,
+        470,
+        440,
+        140
+      ]
+    },
+    "lights": [
+      {
+        "slot": "front",
+        "end": "front",
+        "x": -0.17920353982300885,
+        "y": 0.11484098939929333,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "front",
+        "end": "front",
+        "x": 0.17699115044247793,
+        "y": 0.11484098939929333,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "frontLeft",
+        "end": "front",
+        "x": 0.11946902654867253,
+        "y": 0.08657243816254412,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "frontLeft",
+        "end": "front",
+        "x": 0.3915929203539823,
+        "y": 0.07243816254416957,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "frontLeft",
+        "end": "rear",
+        "x": -0.41482300884955753,
+        "y": 0.007067137809187329,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "frontRight",
+        "end": "front",
+        "x": -0.3915929203539823,
+        "y": 0.0795053003533569,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "frontRight",
+        "end": "front",
+        "x": -0.11725663716814161,
+        "y": 0.09363957597173145,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "frontRight",
+        "end": "rear",
+        "x": 0.40871681415929195,
+        "y": 0.007067137809187329,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "rear",
+        "end": "rear",
+        "x": -0.23418141592920355,
+        "y": 0.07625441696113067,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "rear",
+        "end": "rear",
+        "x": 0.23196902654867257,
+        "y": 0.07625441696113067,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "rearLeft",
+        "end": "rear",
+        "x": -0.4014159292035398,
+        "y": 0.058091872791519394,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "rearLeft",
+        "end": "rear",
+        "x": -0.09557522123893802,
+        "y": 0.058091872791519394,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "rearLeft",
+        "end": "front",
+        "x": 0.41371681415929207,
+        "y": -0.0371024734982332,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "rearRight",
+        "end": "rear",
+        "x": 0.09203539823008855,
+        "y": 0.06208480565371022,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "rearRight",
+        "end": "rear",
+        "x": 0.3900884955752212,
+        "y": 0.06208480565371022,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "rearRight",
+        "end": "front",
+        "x": -0.4092920353982301,
+        "y": -0.030035335689045928,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "left",
+        "end": "front",
+        "x": 0.38053097345132747,
+        "y": 0.012367491166077715,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "left",
+        "end": "rear",
+        "x": -0.4659070796460177,
+        "y": 0.004734982332155524,
+        "confidence": "silhouette-estimate"
+      },
+      {
+        "slot": "right",
+        "end": "front",
+        "x": -0.37831858407079644,
+        "y": 0.012367491166077715,
+        "confidence": "pixel-fit"
+      },
+      {
+        "slot": "right",
+        "end": "rear",
+        "x": 0.4679203539823009,
+        "y": 0.006466431095406344,
+        "confidence": "silhouette-estimate"
       }
     ]
   }

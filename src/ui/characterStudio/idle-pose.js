@@ -1,0 +1,2 @@
+export const idleDefaults={weight:.8,pelvisShift:.04,pelvisTilt:.065,freeKnee:.28,shoulderCounterTilt:.045,torsoTurn:.035};
+export function validateIdle(c={}){for(const [k,lo,hi] of [['weight',.5,.9],['pelvisShift',0,.06],['pelvisTilt',0,.11],['freeKnee',0,.4],['shoulderCounterTilt',0,.08],['torsoTurn',-.1,.1]])if(c[k]!==undefined&&(!Number.isFinite(c[k])||c[k]<lo||c[k]>hi))throw Error('Invalid idle pose '+k);return {...idleDefaults,...c};}

@@ -1,0 +1,12 @@
+{
+  "vertices": 80610,
+  "triangles": 130133,
+  "preset": "cait-benchmark",
+  "clips": [
+    "idle",
+    "walk",
+    "wave",
+    "tpose"
+  ],
+  "cached": true
+}

@@ -1,0 +1,76 @@
+{
+  "status": "Reduced lip volume and jaw-rest calibration accepted incrementally; likeness remains incomplete",
+  "accepted": {
+    "upperLipVolume": {
+      "before": 0.003,
+      "after": 0
+    },
+    "lowerLipVolume": {
+      "before": 0.0035,
+      "after": 0.0015
+    },
+    "neutralJawRadians": {
+      "before": -0.1,
+      "after": -0.03490658503988659
+    },
+    "implementation": "Existing reusable sculpt controls and skeletal jaw-rest control only. No new production sliders, geometry generators or maps."
+  },
+  "measurements": {
+    "sampledCenterLowerAboveUpperMm": {
+      "before": 5.978066213816691,
+      "after": 0.5318891655907709
+    },
+    "caveat": "Three nearest centerline samples, not a complete collision/contact audit. The visible mouth boundary still needs refinement."
+  },
+  "rejected": [
+    {
+      "candidate": "detail-full",
+      "reason": "Source-local pigment detail restores subtle variation but barely helps at dialogue distance. Helper and slider removed from production; prototype retained here."
+    },
+    {
+      "candidate": "jaw-contact",
+      "reason": "Smaller jaw rest restores lower lip visibility but original volume still creates a pronounced overhang."
+    },
+    {
+      "candidate": "paired-margins",
+      "reason": "Projection narrows dark band but creates a second upper-lip ridge."
+    },
+    {
+      "candidate": "reduced-volume",
+      "reason": "Useful volume change; jaw rest refined from -.03 to -2 degrees for final candidate."
+    },
+    {
+      "candidate": "reduced-volume-jaw05",
+      "reason": "More closure than final contact calibration; final uses -2 degrees instead."
+    }
+  ],
+  "validation": {
+    "export": "final/export-check.json",
+    "nonHeadAttributes": "final/preservation-export.json",
+    "renders": [
+      "dialogue",
+      "portrait",
+      "lips",
+      "profile",
+      "threeQuarter"
+    ],
+    "lighting": [
+      "neutral",
+      "warm"
+    ],
+    "reimport": [
+      "front",
+      "profile",
+      "speaking"
+    ],
+    "complexity": "Unchanged: 165616 triangles, 163 bones, 25 native / 29 production groups, 53 native / 57 production images.",
+    "animation": "Only jaw rotation track values change. Other animation outputs and all timing buffers remain byte-identical. UVs, topology indices, skinning and inverse-bind buffers unchanged."
+  },
+  "remaining": [
+    "Dark mouth-contact band persists",
+    "Chin/jaw likeness needs reference calibration independently of jaw closure",
+    "Nasal underside remains overly dark",
+    "Crown-to-rear hair transition remains too abrupt",
+    "No claim of complete facial likeness or exhaustive animated collision validation"
+  ]
+}

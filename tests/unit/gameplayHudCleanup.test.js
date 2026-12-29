@@ -280,3 +280,11 @@ test('midi live wah pedal path is trimmed to avoid crackling', () => {
   assert.equal(audioSource.includes('filter.Q.value = 0.55 + clamp(knobs.mix ?? 0.48, 0, 1) * 1.8'), true);
   assert.equal(audioSource.includes('lfoGain.gain.value = 120 + clamp(knobs.sweep ?? 0.48, 0, 1) * 760'), true);
 });
+
+ test('weapon labels use the logical handheld viewport rather than backing-canvas width',()=>{
+ const ctx=createRecordingContext();ctx.canvas.width=390;const hud=new HUD();
+ hud.draw(ctx,{health:12,maxHealth:12,animTime:0},'',{viewportWidth:960,showObjective:false,weapons:[{id:'chainsaw',label:'Chainsaw',available:true},{id:'flamethrower',label:'Flamethrower',available:true}]});
+ assert.equal(hud.weaponButtons.length,2);assert(hud.weaponButtons[0].x>232,'weapons clear the health panel');
+ const last=hud.weaponButtons.at(-1);assert(last.x+last.w<780,'weapons clear the minimap');
+ assert.equal((hud.weaponButtons[0].x+last.x+last.w)/2,480);
+ });

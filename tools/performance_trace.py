@@ -10,7 +10,7 @@ def convert(report):
     trace = report.get('trace') or {}
     names = trace.get('names', [])
     events = [{'ph': 'M', 'pid': 1, 'tid': 1, 'name': 'thread_name',
-               'args': {'name': 'Race main thread (instrumented)'}}]
+               'args': {'name': ('Menu' if report.get('metadata', {}).get('kind') == 'menu' else 'Race') + ' main thread (instrumented)'}}]
     for name_id, start, duration, self_ms, frame, depth in trace.get('spans', []):
         events.append({'ph': 'X', 'pid': 1, 'tid': 1, 'name': names[name_id],
                        'ts': start * 1000, 'dur': duration * 1000,

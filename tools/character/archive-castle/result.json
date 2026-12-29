@@ -1,0 +1,41 @@
+{
+  "archive": "/data/data/com.termux/files/home/temp/cait-castle/backups/chainsaw-character-separation-20261216",
+  "keptOutfits": [
+    "classic",
+    "casual"
+  ],
+  "removedMeshCount": 723,
+  "remainingMeshCount": 35,
+  "removedPrefixes": [
+    "Cheer",
+    "Cowgirl",
+    "Floral",
+    "Gaby",
+    "Hitomi",
+    "Ivory",
+    "Julia",
+    "Kasumi",
+    "Nevan",
+    "Night2",
+    "Night3",
+    "Nightgown",
+    "Reporter",
+    "Reporter2",
+    "Shearling",
+    "Soccer",
+    "Summer",
+    "Winter",
+    "Yoga"
+  ],
+  "animations": "Movement, posing and all ten dialogue clips retained: dialogue clips are consumed by Chainsaw Aliens cinematics; Castle-specific poses remain in Castle game.js.",
+  "verification": {
+    "retainedMeshes": "All 35 match the full backup exactly",
+    "sharedSourceData": "Unchanged, including bones and anatomy",
+    "chainsawGLB": "Byte-identical to backup",
+    "castleModels": "Independent files; hashes match backup",
+    "sourceBytesBefore": 154239137,
+    "sourceBytesAfter": 26396967,
+    "knownUnrelatedFailure": "garageArmClearance: 37 Rob clothing intersections, reproduced with the pre-change test and models",
+    "browserValidation": "Not run on Termux"
+  }
+}

@@ -290,13 +290,13 @@ export default class MenuEditor extends RaceEditor {
     if(result&&this.element===e)this.change(()=>{const before=structuredClone(this.element);for(const key of ['x','y','w','h'])result[key]/=100;Object.assign(this.element,result,{visible:result.visible==='true',selectionBorder:result.selectionIndicator==='border'});if(this.element.type==='container')transformMenuGroup(this.screen.elements,this.elementId,before,this.element);});
   }
   async editAction(action){
-    const names={'wheel-settings':'Steering wheel settings',haptics:'Driving vibration settings',...GARAGE_ACTION_LABELS,'cheat-code':'Redeem cheat code',screen:'Open screen','new-game':'Start','continue-game':'Continue saved game',back:'Back', 'set-param':'Set a parameter',race:'Start race',level:'Load level',movie:'Play movie',quit:'Exit menu'};
+    const names={'wheel-settings':'Steering wheel settings',haptics:'Driving vibration settings',...GARAGE_ACTION_LABELS,'cheat-code':'Redeem cheat code',screen:'Open screen','new-game':'Start','continue-game':'Continue saved game',back:'Back', 'set-param':'Set a parameter',shooter:'Fly rail mission',race:'Start race',level:'Load level',movie:'Play movie',quit:'Exit menu'};
     const kind=await openEditorForm('Widget Action',[select('type','When activated',action?.type||'screen',[{value:'none',label:'No action'},...MENU_ACTION_TYPES.map(type=>({value:type,label:names[type]}))])]);
     if(!kind)return undefined;if(kind.type==='none')return null;
     const a=action?.type===kind.type?action:{},fields=[];
-    const folders={race:'races',level:'levels',movie:'cutscenes'};
+    const folders={shooter:'shooter-levels',race:'races',level:'levels',movie:'cutscenes'};
     const targets=['screen','new-game'].includes(kind.type)?this.menu.screens.map(s=>({value:s.id,label:s.name})):folders[kind.type]?listProjectFiles(folders[kind.type]).map(f=>({value:f.name,label:f.name})):[];
-    if(['screen','new-game','race','level','movie'].includes(kind.type)){
+    if(['screen','new-game','race','level','shooter','movie'].includes(kind.type)){
       targets.push(...parameterNames(this).map(key=>({value:`$${key}`,label:`Selected value: ${key}`})));
       if(a.target&&!targets.some(t=>t.value===a.target))targets.push({value:a.target,label:a.target});
       fields.push(select('target','Destination',a.target||targets[0]?.value||'',targets));
@@ -305,7 +305,7 @@ export default class MenuEditor extends RaceEditor {
     if(['garage-fit','garage-buy','garage-install','garage-remove'].includes(kind.type))fields.push(select('target','Part',a.target||'$partRef',[{value:'$partRef',label:'Selected garage part'},...listProjectFiles('items').map(f=>({value:f.name,label:f.name}))]));
     if(kind.type==='cheat-code')fields.push(text('target','Code or $parameter',a.target||'$cheatCode',true));
     if(kind.type==='set-param')fields.push({...text('parameter','Parameter',a.parameter||'',true),suggestions:parameterNames(this)},text('value','Value (text, number, true/false, or JSON)',JSON.stringify(a.value??'')));
-    if(!['race','level'].includes(kind.type))fields.push(select('after','Then',a.then?'edit':'none',[{value:'none',label:'Nothing else'},{value:'edit',label:'Configure another action'}]));
+    if(!['race','level','shooter'].includes(kind.type))fields.push(select('after','Then',a.then?'edit':'none',[{value:'none',label:'Nothing else'},{value:'edit',label:'Configure another action'}]));
     const r=await openEditorForm(names[kind.type],fields,{description:kind.type==='race'?'Launch one saved race with the menu selections. Configure its next destination in the Race Editor’s finish settings.':'The selected values travel into races and levels. Movies finish before the next action runs.'});
     if(!r)return undefined;const result={type:kind.type,target:r.url||r.target||'',parameter:r.parameter||'',value:parse(r.value??'')};
     if(r.after==='edit'){const then=await this.editAction(a.then);if(then===undefined)return undefined;result.then=then;}return result;

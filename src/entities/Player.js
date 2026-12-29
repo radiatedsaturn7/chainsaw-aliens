@@ -1,3 +1,4 @@
+import {moveAcrossRamps} from '../world/RampCollision.js';
 import {applyItemModifier} from '../items/ItemDocument.js';
 import { MOVEMENT_MODEL } from '../game/MovementModel.js';
 import { drawBuiltInActorOverride } from './BuiltInActorVisuals.js';
@@ -19,6 +20,7 @@ export default class Player {
     this.onWall = 0;
     this.coyote = 0;
     this.jumpBuffer = 0;
+    this.caitBoostReplacesAirJump = false;
     this.jumpsRemaining = 1;
     this.dashTimer = 0;
     this.dashCooldown = 0;
@@ -32,6 +34,7 @@ export default class Player {
     this.equippedUpgrades = [];
     this.cosmetics = [];
     this.dead = false;
+    this.deathElapsed = 0;
     this.animTime = 0;
     this.hurtTimer = 0;
     this.invulnTimer = 0;
@@ -141,7 +144,12 @@ export default class Player {
       ? world.getTileSlipperiness(footTileX, footTileY)
       : (footTile === 'I' ? 1 : 0);
     const onIce = this.onGround && footSlipperiness > 0;
-    const onOneWay = this.onGround && world.isOneWay(footTileX, footTileY);
+    // Legacy vertical collision can leave the feet a few pixels above a
+    // one-way deck on landing. Recognize that support within half a tile;
+    // don't allow dropping through a solid floor or while airborne.
+    const footProbeY = Math.floor((this.y + this.height / 2 + Math.min(12,tileSize*.45)) / tileSize);
+    const nearbyOneWay = footProbeY!==footTileY && !world.isSolid(footTileX,footTileY,abilities,{ignoreOneWay:true}) && world.isOneWay(footTileX,footProbeY);
+    const onOneWay = this.onGround && (world.isOneWay(footTileX, footTileY)||nearbyOneWay);
     const bodyTileX = Math.floor(this.x / tileSize);
     const bodyTileY = Math.floor(this.y / tileSize);
     const footLiquid = typeof world.getTileLiquid === 'function' ? world.getTileLiquid(footTileX, footTileY) : null;
@@ -175,7 +183,8 @@ export default class Player {
       if ((exitRide && moveInput === 0) || (this.sawRideMomentum && !this.onGround && moveInput === 0)) {
         this.vx = exitRide ? exitRideMomentum : this.sawRideMomentum;
       } else {
-        const targetVx = moveInput * this.speed * waterSlow;
+        const crouching = this.onGround && !aimingMode && input.isDown('down');
+        const targetVx = moveInput * this.speed * waterSlow * (this.creatureRestraint ? this.creatureMoveScale ?? 1 : 1) * (crouching ? MOVEMENT_MODEL.crouchSpeedScale : 1);
         if (onIce) {
           const slip = Math.max(0, Math.min(1, footSlipperiness));
           const accel = moveInput !== 0 ? 0.24 - 0.12 * slip : 0.1 - 0.06 * slip;
@@ -229,7 +238,7 @@ export default class Player {
 
     if (this.onGround) {
       this.coyote = MOVEMENT_MODEL.coyoteTime;
-      this.jumpsRemaining = 1;
+      this.jumpsRemaining = this.caitBoostReplacesAirJump ? 0 : 1;
     } else {
       this.coyote = Math.max(0, this.coyote - dt);
     }
@@ -239,7 +248,7 @@ export default class Player {
     this.magBootsEngaged = abilities.magboots && pressingIntoWall;
 
     const canGroundJump = this.coyote > 0 || this.magBootsEngaged;
-    const canAirJump = !canGroundJump && this.jumpsRemaining > 0;
+    const canAirJump = !canGroundJump && !this.caitBoostReplacesAirJump && this.jumpsRemaining > 0;
     const jumpPower = this.jumpPower * waterJumpScale;
     if ((canGroundJump || canAirJump) && this.jumpBuffer > 0) {
       if (this.magBootsEngaged && this.onWall !== 0) {
@@ -305,7 +314,7 @@ export default class Player {
     }
     if (!wasGrounded && this.onGround) {
       this.justLanded = true;
-      this.jumpsRemaining = 1;
+      this.jumpsRemaining = this.caitBoostReplacesAirJump ? 0 : 1;
     }
     if (this.sawRideActive && !this.onGround) {
       this.sawRideActive = false;
@@ -399,6 +408,7 @@ export default class Player {
   }
 
   moveAndCollide(dt, world, abilities) {
+    if(moveAcrossRamps(this,dt,world,abilities))return;
     const nextX = this.x + this.vx * dt;
     const nextY = this.y + this.vy * dt;
     const rect = this.rect;
@@ -513,7 +523,7 @@ export default class Player {
   }
 
   takeDamage(amount) {
-    if (this.invulnTimer > 0 || this.unlocks?.['cheat.ignore']) return false;
+    if (this.invulnTimer > 0 || (this.unlocks?.['cheat.ignore'] && !this.ignoreSavedDamageCheat)) return false;
     const absorbed = Math.min(Math.max(0, this.armor || 0), Math.max(0, amount));
     this.armor = Math.max(0, (this.armor || 0) - absorbed);
     this.health -= Math.max(0, amount - absorbed);
@@ -523,8 +533,27 @@ export default class Player {
     this.sawRideMomentum = 0;
     if (this.health <= 0) {
       this.dead = true;
+      this.deathElapsed = 0;
+      // Preserve the momentum of the killing hit and let the death pose settle
+      // against the level geometry while the normal respawn timer runs.
+      this.vx *= 0.45;
+      this.vy = Math.min(this.vy, -45);
+      this.sawRideActive = false;
+      this.sawRideMomentum = 0;
     }
     return true;
+  }
+
+  updateDeath(dt, world, abilities = {}) {
+    if (!this.dead) return;
+    this.deathElapsed += Math.max(0, dt);
+    this.vx *= Math.exp(-2.8 * dt);
+    this.vy = Math.min(420, this.vy + 520 * dt);
+    this.moveAndCollide(dt, world, abilities);
+    if (this.onGround) {
+      this.vx *= Math.exp(-5 * dt);
+      this.vy = 0;
+    }
   }
 
   gainMaxHealth(amount = 1) {
@@ -566,8 +595,33 @@ export default class Player {
   }
 
   draw(ctx) {
-    if (drawBuiltInActorOverride(ctx, this, this.getBuiltInActorVisualId())) return;
+    if (!this.dead && drawBuiltInActorOverride(ctx, this, this.getBuiltInActorVisualId())) return;
     ctx.save();
+    if (this.dead) {
+      const t = Math.max(0, this.deathElapsed || 0);
+      const settle = 1 - Math.exp(-2.2 * t);
+      const wobble = Math.sin(t * 16) * Math.exp(-2.6 * t);
+      ctx.translate(this.x, this.y + 4 * settle);
+      ctx.rotate(this.facing * (1.05 * settle + wobble * 0.18));
+      ctx.strokeStyle = '#111';
+      ctx.fillStyle = '#fff';
+      ctx.lineWidth = 2;
+      // A compact articulated silhouette with damped limbs, so it reads as a
+      // body settling under gravity instead of the normal upright player pose.
+      ctx.beginPath();
+      ctx.arc(0, -13, 5.5, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(0, -7); ctx.lineTo(0, 8);
+      const limb = wobble * 5;
+      ctx.moveTo(0, -4); ctx.lineTo(-9 - limb, 2 + settle * 4); ctx.lineTo(-13 - limb, 7 + settle * 5);
+      ctx.moveTo(0, -4); ctx.lineTo(8 + limb, 1 + settle * 3); ctx.lineTo(13 + limb, 5 + settle * 4);
+      ctx.moveTo(0, 8); ctx.lineTo(-6 - limb, 15); ctx.lineTo(-11 - limb, 17);
+      ctx.moveTo(0, 8); ctx.lineTo(6 + limb, 15); ctx.lineTo(12 + limb, 17);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
     const hurtShake = this.hurtTimer > 0 ? 1 : 0;
     const shakeX = hurtShake ? Math.sin(this.animTime * 50) * 2 : 0;
     const shakeY = hurtShake ? Math.cos(this.animTime * 60) * 2 : 0;

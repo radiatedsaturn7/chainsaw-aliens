@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/42RTU/jMBCG/8ucncr5aNPmxmqFWK0qEFstB8TBjSeJVWcc2Q4sQvnvOy4fNxBHjx8/43nnBUI74Kj+og/GETS5gJMhDQ141WKmndNKg4CgHlFfRAbqXVVWslqXudwIeAOaFzDpUavGSZmeMo86C4p0iI4wO7rZavSZLFhFasTk/5xQPt5i9zVjwiVSy6JO2YACunQ6DKY9EYawh0auSqYijofnKfULLRL6Z346k3Xt6cADnn6lT3NpdBotNDRbK+DJ6DiwoVxtq92mqORG5mtZ1utawICmH+L5UgrovZtJX3ddwFTjymDi0f27+zAUdZFvOa08L+ptvnsHrt41xYqlT+fT757TlZIlGjs123g7W0zJjob+TIh6Pw3nHkcc1KNxPuXtrDUa04IS8dMrQzfoeVRe1Tqp1Kj6s2VShDZwi4rhmXF63fhWAFJviKFiWQR47srY/YP42OaFjz/SoCF5vpfOsiz/AXYe4pBcAgAA"}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1794850121713,
+  "selectedDoodadId": "campaign-red-sandstone-boulder-02",
+  "doodad": {
+    "id": "campaign-red-sandstone-boulder-02",
+    "name": "red-sandstone-boulder-02",
+    "artRef": "red-sandstone-boulder-02",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 3.8496240601503757,
+    "heightM": 3,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 3.272180451127819,
+    "hitboxHeightM": 2.7,
+    "weightKg": 1000,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

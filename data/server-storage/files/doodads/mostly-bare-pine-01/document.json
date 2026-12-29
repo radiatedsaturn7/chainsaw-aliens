@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/4VQQU7DMBD8y56dKqFJUHMr4oCEKlCR4IA4bOJNbJHYke0UUJW/sw4tJ1Bvq9mZ2Z05gm8UDfhMzmtroMoEvGsjoQKHDSXSWokSBHg8kNwGJlxv8nWe5sU6S0sBJ0J1BB1FDQ4j6s4kg/Wh/0pqdJSM2lCSZuxicCBm/b1EF/bU/rv+0DKoHVTlqizTrCivCgGKdKcCg1m6SgV0zk5GPrStpwgyonSo7efLSZqdgbuzbsO+y3zfQbUuWCGpxakP+6mnmGrQ5mkkkrtRLYY1KTxo62JW2/daUiwnMm4davNIriHDNeX8ncQBu8VlREO95wdyJk9MNz9tc4FkOo7Ix1fFPAtwfJeJr2/it8utCzcxl49OF1qY5/kbwh6p0dMBAAA="}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1795219946120,
+  "selectedDoodadId": "campaign-mostly-bare-pine-01",
+  "doodad": {
+    "id": "campaign-mostly-bare-pine-01",
+    "name": "mostly-bare-pine-01",
+    "artRef": "mostly-bare-pine-01",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 6.66015625,
+    "heightM": 10,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 1,
+    "hitboxHeightM": 9,
+    "weightKg": 350,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

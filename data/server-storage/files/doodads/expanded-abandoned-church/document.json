@@ -1,11 +1,18 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1794360760115,
+  "savedAt": 1794694397321,
+  "selectedDoodadId": "campaign-expanded-abandoned-church",
   "doodad": {
     "id": "campaign-expanded-abandoned-church",
     "name": "expanded-abandoned-church",
     "artRef": "expanded-abandoned-church",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
     "widthM": 18.01759530791789,
     "heightM": 12,
     "groundOffsetM": 0,
@@ -13,14 +20,36 @@
     "hitboxHeightM": 10.8,
     "weightKg": 100000,
     "defaultRule": {
+      "minSpeedMph": 0,
       "behavior": "collide",
-      "speedDrainPercent": 90,
+      "speedDrainPercent": 45,
       "damage": {
-        "panels": 20,
-        "suspension": 8,
-        "engine": 4
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
       }
     },
-    "rules": []
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
   }
 }

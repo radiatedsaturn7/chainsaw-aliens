@@ -1,1 +1,55 @@
-{"__chainsawStorage": "compact-v1", "encoding": "json-gzip-base64", "data": "H4sIAAAAAAAC/5WRT0/DMAzFv0vOadUtbbPuNsQBCU2gIcEBccgat7FokyppN6Sp3x1nfziPo19+fnaeTyzUBnr1Dj6gs2y94OwbrWZr5lUNiXZOK804C+oAejMSIKtciCqvpCwlZ1dgfWIYm2rVDwpbmziDLvF4AJ/U3oWAtr2UATUk+wk7TRIZW9UDNd7NKz/uoPlPxxH1aLa0eZYWi2xZimpZlYuVLFecGcDWjPQo04yz1rvJ6pemCRA1UgyOe/fzcXVYpZUQcpmLPFvIoirEDXi62ZQpacdz9dzGkRmZaGjU1I27qYMYVI/2bQDQ28GcZ+zBqAM6H+NzXUfbx7wj8egV2lfwNVhKPi/ISvWqPbsMykIXaERO8ES4vRyw5Axsi5YgkRbzzJmnuQR+fvG/82z8+BC/GqLTffnM8/wL5vvBGC0CAAA="}
+{
+  "schemaVersion": 1,
+  "kind": "race-doodad",
+  "savedAt": 1795566551577,
+  "selectedDoodadId": "campaign-ohio-river-crossing-riverside-building",
+  "doodad": {
+    "id": "campaign-ohio-river-crossing-riverside-building",
+    "name": "ohio-river-crossing-riverside-building",
+    "artRef": "ohio-river-crossing-riverside-building",
+    "isFence": false,
+    "fenceMirrorRepeat": false,
+    "fenceThicknessM": 0.3,
+    "itemType": "scenery",
+    "unlockTrackId": "",
+    "model": null,
+    "widthM": 10.510263929618768,
+    "heightM": 7,
+    "groundOffsetM": 0,
+    "hitboxWidthM": 8.933724340175953,
+    "hitboxHeightM": 6.3,
+    "weightKg": 1000,
+    "defaultRule": {
+      "minSpeedMph": 0,
+      "behavior": "collide",
+      "speedDrainPercent": 45,
+      "damage": {
+        "panels": 14,
+        "suspension": 6,
+        "engine": 3.5
+      }
+    },
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
+  }
+}

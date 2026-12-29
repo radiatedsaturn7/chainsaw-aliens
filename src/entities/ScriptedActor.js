@@ -1,3 +1,6 @@
+import {combatEnemyVisual} from '../combat/CombatRuntime.js';
+import {isNativeHusk,huskMeleeAttackRect} from '../characters/HuskGameplay.js';
+import {nativeCharacterDescriptor} from '../characters/GameplayCharacterCatalog.js';
 import {modelAssets} from '../model3d/ModelAssets.js';
 import {modelSprites} from '../model3d/ModelSprites.js';
 import EnemyBase from './EnemyBase.js';
@@ -411,8 +414,9 @@ export default class ScriptedActor extends EnemyBase {
     return this.definition.states.find((state) => state.id === this.stateId) || this.definition.states[0];
   }
 
-  damage(amount) {
-    if (this.deathStarted || this.invulnerable || !this.destructible) return;
+  damage(amount, kind = 'impact') {
+    if (this.finisherLocked || this.deathStarted || this.invulnerable || !this.destructible) return;
+    this.lastDamageKind = kind;
     const beforeHealth = this.health;
     const nextHealth = beforeHealth - Number(amount || 0);
     const hasDeathState = this.definition.states.some((state) => state.id === this.deathStateId);
@@ -533,7 +537,7 @@ export default class ScriptedActor extends EnemyBase {
       case 'actor-health-below': return this.maxHealth > 0 && (this.health / this.maxHealth) <= Number(params.ratio ?? 0.5);
       case 'can-see-player': return canSeePlayer();
       case 'cannot-see-player': return !canSeePlayer();
-      case 'player-within': return Math.abs(player.x - this.x) <= Number(params.distance || 160);
+      case 'player-within': return Math.abs(player.x - this.x) <= Number(params.distance || 160) && Math.abs(player.y-this.y)<=Number(params.verticalDistance??Infinity);
       case 'player-farther-than': return Math.abs(player.x - this.x) >= Number(params.distance || 200);
       case 'took-damage': return this.tookDamageThisFrame;
       case 'damaged-player': return this.damagedPlayerThisFrame;
@@ -729,7 +733,7 @@ export default class ScriptedActor extends EnemyBase {
         this.x += this.vx * dt;
         break;
       case 'approach-player':
-        if (Math.abs(dx) < Number(params.aggroRange || 220)) this.vx = Math.sign(dx || this.facing) * Number(params.speed || 120); else this.vx = 0;
+        if (Math.abs(dx) > Number(params.stopDistance || 0) && Math.abs(dx) < Number(params.aggroRange || 220)) this.vx = Math.sign(dx || this.facing) * Number(params.speed || 120); else this.vx = 0;
         this.x += this.vx * dt;
         break;
       case 'pause-bounce': {
@@ -967,11 +971,29 @@ export default class ScriptedActor extends EnemyBase {
     return missingRatio * maxIntensity;
   }
 
+  getMeleeAttackRect() { return huskMeleeAttackRect(this); }
+
+  getModelSceneVisual() {
+    const model=this.currentState?.animation?.model;if(!model?.ref)return null;
+    let {width,height}=this.getVisualDimensions();const offset=this.getDamageOffset();
+    if(isNativeHusk(model)){height=85;width=128;offset.y+=(this.height-height)/2;}
+    return combatEnemyVisual(this,{key:this,model,equipment:this.definition.equipment,actor:true,facing:this.facing,time:this.stateTimer,x:this.x+offset.x-width/2,y:this.y+offset.y-height/2,w:width,h:height,flash:offset.flash,tint:{color:this.healthTint?.color||'#ff3333',amount:this.getHealthTintAlpha()}});
+  }
+
   draw(ctx) {
+    if(ctx.levelSceneActors?.has?.(this))return;
+    if(this.combatDeath||this.combatReaction){
+      const v=this.getModelSceneVisual();
+      const image=v&&modelSprites.image(v.model,v.time,{width:256,height:256});
+      if(image){ctx.save();ctx.translate(v.x+v.w/2,v.y+v.h/2);ctx.rotate((v.rotation||0)*Math.PI/180);if(this.facing<0)ctx.scale(-1,1);ctx.drawImage(image,-v.w/2,-v.h/2,v.w,v.h);ctx.restore();return;}
+    }
     const frame = this.getCurrentAnimationFrame();
     const binding=this.currentState?.animation?.model;
+    const native=Boolean(nativeCharacterDescriptor(binding?.ref)),renderSize=this.getAuthoredSize();
+    const husk=isNativeHusk(binding);if(husk){renderSize.width=144;renderSize.height=96;}
+    if(native)renderSize.width=Math.max(renderSize.width,renderSize.height*2);
     const image = binding?.ref
-      ? modelSprites.image(binding,this.stateTimer,this.getAuthoredSize())
+      ? modelSprites.image(binding,this.stateTimer,{...renderSize,equipment:this.definition.equipment})
       : this.getFrameImage(frame?.imageDataUrl || '');
     const drawImage = image || (binding?.ref ? null : this._lastFrameImage);
     if (image && !binding?.ref) {
@@ -984,10 +1006,10 @@ export default class ScriptedActor extends EnemyBase {
     }
     const { x: offsetX, y: offsetY, flash } = this.getDamageOffset();
     const visual = this.getVisualDimensions(drawImage);
-    const drawW = visual.width;
-    const drawH = visual.height;
+    const drawW = husk?144:native?Math.max(visual.width,visual.height*2):visual.width;
+    const drawH = husk?96:visual.height;
     ctx.save();
-    ctx.translate(this.x + offsetX, this.y + offsetY);
+    ctx.translate(this.x + offsetX, this.y + offsetY+(husk?(this.height-96)/2+5:0));
     ctx.imageSmoothingEnabled = false;
     if (this.facing < 0) {
       ctx.scale(-1, 1);

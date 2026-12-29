@@ -188,6 +188,40 @@
           "end": null
         },
         "initiallyUnlocked": true
+      },
+      {
+        "id": "95f32e22-4bfc-4f41-8d48-5af5d04e1b64",
+        "title": "SomethingLeftUnsaid",
+        "artist": "Sonny Hendrix",
+        "album": "On the bright side",
+        "image": {
+          "artRef": "",
+          "url": ""
+        },
+        "src": "",
+        "musicRef": "SomethingLeftUnsaid.mp3",
+        "raceCues": {
+          "start": null,
+          "end": null
+        },
+        "initiallyUnlocked": true
+      },
+      {
+        "id": "c412edcc-7363-4cf5-9e5e-ea5a735f4fea",
+        "title": "Butteryfly",
+        "artist": "Susan Lee",
+        "album": "Skyward Bound",
+        "image": {
+          "artRef": "",
+          "url": ""
+        },
+        "src": "",
+        "musicRef": "Butteryfly.mp3",
+        "raceCues": {
+          "start": null,
+          "end": null
+        },
+        "initiallyUnlocked": true
       }
     ],
     "stations": [
@@ -210,6 +244,18 @@
           "067d9317-0acc-4360-bc1e-dd6fdafaa9f1",
           "89c4ba41-b49f-4d04-b29c-73ec9d0fac55",
           "181f7d93-5b04-4765-815c-667b6740a9f9"
+        ]
+      },
+      {
+        "id": "b6e7601c-09bc-419a-a243-4266bbd60103",
+        "name": "wamb",
+        "logo": {
+          "artRef": "",
+          "url": ""
+        },
+        "trackIds": [
+          "95f32e22-4bfc-4f41-8d48-5af5d04e1b64",
+          "c412edcc-7363-4cf5-9e5e-ea5a735f4fea"
         ]
       }
     ]

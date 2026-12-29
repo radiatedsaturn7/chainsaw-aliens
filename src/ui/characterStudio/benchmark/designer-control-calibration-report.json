@@ -1,0 +1,41 @@
+{
+  "status": "Control defects corrected; existing accepted appearance preserved. Further likeness work remains.",
+  "changes": [
+    "Added scalp coverage ribbons in preceding accepted pass; combined sampled coverage 1452/1454 (99.86%).",
+    "Hair cluster construction now honors authored taper, width profile and cross-sectional bend.",
+    "Preset explicitly preserves former effective hair parameters; 82 expanded guides match at 1e-12.",
+    "Face controls now display and edit the effective dedicated face appearance, preserving body settings."
+  ],
+  "validation": {
+    "unitTests": 72,
+    "exportAccessorDifferences": {
+      "native": [],
+      "production": []
+    },
+    "livePresetMatches": true,
+    "faceControl": "Cheek pigmentation .35 to .60 changes face map only; restoring .35 restores original face and body hashes.",
+    "coverageLimit": "Finite samples, not continuous coverage proof. Two samples lack ribbon coverage; foundation remains beneath."
+  },
+  "rejected": [
+    "Increased card curvature: insufficient visual improvement",
+    "Reduced normal blending: stronger sheet boundaries",
+    "Hidden crown or outer overlays: no improvement",
+    "Shortened foundation: stringy ends",
+    "Broader lock tips: insufficient improvement"
+  ],
+  "remaining": [
+    "Crown still reads as radial ribbons; rear ends remain too regular.",
+    "Nose underside and upper lip shading require geometry/lighting investigation.",
+    "Cait likeness remains below reference.",
+    "No new visual style candidate accepted in this control-calibration pass."
+  ],
+  "performance": {
+    "triangles": 162928,
+    "bones": 163,
+    "nativeMaps": 53,
+    "productionImages": 57,
+    "nativeTextureMiB": 131.4,
+    "productionTextureMiB": 172
+  },
+  "evidence": "artifacts/hair-curvature/index.html"
+}

@@ -1,13 +1,14 @@
 {
   "schemaVersion": 1,
   "kind": "race-doodad",
-  "savedAt": 1793447830217,
+  "savedAt": 1796606535910,
   "selectedDoodadId": "frozenrock",
   "doodad": {
     "id": "frozenrock",
     "name": "frozenrock",
     "artRef": "frozenrock",
     "isFence": false,
+    "fenceMirrorRepeat": false,
     "fenceThicknessM": 0.3,
     "itemType": "scenery",
     "unlockTrackId": "",
@@ -21,13 +22,34 @@
     "defaultRule": {
       "minSpeedMph": 0,
       "behavior": "collide",
-      "speedDrainPercent": 50,
+      "speedDrainPercent": 45,
       "damage": {
         "panels": 14,
-        "suspension": 8,
-        "engine": 2
+        "suspension": 6,
+        "engine": 3.5
       }
     },
-    "rules": []
+    "rules": [
+      {
+        "minSpeedMph": 30,
+        "behavior": "flatten",
+        "speedDrainPercent": 18,
+        "damage": {
+          "panels": 2.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      },
+      {
+        "minSpeedMph": 120,
+        "behavior": "fly-off",
+        "speedDrainPercent": 16,
+        "damage": {
+          "panels": 4.5,
+          "suspension": 0,
+          "engine": 0
+        }
+      }
+    ]
   }
 }

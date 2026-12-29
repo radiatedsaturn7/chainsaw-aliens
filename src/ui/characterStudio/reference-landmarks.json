@@ -1,0 +1,316 @@
+{
+  "image": "references/cait-user-original.jpg",
+  "width": 1920,
+  "height": 1080,
+  "view": "oblique portrait; not frontal",
+  "annotationMethod": "Manually visually reviewed by assistant against original and 2x crop. Not user-verified, not automatic detector ground truth.",
+  "points": {
+    "eyeOuter_R": {
+      "xy": [
+        845,
+        467
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "eyeInner_R": {
+      "xy": [
+        938,
+        472
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "lidUpper_R": {
+      "xy": [
+        892,
+        454
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "lidLower_R": {
+      "xy": [
+        892,
+        480
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "eyeInner_L": {
+      "xy": [
+        1062,
+        457
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "eyeOuter_L": {
+      "xy": [
+        1157,
+        452
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "lidUpper_L": {
+      "xy": [
+        1105,
+        438
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "lidLower_L": {
+      "xy": [
+        1105,
+        461
+      ],
+      "uncertaintyPx": 5,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "browInner_R": {
+      "xy": [
+        950,
+        423
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "browArch_R": {
+      "xy": [
+        894,
+        407
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "browOuter_R": {
+      "xy": [
+        836,
+        433
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "browInner_L": {
+      "xy": [
+        1043,
+        402
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "browArch_L": {
+      "xy": [
+        1120,
+        387
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "browOuter_L": {
+      "xy": [
+        1178,
+        401
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "nasalBridge": {
+      "xy": [
+        995,
+        480
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "nasalTip": {
+      "xy": [
+        990,
+        582
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "nostril_R": {
+      "xy": [
+        957,
+        585
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "nostril_L": {
+      "xy": [
+        1025,
+        578
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "mouthCorner_R": {
+      "xy": [
+        930,
+        675
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "mouthCorner_L": {
+      "xy": [
+        1075,
+        666
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "upperLip": {
+      "xy": [
+        995,
+        649
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "lipPeak_R": {
+      "xy": [
+        963,
+        643
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "lipPeak_L": {
+      "xy": [
+        1025,
+        643
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "lowerLip": {
+      "xy": [
+        1005,
+        702
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    },
+    "chin": {
+      "xy": [
+        1009,
+        792
+      ],
+      "uncertaintyPx": 9,
+      "visible": true,
+      "verified": true,
+      "reviewedBy": "assistant visual inspection of original and 2x crop; approximate pixel annotation"
+    }
+  },
+  "silhouette": [
+    {
+      "xy": [
+        845,
+        614
+      ],
+      "uncertaintyPx": 12,
+      "verified": true,
+      "region": "visible lower face; assistant manual annotation"
+    },
+    {
+      "xy": [
+        880,
+        698
+      ],
+      "uncertaintyPx": 12,
+      "verified": true,
+      "region": "visible lower face; assistant manual annotation"
+    },
+    {
+      "xy": [
+        941,
+        765
+      ],
+      "uncertaintyPx": 12,
+      "verified": true,
+      "region": "visible lower face; assistant manual annotation"
+    },
+    {
+      "xy": [
+        1009,
+        792
+      ],
+      "uncertaintyPx": 12,
+      "verified": true,
+      "region": "visible lower face; assistant manual annotation"
+    },
+    {
+      "xy": [
+        1120,
+        761
+      ],
+      "uncertaintyPx": 12,
+      "verified": true,
+      "region": "visible lower face; assistant manual annotation"
+    },
+    {
+      "xy": [
+        1209,
+        701
+      ],
+      "uncertaintyPx": 12,
+      "verified": true,
+      "region": "visible lower face; assistant manual annotation"
+    }
+  ],
+  "notes": "Hair hides cranial outline. Body landmarks require separately posed full-body reference. Single-view fit does not establish depth."
+}

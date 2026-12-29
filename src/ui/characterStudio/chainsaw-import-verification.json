@@ -1,0 +1,78 @@
+[
+  {
+    "outfit": "classic",
+    "vertices": 134730,
+    "faces": 133582,
+    "joints": 211,
+    "fingerBones": 30,
+    "bones": [
+      "root",
+      "head"
+    ],
+    "materials": 28,
+    "texturedMaterials": 19,
+    "normalMappedMaterials": 11,
+    "animations": {
+      "idle": {
+        "duration": 6,
+        "tracks": 211,
+        "maxMotion": 0.004005081369571197
+      },
+      "walk": {
+        "duration": 1.2999999523162842,
+        "tracks": 211,
+        "maxMotion": 0.34534747333730326
+      },
+      "wave": {
+        "duration": 3.5999999046325684,
+        "tracks": 211,
+        "maxMotion": 0.051512916054854446
+      },
+      "tpose": {
+        "duration": 6,
+        "tracks": 211,
+        "maxMotion": 1.0488523176472411e-15
+      }
+    },
+    "sourceRevision": 13,
+    "glbSHA256": "0d5a07b54d324c1775966b6ed85c26869203fad6a5917db01692407f9ee85665"
+  },
+  {
+    "outfit": "casual",
+    "vertices": 55707,
+    "faces": 90586,
+    "joints": 177,
+    "fingerBones": 30,
+    "bones": [
+      "root",
+      "head"
+    ],
+    "materials": 12,
+    "texturedMaterials": 9,
+    "normalMappedMaterials": 3,
+    "animations": {
+      "idle": {
+        "duration": 6,
+        "tracks": 177,
+        "maxMotion": 0.003917974614848696
+      },
+      "walk": {
+        "duration": 1.2999999523162842,
+        "tracks": 177,
+        "maxMotion": 0.344366531670036
+      },
+      "wave": {
+        "duration": 3.5999999046325684,
+        "tracks": 177,
+        "maxMotion": 0.051512916054854446
+      },
+      "tpose": {
+        "duration": 6,
+        "tracks": 177,
+        "maxMotion": 1.0488523176472411e-15
+      }
+    },
+    "sourceRevision": 13,
+    "glbSHA256": "ed6edef4cdeb3f51e7834b79922816119b86cee324993dee99fe19e30c9bc04b"
+  }
+]
